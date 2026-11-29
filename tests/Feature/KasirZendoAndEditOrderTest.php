@@ -172,17 +172,13 @@ class KasirZendoAndEditOrderTest extends TestCase
         $kasirCookie = $this->loginAsKasirAndGetCookie();
 
         $kasirPage = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
-            ->get(route('kasir.index', ['tab' => 'orders']));
+            ->get(route('kasir.index', ['tab' => 'pesanan']));
         $kasirPage->assertOk();
         $kasirPage->assertSee($zendoOrder->code);
         $kasirPage->assertSee('Kurir Zendo');
         $kasirPage->assertSee('Makan di Sini');
         $kasirPage->assertSee('Bawa Pulang');
-        $kasirPage->assertSee('Belum Bayar');
-        $kasirPage->assertSee('Selesai');
-        $kasirPage->assertSee('Batal');
-        $kasirPage->assertDontSee('data-ord-filter="processing"', false);
-        $kasirPage->assertDontSee('data-ord-filter="ready"', false);
+        $kasirPage->assertSee('Pesanan');
         $kasirPage->assertSee('Jl. Mayor Sujadi No. 88, Tulungagung');
 
         $syncRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
@@ -509,7 +505,7 @@ class KasirZendoAndEditOrderTest extends TestCase
         $this->assertSame('Transfer', $transferOrder->payment_method_label);
     }
 
-    public function test_kasir_pos_paid_order_is_immediately_completed_without_intermediate_statuses(): void
+    public function test_kasir_pos_paid_order_enters_pesanan_with_baru_status(): void
     {
         $menus = $this->seedSampleMenus();
         $kasirCookie = $this->loginAsKasirAndGetCookie();
@@ -522,6 +518,7 @@ class KasirZendoAndEditOrderTest extends TestCase
                 'table_no' => '02',
                 'payment_method' => 'qris',
                 'payment_status' => 'paid',
+                'qris_verified' => true,
                 'items' => [
                     [
                         'menu_id' => $menus['tiramisu']->id,
@@ -533,14 +530,14 @@ class KasirZendoAndEditOrderTest extends TestCase
             ]);
 
         $posRes->assertOk()
-            ->assertJsonPath('order.status', 'completed')
-            ->assertJsonPath('order.kasir_bucket', 'completed')
+            ->assertJsonPath('order.status', 'pending')
+            ->assertJsonPath('order.kasir_status_label', 'Baru')
             ->assertJsonPath('order.payment_status', 'paid')
             ->assertJsonPath('order.payment_method', 'qris')
             ->assertJsonPath('order.change_amount', 0);
 
         $order = Order::findOrFail($posRes->json('order.id'));
-        $this->assertSame('completed', $order->status);
+        $this->assertSame('pending', $order->status);
         $this->assertSame('paid', $order->payment_status);
     }
 

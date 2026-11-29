@@ -604,17 +604,16 @@ class NucomuFeatureTest extends TestCase
             ->get(route('kasir.login'));
         $loginRedirect->assertRedirect(route('kasir.index'));
 
-        // 5. Verify categorized menu boxes (Minuman, Makanan, Snack, Dessert), no "Semua Menu", stock control, and QR features
-        $restoredResponse->assertSee('Kategori Minuman');
-        $restoredResponse->assertSee('Kategori Makanan');
-        $restoredResponse->assertSee('Kategori Snack');
-        $restoredResponse->assertSee('Kategori Dessert');
-        $restoredResponse->assertDontSee('Semua Kategori');
-        $restoredResponse->assertDontSee('Semua Menu');
-        $restoredResponse->assertSee('Stok Barang');
+        // 5. Verify redesigned 3-tab Kasir workspace (Transaksi, Stok Makanan, Pesanan), menu catalog, and barcode scanner
+        $restoredResponse->assertSee('NUCOMU KASIR');
+        $restoredResponse->assertSee('Transaksi');
+        $restoredResponse->assertSee('Stok<span class="hidden sm:inline"> Makanan</span>', false);
+        $restoredResponse->assertSee('Pesanan');
+        $restoredResponse->assertSee('Makan di Cafe');
+        $restoredResponse->assertSee('Zendo');
+        $restoredResponse->assertSee('Scan Barcode');
         $restoredResponse->assertSee('Nucomu Signature Latte');
-        $restoredResponse->assertSee('kasirTapMenuBox', false);
-        $restoredResponse->assertSee('Scan QR');
+        $restoredResponse->assertDontSee('GrabFood');
 
         // 5b. Cashier can control stock directly via POST /kasir/stok
         $stockUpdateResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
@@ -814,10 +813,9 @@ class NucomuFeatureTest extends TestCase
             ->get(route('kasir.index'));
 
         $pageResponse->assertOk();
-        $pageResponse->assertSee('Terlaris');
         $pageResponse->assertSee('Signature Aren Latte');
         $pageResponse->assertSee('Extra Shot');
-        $pageResponse->assertSee('Lihat pesanan (0 item)');
+        $pageResponse->assertSee('Lihat Keranjang');
         $pageResponse->assertViewHas('qrisImageUrl');
         $pageResponse->assertViewHas('bestSellerItems', fn ($items) => $items->contains('id', $latte->id));
 

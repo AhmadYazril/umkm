@@ -27,12 +27,17 @@ class Order extends Model
 
     public const BARCODE_LINEAR = 'barcode';
 
+    public const SERVICE_DINE_IN = 'dine_in';
+
+    public const SERVICE_TAKEAWAY = 'takeaway';
+
     protected $fillable = [
         'code',
         'customer_name',
         'customer_phone',
         'order_type',
         'order_channel',
+        'service_type',
         'barcode_type',
         'table_id',
         'notes',
@@ -43,6 +48,8 @@ class Order extends Model
         'total',
         'payment_method',
         'payment_status',
+        'cash_received',
+        'change_amount',
         'status',
         'pickup_at',
     ];
@@ -51,6 +58,8 @@ class Order extends Model
         'subtotal' => 'integer',
         'delivery_fee' => 'integer',
         'total' => 'integer',
+        'cash_received' => 'integer',
+        'change_amount' => 'integer',
         'form_data' => 'array',
         'pickup_at' => 'datetime',
     ];
@@ -67,14 +76,18 @@ class Order extends Model
 
             $hasChannel = Schema::hasColumn('orders', 'order_channel');
             $hasBarcode = Schema::hasColumn('orders', 'barcode_type');
+            $hasServiceType = Schema::hasColumn('orders', 'service_type');
 
-            if (! $hasChannel || ! $hasBarcode) {
-                Schema::table('orders', function (Blueprint $table) use ($hasChannel, $hasBarcode): void {
+            if (! $hasChannel || ! $hasBarcode || ! $hasServiceType) {
+                Schema::table('orders', function (Blueprint $table) use ($hasChannel, $hasBarcode, $hasServiceType): void {
                     if (! $hasChannel) {
                         $table->string('order_channel', 30)->default(self::CHANNEL_DIRECT)->index()->after('order_type');
                     }
                     if (! $hasBarcode) {
                         $table->string('barcode_type', 20)->nullable()->after('order_channel');
+                    }
+                    if (! $hasServiceType) {
+                        $table->string('service_type', 20)->nullable()->default(self::SERVICE_DINE_IN)->after('order_channel');
                     }
                 });
             }
@@ -377,13 +390,28 @@ class Order extends Model
         return in_array($this->kind, ['zendo_tracking', 'zendo_chat'], true);
     }
 
+    public function getServiceTypeAttribute(?string $value): ?string
+    {
+        if ($this->isZendo() || ($this->attributes['order_channel'] ?? null) === self::CHANNEL_ZENDO) {
+            return null;
+        }
+
+        if ($value === self::SERVICE_TAKEAWAY || ($this->attributes['order_type'] ?? null) === 'take_away') {
+            return self::SERVICE_TAKEAWAY;
+        }
+
+        return self::SERVICE_DINE_IN;
+    }
+
     public function getServiceTypeLabelAttribute(): string
     {
         if ($this->isZendo()) {
             return 'Kurir Zendo';
         }
 
-        return $this->order_type === 'dine_in' ? 'Makan di Sini' : 'Bawa Pulang';
+        return ($this->service_type === self::SERVICE_TAKEAWAY || ($this->attributes['order_type'] ?? null) === 'take_away')
+            ? 'Bawa Pulang'
+            : 'Makan di Sini';
     }
 
     public function canBeEditedAtKasir(): bool
@@ -449,6 +477,11 @@ class Order extends Model
 
     public function getCashReceivedAmountAttribute(): int
     {
+        $columnVal = $this->attributes['cash_received'] ?? null;
+        if (is_numeric($columnVal) && (int) $columnVal > 0) {
+            return (int) $columnVal;
+        }
+
         $stored = data_get($this->form_data, 'cash_received');
         if (is_numeric($stored) && (int) $stored > 0) {
             return (int) $stored;
@@ -463,6 +496,11 @@ class Order extends Model
 
     public function getChangeAmountAttribute(): int
     {
+        $columnVal = $this->attributes['change_amount'] ?? null;
+        if (is_numeric($columnVal) && (int) $columnVal >= 0) {
+            return (int) $columnVal;
+        }
+
         $stored = data_get($this->form_data, 'change_amount');
         if (is_numeric($stored) && (int) $stored >= 0) {
             return (int) $stored;
