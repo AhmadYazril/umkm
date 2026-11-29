@@ -2752,6 +2752,13 @@
                 if (zendoWrapper) zendoWrapper.classList.toggle('hidden', isDirect);
                 if (zendoMobileWrapper) zendoMobileWrapper.classList.toggle('hidden', isDirect);
 
+                // Sembunyikan tombol scan barcode saat mode Zendo
+                const btnScan = document.getElementById('btnOpenBarcodeScanner');
+                if (btnScan) {
+                    btnScan.classList.toggle('hidden', !isDirect);
+                    btnScan.classList.toggle('inline-flex', isDirect);
+                }
+
                 if (isDirect) {
                     selectServiceType(serviceType);
                 }
@@ -3421,6 +3428,9 @@
             // -----------------------------------------------------------------
             window.openBarcodeScanner = function (mode) {
                 barcodeScannerMode = mode === 'qris_slip' ? 'qris_slip' : 'order';
+                if (barcodeScannerMode === 'order' && transactionChannel !== 'direct') {
+                    return;
+                }
                 isProcessingBarcode = false;
                 torchEnabled = false;
 
