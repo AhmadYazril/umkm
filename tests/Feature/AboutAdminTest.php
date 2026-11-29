@@ -207,8 +207,9 @@ class AboutAdminTest extends TestCase
 
         $homeResponse = $this->get('/');
         $homeResponse->assertStatus(200);
+        $homeResponse->assertSee('id="about-room-tour-image"', false);
         $homeResponse->assertSee('Foto Cafe');
-        $homeResponse->assertSee('NUCOMU SPACE');
         $homeResponse->assertDontSee('id="about-room-tour-video"', false);
+        $homeResponse->assertDontSee('id="about-video-play-btn"', false);
     }
 }

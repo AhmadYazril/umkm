@@ -4,23 +4,23 @@
     <!-- =========================================================================
          PART 0: BEST MENU INTERACTIVE SHOWCASE (EDITORIAL MONOCHROME — LIGHT & DARK)
          ========================================================================= -->
-    <div class="relative z-10 max-w-7xl xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-14 lg:mb-16">
+    <div class="relative z-10 max-w-7xl xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-14 lg:mb-16">
         
         <!-- Section Title & Subtitle (Editorial Cormorant Garamond + DM Sans) -->
         <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 reveal-on-scroll flex flex-col items-center">
             <h2 class="nucomu-best-title text-[var(--menu-ink)] uppercase mx-auto">
                 BEST MENU
             </h2>
-            <p class="nucomu-sans text-[13px] sm:text-sm text-[var(--menu-muted)] mt-2.5 max-w-xl mx-auto leading-relaxed">
+            <p class="nucomu-sans text-[0.8125rem] sm:text-sm text-[var(--menu-muted)] mt-2.5 max-w-xl mx-auto leading-relaxed">
                 Explore our curated selection of fine artisanal coffees and gourmet delights.
             </p>
         </div>
 
         <!-- The Showcase Card (Crisp Elevated Surface — Adapts to Light & Dark Theme) -->
-        <div class="relative bg-[var(--menu-white)] rounded-[28px] sm:rounded-[36px] shadow-[var(--menu-showcase-shadow)] border border-[var(--menu-border)] p-6 sm:p-10 lg:p-14 overflow-hidden">
+        <div class="relative bg-[var(--menu-white)] rounded-[1.75rem] sm:rounded-[2.25rem] shadow-[var(--menu-showcase-shadow)] border border-[var(--menu-border)] p-6 sm:p-10 lg:p-14 overflow-hidden">
             
             <!-- Subtle Editorial Watermark in Background -->
-            <div class="nucomu-serif-display absolute -left-4 top-1/2 -translate-y-1/2 select-none pointer-events-none opacity-[0.035] font-semibold text-[110px] sm:text-[170px] lg:text-[210px] leading-none text-[var(--menu-ink)] z-0 tracking-tight">
+            <div class="nucomu-serif-display absolute -left-4 top-1/2 -translate-y-1/2 select-none pointer-events-none opacity-[0.035] font-semibold text-[6.875rem] sm:text-[10.625rem] lg:text-[13.125rem] leading-none text-[var(--menu-ink)] z-0 tracking-tight">
                 FOOD<br>ZONE
             </div>
 
@@ -38,14 +38,14 @@
                 
                 <!-- 1. LEFT COLUMN: Editorial Display Typography & Menu Story (~4 cols) -->
                 <div class="lg:col-span-4 flex flex-col justify-center text-left">
-                    <span class="nucomu-sans text-[10.5px] uppercase tracking-[0.22em] font-semibold text-[var(--menu-muted)] block mb-2.5">
+                    <span class="nucomu-sans text-[0.65625rem] uppercase tracking-[0.22em] font-semibold text-[var(--menu-muted)] block mb-2.5">
                         FOOD ZONE
                     </span>
                     <div class="flex items-center space-x-2 mb-2.5">
-                        <span class="nucomu-sans text-[11px] uppercase tracking-[0.18em] font-semibold text-[var(--menu-ink)]">FEATURED</span>
+                        <span class="nucomu-sans text-[0.6875rem] uppercase tracking-[0.18em] font-semibold text-[var(--menu-ink)]">FEATURED</span>
                         <span class="material-symbols-outlined text-sm text-[var(--menu-muted)] font-light">restaurant</span>
                     </div>
-                    <h3 id="best-hero-title" class="nucomu-serif-display text-4xl sm:text-5xl lg:text-[54px] font-semibold text-[var(--menu-ink)] leading-[1.05] tracking-[-0.02em] transition-all duration-300">
+                    <h3 id="best-hero-title" class="nucomu-serif-display text-4xl sm:text-5xl lg:text-[3.375rem] font-semibold text-[var(--menu-ink)] leading-[1.05] tracking-[-0.02em] transition-all duration-300">
                         {!! $firstBestMenu['display_title'] ?? $firstBestMenu['name'] !!}
                     </h3>
 
@@ -56,13 +56,13 @@
                         </span>
                     </div>
 
-                    <p id="best-hero-desc" class="nucomu-sans text-[13px] sm:text-sm text-[var(--menu-muted)] leading-relaxed max-w-sm transition-all duration-300 min-h-[3rem]">
+                    <p id="best-hero-desc" class="nucomu-sans text-[0.8125rem] sm:text-sm text-[var(--menu-muted)] leading-relaxed max-w-sm transition-all duration-300 min-h-[3rem]">
                         {{ $firstBestMenu['description'] ?? '' }}
                     </p>
 
                     <div class="mt-8 flex items-center space-x-2 select-none opacity-60">
                         <span class="material-symbols-outlined text-sm text-[var(--menu-charcoal)]">verified</span>
-                        <span class="nucomu-sans text-[9.5px] font-semibold tracking-[0.26em] uppercase text-[var(--menu-charcoal)]">NUCOMU</span>
+                        <span class="nucomu-sans text-[0.59375rem] font-semibold tracking-[0.26em] uppercase text-[var(--menu-charcoal)]">NUCOMU</span>
                     </div>
                 </div>
 
@@ -211,7 +211,7 @@
             font-family: 'Cormorant Garamond', Georgia, serif;
         }
         #menu .nucomu-best-title {
-            font-size: clamp(28px, 3vw, 38px);
+            font-size: clamp(1.75rem, 3vw, 2.375rem);
             font-weight: 600;
             line-height: 1.1;
             letter-spacing: 0.06em;
@@ -250,7 +250,7 @@
         }
         #menu .nucomu-explore-kicker {
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: 11px;
+            font-size: 0.6875rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.28em;
@@ -259,20 +259,20 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
-            margin-bottom: 4px;
+            gap: 0.75rem;
+            margin-bottom: 0.25rem;
             padding-left: 0.28em;
         }
         #menu .nucomu-explore-kicker::before,
         #menu .nucomu-explore-kicker::after {
             content: '';
-            width: 24px;
+            width: 1.5rem;
             height: 1px;
             background-color: var(--menu-kicker-line);
         }
         #menu .nucomu-explore-display {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(42px, 4.6vw, 56px);
+            font-size: clamp(2.625rem, 4.6vw, 3.5rem);
             font-weight: 600;
             font-style: italic;
             line-height: 1.02;
@@ -283,7 +283,7 @@
 
         /* Modal Title */
         #menu .nucomu-modal-title {
-            font-size: clamp(24px, 2.2vw, 30px);
+            font-size: clamp(1.5rem, 2.2vw, 1.875rem);
             font-weight: 600;
             font-style: normal;
             line-height: 1.15;
@@ -307,19 +307,19 @@
         #menu .cat-circle-label {
             position: relative;
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: clamp(14px, 1.05vw, 15.5px);
+            font-size: clamp(0.875rem, 1.05vw, 0.96875rem);
             font-weight: 500;
             line-height: 1.35;
             letter-spacing: -0.005em;
             color: var(--menu-charcoal);
-            padding-bottom: 6px;
+            padding-bottom: 0.375rem;
         }
         #menu .cat-circle-label::after {
             content: '';
             position: absolute;
             left: 50%;
             bottom: 0;
-            width: 20px;
+            width: 1.25rem;
             height: 1.5px;
             background-color: var(--menu-ink);
             transform: translateX(-50%) scaleX(0);
@@ -345,8 +345,8 @@
 
         /* Editorial Monochrome Carousel Controls (Placed cleanly ABOVE menu grid) */
         #menu .nucomu-menu-nav-arrow {
-            width: 34px;
-            height: 34px;
+            width: 2.125rem;
+            height: 2.125rem;
             border-radius: 9999px;
             display: inline-flex;
             align-items: center;
@@ -448,32 +448,32 @@
 
         /* Editorial Monochrome 5-Column Grid & Elevated Card Surface */
         #menu .menu-columns-container {
-            gap: 16px;
+            gap: 1rem;
         }
         @media (min-width: 640px) {
             #menu .menu-columns-container {
-                gap: 24px;
+                gap: 1.5rem;
             }
         }
         @media (min-width: 1024px) {
             #menu .menu-columns-container {
-                gap: 28px;
+                gap: 1.75rem;
             }
         }
         #menu .menu-column {
-            gap: 92px;
+            gap: 5.75rem;
         }
         @media (min-width: 640px) {
             #menu .menu-column {
-                gap: 108px;
+                gap: 6.75rem;
             }
         }
         #menu .menu-card {
             background-color: var(--menu-white);
             border: 1px solid var(--menu-border);
-            border-radius: 20px;
+            border-radius: 1.25rem;
             box-shadow: var(--menu-card-shadow);
-            padding: 50px 14px 16px 14px;
+            padding: 3.125rem 0.875rem 1rem 0.875rem;
             transition:
                 transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
                 border-color 280ms ease,
@@ -481,8 +481,8 @@
         }
         @media (min-width: 640px) {
             #menu .menu-card {
-                border-radius: 24px;
-                padding: 62px 16px 18px 16px;
+                border-radius: 1.5rem;
+                padding: 3.875rem 1rem 1.125rem 1rem;
             }
         }
         @media (hover: hover) and (pointer: fine) {
@@ -497,43 +497,43 @@
             box-shadow: var(--menu-card-open-shadow) !important;
         }
         #menu .menu-card-avatar {
-            top: -42px;
-            width: 84px;
-            height: 84px;
+            top: -2.625rem;
+            width: 5.25rem;
+            height: 5.25rem;
             border: 3px solid var(--menu-white);
             background-color: var(--menu-white);
             box-shadow: var(--menu-avatar-shadow);
         }
         @media (min-width: 640px) {
             #menu .menu-card-avatar {
-                top: -58px;
-                width: 114px;
-                height: 114px;
+                top: -3.625rem;
+                width: 7.125rem;
+                height: 7.125rem;
                 border-width: 4px;
             }
         }
         #menu .menu-card-name {
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: 16px;
+            font-size: 1rem;
             font-weight: 600;
             line-height: 1.28;
             letter-spacing: -0.01em;
             color: var(--menu-ink);
             min-height: 2.65rem;
-            margin-bottom: 4px;
+            margin-bottom: 0.25rem;
         }
         #menu .menu-card-price-row {
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: 15.5px;
+            font-size: 0.96875rem;
             font-weight: 700;
             line-height: 1.3;
             color: var(--menu-ink);
-            gap: 4px;
+            gap: 0.25rem;
             font-variant-numeric: tabular-nums lining-nums;
         }
         #menu .menu-card-price-row .font-editorial-num {
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: 15.5px;
+            font-size: 0.96875rem;
             font-weight: 700;
             line-height: 1.3;
             color: var(--menu-ink);
@@ -541,12 +541,12 @@
         @media (min-width: 1024px) {
             #menu .menu-card-price-row,
             #menu .menu-card-price-row .font-editorial-num {
-                font-size: 16.5px;
+                font-size: 1.03125rem;
             }
         }
         #menu .menu-card-unit {
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: 12.5px;
+            font-size: 0.78125rem;
             font-weight: 400;
             line-height: 1.3;
             color: var(--menu-muted);
@@ -648,7 +648,7 @@
         };
     @endphp
 
-    <div class="relative z-10 max-w-7xl xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="relative z-10 max-w-7xl xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
         <!-- 1. Menu Navigation: Editorial Food Gallery -->
         <div class="text-center max-w-2xl mx-auto reveal-on-scroll flex flex-col items-center">
             <h2 class="nucomu-explore-title mx-auto flex flex-col items-center" aria-label="Explore Our Menu">
@@ -668,7 +668,7 @@
                             onclick="handleCircularCategoryClick('{{ $cat['id'] }}', this)"
                             class="cat-circle-btn group shrink-0 flex flex-col items-center cursor-pointer focus:outline-none rounded-2xl transition-transform duration-300 hover:-translate-y-1"
                             data-cat-id="{{ $cat['id'] }}">
-                        <div class="cat-circle-img-wrap w-[78px] h-[78px] sm:w-[90px] sm:h-[90px] md:w-[96px] md:h-[96px] lg:w-[100px] lg:h-[100px] shrink-0 rounded-full overflow-hidden p-[4px] bg-[var(--menu-white)] border border-[var(--menu-border)] transition-all duration-300">
+                        <div class="cat-circle-img-wrap w-[4.875rem] h-[4.875rem] sm:w-[5.625rem] sm:h-[5.625rem] md:w-[6rem] md:h-[6rem] lg:w-[6.25rem] lg:h-[6.25rem] shrink-0 rounded-full overflow-hidden p-[0.25rem] bg-[var(--menu-white)] border border-[var(--menu-border)] transition-all duration-300">
                             <img src="{{ $cat['image'] }}"
                                  alt="{{ $cat['name'] }}"
                                  class="w-full h-full object-cover rounded-full group-hover:scale-[1.06] transition-transform duration-500 ease-out">

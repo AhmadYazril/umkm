@@ -201,11 +201,11 @@
         align-items: center;
         text-align: center;
         gap: 0;
-        margin: 0 auto 28px auto;
+        margin: 0 auto 1.75rem auto;
         padding: 0;
         position: relative;
         z-index: 10;
-        max-width: 1040px;
+        max-width: 65rem;
         width: 100%;
     }
 
@@ -220,19 +220,19 @@
 
     #gallery .nucomu-gallery-eyebrow {
         display: inline-block;
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.14em;
         padding-left: 0.14em;
         text-transform: uppercase;
         line-height: 1.2;
         color: var(--nucomu-accent);
-        margin-bottom: 12px;
+        margin-bottom: 0.75rem;
     }
 
     #gallery .nucomu-gallery-header-title {
         font-family: var(--font-heading), Georgia, serif;
-        font-size: clamp(32px, 4vw, 48px);
+        font-size: clamp(2rem, 4vw, 3rem);
         font-weight: 700;
         font-style: normal;
         line-height: 1.15;
@@ -250,11 +250,11 @@
     }
 
     #gallery .nucomu-gallery-header-subtitle {
-        font-size: clamp(14px, 1.1vw, 15px);
+        font-size: clamp(0.875rem, 1.1vw, 0.9375rem);
         line-height: 1.55;
         color: var(--nucomu-subtitle);
-        max-width: 820px;
-        margin: 14px auto 0 auto;
+        max-width: 51.25rem;
+        margin: 0.875rem auto 0 auto;
         font-weight: 400;
         text-align: center;
     }
@@ -264,8 +264,8 @@
         flex-direction: column;
         align-items: center;
         text-align: center;
-        gap: 12px;
-        margin-top: 18px;
+        gap: 0.75rem;
+        margin-top: 1.125rem;
         width: 100%;
     }
 
@@ -275,7 +275,7 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
-        gap: 10px;
+        gap: 0.625rem;
         width: 100%;
     }
 
@@ -283,12 +283,12 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
+        gap: 0.4375rem;
         width: auto;
-        min-height: 40px;
-        padding: 8px 16px;
+        min-height: 2.5rem;
+        padding: 0.5rem 1rem;
         border-radius: 9999px;
-        font-size: 13px;
+        font-size: 0.8125rem;
         line-height: 1.25;
         text-decoration: none;
         white-space: nowrap;
@@ -315,9 +315,9 @@
     @media (min-width: 640px) {
         #gallery .nucomu-gallery-badge,
         #gallery .nucomu-gallery-btn-secondary {
-            min-height: 42px;
-            padding: 9px 18px;
-            font-size: 13.5px;
+            min-height: 2.625rem;
+            padding: 0.5625rem 1.125rem;
+            font-size: 0.84375rem;
         }
     }
 
@@ -328,7 +328,7 @@
             justify-content: center;
             text-align: center;
             gap: 0;
-            margin-bottom: 36px;
+            margin-bottom: 2.25rem;
         }
 
         #gallery .nucomu-gallery-header-title {
@@ -351,7 +351,7 @@
 
     @media (min-width: 1024px) {
         #gallery .nucomu-gallery-header {
-            margin-bottom: 40px;
+            margin-bottom: 2.5rem;
         }
 
         #gallery .nucomu-gallery-header-title {
@@ -457,9 +457,9 @@
 <section id="gallery"
          class="pt-10 sm:pt-12 lg:pt-14 pb-12 sm:pb-14 lg:pb-16 relative z-10 bg-[#FFFFFF] dark:bg-[var(--bg-section-alt)] text-[var(--text)] border-b border-[var(--border-soft)] overflow-hidden select-none">
 
-    <div class="w-full max-w-[1840px] mx-auto px-3 sm:px-4 lg:px-5 relative z-10">
+    <div class="w-full max-w-[115rem] mx-auto px-3 sm:px-4 lg:px-5 relative z-10">
 
-        <!-- Section Header (Split 1 Baris Desktop: Kiri Eyebrow, Judul Fraunces & Subjudul | Kanan Aksi - Serasi dengan Ulasan) -->
+        <!-- Section Header (Split 1 Baris Desktop: Kiri Eyebrow, Judul Cormorant Garamond & Subjudul | Kanan Aksi - Serasi dengan Ulasan) -->
         <div class="nucomu-gallery-header">
             <div class="nucomu-gallery-header-left">
                 <span class="nucomu-gallery-eyebrow font-body">GALERI NUCOMU</span>
@@ -492,7 +492,7 @@
              ============================================================== -->
         <div id="circularGalleryStage"
              class="relative w-full mt-0 mb-1 sm:mb-2"
-             style="height: clamp(340px, 48vh, 476px);">
+             style="height: clamp(21.25rem, 48vh, 29.75rem);">
 
             <!-- Soft Edge Fade Gradients -->
             <div class="circular-gallery-feather-left" aria-hidden="true"></div>
@@ -509,7 +509,7 @@
                         @endphp
                         <div class="carousel-3d-card group/c"
                              data-orig-idx="{{ $origIdx }}"
-                             style="width: clamp(190px, 46vw, 275px);">
+                             style="width: clamp(11.875rem, 46vw, 17.1875rem);">
                             <!-- Foto Tiap Item dengan src lokal berbeda, alt deskriptif, loading lazy, object-fit cover, dan onerror fallback -->
                             <img src="{{ $it['src'] }}"
                                  alt="{{ $it['alt'] }}"
@@ -625,13 +625,13 @@ window.handleGalleryImgError = function(imgEl, fileName, cardNum, caption, categ
             <rect width="600" height="800" fill="${theme.bg}"/>
             <rect x="24" y="24" width="552" height="752" rx="28" fill="none" stroke="${theme.border}" stroke-width="2" stroke-dasharray="8 6"/>
             <rect x="210" y="240" width="180" height="36" rx="18" fill="#222222" stroke="${theme.border}" stroke-width="1.5"/>
-            <text x="300" y="263" text-anchor="middle" fill="${theme.accent}" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="2">${safeCategory} · #${cardNum}</text>
+            <text x="300" y="263" text-anchor="middle" fill="${theme.accent}" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" letter-spacing="2">${safeCategory} · #${cardNum}</text>
             <circle cx="300" cy="370" r="54" fill="#202020" stroke="${theme.border}" stroke-width="2"/>
             <path d="M280 358h40l8 12h18c4.4 0 8 3.6 8 8v40c0 4.4-3.6 8-8 8H254c-4.4 0-8-3.6-8-8v-40c0-4.4 3.6-8 8-8h18l8-12z" fill="none" stroke="#666666" stroke-width="3" stroke-linejoin="round"/>
             <circle cx="300" cy="390" r="14" fill="none" stroke="#666666" stroke-width="3"/>
-            <text x="300" y="480" text-anchor="middle" fill="#E8E8E8" font-family="'Playfair Display', Georgia, serif" font-size="22" font-weight="700">${safeCaption}</text>
+            <text x="300" y="480" text-anchor="middle" fill="#E8E8E8" font-family="'Cormorant Garamond', Georgia, serif" font-size="24" font-weight="600">${safeCaption}</text>
             <text x="300" y="520" text-anchor="middle" fill="#888888" font-family="monospace" font-size="14">${cleanFileName}</text>
-            <text x="300" y="555" text-anchor="middle" fill="#555555" font-family="sans-serif" font-size="12">File belum ditemukan di ${fileName}</text>
+            <text x="300" y="555" text-anchor="middle" fill="#555555" font-family="'DM Sans', sans-serif" font-size="12">File belum ditemukan di ${fileName}</text>
         </svg>
     `.trim();
 

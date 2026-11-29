@@ -335,13 +335,13 @@
         align-items: center;
         text-align: center;
         gap: 0;
-        margin: 0 auto 28px auto;
+        margin: 0 auto 1.75rem auto;
         padding: 0;
         position: relative;
         z-index: 10;
         opacity: 1;
         filter: none;
-        max-width: 1040px;
+        max-width: 65rem;
         width: 100%;
     }
 
@@ -356,14 +356,14 @@
 
     #reviews .nucomu-reviews-eyebrow {
         display: inline-block;
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.12em;
         padding-left: 0.12em;
         text-transform: uppercase;
         line-height: 1.2;
         color: var(--text-muted, #B5B5B5);
-        margin-bottom: 14px;
+        margin-bottom: 0.875rem;
     }
 
     #reviews .nucomu-reviews-header-title {
@@ -392,8 +392,8 @@
         flex-direction: column;
         align-items: center;
         text-align: center;
-        gap: 12px;
-        margin-top: 18px;
+        gap: 0.75rem;
+        margin-top: 1.125rem;
         width: 100%;
     }
 
@@ -407,7 +407,7 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
-        gap: 10px;
+        gap: 0.625rem;
         width: 100%;
     }
 
@@ -416,12 +416,12 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
+        gap: 0.4375rem;
         width: auto;
-        min-height: 40px;
-        padding: 8px 14px;
+        min-height: 2.5rem;
+        padding: 0.5rem 0.875rem;
         border-radius: 9999px;
-        font-size: 13px;
+        font-size: 0.8125rem;
         line-height: 1.25;
         text-decoration: none;
         white-space: nowrap;
@@ -504,8 +504,8 @@
     }
 
     #reviews .nucomu-reviews-nav-arrow {
-        width: 36px;
-        height: 36px;
+        width: 2.25rem;
+        height: 2.25rem;
         border-radius: 9999px;
         display: inline-flex;
         align-items: center;
@@ -578,9 +578,9 @@
     @media (min-width: 640px) {
         #reviews .nucomu-reviews-btn-secondary,
         #reviews .nucomu-reviews-btn-primary {
-            min-height: 42px;
-            padding: 9px 18px;
-            font-size: 13.5px;
+            min-height: 2.625rem;
+            padding: 0.5625rem 1.125rem;
+            font-size: 0.84375rem;
         }
     }
 
@@ -591,7 +591,7 @@
             justify-content: center;
             text-align: center;
             gap: 0;
-            margin-bottom: 36px;
+            margin-bottom: 2.25rem;
         }
 
         #reviews .nucomu-reviews-header-right {
@@ -610,7 +610,7 @@
 
     @media (min-width: 1024px) {
         #reviews .nucomu-reviews-header {
-            margin-bottom: 40px;
+            margin-bottom: 2.5rem;
         }
 
         #reviews .nucomu-reviews-header-title {
@@ -642,7 +642,7 @@
     <!-- =========================================================================
          SECTION HEADER (SPLIT 1 BARIS DESKTOP) & STAGE CONTAINER
          ========================================================================= -->
-    <div class="w-full max-w-[1840px] mx-auto px-3 sm:px-4 lg:px-5 relative z-10">
+    <div class="w-full max-w-[115rem] mx-auto px-3 sm:px-4 lg:px-5 relative z-10">
 
         <!-- Section Header (Kiri: Eyebrow & Judul 1 Baris Desktop | Kanan: Aksi) -->
         <div class="nucomu-reviews-header">
@@ -694,7 +694,7 @@
              role="region"
              aria-roledescription="carousel"
              aria-label="Ulasan pelanggan Nucomu Cafe"
-             class="nucomu-reviews-stage relative rounded-[20px] sm:rounded-[26px] overflow-hidden select-none">
+             class="nucomu-reviews-stage relative rounded-[1.25rem] sm:rounded-[1.625rem] overflow-hidden select-none">
 
             <!-- Soft Edge Fades di tepi dalam kontainer agar kartu samping menyatu halus -->
             <div class="nucomu-reviews-fade-left pointer-events-none hidden md:block absolute inset-y-0 left-0 w-8 lg:w-10 xl:w-14 z-40" aria-hidden="true"></div>
@@ -702,7 +702,7 @@
 
             <!-- Viewport: Menampung Kartu Aktif Utama + Kartu Samping -->
             <div id="nucomuStageViewport"
-                 class="nucomu-3d-viewport relative h-[448px] sm:h-[468px] flex items-center justify-center mx-auto w-full">
+                 class="nucomu-3d-viewport relative h-[28rem] sm:h-[29.25rem] flex items-center justify-center mx-auto w-full">
                 @foreach($reviewsArray as $idx => $rev)
                     @php
                         $cardImages = !empty($rev['review_images']) && is_array($rev['review_images'])
@@ -722,7 +722,7 @@
                     <article data-stage-index="{{ $idx }}"
                              data-order-tag="{{ $rev['order_tag'] ?? 'Menu Nucomu' }}"
                              onclick="focusStageCard({{ $idx }})"
-                             class="nucomu-stage-card absolute w-[82%] max-w-[285px] sm:max-w-none sm:w-[275px] md:w-[270px] lg:w-[295px] xl:w-[320px] 2xl:w-[330px] rounded-[18px] sm:rounded-[20px] p-4 sm:p-5 cursor-pointer flex flex-col justify-between min-h-[416px] sm:min-h-[436px]">
+                             class="nucomu-stage-card absolute w-[82%] max-w-[17.8125rem] sm:max-w-none sm:w-[17.1875rem] md:w-[16.875rem] lg:w-[18.4375rem] xl:w-[20rem] 2xl:w-[20.625rem] rounded-[1.125rem] sm:rounded-[1.25rem] p-4 sm:p-5 cursor-pointer flex flex-col justify-between min-h-[26rem] sm:min-h-[27.25rem]">
 
                     <div>
                         <!-- 1. Reviewer Header (Avatar + Name + Subtitle) -->
@@ -763,7 +763,7 @@
                         </div>
 
                         <!-- 3. Review Comment Text + Link Baca Selengkapnya (muncul otomatis jika teks terpotong) -->
-                        <div class="mb-2.5 min-h-[68px] flex flex-col items-start">
+                        <div class="mb-2.5 min-h-[4.25rem] flex flex-col items-start">
                             <p data-review-comment="{{ $idx }}"
                                class="nucomu-review-comment text-[12.5px] sm:text-[13px] text-[var(--text-secondary)] leading-snug line-clamp-3 font-body whitespace-pre-line">{{ trim($rev['content']) }}</p>
                             <button type="button"
@@ -778,7 +778,7 @@
                         <!-- 4. Attached Photo Grid (2x2 Grid for 4 photos, 1x2 for 2 photos) -->
                         @php $reviewFallbackImg = asset('images/nucomu/latte_grabfood.jpg'); @endphp
                         @if(count($cardImages) >= 4)
-                            <div class="grid grid-cols-2 grid-rows-2 gap-[3px] h-[136px] sm:h-[142px] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
+                            <div class="grid grid-cols-2 grid-rows-2 gap-[3px] h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
                                 @foreach(array_slice($cardImages, 0, 4) as $imgIdx => $imgUrl)
                                     <div class="relative group cursor-pointer overflow-hidden w-full h-full bg-[var(--surface-muted)]"
                                          onclick="event.stopPropagation(); openReviewImagePreview('{{ $imgUrl }}', '{{ addslashes($rev['name']) }}')"
@@ -802,7 +802,7 @@
                                 @endforeach
                             </div>
                         @elseif(count($cardImages) === 2)
-                            <div class="grid grid-cols-2 gap-[3px] h-[136px] sm:h-[142px] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
+                            <div class="grid grid-cols-2 gap-[3px] h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
                                 @foreach($cardImages as $imgUrl)
                                     <div class="relative group cursor-pointer overflow-hidden w-full h-full bg-[var(--surface-muted)]"
                                          onclick="event.stopPropagation(); openReviewImagePreview('{{ $imgUrl }}', '{{ addslashes($rev['name']) }}')"
@@ -820,7 +820,7 @@
                                 @endforeach
                             </div>
                         @elseif(count($cardImages) === 3)
-                            <div class="grid grid-cols-2 gap-[3px] h-[136px] sm:h-[142px] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
+                            <div class="grid grid-cols-2 gap-[3px] h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
                                 <div class="relative group cursor-pointer overflow-hidden w-full h-full bg-[var(--surface-muted)]"
                                      onclick="event.stopPropagation(); openReviewImagePreview('{{ $cardImages[0] }}', '{{ addslashes($rev['name']) }}')">
                                     <img src="{{ $cardImages[0] }}"
@@ -845,7 +845,7 @@
                                 </div>
                             </div>
                         @elseif(count($cardImages) === 1)
-                            <div class="h-[136px] sm:h-[142px] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5 relative group cursor-pointer"
+                            <div class="h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5 relative group cursor-pointer"
                                  onclick="event.stopPropagation(); openReviewImagePreview('{{ $cardImages[0] }}', '{{ addslashes($rev['name']) }}')">
                                 <img src="{{ $cardImages[0] }}"
                                      alt="Foto ulasan {{ $rev['name'] }}"

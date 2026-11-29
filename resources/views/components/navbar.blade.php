@@ -24,50 +24,50 @@
 @endif
 <!-- Main Top Navbar (Styled with Nucomu Warm Ivory & Terracotta Theme) -->
 <header id="main-navbar" class="fixed top-0 left-0 right-0 z-40 navbar-visible {{ $initialNavbarThemeClass }}">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between">
+    <div class="max-w-7xl lg:max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-[48px] h-16 sm:h-20 lg:h-[80px] flex items-center justify-between">
         
         <!-- Official Brand Logo & Wordmark (Far Left) -->
-        <a href="{{ route('home') }}#home" class="flex items-center space-x-3 group" aria-label="{{ $navBrandName }}">
+        <a href="{{ route('home') }}#home" class="flex items-center space-x-3 lg:space-x-[12px] group" aria-label="{{ $navBrandName }}">
             <img src="{{ $navLogoUrl }}" 
                  alt="{{ strtoupper($navBrandName) }}" 
                  id="navbar-brand-logo"
-                 class="h-6 sm:h-7 md:h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-105">
+                 class="h-6 sm:h-7 md:h-8 lg:h-[32px] w-auto object-contain transition-transform duration-200 group-hover:scale-105">
         </a>
 
         <!-- Desktop Navigation Items (Theme-consistent Monochrome) -->
-        <nav class="hidden md:flex items-center space-x-6 lg:space-x-8">
+        <nav class="hidden md:flex items-center space-x-6 lg:space-x-[32px]">
             <a href="{{ route('home') }}#home" 
-               class="desktop-nav-link nav-link active font-body text-sm lg:text-base font-semibold transition-colors">
+               class="desktop-nav-link nav-link active font-body text-sm lg:text-[16px] font-semibold transition-colors">
                 Home
             </a>
             <a href="{{ route('home') }}#about" 
-               class="desktop-nav-link nav-link font-body text-sm lg:text-base font-semibold transition-colors">
+               class="desktop-nav-link nav-link font-body text-sm lg:text-[16px] font-semibold transition-colors">
                 About
             </a>
             <a href="{{ route('home') }}#menu" 
-               class="desktop-nav-link nav-link font-body text-sm lg:text-base font-semibold transition-colors">
+               class="desktop-nav-link nav-link font-body text-sm lg:text-[16px] font-semibold transition-colors">
                 Menu
             </a>
             <a href="{{ route('home') }}#gallery" 
-               class="desktop-nav-link nav-link font-body text-sm lg:text-base font-semibold transition-colors">
+               class="desktop-nav-link nav-link font-body text-sm lg:text-[16px] font-semibold transition-colors">
                 Gallery
             </a>
             <a href="{{ route('home') }}#layanan" 
-               class="desktop-nav-link nav-link font-body text-sm lg:text-base font-semibold transition-colors">
+               class="desktop-nav-link nav-link font-body text-sm lg:text-[16px] font-semibold transition-colors">
                 Layanan
             </a>
             <a href="{{ route('home') }}#contact" 
-               class="desktop-nav-link nav-link font-body text-sm lg:text-base font-semibold transition-colors">
+               class="desktop-nav-link nav-link font-body text-sm lg:text-[16px] font-semibold transition-colors">
                 Contact
             </a>
             @if($isAnyOrderModeActive)
             <button type="button" 
                     onclick="openCartModal()" 
                     id="nav-cart-btn"
-                    class="nav-cart-btn inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shadow-sm">
+                    class="nav-cart-btn inline-flex items-center gap-2 lg:gap-[8px] px-4 lg:px-[16px] py-1.5 lg:py-[6px] rounded-full text-xs lg:text-[12px] font-bold transition-all cursor-pointer shadow-sm">
                 <i class="fa-solid fa-bag-shopping text-[11px]"></i>
                 <span>Keranjang</span>
-                <span id="nav-cart-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none">0</span>
+                <span id="nav-cart-badge" class="px-1.5 lg:px-[6px] py-0.5 lg:py-[2px] rounded-full text-[10px] font-black leading-none">0</span>
             </button>
             @endif
         </nav>

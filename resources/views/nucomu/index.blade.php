@@ -52,7 +52,7 @@
 
         .wide-story-frame {
             aspect-ratio: 16 / 10;
-            max-height: 480px;
+            max-height: 30rem;
         }
 
         @media (max-width: 640px) {

@@ -20,7 +20,7 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-solid)] animate-pulse"></span>
                     <span>Kemudahan Akses &amp; Reservasi</span>
                 </div>
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--text)] tracking-tight font-heading leading-tight mx-auto">
+                <h2 class="text-3xl sm:text-4xl lg:text-[2.625rem] font-semibold text-[var(--text)] tracking-tight font-heading leading-tight mx-auto">
                     Layanan &amp; Pemesanan
                 </h2>
                 <p class="font-body text-xs sm:text-sm text-[var(--text-muted)] max-w-3xl font-normal leading-relaxed mx-auto mt-3">
@@ -37,7 +37,7 @@
                  role="button"
                  tabindex="0"
                  aria-label="Reservasi Meja & Acara Privat"
-                 class="layanan-card-reservasi layanan-interactive-card layanan-anim-card-1 relative nu-glass-card-strong text-[var(--text)] rounded-[22px] p-6 sm:p-7 shadow-[var(--shadow)] flex flex-col justify-between text-left group overflow-hidden order-1 {{ $orderModeZendo ? 'md:col-span-2 lg:col-span-1' : 'md:col-span-1 lg:col-span-1' }} lg:order-1">
+                 class="layanan-card-reservasi layanan-interactive-card layanan-anim-card-1 relative nu-glass-card-strong text-[var(--text)] rounded-[1.375rem] p-6 sm:p-7 shadow-[var(--shadow)] flex flex-col justify-between text-left group overflow-hidden order-1 {{ $orderModeZendo ? 'md:col-span-2 lg:col-span-1' : 'md:col-span-1 lg:col-span-1' }} lg:order-1">
                 
                 <!-- Watermark Nomor Cantik 01 -->
                 <span class="absolute top-2 right-4 text-5xl sm:text-6xl font-heading font-extrabold opacity-[0.04] group-hover:opacity-[0.09] transition-opacity duration-500 select-none pointer-events-none" style="color: var(--watermark-color);" aria-hidden="true">01</span>
@@ -91,7 +91,7 @@
                         </div>
 
                         <!-- Visual Kanan: Foto Cafe Nucomu -->
-                        <div class="w-[95px] h-[135px] sm:w-[110px] sm:h-[155px] rounded-l-full overflow-hidden shrink-0 ring-1 ring-[var(--border)] ring-offset-2 ring-offset-[var(--surface-solid)] shadow-2xs group-hover:scale-105 group-hover:rotate-1 transition-all duration-500 self-center">
+                        <div class="w-[5.9375rem] h-[8.4375rem] sm:w-[6.875rem] sm:h-[9.6875rem] rounded-l-full overflow-hidden shrink-0 ring-1 ring-[var(--border)] ring-offset-2 ring-offset-[var(--surface-solid)] shadow-2xs group-hover:scale-105 group-hover:rotate-1 transition-all duration-500 self-center">
                             <img src="{{ asset('images/nucomu/nucomu_outdoor_2.png') }}" 
                                  alt="Area Meja Reservasi Nucomu" 
                                  class="w-full h-full object-cover" 
@@ -106,7 +106,7 @@
             <div role="button"
                  tabindex="0"
                  aria-label="Delivery via WhatsApp"
-                 class="layanan-anim-card-2 layanan-interactive-card relative nu-glass-card text-[var(--text)] rounded-[22px] p-6 sm:p-7 shadow-[var(--shadow)] flex flex-col justify-between text-left group overflow-hidden order-3 md:col-span-1 lg:order-2">
+                 class="layanan-anim-card-2 layanan-interactive-card relative nu-glass-card text-[var(--text)] rounded-[1.375rem] p-6 sm:p-7 shadow-[var(--shadow)] flex flex-col justify-between text-left group overflow-hidden order-3 md:col-span-1 lg:order-2">
                 
                 <!-- Watermark Nomor Cantik 02 -->
                 <span class="absolute top-2 right-4 text-5xl sm:text-6xl font-heading font-extrabold opacity-[0.04] group-hover:opacity-[0.09] transition-opacity duration-500 select-none pointer-events-none" style="color: var(--watermark-color);" aria-hidden="true">02</span>
@@ -169,7 +169,7 @@
                         </div>
 
                         <!-- Visual Kanan: Kurir Zendo -->
-                        <div class="w-[95px] h-[95px] sm:w-[110px] sm:h-[110px] rounded-full overflow-hidden shrink-0 ring-1 ring-[var(--border)] ring-offset-2 ring-offset-[var(--surface-solid)] shadow-2xs group-hover:scale-105 group-hover:-rotate-2 transition-all duration-500 self-center">
+                        <div class="w-[5.9375rem] h-[5.9375rem] sm:w-[6.875rem] sm:h-[6.875rem] rounded-full overflow-hidden shrink-0 ring-1 ring-[var(--border)] ring-offset-2 ring-offset-[var(--surface-solid)] shadow-2xs group-hover:scale-105 group-hover:-rotate-2 transition-all duration-500 self-center">
                             <img src="{{ asset('images/logos/courier_monochrome.png') }}" 
                                  alt="Kurir Zendo" 
                                  class="w-full h-full object-cover rounded-full" 
@@ -184,7 +184,7 @@
             <div role="button"
                  tabindex="0"
                  aria-label="Pesan Menu di GrabFood"
-                 class="layanan-anim-card-3 layanan-interactive-card relative nu-glass-card text-[var(--text)] rounded-[22px] p-6 sm:p-7 shadow-[var(--shadow)] flex flex-col justify-between text-left group overflow-hidden order-4 md:col-span-1 lg:order-3">
+                 class="layanan-anim-card-3 layanan-interactive-card relative nu-glass-card text-[var(--text)] rounded-[1.375rem] p-6 sm:p-7 shadow-[var(--shadow)] flex flex-col justify-between text-left group overflow-hidden order-4 md:col-span-1 lg:order-3">
                 
                 <!-- Watermark Nomor Cantik 03 -->
                 <span class="absolute top-2 right-4 text-5xl sm:text-6xl font-heading font-extrabold opacity-[0.04] group-hover:opacity-[0.09] transition-opacity duration-500 select-none pointer-events-none" style="color: var(--watermark-color);" aria-hidden="true">03</span>
@@ -249,7 +249,7 @@
                         </div>
 
                         <!-- Visual Kanan: Foto Arch/Dome Kopi Latte -->
-                        <div class="w-[95px] h-[135px] sm:w-[110px] sm:h-[155px] rounded-l-full overflow-hidden shrink-0 ring-1 ring-[var(--border)] ring-offset-2 ring-offset-[var(--surface-solid)] shadow-2xs group-hover:scale-105 group-hover:rotate-1 transition-all duration-500 self-center">
+                        <div class="w-[5.9375rem] h-[8.4375rem] sm:w-[6.875rem] sm:h-[9.6875rem] rounded-l-full overflow-hidden shrink-0 ring-1 ring-[var(--border)] ring-offset-2 ring-offset-[var(--surface-solid)] shadow-2xs group-hover:scale-105 group-hover:rotate-1 transition-all duration-500 self-center">
                             <img src="{{ asset('images/nucomu/latte_grabfood.jpg') }}" 
                                  alt="Kopi Latte Nucomu di GrabFood" 
                                  class="w-full h-full object-cover" 
@@ -294,7 +294,7 @@
                                 <button type="button" 
                                         id="btn-layanan-open-reservation"
                                         onclick="openReservationWithCurrentCategory()" 
-                                        class="w-full min-h-[42px] inline-flex items-center justify-center gap-2 bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-full shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)]">
+                                        class="w-full min-h-[2.625rem] inline-flex items-center justify-center gap-2 bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-full shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)]">
                                     <span>Buka Form Reservasi Meja</span>
                                     <svg class="w-4 h-4 text-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
@@ -321,7 +321,7 @@
                                             aria-selected="true"
                                             aria-controls="layanan-desc-bridal"
                                             onclick="selectLayananCategoryChip('Bridal')"
-                                            class="layanan-chip w-full min-h-[36px] sm:min-h-[38px] px-1 sm:px-2 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] xl:text-xs font-semibold tracking-tight sm:tracking-normal uppercase transition-all duration-200 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)] inline-flex items-center justify-center text-center whitespace-nowrap">
+                                            class="layanan-chip w-full min-h-[2.25rem] sm:min-h-[2.375rem] px-1 sm:px-2 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] xl:text-xs font-semibold tracking-tight sm:tracking-normal uppercase transition-all duration-200 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)] inline-flex items-center justify-center text-center whitespace-nowrap">
                                         Paket Bridal
                                     </button>
                                     <button type="button"
@@ -330,7 +330,7 @@
                                             aria-selected="false"
                                             aria-controls="layanan-desc-birthday"
                                             onclick="selectLayananCategoryChip('Birthday')"
-                                            class="layanan-chip w-full min-h-[36px] sm:min-h-[38px] px-1 sm:px-2 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] xl:text-xs font-semibold tracking-tight sm:tracking-normal uppercase transition-all duration-200 bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--card-hover-border)] hover:text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)] inline-flex items-center justify-center text-center whitespace-nowrap">
+                                            class="layanan-chip w-full min-h-[2.25rem] sm:min-h-[2.375rem] px-1 sm:px-2 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] xl:text-xs font-semibold tracking-tight sm:tracking-normal uppercase transition-all duration-200 bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--card-hover-border)] hover:text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)] inline-flex items-center justify-center text-center whitespace-nowrap">
                                         Paket Birthday
                                     </button>
                                 </div>
@@ -423,7 +423,7 @@
 
                         <!-- KOLOM 4: FOTO MEJA CAFE NUCOMU -->
                         <div class="lg:col-span-3 pt-6 md:pt-0 w-full flex items-center justify-center self-center">
-                            <div class="relative w-full aspect-square max-w-[220px] sm:max-w-[280px] lg:max-w-none rounded-[22px] overflow-hidden border border-[var(--border)] shadow-xs group select-none bg-[var(--media-bg)]">
+                            <div class="relative w-full aspect-square max-w-[13.75rem] sm:max-w-[17.5rem] lg:max-w-none rounded-[1.375rem] overflow-hidden border border-[var(--border)] shadow-xs group select-none bg-[var(--media-bg)]">
                                 
                                 <img id="layanan-photo-img"
                                      src="{{ asset('images/nucomu/nucomu_story_4.png') }}" 

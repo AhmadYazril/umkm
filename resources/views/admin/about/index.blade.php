@@ -1,6 +1,10 @@
 @extends('layouts.admin')
 @section('title', 'Tentang Cafe — Nucomu Cafe')
 
+@push('styles')
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+@endpush
+
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
     
@@ -559,87 +563,62 @@
                     </span>
                 </div>
 
-                {{-- Simulasi Kartu Nucomu Cafe --}}
-                <div class="rounded-2xl border p-4 sm:p-5 space-y-4 select-none overflow-hidden"
-                     style="background-color: #FAFAFA; border-color: var(--admin-border-card, #E6E8E4);">
-                    
-                    {{-- 1. Mini Layered Frame Visual Cafe --}}
-                    <div class="relative max-w-[280px] mx-auto p-3">
-                        {{-- Lapisan Belakang Miring (#A8A8A8) --}}
-                        <div class="absolute inset-0 bg-[#A8A8A8] rounded-[22px] pointer-events-none transform -rotate-2 shadow-xs"></div>
-                        
-                        {{-- Frame Media --}}
-                        <div class="relative z-10 w-full aspect-video rounded-[16px] overflow-hidden border-2 border-white shadow-md bg-black">
+                {{-- Simulasi Kartu Nucomu Cafe (Selamat Datang + Kipas 5 Foto di Atas Kalimat + 3 Pilar Monokrom) --}}
+                <div class="rounded-2xl border p-5 sm:p-6 space-y-5 select-none overflow-hidden text-center"
+                     style="background: linear-gradient(180deg, #FAFAFA 0%, #FFFFFF 50%, #F8F8F8 100%); border-color: var(--admin-border-card, #E6E8E4);">
+
+                    {{-- 1. Header Atas --}}
+                    <div class="space-y-1.5">
+                        <span id="previewLabel" class="block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#666666]" style="font-family: 'DM Sans', 'Manrope', sans-serif;">
+                            {{ $aboutData['about_label'] }}
+                        </span>
+                        <div class="text-[19px] font-semibold tracking-tight text-[#191919] leading-tight" style="font-family: 'Cormorant Garamond', Georgia, serif;">
+                            Selamat Datang di Cerita Kami
+                        </div>
+                    </div>
+
+                    {{-- 2. Mini 5-Card Overlapping Fan di Atas Kalimat --}}
+                    <div class="flex items-center justify-center pt-1 pb-3">
+                        <div class="relative z-10 w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-md bg-neutral-900 transform -rotate-3 translate-y-0.5 shrink-0">
+                            <img src="{{ asset('images/nucomu/nucomu_story_2.png') }}" alt="Lounge" class="w-full h-full object-cover">
+                        </div>
+                        <div class="relative z-20 -ml-3 w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-md bg-neutral-900 transform rotate-2 translate-y-2 shrink-0">
+                            <img src="{{ asset('images/nucomu/latte_grabfood.jpg') }}" alt="Latte" class="w-full h-full object-cover">
+                        </div>
+                        <div class="relative z-30 -ml-3 w-16 h-16 rounded-xl overflow-hidden border-[2.5px] border-white shadow-lg bg-neutral-950 transform -rotate-1 -translate-y-1 shrink-0">
                             <div id="simMediaWrapper" class="w-full h-full">
-                                <video id="simVideo" 
-                                       src="{{ $aboutData['media_url'] }}" 
-                                       autoplay muted loop playsinline 
+                                <video id="simVideo"
+                                       src="{{ $aboutData['media_url'] }}"
+                                       autoplay muted loop playsinline
                                        class="w-full h-full object-cover {{ ($aboutData['about_media_type'] ?? 'video') === 'video' ? '' : 'hidden' }}"></video>
-                                <img id="simImg" 
-                                     src="{{ $aboutData['media_url'] }}" 
-                                     alt="Foto Nucomu" 
+                                <img id="simImg"
+                                     src="{{ $aboutData['media_url'] }}"
+                                     alt="Foto Nucomu"
                                      class="w-full h-full object-cover {{ ($aboutData['about_media_type'] ?? 'video') === 'image' ? '' : 'hidden' }}">
                             </div>
                         </div>
-
-                        {{-- Mini Badge Logo Nucomu (Kiri Atas) --}}
-                        <div class="absolute top-1 left-1 z-20 w-8 h-8 bg-[#E8E8E8] rounded-lg border border-white flex items-center justify-center shadow-xs">
-                            <img src="{{ asset('images/nucomu/nucomu_logo_icon.png') }}" class="h-3.5 w-auto brightness-0" alt="Logo">
+                        <div class="relative z-20 -ml-3 w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-md bg-neutral-900 transform rotate-3 translate-y-1 shrink-0">
+                            <img src="{{ asset('images/nucomu/nucomu_story_1.png') }}" alt="Bar" class="w-full h-full object-cover">
                         </div>
-
-                        {{-- Mini Badge Kopi (Kanan Bawah) --}}
-                        <div class="absolute bottom-1 right-1 z-20 w-7 h-7 bg-[#242424] rounded-full border border-white flex items-center justify-center text-white text-[10px] shadow-xs">
-                            <i class="fa-solid fa-mug-hot"></i>
+                        <div class="relative z-10 -ml-3 w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-md bg-neutral-900 transform -rotate-2 translate-y-2 shrink-0">
+                            <img src="{{ asset('images/reviews/febry-1.jpg') }}" alt="Dessert" class="w-full h-full object-cover">
                         </div>
                     </div>
 
-                    {{-- 2. Teks Narasi Cerita --}}
-                    <div class="space-y-3 pt-1">
-                        {{-- Judul Kecil --}}
-                        <div class="flex items-center gap-2">
-                            <span id="previewLabel" class="text-[10px] font-bold text-[#666666] uppercase tracking-wider">
-                                {{ $aboutData['about_label'] }}
-                            </span>
-                            <div class="w-8 h-px bg-[#DDDDDD]" aria-hidden="true"></div>
-                        </div>
-
-                        {{-- Judul Besar --}}
-                        <h4 id="previewHeadline" class="text-[17px] font-semibold text-[#1C1C1C] leading-snug m-0">
-                            {{ $aboutData['cafe_story_headline'] }}
+                    {{-- 3. Kalimat Manifesto Rata Tengah --}}
+                    <div class="space-y-2.5">
+                        <h4 class="text-[15.5px] font-medium text-[#191919] leading-snug tracking-tight m-0" style="font-family: 'Cormorant Garamond', Georgia, serif;">
+                            <span id="previewHeadline">{{ $aboutData['cafe_story_headline'] }}</span>
+                            <span id="previewP1" class="block mt-1 text-[14px] leading-relaxed">{{ $aboutData['cafe_story_p1'] }}</span>
                         </h4>
 
-                        {{-- Paragraf 1 --}}
-                        <p id="previewP1" class="text-[12.5px] text-[#666666] leading-relaxed line-clamp-3 m-0">
-                            {{ $aboutData['cafe_story_p1'] }}
-                        </p>
-
-                        {{-- Paragraf 2 --}}
-                        <p id="previewP2" class="text-[12.5px] text-[#666666] leading-relaxed line-clamp-2 m-0 {{ empty($aboutData['cafe_story_p2']) ? 'hidden' : '' }}">
+                        <p id="previewP2" class="text-[11px] text-[#525252] leading-relaxed line-clamp-3 max-w-xs mx-auto m-0 {{ empty($aboutData['cafe_story_p2']) ? 'hidden' : '' }}" style="font-family: 'DM Sans', 'Manrope', sans-serif;">
                             {{ $aboutData['cafe_story_p2'] }}
                         </p>
 
-                        {{-- Paragraf 3 --}}
-                        <p id="previewP3" class="text-[12.5px] text-[#666666] leading-relaxed line-clamp-2 m-0 {{ empty($aboutData['cafe_story_p3'] ?? '') ? 'hidden' : '' }}">
+                        <p id="previewP3" class="text-[11px] text-[#666666] leading-relaxed line-clamp-2 max-w-xs mx-auto m-0 {{ empty($aboutData['cafe_story_p3'] ?? '') ? 'hidden' : '' }}" style="font-family: 'DM Sans', 'Manrope', sans-serif;">
                             {{ $aboutData['cafe_story_p3'] ?? '' }}
                         </p>
-
-                        {{-- Slogan / Tagline --}}
-                        <p id="previewTagline" class="text-[13px] italic text-[#1C1C1C] font-semibold m-0 pt-1">
-                            {{ $aboutData['about_tagline'] ?? 'Find your favorite taste.' }}
-                        </p>
-
-                        {{-- Tombol Aksi --}}
-                        <div class="pt-1">
-                            <span class="inline-flex items-center gap-2 bg-[#242424] text-white text-[11px] font-medium py-2 px-4 rounded-full shadow-xs">
-                                <span id="previewBtnText">{{ $aboutData['about_button_text'] ?: 'Jelajahi Pilihan Menu' }}</span>
-                                <i class="fa-solid fa-arrow-right text-[9px]" aria-hidden="true"></i>
-                            </span>
-                        </div>
-                    </div>
-
-                    {{-- 3. Kotak Kalimat Pilihan (Quote) --}}
-                    <div id="previewQuoteBox" class="bg-[#F2F2F2] border border-[#DDDDDD] rounded-xl p-3 text-[12px] italic text-[#333333] leading-relaxed {{ empty($aboutData['about_quote']) ? 'hidden' : '' }}">
-                        &ldquo;<span id="previewQuote">{{ $aboutData['about_quote'] }}</span>&rdquo;
                     </div>
 
                 </div>

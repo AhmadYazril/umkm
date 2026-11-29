@@ -534,7 +534,7 @@
 </div>
 
 <aside id="cart-drawer-panel" 
-       class="fixed top-0 right-0 h-full w-full max-w-[420px] bg-[var(--surface-solid)] z-50 shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out border-l border-[var(--border)]"
+       class="fixed top-0 right-0 h-full w-full max-w-[26.25rem] bg-[var(--surface-solid)] z-50 shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out border-l border-[var(--border)]"
        role="dialog"
        aria-modal="true"
        aria-labelledby="drawer-cart-title">
