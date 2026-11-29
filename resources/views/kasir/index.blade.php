@@ -454,6 +454,13 @@
             {{-- KOLOM KIRI (sekitar 64% di Desktop): Toolbar + Grid Menu --}}
             <div class="flex-1 min-w-0 flex flex-col h-full md:overflow-hidden bg-canvas">
 
+                @if(!$orderModeDineIn && !$orderModeZendo)
+                    <div class="p-4 m-3 sm:m-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold flex items-center gap-3 shadow-xs">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg shrink-0"></i>
+                        <span>Belum ada metode transaksi aktif. Hubungi admin.</span>
+                    </div>
+                @endif
+
                 {{-- Toolbar Atas Kasir: Segmented Control, Meja/Pelanggan, Pencarian, & Scan --}}
                 <div class="shrink-0 bg-white border-b border-line px-3 py-3 sm:px-4 sm:py-3.5 lg:px-6 space-y-2.5 shadow-xs">
 

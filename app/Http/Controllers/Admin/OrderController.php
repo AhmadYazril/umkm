@@ -365,9 +365,14 @@ class OrderController extends Controller
             Setting::set('grabfood_url', trim((string) $request->input('grabfood_url')));
         }
 
+        $allDisabled = ! $dineIn && ! $tracking && ! $chat && ! $grabfood;
         $successMsg = 'Pengaturan cara transaksi berhasil disimpan.';
         if ($autoDisabledMessage) {
             $successMsg .= ' '.$autoDisabledMessage;
+        }
+
+        if ($allDisabled) {
+            return back()->with('warning', 'Peringatan: Semua metode transaksi dinonaktifkan. Kasir dan pelanggan tidak akan dapat melakukan transaksi.')->with('success', $successMsg);
         }
 
         return back()->with('success', $successMsg);
