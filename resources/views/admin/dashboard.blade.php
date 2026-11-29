@@ -102,10 +102,10 @@
     </div>
 
     {{-- =========================================================================
-         2. EMPAT KARTU ANGKA BESAR
+         2. TIGA KARTU ANGKA BESAR
          ========================================================================= --}}
     <section aria-label="Ringkasan Utama">
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
             {{-- Kartu 1: Uang masuk --}}
             <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md">
@@ -229,44 +229,6 @@
                     @endif
                 </div>
                 @endif
-            </div>
-
-            {{-- Kartu 4: Pesanan belum selesai --}}
-            <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md">
-                <div>
-                    <div class="flex items-center justify-between text-[#4A5F54]">
-                        <div class="inline-flex items-center gap-1.5">
-                            <span class="text-sm font-semibold">Pesanan belum selesai</span>
-                            <span class="group relative cursor-pointer text-[#7A847E] hover:text-[#1B1F1D]" tabindex="0" aria-label="Penjelasan pesanan belum selesai">
-                                <i class="fa-solid fa-circle-info text-xs"></i>
-                                <span class="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 hidden group-hover:block group-focus:block w-52 p-2 rounded-lg bg-[#1B1F1D] text-white text-[11px] font-normal leading-snug text-center z-30 shadow-lg">
-                                    Pesanan yang masih berstatus baru atau sedang diproses dan belum selesai.
-                                </span>
-                            </span>
-                        </div>
-                        <div class="w-9 h-9 rounded-xl bg-[#FEF3E6] text-[#C26D1F] flex items-center justify-center">
-                            <i class="fa-solid fa-kitchen-set text-sm"></i>
-                        </div>
-                    </div>
-                    <div class="mt-2 text-[32px] font-extrabold text-[#1B1F1D] tabular-nums tracking-tight leading-tight">
-                        {{ number_format($summaryCards['active_orders'], 0, ',', '.') }}
-                        <span class="text-sm font-semibold text-[#7A847E]">pesanan</span>
-                    </div>
-                </div>
-                <div class="mt-3 pt-3 border-t border-[#F0F3F1] space-y-1.5">
-                    @if($summaryCards['active_orders'] > 0)
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-[#4A5F54] font-medium">Semua pesanan baru</span>
-                            <a href="{{ route('admin.orders.index') }}"
-                               class="inline-flex items-center gap-1 text-xs font-bold text-[#1F6B4A] hover:underline">
-                                <span>Lihat pesanan</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    @else
-                        <span class="text-xs text-[#7A847E] font-medium">Tidak ada pesanan tertunda saat ini</span>
-                    @endif
-                </div>
             </div>
 
         </div>
