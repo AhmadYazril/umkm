@@ -254,18 +254,7 @@
                     </div>
                 </div>
                 <div class="mt-3 pt-3 border-t border-[#F0F3F1] space-y-1.5">
-                    @if($summaryCards['has_old_pending'])
-                        <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#FEF3E6] border border-[#F5D9B4]">
-                            <i class="fa-solid fa-triangle-exclamation text-[#C26D1F] text-xs shrink-0"></i>
-                            <span class="text-xs font-bold text-[#8A5219]">{{ $summaryCards['old_pending_count'] }} di antaranya sudah lebih dari 1 hari</span>
-                        </div>
-                        <a href="{{ route('admin.orders.index') }}"
-                           class="inline-flex items-center gap-1 text-xs font-bold text-[#1F6B4A] hover:underline"
-                           title="Periksa pesanan lama">
-                            <span>Periksa</span>
-                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                        </a>
-                    @elseif($summaryCards['active_orders'] > 0)
+                    @if($summaryCards['active_orders'] > 0)
                         <div class="flex items-center justify-between">
                             <span class="text-xs text-[#4A5F54] font-medium">Semua pesanan baru</span>
                             <a href="{{ route('admin.orders.index') }}"
