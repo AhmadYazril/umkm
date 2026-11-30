@@ -185,14 +185,14 @@
             </div>
         </div>
 
-        <form action="{{ route('admin.orders.updateSettings') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form action="{{ route('admin.orders.updateSettings') }}" method="POST" enctype="multipart/form-data" id="orderSettingsForm" class="space-y-6">
             @csrf
 
             {{-- Penanda mode antar mana yang terakhir disentuh admin (untuk normalisasi saling mengunci) --}}
             <input type="hidden" name="last_changed_mode" id="last_changed_mode" value="">
 
-            {{-- 3 Kartu Mode Grid --}}
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {{-- 4 Kartu Saluran Pesanan Grid (Pesan di Tempat, Zendo Tracking, Zendo Chat, GrabFood) --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
 
                 {{-- KARTU MODE 1: Makan di Cafe (Kasir) --}}
                 <div id="card_mode_dine_in" 
@@ -438,6 +438,70 @@
                     </div>
                 </div>
 
+                {{-- KARTU MODE 4: GrabFood (Mitra Pesanan) --}}
+                <div id="card_mode_grabfood" 
+                     class="p-4 rounded-2xl border transition-all space-y-3.5 flex flex-col justify-between {{ $orderModeGrabfood ? 'bg-[#FAFDFB] border-[#00B14F]' : 'bg-warm-stone/20 border-[#E6E8E4]' }}">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-white border border-emerald-200 text-[#00B14F] flex items-center justify-center text-sm shadow-xs shrink-0 p-1">
+                                    <img src="{{ asset('images/logos/grabfood.png') }}" alt="GrabFood" class="w-6 h-6 object-contain">
+                                </span>
+                                <div>
+                                    <h4 class="text-sm font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">GrabFood</h4>
+                                    <span id="badge_mode_grabfood" class="text-[10px] font-mono font-bold uppercase tracking-wider {{ $orderModeGrabfood ? 'text-[#008C3E]' : 'text-muted-text' }}">
+                                        {{ $orderModeGrabfood ? '● Status: AKTIF' : '○ Status: NONAKTIF' }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {{-- Switch ON/OFF --}}
+                            <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                                <input type="checkbox" 
+                                       name="order_mode_grabfood" 
+                                       id="order_mode_grabfood" 
+                                       value="1" 
+                                       class="sr-only peer" 
+                                       {{ $orderModeGrabfood ? 'checked' : '' }}
+                                       onchange="handleModeSwitchChange('grabfood', this)">
+                                <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00B14F]"></div>
+                            </label>
+                        </div>
+
+                        <p class="text-xs leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
+                            Pelanggan memesan via GrabFood melalui link outlet kafe. Driver Grab menyampaikan pesanan langsung ke kasir (tanpa barcode).
+                        </p>
+                    </div>
+
+                    {{-- Sub-Pengaturan Mode 4: Tautan Outlet GrabFood & Tes Link --}}
+                    <div class="pt-3 border-t space-y-2 text-xs" style="border-color: var(--admin-border-card, #E6E8E4);">
+                        <div>
+                            <label for="grabfood_url" class="block text-[11px] font-bold mb-1" style="color: var(--admin-text-main, #1B1F1D);">
+                                Tautan Resto GrabFood Kafe
+                            </label>
+                            <input type="url" 
+                                   id="grabfood_url" 
+                                   name="grabfood_url" 
+                                   value="{{ old('grabfood_url', $grabfoodUrl) }}" 
+                                   placeholder="https://food.grab.com/id/id/restaurant/..."
+                                   class="w-full px-3 py-2 rounded-xl border border-[#E6E8E4] bg-white text-xs font-mono font-semibold focus:outline-none focus:border-neutral-800 transition">
+                            <span class="text-[10px] text-muted-text mt-0.5 block">Tersinkronisasi dengan Kontak &amp; tombol GrabFood web.</span>
+                        </div>
+
+                        @if(!empty($grabfoodUrl))
+                            <div class="pt-1">
+                                <a href="{{ $grabfoodUrl }}" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer" 
+                                   class="inline-flex items-center gap-1.5 font-bold text-[11.5px] text-[#008C3E] hover:underline">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                    <span>Tes Buka Outlet GrabFood</span>
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
             </div>
 
             {{-- Template Chat WhatsApp Zendo Editor (Bawah 3 Kartu) --}}
@@ -506,14 +570,22 @@
                           class="w-full p-3 rounded-xl border border-[#E6E8E4] bg-white text-xs font-mono text-ink-black leading-relaxed focus:outline-none focus:border-neutral-800 transition resize-y">{{ old('zendo_chat_template', $zendoChatTemplate) }}</textarea>
             </div>
 
-            {{-- Tombol Simpan Pengaturan --}}
-            <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="submit" 
-                        class="min-h-[40px] px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-sm flex items-center gap-2 cursor-pointer btn-press"
-                        style="background-color: var(--admin-btn-primary-bg, #2F6B4F); color: #FFFFFF;">
-                    <i class="fa-solid fa-floppy-disk text-xs"></i>
-                    <span>Simpan Pengaturan Transaksi</span>
-                </button>
+            {{-- Tombol Simpan Pengaturan & Indikator Belum Disimpan --}}
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t" style="border-color: var(--admin-border-card, #E6E8E4);">
+                <div id="unsavedSettingsNotice" class="hidden text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-2xs">
+                    <i class="fa-solid fa-circle-exclamation text-amber-600 text-sm shrink-0"></i>
+                    <span>Pengaturan telah diubah. Klik tombol <strong>Simpan Pengaturan Transaksi</strong> di sebelah kanan untuk mengonfirmasi dan menerapkan perubahan.</span>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 ml-auto">
+                    <button type="submit" 
+                            id="btnSaveOrderSettings"
+                            class="min-h-[42px] px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-2 cursor-pointer btn-press"
+                            style="background-color: var(--admin-btn-primary-bg, #2F6B4F); color: #FFFFFF;">
+                        <i class="fa-solid fa-floppy-disk text-xs"></i>
+                        <span>Simpan Pengaturan Transaksi</span>
+                    </button>
+                </div>
             </div>
         </form>
 
@@ -709,51 +781,72 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {{-- Kartu 1: Di Tempat / Barcode (Langsung) --}}
             <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'direct'])) }}"
-               class="group p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ ($activeChannel === 'direct' || request('kind') === 'dine_in') ? 'bg-[#FAFDFB] border-[#2F6B4F] ring-2 ring-[#2F6B4F]/20 shadow-xs' : 'bg-white border-[#E6E8E4] hover:border-[#2F6B4F]/60' }}">
+               class="group p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ ($activeChannel === 'direct' || request('kind') === 'dine_in') ? 'bg-[#FAFDFB] border-[#2F6B4F] ring-2 ring-[#2F6B4F]/20 shadow-xs' : 'bg-white border-[#E6E8E4] hover:border-[#2F6B4F]/60' }} {{ $orderModeDineIn ? '' : 'opacity-70 bg-stone-50/60' }}">
                 <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-11 h-11 rounded-xl bg-[#E6F0EA] text-[#2F6B4F] flex items-center justify-center text-lg shrink-0">
+                    <span class="w-11 h-11 rounded-xl {{ $orderModeDineIn ? 'bg-[#E6F0EA] text-[#2F6B4F]' : 'bg-neutral-100 text-neutral-400' }} flex items-center justify-center text-lg shrink-0">
                         <i class="fa-solid fa-barcode"></i>
                     </span>
                     <div class="min-w-0">
-                        <span class="block text-xs font-extrabold truncate" style="color: var(--admin-text-main, #1B1F1D);">Di Tempat (Barcode)</span>
-                        <span class="block text-[10.5px] text-muted-text truncate">Transaksi langsung &bull; QR / Garis</span>
-                        <span class="block text-xs font-mono font-bold text-[#2F6B4F] mt-0.5">Rp {{ number_format($revenueChannelDirect, 0, ',', '.') }}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="block text-xs font-extrabold truncate" style="color: var(--admin-text-main, #1B1F1D);">Di Tempat (Barcode)</span>
+                            <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded {{ $orderModeDineIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
+                                {{ $orderModeDineIn ? 'Aktif' : 'OFF' }}
+                            </span>
+                        </div>
+                        <span class="block text-[10.5px] text-muted-text truncate">{{ $orderModeDineIn ? 'Transaksi langsung • QR / Garis' : 'Riwayat disembunyikan' }}</span>
+                        <span class="block text-xs font-mono font-bold {{ $orderModeDineIn ? 'text-[#2F6B4F]' : 'text-neutral-400 line-through' }} mt-0.5">
+                            Rp {{ number_format($revenueChannelDirect, 0, ',', '.') }}
+                        </span>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-[#E6F0EA] text-[#2F6B4F] font-mono font-extrabold text-sm shrink-0">
-                    {{ number_format($totalChannelDirect, 0, ',', '.') }}
+                <span class="px-2.5 py-1 rounded-xl {{ $orderModeDineIn ? 'bg-[#E6F0EA] text-[#2F6B4F]' : 'bg-neutral-100 text-neutral-400' }} font-mono font-extrabold text-sm shrink-0">
+                    {{ $orderModeDineIn ? number_format($totalChannelDirect, 0, ',', '.') : 'Off' }}
                 </span>
             </a>
 
             {{-- Kartu 2: Zendo --}}
             <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'zendo'])) }}"
-               class="group p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ ($activeChannel === 'zendo' || in_array(request('kind'), ['zendo', 'zendo_tracking', 'zendo_chat'], true)) ? 'bg-rose-50/70 border-rose-500 ring-2 ring-rose-200 shadow-xs' : 'bg-white border-[#E6E8E4] hover:border-rose-400' }}">
+               class="group p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ ($activeChannel === 'zendo' || in_array(request('kind'), ['zendo', 'zendo_tracking', 'zendo_chat'], true)) ? 'bg-rose-50/70 border-rose-500 ring-2 ring-rose-200 shadow-xs' : 'bg-white border-[#E6E8E4] hover:border-rose-400' }} {{ $orderModeZendo ? '' : 'opacity-70 bg-stone-50/60' }}">
                 <div class="flex items-center gap-3 min-w-0">
-                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Logo Zendo" class="w-11 h-11 rounded-full object-cover border border-rose-200 bg-white shrink-0 shadow-2xs">
+                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Logo Zendo" class="w-11 h-11 rounded-full object-cover border {{ $orderModeZendo ? 'border-rose-200' : 'border-neutral-200 grayscale' }} bg-white shrink-0 shadow-2xs">
                     <div class="min-w-0">
-                        <span class="block text-xs font-extrabold truncate" style="color: var(--admin-text-main, #1B1F1D);">Riwayat Zendo</span>
-                        <span class="block text-[10.5px] text-muted-text truncate">Kurir Zendo &bull; Tanpa Barcode</span>
-                        <span class="block text-xs font-mono font-bold text-rose-700 mt-0.5">Rp {{ number_format($revenueChannelZendo, 0, ',', '.') }}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="block text-xs font-extrabold truncate" style="color: var(--admin-text-main, #1B1F1D);">Riwayat Zendo</span>
+                            <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded {{ $orderModeZendo ? 'bg-rose-50 text-rose-700' : 'bg-rose-100 text-rose-700' }}">
+                                {{ $orderModeZendo ? 'Aktif' : 'OFF' }}
+                            </span>
+                        </div>
+                        <span class="block text-[10.5px] text-muted-text truncate">{{ $orderModeZendo ? 'Kurir Zendo • Tanpa Barcode' : 'Riwayat disembunyikan' }}</span>
+                        <span class="block text-xs font-mono font-bold {{ $orderModeZendo ? 'text-rose-700' : 'text-neutral-400 line-through' }} mt-0.5">
+                            Rp {{ number_format($revenueChannelZendo, 0, ',', '.') }}
+                        </span>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-mono font-extrabold text-sm shrink-0">
-                    {{ number_format($totalChannelZendo, 0, ',', '.') }}
+                <span class="px-2.5 py-1 rounded-xl {{ $orderModeZendo ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-neutral-100 text-neutral-400' }} font-mono font-extrabold text-sm shrink-0">
+                    {{ $orderModeZendo ? number_format($totalChannelZendo, 0, ',', '.') : 'Off' }}
                 </span>
             </a>
 
             {{-- Kartu 3: GrabFood --}}
             <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'grab'])) }}"
-               class="group p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ ($activeChannel === 'grab' || request('kind') === 'grab') ? 'bg-emerald-50/80 border-[#00B14F] ring-2 ring-emerald-200 shadow-xs' : 'bg-white border-[#E6E8E4] hover:border-[#00B14F]' }}">
+               class="group p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ ($activeChannel === 'grab' || request('kind') === 'grab') ? 'bg-emerald-50/80 border-[#00B14F] ring-2 ring-emerald-200 shadow-xs' : 'bg-white border-[#E6E8E4] hover:border-[#00B14F]' }} {{ $orderModeGrabfood ? '' : 'opacity-70 bg-stone-50/60' }}">
                 <div class="flex items-center gap-3 min-w-0">
-                    <img src="{{ asset('images/logos/grabfood.png') }}" alt="Logo GrabFood" class="w-11 h-11 rounded-xl object-contain border border-emerald-200 bg-white p-1 shrink-0 shadow-2xs">
+                    <img src="{{ asset('images/logos/grabfood.png') }}" alt="Logo GrabFood" class="w-11 h-11 rounded-xl object-contain border {{ $orderModeGrabfood ? 'border-emerald-200' : 'border-neutral-200 grayscale' }} bg-white p-1 shrink-0 shadow-2xs">
                     <div class="min-w-0">
-                        <span class="block text-xs font-extrabold truncate" style="color: var(--admin-text-main, #1B1F1D);">Riwayat GrabFood</span>
-                        <span class="block text-[10.5px] text-muted-text truncate">Mitra Grab &bull; Tanpa Barcode</span>
-                        <span class="block text-xs font-mono font-bold text-[#008C3E] mt-0.5">Rp {{ number_format($revenueChannelGrab, 0, ',', '.') }}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="block text-xs font-extrabold truncate" style="color: var(--admin-text-main, #1B1F1D);">Riwayat GrabFood</span>
+                            <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded {{ $orderModeGrabfood ? 'bg-emerald-50 text-[#008C3E]' : 'bg-rose-100 text-rose-700' }}">
+                                {{ $orderModeGrabfood ? 'Aktif' : 'OFF' }}
+                            </span>
+                        </div>
+                        <span class="block text-[10.5px] text-muted-text truncate">{{ $orderModeGrabfood ? 'Mitra Grab • Tanpa Barcode' : 'Riwayat disembunyikan' }}</span>
+                        <span class="block text-xs font-mono font-bold {{ $orderModeGrabfood ? 'text-[#008C3E]' : 'text-neutral-400 line-through' }} mt-0.5">
+                            Rp {{ number_format($revenueChannelGrab, 0, ',', '.') }}
+                        </span>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-[#008C3E] border border-emerald-200 font-mono font-extrabold text-sm shrink-0">
-                    {{ number_format($totalChannelGrab, 0, ',', '.') }}
+                <span class="px-2.5 py-1 rounded-xl {{ $orderModeGrabfood ? 'bg-emerald-50 text-[#008C3E] border border-emerald-200' : 'bg-neutral-100 text-neutral-400' }} font-mono font-extrabold text-sm shrink-0">
+                    {{ $orderModeGrabfood ? number_format($totalChannelGrab, 0, ',', '.') : 'Off' }}
                 </span>
             </a>
         </div>
@@ -778,37 +871,37 @@
 
                 {{-- Di Tempat (Barcode) --}}
                 <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'direct'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ (request('channel') === 'direct' || request('kind') === 'dine_in') ? 'bg-[#2F6B4F] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }}">
+                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ (request('channel') === 'direct' || request('kind') === 'dine_in') ? 'bg-[#2F6B4F] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeDineIn ? '' : 'opacity-60' }}">
                     <i class="fa-solid fa-barcode text-[11px]"></i>
-                    <span>Di Tempat / Barcode ({{ $totalChannelDirect }})</span>
+                    <span>Di Tempat ({{ $orderModeDineIn ? $totalChannelDirect : 'Off' }})</span>
                 </a>
 
                 {{-- Zendo (Semua) --}}
                 <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'zendo'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ request('channel') === 'zendo' ? 'bg-rose-600 text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }}">
-                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-4 h-4 rounded-full object-cover bg-white">
-                    <span>Zendo ({{ $totalChannelZendo }})</span>
+                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ request('channel') === 'zendo' ? 'bg-rose-600 text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeZendo ? '' : 'opacity-60' }}">
+                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-4 h-4 rounded-full object-cover bg-white {{ $orderModeZendo ? '' : 'grayscale' }}">
+                    <span>Zendo ({{ $orderModeZendo ? $totalChannelZendo : 'Off' }})</span>
                 </a>
 
                 {{-- Antar Zendo (Pelacakan) --}}
                 <a href="{{ route('admin.orders.index', array_merge(request()->except('channel', 'page'), ['kind' => 'zendo_tracking'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ request('kind') === 'zendo_tracking' ? 'bg-[#2F6B4F] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }}">
+                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ request('kind') === 'zendo_tracking' ? 'bg-[#2F6B4F] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeZendoTracking ? '' : 'opacity-60' }}">
                     <i class="fa-solid fa-map-location-dot text-[11px]"></i>
-                    <span>Antar Zendo ({{ $totalZendoTracking }})</span>
+                    <span>Antar Zendo ({{ $orderModeZendoTracking ? $totalZendoTracking : 'Off' }})</span>
                 </a>
 
                 {{-- Chat Zendo (WA) --}}
                 <a href="{{ route('admin.orders.index', array_merge(request()->except('channel', 'page'), ['kind' => 'zendo_chat'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ request('kind') === 'zendo_chat' ? 'bg-emerald-700 text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }}">
+                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ request('kind') === 'zendo_chat' ? 'bg-emerald-700 text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeZendoChat ? '' : 'opacity-60' }}">
                     <i class="fa-brands fa-whatsapp text-[12px]"></i>
-                    <span>Chat Zendo ({{ $totalZendoChat }})</span>
+                    <span>Chat Zendo ({{ $orderModeZendoChat ? $totalZendoChat : 'Off' }})</span>
                 </a>
 
                 {{-- GrabFood --}}
                 <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'grab'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ (request('channel') === 'grab' || request('kind') === 'grab') ? 'bg-[#00B14F] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }}">
-                    <img src="{{ asset('images/logos/grabfood.png') }}" alt="GrabFood" class="w-4 h-4 rounded object-contain bg-white">
-                    <span>GrabFood ({{ $totalChannelGrab }})</span>
+                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ (request('channel') === 'grab' || request('kind') === 'grab') ? 'bg-[#00B14F] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeGrabfood ? '' : 'opacity-60' }}">
+                    <img src="{{ asset('images/logos/grabfood.png') }}" alt="GrabFood" class="w-4 h-4 rounded object-contain bg-white {{ $orderModeGrabfood ? '' : 'grayscale' }}">
+                    <span>GrabFood ({{ $orderModeGrabfood ? $totalChannelGrab : 'Off' }})</span>
                 </a>
             </div>
         </div>
@@ -1089,11 +1182,32 @@
                     @empty
                         <tr>
                             <td colspan="7" class="px-6 py-12 text-center text-muted-text">
-                                <div class="w-12 h-12 rounded-2xl bg-warm-stone flex items-center justify-center mx-auto mb-3 text-muted-text">
-                                    <i class="fa-solid fa-receipt text-lg"></i>
-                                </div>
-                                <p class="font-bold text-sm" style="color: var(--admin-text-main, #1B1F1D);">Tidak ada pesanan ditemukan</p>
-                                <p class="text-xs text-muted-text mt-1">Coba sesuaikan kata kunci pencarian atau ubah tab jenis &amp; status filter.</p>
+                                @if($channelIsDisabled ?? false)
+                                    <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto mb-3">
+                                        <i class="fa-solid fa-eye-slash text-lg"></i>
+                                    </div>
+                                    <p class="font-bold text-sm text-amber-900">Riwayat Transaksi Disembunyikan</p>
+                                    <p class="text-xs text-amber-800/80 mt-1 max-w-md mx-auto">
+                                        Saluran pemesanan ini saat ini sedang dalam posisi <strong>NONAKTIF (OFF)</strong> pada pengaturan di atas, sehingga seluruh riwayat transaksinya disembunyikan.
+                                    </p>
+                                    <p class="text-xs text-muted-text mt-2">
+                                        Untuk menampilkan kembali riwayat transaksi ini, silakan aktifkan kembali saluran terkait pada kartu pengaturan mode transaksi di bagian atas.
+                                    </p>
+                                @elseif(empty($activeChannels ?? []))
+                                    <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center mx-auto mb-3">
+                                        <i class="fa-solid fa-store-slash text-lg"></i>
+                                    </div>
+                                    <p class="font-bold text-sm text-rose-900">Semua Saluran Pemesanan Sedang Nonaktif</p>
+                                    <p class="text-xs text-rose-800/80 mt-1 max-w-md mx-auto">
+                                        Seluruh mode transaksi (Di Tempat, Zendo, dan GrabFood) sedang dalam posisi OFF, sehingga riwayat transaksi disembunyikan sementara.
+                                    </p>
+                                @else
+                                    <div class="w-12 h-12 rounded-2xl bg-warm-stone flex items-center justify-center mx-auto mb-3 text-muted-text">
+                                        <i class="fa-solid fa-receipt text-lg"></i>
+                                    </div>
+                                    <p class="font-bold text-sm" style="color: var(--admin-text-main, #1B1F1D);">Tidak ada pesanan ditemukan</p>
+                                    <p class="text-xs text-muted-text mt-1">Coba sesuaikan kata kunci pencarian atau ubah tab jenis &amp; status filter.</p>
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -1151,16 +1265,17 @@
 <script>
     function confirmDisableLastMode(inputEl) {
         if (!inputEl.checked) {
-            const dineIn = document.getElementById('order_mode_dine_in').checked;
-            const tracking = document.getElementById('order_mode_zendo_tracking').checked;
-            const chat = document.getElementById('order_mode_zendo_chat').checked;
-            const totalActive = [dineIn, tracking, chat].filter(Boolean).length;
+            const dineIn = document.getElementById('order_mode_dine_in')?.checked || false;
+            const tracking = document.getElementById('order_mode_zendo_tracking')?.checked || false;
+            const chat = document.getElementById('order_mode_zendo_chat')?.checked || false;
+            const grab = document.getElementById('order_mode_grabfood')?.checked || false;
+            const totalActive = [dineIn, tracking, chat, grab].filter(Boolean).length;
 
             if (totalActive === 0) {
                 const confirmed = confirm(
-                    'Perhatian: Ini adalah cara transaksi terakhir yang masih aktif.\n\n' +
-                    'Jika Anda mematikannya, pelanggan sama sekali tidak akan bisa memesan melalui website dan daftar menu hanya akan menjadi katalog informasi.\n\n' +
-                    'Apakah Anda yakin ingin mematikan cara transaksi ini?'
+                    'Perhatian: Ini adalah saluran pesanan terakhir yang masih aktif.\n\n' +
+                    'Jika Anda mematikannya, semua cara pemesanan (Pesan di Tempat, Zendo, dan GrabFood) akan dinonaktifkan.\n\n' +
+                    'Apakah Anda yakin ingin mematikan saluran pesanan ini?'
                 );
                 if (!confirmed) {
                     inputEl.checked = true;
@@ -1177,6 +1292,7 @@
             if (mode === 'dine_in') updateDineInState(true);
             else if (mode === 'tracking') toggleZendoMode('tracking', true);
             else if (mode === 'chat') toggleZendoMode('chat', true);
+            else if (mode === 'grabfood') updateGrabfoodState(true);
             return;
         }
 
@@ -1184,6 +1300,39 @@
             updateDineInState(inputEl.checked);
         } else if (mode === 'tracking' || mode === 'chat') {
             toggleZendoMode(mode, inputEl.checked);
+        } else if (mode === 'grabfood') {
+            updateGrabfoodState(inputEl.checked);
+        }
+
+        // Tandai ada perubahan pengaturan yang belum disimpan (disimpan setelah klik tombol Simpan Pengaturan Transaksi)
+        markSettingsAsUnsaved();
+    }
+
+    function markSettingsAsUnsaved() {
+        const notice = document.getElementById('unsavedSettingsNotice');
+        const btn = document.getElementById('btnSaveOrderSettings');
+        if (notice) {
+            notice.classList.remove('hidden');
+        }
+        if (btn) {
+            btn.classList.add('ring-4', 'ring-[#2F6B4F]/30');
+        }
+    }
+
+    function updateGrabfoodState(checked) {
+        const card = document.getElementById('card_mode_grabfood');
+        const badge = document.getElementById('badge_mode_grabfood');
+        if (!card || !badge) return;
+        if (checked) {
+            card.classList.remove('bg-warm-stone/20', 'border-[#E6E8E4]');
+            card.classList.add('bg-[#FAFDFB]', 'border-[#00B14F]');
+            badge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-[#008C3E]';
+            badge.innerText = '● Status: AKTIF';
+        } else {
+            card.classList.remove('bg-[#FAFDFB]', 'border-[#00B14F]');
+            card.classList.add('bg-warm-stone/20', 'border-[#E6E8E4]');
+            badge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-muted-text';
+            badge.innerText = '○ Status: NONAKTIF';
         }
     }
 
@@ -1318,6 +1467,37 @@
 
     // Two-way synchronization for Zendo WhatsApp phone number inputs (Mode 2 & Mode 3)
     document.addEventListener('DOMContentLoaded', () => {
+        // Pulihkan posisi scroll setelah menyimpan pengaturan
+        try {
+            const savedScroll = sessionStorage.getItem('admin_orders_scroll');
+            if (savedScroll !== null) {
+                sessionStorage.removeItem('admin_orders_scroll');
+                requestAnimationFrame(() => {
+                    window.scrollTo({ top: Number(savedScroll), behavior: 'instant' });
+                });
+            }
+        } catch (e) {}
+
+        const settingsForm = document.getElementById('orderSettingsForm');
+        if (settingsForm) {
+            settingsForm.addEventListener('change', (e) => {
+                if (e.target && e.target.type !== 'submit') {
+                    markSettingsAsUnsaved();
+                }
+            });
+            settingsForm.addEventListener('submit', () => {
+                try {
+                    sessionStorage.setItem('admin_orders_scroll', window.scrollY.toString());
+                } catch (e) {}
+
+                const btn = document.getElementById('btnSaveOrderSettings');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Menyimpan Pengaturan...</span>';
+                }
+            });
+        }
+
         const waInputs = document.querySelectorAll('.zendo-wa-input');
         waInputs.forEach(input => {
             input.addEventListener('input', function() {

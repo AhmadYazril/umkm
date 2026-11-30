@@ -149,21 +149,22 @@ class TransactionChannelAndBarcodeTest extends TestCase
             ->assertRedirect(route('nucomu.order'));
     }
 
-    public function test_kasir_pos_supports_direct_zendo_and_grab_channels_with_logos_and_receipt_rules(): void
+    public function test_kasir_pos_supports_direct_and_zendo_channels_while_removing_grabfood_from_kasir(): void
     {
         $kasirCookie = $this->createKasirCookie();
         $menu = $this->createSampleMenu();
 
-        // 1. Kasir workspace displays channel selector, logos, photo fallback, and hardware scanner UI
+        // 1. Kasir workspace displays only Makan di Cafe & Zendo (GrabFood removed from Kasir)
         $kasirPage = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->get(route('kasir.index'));
         $kasirPage->assertOk();
-        $kasirPage->assertSee('Sumber transaksi');
+        $kasirPage->assertSee('Pilih jenis transaksi');
+        $kasirPage->assertSee('Makan di Cafe');
         $kasirPage->assertSee('images/logos/zendo-courier.png');
-        $kasirPage->assertSee('images/logos/grabfood.png');
+        $kasirPage->assertDontSee('images/logos/grabfood.png');
+        $kasirPage->assertDontSee('GrabFood');
         $kasirPage->assertSee('nucomu-barcode.js');
-        $kasirPage->assertSee('Scanner USB/BT Aktif');
-        $kasirPage->assertSee('Scan via Foto Barcode / QR');
+        $kasirPage->assertSee('Scan Barcode');
 
         // 2. Create Direct (Barcode Garis) order in Kasir
         $directRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
@@ -175,6 +176,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
                 'table_no' => '02',
                 'payment_method' => 'cash',
                 'payment_status' => 'paid',
+                'cash_received' => 30000,
                 'items' => [
                     [
                         'menu_id' => $menu->id,
@@ -189,6 +191,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $directRes->assertJsonPath('order.order_channel', Order::CHANNEL_DIRECT);
         $directRes->assertJsonPath('order.uses_barcode', true);
         $directRes->assertJsonPath('order.barcode_type', Order::BARCODE_LINEAR);
+        $directRes->assertJsonPath('order.change_amount', 5000);
         $this->assertNotNull($directRes->json('qr_url'));
         $this->assertNotNull($directRes->json('slip_url'));
 
@@ -208,6 +211,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
                 'barcode_type' => Order::BARCODE_LINEAR, // Must be ignored
                 'payment_method' => 'cash',
                 'payment_status' => 'paid',
+                'cash_received' => 50000,
                 'items' => [
                     [
                         'menu_id' => $menu->id,
@@ -235,8 +239,8 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $zendoReceipt->assertSee('images/logos/zendo-courier.png');
         $zendoReceipt->assertDontSee('receiptBarcodeTarget', false);
 
-        // 4. Create Grab manual order in Kasir -> NO barcode, returns GrabFood logo
-        $grabRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
+        // 4. GrabFood is rejected on Kasir POS store endpoint, while existing Grab orders still render receipt cleanly
+        $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->postJson(route('kasir.orders.store'), [
                 'customer_name' => 'GF-8821 Andi',
                 'order_type' => 'take_away',
@@ -248,35 +252,33 @@ class TransactionChannelAndBarcodeTest extends TestCase
                         'menu_id' => $menu->id,
                         'menu_name' => $menu->name,
                         'unit_price' => 25000,
-                        'qty' => 3,
+                        'qty' => 1,
                     ],
                 ],
-            ]);
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('order_channel');
 
-        $grabRes->assertOk();
-        $grabRes->assertJsonPath('order.order_channel', Order::CHANNEL_GRAB);
-        $grabRes->assertJsonPath('order.uses_barcode', false);
-        $grabRes->assertJsonPath('order.barcode_type', null);
-        $this->assertNull($grabRes->json('qr_url'));
-        $this->assertNull($grabRes->json('slip_url'));
-        $this->assertStringContainsString('images/logos/grabfood.png', (string) $grabRes->json('order.channel_logo'));
-
+        $historicalGrabOrder = Order::factory()->grab()->create([
+            'code' => 'NCM-20261126-888',
+            'customer_name' => 'GF-8821 Andi',
+        ]);
         $grabReceipt = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
-            ->get(route('kasir.orders.receipt', $grabRes->json('order.id')));
+            ->get(route('kasir.orders.receipt', $historicalGrabOrder->id));
         $grabReceipt->assertOk();
         $grabReceipt->assertSee('TRANSAKSI GRABFOOD');
         $grabReceipt->assertSee('Tanpa Barcode');
         $grabReceipt->assertSee('images/logos/grabfood.png');
         $grabReceipt->assertDontSee('receiptBarcodeTarget', false);
 
-        // 5. Sync endpoint includes channel metadata for live separated orders
+        // 5. Sync endpoint exposes Direct & Zendo orders (and excludes GrabFood from Kasir workspace)
         $syncRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->getJson(route('kasir.sync'));
         $syncRes->assertOk();
         $syncedChannels = collect($syncRes->json('recent_orders'))->pluck('order_channel')->all();
         $this->assertContains(Order::CHANNEL_DIRECT, $syncedChannels);
         $this->assertContains(Order::CHANNEL_ZENDO, $syncedChannels);
-        $this->assertContains(Order::CHANNEL_GRAB, $syncedChannels);
+        $this->assertNotContains(Order::CHANNEL_GRAB, $syncedChannels);
     }
 
     public function test_admin_separates_transaction_history_by_direct_zendo_and_grab_and_exports_recap(): void
@@ -290,6 +292,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
             'total' => 40000,
             'payment_status' => 'paid',
             'status' => 'completed',
+            'created_at' => now(),
         ]);
 
         $zendoOrder = Order::factory()->zendo()->create([
@@ -299,6 +302,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
             'total' => 55000,
             'payment_status' => 'paid',
             'status' => 'completed',
+            'created_at' => now(),
         ]);
 
         $grabOrder = Order::factory()->grab()->create([
@@ -308,6 +312,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
             'total' => 70000,
             'payment_status' => 'paid',
             'status' => 'completed',
+            'created_at' => now(),
         ]);
 
         // Index page shows separated summary cards & wrapper id for teammate's hide feature

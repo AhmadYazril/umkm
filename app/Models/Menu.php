@@ -54,7 +54,10 @@ class Menu extends Model
 
     public function scopeAvailable($query)
     {
-        return $query->where('is_available', true);
+        return $query->where('is_available', true)
+            ->where(function ($q): void {
+                $q->whereNull('stock')->orWhere('stock', '>', 0);
+            });
     }
 
     public function scopeFeatured($query)

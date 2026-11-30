@@ -1,11 +1,8 @@
 @php
-<<<<<<< HEAD
     $layoutBrand = $brand ?? (class_exists(\App\Http\Controllers\NucomuController::class) ? \App\Http\Controllers\NucomuController::resolveBrandSettings() : config('nucomu.brand', []));
     $layoutBrandName = $layoutBrand['name'] ?? config('nucomu.brand.name', 'Nucomu Cafe');
-=======
     $activeTheme = ($siteTheme ?? \App\Models\Setting::getSiteTheme()) === 'dark' ? 'dark' : 'light';
     $isDarkTheme = $activeTheme === 'dark';
->>>>>>> 5e565ecbf7a31fdc5f79c6a55f162c428fa8b4e9
 @endphp
 <!DOCTYPE html>
 <html lang="id" data-theme="{{ $activeTheme }}" class="scroll-smooth {{ $isDarkTheme ? 'dark' : '' }}">
@@ -13,26 +10,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-<<<<<<< HEAD
-    <meta name="theme-color" content="#0C0C0C">
-    <meta name="color-scheme" content="dark">
-    <style>:root{color-scheme:dark;}html,body{background-color:#0C0C0C;color:#F5F5F5;}</style>
-    <title>@yield('title', $layoutBrandName . ' — Tempat Kembali, Rasa yang Dirindukan | Tulungagung')</title>
-    <meta name="description" content="@yield('meta_description', $layoutBrandName . ' — Kafe bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan waktu yang tenang.')">
-    @if(!empty($layoutBrand['favicon_url']))
-        <link rel="icon" href="{{ $layoutBrand['favicon_url'] }}">
-    @endif
-=======
     <meta name="theme-color" content="{{ $isDarkTheme ? '#0C0C0C' : '#F9F9F9' }}">
     <meta name="color-scheme" content="{{ $activeTheme }}">
     <style>
         :root{color-scheme:light;}
         [data-theme="dark"],.dark{color-scheme:dark;}
         html,body{background-color:{{ $isDarkTheme ? '#0C0C0C' : '#F9F9F9' }};color:{{ $isDarkTheme ? '#F5F5F5' : '#191919' }};}
+        @media (min-width:1024px){html{font-size:90%;}}
     </style>
-    <title>@yield('title', 'Nucomu Cafe — Tempat Kembali, Rasa yang Dirindukan | Tulungagung')</title>
-    <meta name="description" content="@yield('meta_description', 'Nucomu Cafe — Kafe bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan waktu yang tenang.')">
->>>>>>> 5e565ecbf7a31fdc5f79c6a55f162c428fa8b4e9
+    <title>@yield('title', $layoutBrandName . ' — Tempat Kembali, Rasa yang Dirindukan | Tulungagung')</title>
+    <meta name="description" content="@yield('meta_description', $layoutBrandName . ' — Kafe bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan waktu yang tenang.')">
+    @if(!empty($layoutBrand['favicon_url']))
+        <link rel="icon" href="{{ $layoutBrand['favicon_url'] }}">
+    @endif
 
     <!-- Anti-flicker Early State Resolver for Nucomu Opening Intro (Main Page Only) -->
     @if(request()->routeIs('home') || request()->is('/'))
@@ -75,14 +65,14 @@
     <link rel="preload" as="image" href="{{ asset('images/hero/coffee-pack.webp') }}" type="image/webp" fetchpriority="high">
     @endif
 
-    <!-- Google Fonts: Cormorant Garamond, DM Sans, Playfair Display, Montserrat, Plus Jakarta Sans & Manrope -->
+    <!-- Google Fonts: Unified Landing Page Typography (Cormorant Garamond + DM Sans + Manrope fallback) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@400..700&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@400..700&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300..900;1,9..40,400..700&family=Manrope:wght@400..700&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300..900;1,9..40,400..700&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Font Awesome (6.5.1 for full brand icon support including X/Twitter) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <!-- Material Symbols Outlined -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
@@ -133,7 +123,7 @@
     </script>
 
     <!-- Custom Nucomu CSS -->
-    <link rel="stylesheet" href="{{ asset('css/nucomu.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/nucomu.css') }}?v={{ filemtime(public_path('css/nucomu.css')) }}">
 
     <!-- Page-specific styles -->
     @stack('styles')

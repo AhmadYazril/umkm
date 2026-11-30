@@ -164,7 +164,7 @@ $firstCat = $facilityCategories[$firstKey];
             <!-- Dynamic Information Pane (Fade In/Out saat Switch Slide) -->
             <div id="facility-info-pane" class="space-y-4 transition-all duration-300 transform opacity-100 translate-y-0">
                 <!-- Category Label / Badge -->
-                <span id="facility-info-label" class="facility-anim-left facility-delay-2 text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-[0.2em] block font-body">
+                <span id="facility-info-label" class="facility-anim-left facility-delay-2 text-[0.6875rem] font-semibold text-[var(--text-muted)] uppercase tracking-[0.2em] block font-body">
                     {{ $firstCat['badge'] }}
                 </span>
 
@@ -194,7 +194,7 @@ $firstCat = $facilityCategories[$firstKey];
             </div>
 
             <!-- Accessibility Note / Hint for Gallery Interaction -->
-            <div class="facility-anim-left facility-delay-6 pt-2 flex items-center gap-2 text-[11px] text-[var(--text-muted)] font-body">
+            <div class="facility-anim-left facility-delay-6 pt-2 flex items-center gap-2 text-[0.6875rem] text-[var(--text-muted)] font-body">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.042 21.672L13.684 16.6m0 0l-2.51 2.225.569-9.47 5.227 7.917-3.286-.672zM12 2.25V4.5m5.834.166l-1.591 1.591M20.25 10.5H18M7.757 14.743l-1.59 1.59M6 10.5H3.75m3.407-4.243L5.566 4.666" />
                 </svg>
@@ -206,7 +206,7 @@ $firstCat = $facilityCategories[$firstKey];
         <!-- SISI KANAN (55-60%): ASYMMETRICAL FLOATING GALLERY (SLOT MAIN + SUB) -->
         <div class="lg:col-span-7">
             <div id="facility-photo-stack"
-                 class="facility-photo-stack-container facility-anim-right relative w-full h-[360px] sm:h-[420px] md:h-[460px] lg:h-[490px] select-none"
+                 class="facility-photo-stack-container facility-anim-right relative w-full h-[22.5rem] sm:h-[26.25rem] md:h-[28.75rem] lg:h-[30.625rem] select-none"
                  role="region"
                  aria-label="Galeri Foto Fasilitas Nucomu"
                  tabindex="0">
@@ -223,7 +223,7 @@ $firstCat = $facilityCategories[$firstKey];
                          aria-hidden="{{ $isCurrent ? 'false' : 'true' }}">
 
                         <!-- FRAME 1: SLOT MAIN (Foto Utama Kiri Atas) -->
-                        <div class="facility-frame-main absolute z-20 rounded-[20px] overflow-hidden select-none">
+                        <div class="facility-frame-main absolute z-20 rounded-[1.25rem] overflow-hidden select-none">
                             <div class="facility-main-slides relative w-full h-full">
                                 @foreach($catData['photos'] as $idx => $photo)
                                     <div class="facility-slide-main absolute inset-0 transition-opacity duration-700 ease-in-out {{ $idx === 0 ? 'active opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none' }}"
@@ -243,7 +243,7 @@ $firstCat = $facilityCategories[$firstKey];
 
                         <!-- FRAME 2: SLOT SUB (Foto Pendukung Kanan Bawah — Muncul jika foto >= 2) -->
                         @if($photoCount >= 2)
-                            <div class="facility-frame-sub absolute z-30 rounded-[20px] overflow-hidden select-none group/sub cursor-pointer transition-all duration-300">
+                            <div class="facility-frame-sub absolute z-30 rounded-[1.25rem] overflow-hidden select-none group/sub cursor-pointer transition-all duration-300">
                                 <button type="button"
                                         class="facility-sub-trigger relative w-full h-full block focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)]"
                                         aria-label="Tampilkan foto berikutnya"
@@ -264,7 +264,7 @@ $firstCat = $facilityCategories[$firstKey];
                                         @endforeach
                                     </div>
                                     <!-- Visual Click Cue Pill -->
-                                    <div class="facility-photo-click-badge absolute bottom-3 right-3 z-20 bg-[var(--overlay-pill-bg)] backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] font-bold text-[var(--overlay-pill-text)] border border-[var(--overlay-pill-border)] shadow-xs uppercase tracking-wider opacity-0 group-hover/sub:opacity-100 transition-opacity duration-200 pointer-events-none hidden sm:flex items-center gap-1.5" aria-hidden="true">
+                                    <div class="facility-photo-click-badge absolute bottom-3 right-3 z-20 bg-[var(--overlay-pill-bg)] backdrop-blur-md px-2.5 py-1 rounded-full text-[0.5625rem] font-bold text-[var(--overlay-pill-text)] border border-[var(--overlay-pill-border)] shadow-xs uppercase tracking-wider opacity-0 group-hover/sub:opacity-100 transition-opacity duration-200 pointer-events-none hidden sm:flex items-center gap-1.5" aria-hidden="true">
                                         <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -281,12 +281,12 @@ $firstCat = $facilityCategories[$firstKey];
                 <!-- KARTU A (KANAN ATAS FOTO UTAMA): BADGE & SUBJUDUL -->
                 <div id="facility-card-a"
                      style="z-index: 60;"
-                     class="absolute -top-3 sm:-top-4 right-2 sm:right-auto sm:left-[52%] lg:left-[54%] z-50 bg-[var(--glass-surface-bg)] backdrop-blur-md border border-[var(--border)] rounded-[14px] sm:rounded-[16px] px-3.5 sm:px-4 py-2 sm:py-2.5 shadow-[var(--shadow)] max-w-[195px] sm:max-w-[240px] pointer-events-none select-none transition-all duration-300"
+                     class="absolute -top-3 sm:-top-4 right-2 sm:right-auto sm:left-[52%] lg:left-[54%] z-50 bg-[var(--glass-surface-bg)] backdrop-blur-md border border-[var(--border)] rounded-[0.875rem] sm:rounded-[1rem] px-3.5 sm:px-4 py-2 sm:py-2.5 shadow-[var(--shadow)] max-w-[12.1875rem] sm:max-w-[15rem] pointer-events-none select-none transition-all duration-300"
                      aria-hidden="true">
-                    <span id="facility-card-a-badge" class="text-[9px] sm:text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-[0.18em] block font-body mb-0.5">
+                    <span id="facility-card-a-badge" class="text-[0.5625rem] sm:text-[0.625rem] font-bold text-[var(--text-muted)] uppercase tracking-[0.18em] block font-body mb-0.5">
                         {{ $firstCat['room_label'] }}
                     </span>
-                    <p id="facility-card-a-subtitle" class="text-xs sm:text-[13px] font-bold text-[var(--text)] leading-snug font-body truncate">
+                    <p id="facility-card-a-subtitle" class="text-xs sm:text-[0.8125rem] font-bold text-[var(--text)] leading-snug font-body truncate">
                         {{ $firstCat['subtitle'] }}
                     </p>
                 </div>
@@ -294,13 +294,13 @@ $firstCat = $facilityCategories[$firstKey];
                 <!-- KARTU B (KIRI BAWAH FOTO UTAMA): CAPTION & PENGHITUNG / DOTS -->
                 <div id="facility-card-b"
                      style="z-index: 60;"
-                     class="absolute -bottom-4 sm:-bottom-5 lg:-bottom-6 left-2 sm:left-4 lg:left-6 z-50 bg-[var(--glass-surface-bg)] backdrop-blur-md border border-[var(--border)] rounded-[14px] sm:rounded-[16px] px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-[var(--shadow)] max-w-[240px] sm:max-w-[280px] md:max-w-[320px] pointer-events-none select-none transition-all duration-300"
+                     class="absolute -bottom-4 sm:-bottom-5 lg:-bottom-6 left-2 sm:left-4 lg:left-6 z-50 bg-[var(--glass-surface-bg)] backdrop-blur-md border border-[var(--border)] rounded-[0.875rem] sm:rounded-[1rem] px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-[var(--shadow)] max-w-[15rem] sm:max-w-[17.5rem] md:max-w-[20rem] pointer-events-none select-none transition-all duration-300"
                      aria-hidden="true">
-                    <p id="facility-card-b-caption" class="text-xs sm:text-[13px] font-bold text-[var(--text)] leading-snug font-body">
+                    <p id="facility-card-b-caption" class="text-xs sm:text-[0.8125rem] font-bold text-[var(--text)] leading-snug font-body">
                         {{ $firstCat['photos'][0]['caption'] ?? '' }}
                     </p>
                     <div id="facility-card-b-meta" class="flex items-center gap-2.5 mt-1.5 {{ count($firstCat['photos']) <= 1 ? 'hidden' : '' }}">
-                        <span id="facility-card-b-counter" class="text-[10.5px] sm:text-[11px] font-medium text-[var(--text-muted)] font-body tracking-wide">
+                        <span id="facility-card-b-counter" class="text-[0.65625rem] sm:text-[0.6875rem] font-medium text-[var(--text-muted)] font-body tracking-wide">
                             1 / {{ count($firstCat['photos']) }}
                         </span>
                         <div id="facility-card-b-dots" class="flex items-center gap-1" aria-hidden="true">

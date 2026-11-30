@@ -407,6 +407,89 @@
         });
     }
 
+    /**
+     * Resolve the active MediaStreamTrack for an Html5Qrcode instance.
+     */
+    function getActiveVideoTrack(scanner, elementId) {
+        try {
+            const container = elementId ? document.getElementById(elementId) : null;
+            const video = container ? container.querySelector('video') : document.querySelector('video');
+            if (video && video.srcObject && typeof video.srcObject.getVideoTracks === 'function') {
+                const tracks = video.srcObject.getVideoTracks();
+                if (tracks && tracks.length > 0) {
+                    return tracks[0];
+                }
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    /**
+     * Check whether the active camera track supports flashlight/torch toggle.
+     */
+    function isTorchSupported(scanner, elementId) {
+        try {
+            if (scanner && typeof scanner.getRunningTrackCameraCapabilities === 'function') {
+                const caps = scanner.getRunningTrackCameraCapabilities();
+                if (caps && typeof caps.torchFeature === 'function') {
+                    const torchFeature = caps.torchFeature();
+                    if (torchFeature && typeof torchFeature.isSupported === 'function') {
+                        return Boolean(torchFeature.isSupported());
+                    }
+                }
+            }
+        } catch (e) {}
+
+        try {
+            const track = getActiveVideoTrack(scanner, elementId);
+            if (track && typeof track.getCapabilities === 'function') {
+                const capabilities = track.getCapabilities();
+                return Boolean(capabilities && capabilities.torch);
+            }
+        } catch (e) {}
+
+        return false;
+    }
+
+    /**
+     * Enable or disable camera flashlight/torch if supported.
+     */
+    async function setTorchEnabled(scanner, enabled, elementId) {
+        try {
+            if (scanner && typeof scanner.getRunningTrackCameraCapabilities === 'function') {
+                const caps = scanner.getRunningTrackCameraCapabilities();
+                if (caps && typeof caps.torchFeature === 'function') {
+                    const torchFeature = caps.torchFeature();
+                    if (torchFeature && typeof torchFeature.isSupported === 'function' && torchFeature.isSupported()) {
+                        await torchFeature.apply(Boolean(enabled));
+                        return true;
+                    }
+                }
+            }
+        } catch (e) {}
+
+        try {
+            if (scanner && typeof scanner.applyVideoConstraints === 'function') {
+                await scanner.applyVideoConstraints({
+                    advanced: [{ torch: Boolean(enabled) }],
+                });
+                return true;
+            }
+        } catch (e) {}
+
+        try {
+            const track = getActiveVideoTrack(scanner, elementId);
+            if (track && typeof track.applyConstraints === 'function') {
+                await track.applyConstraints({
+                    advanced: [{ torch: Boolean(enabled) }],
+                });
+                return true;
+            }
+        } catch (e) {}
+
+        return false;
+    }
+
     global.NucomuBarcode = {
         CODE128_PATTERNS,
         encodeCode128B,
@@ -417,5 +500,7 @@
         startSmartCamera,
         scanImageFile,
         attachHardwareScanner,
+        isTorchSupported,
+        setTorchEnabled,
     };
 })(window);

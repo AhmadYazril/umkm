@@ -17,6 +17,7 @@ class OrderItem extends Model
         'unit_price',
         'qty',
         'options',
+        'notes',
         'line_total',
     ];
 

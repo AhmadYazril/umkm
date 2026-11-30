@@ -17,6 +17,7 @@ class PublicPagesTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('NUCOMU');
+        $response->assertSee('Buka Arsip Galeri');
     }
 
     public function test_gallery_page_returns_successful_response_without_errors(): void
@@ -24,6 +25,8 @@ class PublicPagesTest extends TestCase
         $response = $this->get('/galeri');
         $response->assertStatus(200);
         $response->assertSee('Galeri');
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertDontSee('Buka Arsip Galeri');
     }
 
     public function test_menu_page_returns_successful_response(): void
@@ -69,8 +72,8 @@ class PublicPagesTest extends TestCase
         $response->assertSee('OUR STORY / TENTANG KAMI');
         $response->assertSee('Berawal dari Rasa,');
         $response->assertSee('Kembali karena Rindu.');
-        $response->assertSee('Nucomu Cafe adalah tempat nongkrong yang nyaman di Tulungagung, Jawa Timur. Suasananya santai dan cocok untuk bersantai sendirian, ngobrol bareng teman, mengerjakan tugas, atau berkumpul bersama keluarga.');
-        $response->assertSee('Kafe ini menyajikan kopi, minuman non-kopi, makanan ringan, dan makanan berat dengan harga yang bersahabat. Tersedia area indoor/outdoor, Wi-Fi, colokan listrik, area parkir untuk menunjang kenyamanan pengunjung.');
+        $response->assertSee('Nucomu Cafe menghadirkan ruang yang tenang dan nyaman di Tulungagung untuk menikmati kopi, dessert, makanan, serta waktu bersama orang-orang terdekat.');
+        $response->assertSee('Dengan paduan estetika monokrom hangat dan material alami, setiap sudut dirancang agar Anda dapat beristirahat sejenak dari kesibukan harian dan menikmati obrolan yang mengalir perlahan.');
         $response->assertDontSee('Jelajahi Pilihan Menu');
         $response->assertSee('id="menu"', false);
         $response->assertDontSee('id="story-quote-wrapper"', false);
@@ -80,11 +83,34 @@ class PublicPagesTest extends TestCase
         $response->assertDontSee('id="about-typing-cursor-1"', false);
         $response->assertDontSee('id="about-typing-cursor-2"', false);
         $response->assertSee('--color-about-bg: #FFFFFF', false);
-        $response->assertSee('--color-about-backplate: #A5A5A5', false);
+        $response->assertSee('--color-about-backplate: #E4E4E4', false);
         $response->assertSee('--color-about-badge-dot: #242424', false);
+        $response->assertSee('--color-about-fan-border: #FFFFFF', false);
         $response->assertSee('--color-about-bg: #0A0A0A', false);
         $response->assertSee('--color-about-backplate: #1A1A1A', false);
         $response->assertSee('--color-about-badge-dot: #FFFFFF', false);
+        $response->assertSee('--color-about-fan-border: #262626', false);
+        $response->assertSee('id="our-story-band"', false);
+        $response->assertSee('id="about-photo-fan"', false);
+        $response->assertSee('about-fan-slot story-anim-fan', false);
+        $response->assertSee('about-fan-card', false);
+        $response->assertDontSee('id="about-story-glass-card"', false);
+        $response->assertSeeInOrder([
+            'Selamat Datang di Cerita Kami',
+            'id="about-photo-fan"',
+            '--fan-delay: 0.22s;',
+            '--fan-delay: 0.38s;',
+            '--fan-delay: 0.54s;',
+            '--fan-delay: 0.70s;',
+            '--fan-delay: 0.86s;',
+            'story-delay-text-1',
+            'id="about-headline"',
+            'story-delay-text-2',
+        ], false);
+        $response->assertDontSee('id="about-pillars-grid"', false);
+        $response->assertSee('nucomu_story_2.png');
+        $response->assertSee('febry-1.jpg');
+        $response->assertSee('latte_grabfood.jpg');
         $response->assertDontSee('#EADBC8');
         $response->assertDontSee('#D5C0A8');
         $response->assertDontSee('#E06D24');
@@ -92,8 +118,8 @@ class PublicPagesTest extends TestCase
         $response->assertDontSee('Ruang ramah di Tulungagung di mana aroma kopi yang baru diseduh menyapa hangat, dan setiap cangkir disajikan dengan ketulusan tangan.');
         $response->assertSee('nucomu_story_1.png');
         $response->assertSee('nucomu_logo_icon.png');
-        $response->assertSee('story-anim-caption', false);
-        $response->assertSee('story-delay-6', false);
+        $response->assertDontSee('id="about-video-badge"', false);
+        $response->assertDontSee('Room Tour View');
         $response->assertDontSee('sm:-rotate-[2.6deg]', false);
         $response->assertDontSee('story-anim-badge-coffee absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 lg:bottom-2.5 lg:right-2.5 z-20 w-[54px] h-[54px] sm:w-[60px] sm:h-[60px] lg:w-[66px] lg:h-[66px] bg-white hover:bg-neutral-200 active:scale-90 transition-all', false);
     }
@@ -114,6 +140,22 @@ class PublicPagesTest extends TestCase
         $response->assertSee('navbar--over-hero navbar--flush-hero', false);
         $response->assertSee("document.documentElement.style.setProperty('--hero-bg-color', \"#140E0A\")", false);
         $response->assertSee('data-navbar-theme="dark"', false);
+        $response->assertSee('hero-promo-glass-card', false);
+        $response->assertSee('hero-glass-edge-right', false);
+        $response->assertSee('01 / PROMO PENGGUNA BARU');
+        $response->assertSee('DISKON 20%');
+        $response->assertSee('Pesan Pertamamu<br>Lebih Hemat', false);
+        $response->assertSee('NUCOMU20');
+        $response->assertSee('Klaim Diskon');
+        $response->assertSee('id="hero-promo-countdown"', false);
+        $response->assertSee('copyHeroPromoCode', false);
+        $response->assertSee('images/hero/coffee-pack.webp', false);
+        $response->assertSee('DISKON 20% UNTUK PENGGUNA BARU');
+        $response->assertSee('marquee-track-hero', false);
+        $response->assertSee('FRESH BREW');
+        $response->assertSee('SWEET MOMENT');
+        $response->assertDontSee('hero-jam-stream', false);
+        $response->assertDontSee('hero-jam-drop', false);
     }
 
     public function test_home_page_renders_minimalist_menu_navigation_and_checkout_modal(): void
@@ -131,6 +173,16 @@ class PublicPagesTest extends TestCase
         $response->assertSee('Cormorant+Garamond', false);
         $response->assertSee('DM+Sans', false);
         $response->assertSee('Manrope:wght@400..700', false);
+        $response->assertDontSee('Playfair+Display', false);
+        $response->assertDontSee('Montserrat', false);
+        $response->assertDontSee('Playfair Display', false);
+
+        $nucomuCss = file_get_contents(public_path('css/nucomu.css'));
+        $this->assertIsString($nucomuCss);
+        $this->assertStringContainsString("--font-heading: 'Cormorant Garamond'", $nucomuCss);
+        $this->assertStringContainsString("--font-sans: 'DM Sans'", $nucomuCss);
+        $this->assertStringNotContainsString('Playfair Display', $nucomuCss);
+        $this->assertStringNotContainsString('Montserrat', $nucomuCss);
         $response->assertSee('id="cara-pemesanan-trigger"', false);
         $response->assertSee('id="cara-pemesanan-panel"', false);
         $response->assertSee('window.toggleCaraPemesananGuide', false);
@@ -168,5 +220,32 @@ class PublicPagesTest extends TestCase
         $response->assertDontSee('HOW TO ORDER');
         $response->assertDontSee('Petunjuk Checkout');
         $response->assertDontSee('♔');
+    }
+
+    public function test_public_pages_apply_desktop_scale_and_keep_hero_banner_at_100_percent(): void
+    {
+        $homeResponse = $this->get('/');
+        $homeResponse->assertStatus(200);
+        $homeResponse->assertSee('@media (min-width:1024px){html{font-size:90%;}}', false);
+        $homeResponse->assertSee('nucomu.css?v=', false);
+        $homeResponse->assertSee('lg:h-[30.625rem]', false);
+        $homeResponse->assertSee('lg:min-h-[600px]', false);
+        $homeResponse->assertSee('lg:h-[80px]', false);
+        $homeResponse->assertSee('lg:max-w-[1280px]', false);
+        $homeResponse->assertSee('lg:text-[26px]', false);
+
+        $menuResponse = $this->get('/menu');
+        $menuResponse->assertStatus(200);
+        $menuResponse->assertSee('@media (min-width:1024px){html{font-size:90%;}}', false);
+
+        $adminLoginResponse = $this->get('/admin/login');
+        $adminLoginResponse->assertStatus(200);
+        $adminLoginResponse->assertDontSee('font-size:90%', false);
+        $adminLoginResponse->assertDontSee('nucomu.css', false);
+
+        $kasirLoginResponse = $this->get('/kasir/login');
+        $kasirLoginResponse->assertStatus(200);
+        $kasirLoginResponse->assertDontSee('font-size:90%', false);
+        $kasirLoginResponse->assertDontSee('nucomu.css', false);
     }
 }

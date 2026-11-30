@@ -55,7 +55,7 @@
         }
         #catalog-menu-page .nucomu-catalog-kicker {
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: 11px;
+            font-size: 0.6875rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.28em;
@@ -63,51 +63,51 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 0.75rem;
             padding-left: 0.28em;
         }
         #catalog-menu-page .nucomu-catalog-kicker::before,
         #catalog-menu-page .nucomu-catalog-kicker::after {
             content: '';
-            width: 24px;
+            width: 1.5rem;
             height: 1px;
             background-color: var(--menu-kicker-line);
         }
         #catalog-menu-page .nucomu-catalog-title {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(40px, 5vw, 58px);
+            font-size: clamp(2.5rem, 5vw, 3.625rem);
             font-weight: 600;
             line-height: 1.06;
             letter-spacing: -0.02em;
             color: var(--menu-ink);
         }
         #catalog-menu-page .menu-columns-container {
-            gap: 16px;
+            gap: 1rem;
         }
         @media (min-width: 640px) {
             #catalog-menu-page .menu-columns-container {
-                gap: 24px;
+                gap: 1.5rem;
             }
         }
         @media (min-width: 1024px) {
             #catalog-menu-page .menu-columns-container {
-                gap: 28px;
+                gap: 1.75rem;
             }
         }
         #catalog-menu-page .menu-column {
-            gap: 92px;
+            gap: 5.75rem;
         }
         @media (min-width: 640px) {
             #catalog-menu-page .menu-column {
-                gap: 108px;
+                gap: 6.75rem;
             }
         }
         #catalog-menu-page .menu-card {
             background-color: var(--menu-white);
             border: 1px solid var(--menu-border);
-            border-radius: 20px;
+            border-radius: 1.25rem;
             box-shadow: var(--menu-card-shadow);
-            padding: 50px 14px 16px 14px;
+            padding: 3.125rem 0.875rem 1rem 0.875rem;
             transition:
                 transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
                 border-color 280ms ease,
@@ -115,8 +115,8 @@
         }
         @media (min-width: 640px) {
             #catalog-menu-page .menu-card {
-                border-radius: 24px;
-                padding: 62px 16px 18px 16px;
+                border-radius: 1.5rem;
+                padding: 3.875rem 1rem 1.125rem 1rem;
             }
         }
         @media (hover: hover) and (pointer: fine) {
@@ -131,50 +131,50 @@
             box-shadow: var(--menu-card-open-shadow) !important;
         }
         #catalog-menu-page .menu-card-avatar {
-            top: -42px;
-            width: 84px;
-            height: 84px;
+            top: -2.625rem;
+            width: 5.25rem;
+            height: 5.25rem;
             border: 3px solid var(--menu-white);
             background-color: var(--menu-white);
             box-shadow: var(--menu-avatar-shadow);
         }
         @media (min-width: 640px) {
             #catalog-menu-page .menu-card-avatar {
-                top: -58px;
-                width: 114px;
-                height: 114px;
+                top: -3.625rem;
+                width: 7.125rem;
+                height: 7.125rem;
                 border-width: 4px;
             }
         }
         #catalog-menu-page .menu-card-name {
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: 16px;
+            font-size: 1rem;
             font-weight: 600;
             line-height: 1.28;
             letter-spacing: -0.01em;
             color: var(--menu-ink);
             min-height: 2.65rem;
-            margin-bottom: 4px;
+            margin-bottom: 0.25rem;
         }
         #catalog-menu-page .menu-card-price-row,
         #catalog-menu-page .menu-card-price-row .font-editorial-num {
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: 15.5px;
+            font-size: 0.96875rem;
             font-weight: 700;
             line-height: 1.3;
             color: var(--menu-ink);
-            gap: 4px;
+            gap: 0.25rem;
             font-variant-numeric: tabular-nums lining-nums;
         }
         @media (min-width: 1024px) {
             #catalog-menu-page .menu-card-price-row,
             #catalog-menu-page .menu-card-price-row .font-editorial-num {
-                font-size: 16.5px;
+                font-size: 1.03125rem;
             }
         }
         #catalog-menu-page .menu-card-unit {
             font-family: 'DM Sans', 'Manrope', system-ui, -apple-system, sans-serif;
-            font-size: 12.5px;
+            font-size: 0.78125rem;
             font-weight: 400;
             color: var(--menu-muted);
         }
@@ -223,7 +223,7 @@
         }
     </style>
 
-    <div class="relative z-10 max-w-7xl xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="relative z-10 max-w-7xl xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Breadcrumbs & Back Link -->
         <div class="mb-6">

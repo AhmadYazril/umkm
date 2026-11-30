@@ -410,9 +410,75 @@ function loadDesktopBannerMedia() {
     });
 }
 
+function initHeroPromoCountdown() {
+    const countdownEl = document.getElementById('hero-promo-countdown');
+    if (!countdownEl) return;
+
+    const initialSeconds = parseInt(countdownEl.getAttribute('data-duration-seconds') || '6312', 10);
+    let remaining = Number.isFinite(initialSeconds) && initialSeconds > 0 ? initialSeconds : 6312;
+
+    const formatCountdown = (totalSeconds) => {
+        const hrs = Math.floor(totalSeconds / 3600);
+        const mins = Math.floor((totalSeconds % 3600) / 60);
+        const secs = totalSeconds % 60;
+        return `${String(hrs).padStart(2, '0')}H : ${String(mins).padStart(2, '0')}M : ${String(secs).padStart(2, '0')}S`;
+    };
+
+    countdownEl.textContent = formatCountdown(remaining);
+    if (window.__heroPromoCountdownTimer) {
+        clearInterval(window.__heroPromoCountdownTimer);
+    }
+
+    window.__heroPromoCountdownTimer = setInterval(() => {
+        if (document.hidden) return;
+        remaining = remaining > 1 ? remaining - 1 : initialSeconds;
+        countdownEl.textContent = formatCountdown(remaining);
+    }, 1000);
+}
+
+window.copyHeroPromoCode = function(code, btn) {
+    const applyCopiedFeedback = () => {
+        if (!btn) return;
+        const originalCode = btn.getAttribute('data-code') || code;
+        btn.textContent = 'TERSALIN!';
+        btn.classList.add('!border-[#E5C595]/60', '!text-[#F6DFA2]');
+        if (btn.__copyResetTimer) clearTimeout(btn.__copyResetTimer);
+        btn.__copyResetTimer = setTimeout(() => {
+            btn.textContent = originalCode;
+            btn.classList.remove('!border-[#E5C595]/60', '!text-[#F6DFA2]');
+        }, 1800);
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(code).then(applyCopiedFeedback).catch(() => {
+            fallbackCopyText(code);
+            applyCopiedFeedback();
+        });
+    } else {
+        fallbackCopyText(code);
+        applyCopiedFeedback();
+    }
+};
+
+function fallbackCopyText(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+        document.execCommand('copy');
+    } catch (e) {}
+    document.body.removeChild(textarea);
+}
+
 function initHeroSlider() {
     const heroSection = document.getElementById('home');
     if (!heroSection) return;
+
+    initHeroPromoCountdown();
 
     // Load desktop banner media if screen width >= 768px
     loadDesktopBannerMedia();
@@ -1114,21 +1180,28 @@ window.switchMobileHomePage = function(pageKey, targetSectionId = null, shouldSc
 
     document.body.setAttribute('data-mobile-home-page', resolvedPage);
 
+    const isMobileViewport = window.innerWidth < 768;
+    const isExplicitSectionJump = Boolean(targetSectionId && targetSectionId !== 'home');
+
     pages.forEach(pageEl => {
         const isMatch = pageEl.getAttribute('data-mobile-page') === resolvedPage;
         pageEl.classList.toggle('is-active-mobile-page', isMatch);
 
-        if (isMatch) {
-            // Pastikan elemen animasi reveal di halaman yang baru dibuka langsung tampil
+        if (isMatch && isMobileViewport && (resolvedPage !== 'home-about' || isExplicitSectionJump)) {
+            // Pastikan elemen animasi reveal di halaman mobile yang baru dibuka langsung tampil saat pindah tab / lompat section
             pageEl.querySelectorAll('.reveal-on-scroll, .reveal-from-left, .reveal-from-right, .reveal-fade-up').forEach(el => {
                 el.classList.add('is-visible');
             });
             const layananSec = pageEl.querySelector('#layanan');
             if (layananSec) layananSec.classList.add('layanan-in-view');
             const storySec = pageEl.querySelector('#our-story-section, #about');
-            if (storySec) storySec.classList.add('story-in-view');
+            if (storySec && (!targetSectionId || targetSectionId === 'about' || targetSectionId === 'our-story-section')) {
+                storySec.classList.add('story-in-view');
+            }
             const facSec = pageEl.querySelector('#facilities-gallery-section');
-            if (facSec) facSec.classList.add('facility-in-view');
+            if (facSec && (!targetSectionId || targetSectionId === 'facilities')) {
+                facSec.classList.add('facility-in-view');
+            }
         }
     });
 
@@ -1344,10 +1417,10 @@ function initOurStory() {
     // 1. Entrance animation for Our Story section (Trigger only when user scrolls/navigates into view)
     observeSectionEntrance(storySection, {
         activeClass: 'story-in-view',
-        rootMargin: '0px 0px -26% 0px',
-        minRatio: 0.18,
-        minVisibleHeight: 100,
-        topViewportRatio: 0.55,
+        rootMargin: '0px 0px -15% 0px',
+        minRatio: 0.14,
+        minVisibleHeight: 90,
+        topViewportRatio: 0.65,
         hashes: ['#about', '#our-story-section']
     });
 

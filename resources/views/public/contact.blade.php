@@ -111,7 +111,7 @@
 
             {{-- 3D Interactive Map Showcase (Col 7 - Matching Reference Border & Direct Maps Integration) --}}
             <div class="reveal lg:col-span-7 flex flex-col justify-center">
-                <div class="relative w-full max-w-[620px] mx-auto select-none" id="contact-3d-scene-container" style="perspective: 1200px;">
+                <div class="relative w-full max-w-[38.75rem] mx-auto select-none" id="contact-3d-scene-container" style="perspective: 1200px;">
                     <!-- Ambient Glow -->
                     <div class="absolute -inset-4 sm:-inset-6 rounded-[44px] filter blur-2xl opacity-75 pointer-events-none -z-10" style="background: var(--glow);" aria-hidden="true"></div>
 

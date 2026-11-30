@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class Order extends Model
@@ -26,12 +27,17 @@ class Order extends Model
 
     public const BARCODE_LINEAR = 'barcode';
 
+    public const SERVICE_DINE_IN = 'dine_in';
+
+    public const SERVICE_TAKEAWAY = 'takeaway';
+
     protected $fillable = [
         'code',
         'customer_name',
         'customer_phone',
         'order_type',
         'order_channel',
+        'service_type',
         'barcode_type',
         'table_id',
         'notes',
@@ -42,6 +48,8 @@ class Order extends Model
         'total',
         'payment_method',
         'payment_status',
+        'cash_received',
+        'change_amount',
         'status',
         'pickup_at',
     ];
@@ -50,6 +58,8 @@ class Order extends Model
         'subtotal' => 'integer',
         'delivery_fee' => 'integer',
         'total' => 'integer',
+        'cash_received' => 'integer',
+        'change_amount' => 'integer',
         'form_data' => 'array',
         'pickup_at' => 'datetime',
     ];
@@ -66,16 +76,45 @@ class Order extends Model
 
             $hasChannel = Schema::hasColumn('orders', 'order_channel');
             $hasBarcode = Schema::hasColumn('orders', 'barcode_type');
+            $hasServiceType = Schema::hasColumn('orders', 'service_type');
 
-            if (! $hasChannel || ! $hasBarcode) {
-                Schema::table('orders', function (Blueprint $table) use ($hasChannel, $hasBarcode): void {
+            if (! $hasChannel || ! $hasBarcode || ! $hasServiceType) {
+                Schema::table('orders', function (Blueprint $table) use ($hasChannel, $hasBarcode, $hasServiceType): void {
                     if (! $hasChannel) {
                         $table->string('order_channel', 30)->default(self::CHANNEL_DIRECT)->index()->after('order_type');
                     }
                     if (! $hasBarcode) {
                         $table->string('barcode_type', 20)->nullable()->after('order_channel');
                     }
+                    if (! $hasServiceType) {
+                        $table->string('service_type', 20)->nullable()->default(self::SERVICE_DINE_IN)->after('order_channel');
+                    }
                 });
+            }
+
+            if (Schema::hasColumn('orders', 'order_channel')) {
+                DB::table('orders')
+                    ->where(function ($q): void {
+                        $q->whereNull('order_channel')
+                            ->orWhere('order_channel', self::CHANNEL_DIRECT);
+                    })
+                    ->where(function ($q): void {
+                        $q->where('notes', 'like', '%[KURIR ZENDO]%')
+                            ->orWhereNotNull('delivery_address')
+                            ->orWhere('form_data', 'like', '%"channel":"zendo"%');
+                    })
+                    ->update(['order_channel' => self::CHANNEL_ZENDO]);
+
+                DB::table('orders')
+                    ->where(function ($q): void {
+                        $q->whereNull('order_channel')
+                            ->orWhere('order_channel', self::CHANNEL_DIRECT);
+                    })
+                    ->where(function ($q): void {
+                        $q->where('notes', 'like', '%[GRAB%')
+                            ->orWhere('form_data', 'like', '%"channel":"grab"%');
+                    })
+                    ->update(['order_channel' => self::CHANNEL_GRAB]);
             }
 
             return true;
@@ -151,6 +190,11 @@ class Order extends Model
             } else {
                 $q->whereNotNull('id');
             }
+        })->where(function (Builder $q) use ($hasChannelCol): void {
+            if ($hasChannelCol) {
+                $q->whereNull('order_channel')
+                    ->orWhereNotIn('order_channel', [self::CHANNEL_ZENDO, self::CHANNEL_GRAB]);
+            }
         })->whereNull('delivery_address')
             ->where(function (Builder $n): void {
                 $n->whereNull('notes')
@@ -166,6 +210,72 @@ class Order extends Model
                             ->where('form_data', 'not like', '%"channel":"grab"%');
                     });
             });
+    }
+
+    /**
+     * Scope query to only allowed transaction channels (e.g. direct, zendo, grab).
+     * If $allowedChannels is empty, no orders will match.
+     *
+     * @param  array<int, string>  $allowedChannels
+     */
+    #[Scope]
+    protected function forChannels(Builder $query, array $allowedChannels): Builder
+    {
+        $valid = array_values(array_unique(array_intersect($allowedChannels, [self::CHANNEL_DIRECT, self::CHANNEL_ZENDO, self::CHANNEL_GRAB])));
+        if (empty($valid)) {
+            return $query->whereRaw('1 = 0');
+        }
+        if (count($valid) === 3) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($valid): void {
+            foreach ($valid as $index => $ch) {
+                $method = $index === 0 ? 'where' : 'orWhere';
+                $q->{$method}(function (Builder $sub) use ($ch): void {
+                    $sub->forChannel($ch);
+                });
+            }
+        });
+    }
+
+    /**
+     * Resolve the list of transaction channels that are currently active (ON) in settings.
+     *
+     * @return array<int, string>
+     */
+    public static function getActiveChannels(): array
+    {
+        try {
+            $dbSettings = Setting::pluck('value', 'key');
+            $dineIn = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
+
+            $hasTrackingSetting = isset($dbSettings['order_mode_zendo_tracking']);
+            $hasChatSetting = isset($dbSettings['order_mode_zendo_chat']);
+            if ($hasTrackingSetting || $hasChatSetting) {
+                $zendo = in_array((string) ($dbSettings['order_mode_zendo_tracking'] ?? '0'), ['1', 'true', 'yes'], true)
+                    || in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true);
+            } else {
+                $zendo = in_array((string) ($dbSettings['order_mode_zendo'] ?? '1'), ['1', 'true', 'yes'], true);
+            }
+
+            $grab = in_array((string) ($dbSettings['order_mode_grabfood'] ?? '1'), ['1', 'true', 'yes'], true);
+
+            $active = [];
+            if ($dineIn) {
+                $active[] = self::CHANNEL_DIRECT;
+            }
+            if ($zendo) {
+                $active[] = self::CHANNEL_ZENDO;
+            }
+            if ($grab) {
+                $active[] = self::CHANNEL_GRAB;
+            }
+
+            return $active;
+        } catch (\Throwable $e) {
+            return [self::CHANNEL_DIRECT, self::CHANNEL_ZENDO, self::CHANNEL_GRAB];
+        }
     }
 
     /**
@@ -280,13 +390,28 @@ class Order extends Model
         return in_array($this->kind, ['zendo_tracking', 'zendo_chat'], true);
     }
 
+    public function getServiceTypeAttribute(?string $value): ?string
+    {
+        if ($this->isZendo() || ($this->attributes['order_channel'] ?? null) === self::CHANNEL_ZENDO) {
+            return null;
+        }
+
+        if ($value === self::SERVICE_TAKEAWAY || ($this->attributes['order_type'] ?? null) === 'take_away') {
+            return self::SERVICE_TAKEAWAY;
+        }
+
+        return self::SERVICE_DINE_IN;
+    }
+
     public function getServiceTypeLabelAttribute(): string
     {
         if ($this->isZendo()) {
             return 'Kurir Zendo';
         }
 
-        return $this->order_type === 'dine_in' ? 'Makan di Sini' : 'Bawa Pulang';
+        return ($this->service_type === self::SERVICE_TAKEAWAY || ($this->attributes['order_type'] ?? null) === 'take_away')
+            ? 'Bawa Pulang'
+            : 'Makan di Sini';
     }
 
     public function canBeEditedAtKasir(): bool
@@ -352,6 +477,11 @@ class Order extends Model
 
     public function getCashReceivedAmountAttribute(): int
     {
+        $columnVal = $this->attributes['cash_received'] ?? null;
+        if (is_numeric($columnVal) && (int) $columnVal > 0) {
+            return (int) $columnVal;
+        }
+
         $stored = data_get($this->form_data, 'cash_received');
         if (is_numeric($stored) && (int) $stored > 0) {
             return (int) $stored;
@@ -366,6 +496,11 @@ class Order extends Model
 
     public function getChangeAmountAttribute(): int
     {
+        $columnVal = $this->attributes['change_amount'] ?? null;
+        if (is_numeric($columnVal) && (int) $columnVal >= 0) {
+            return (int) $columnVal;
+        }
+
         $stored = data_get($this->form_data, 'change_amount');
         if (is_numeric($stored) && (int) $stored >= 0) {
             return (int) $stored;

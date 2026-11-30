@@ -17,6 +17,7 @@
     $footerInstagram = $contact['instagram'] ?? null;
     $footerTiktok = $contact['tiktok'] ?? null;
     $footerGrabfood = $contact['grabfood_url'] ?? null;
+    $footerGrabActive = (bool) ($contact['order_mode_grabfood'] ?? (!empty($footerGrabfood)));
     $footerMapsUrl = $contact['maps_url'] ?? config('nucomu.contact.google_maps_url', 'https://maps.google.com/?q=Nucomu+Cafe+Tulungagung');
     $footerEmail = $contact['email'] ?? null;
     $footerHours = $contact['hours'] ?? config('nucomu.contact.hours', 'Senin – Sabtu: 11:00 – 21:00 WIB | Minggu: 11:00 – 22:00 WIB');
@@ -29,7 +30,7 @@
 
 <footer id="global-footer" 
         data-navbar-theme="dark"
-        class="relative bg-[#111113] dark:bg-[#0C0C0C] text-[#D4D4D4] pt-10 md:pt-16 pb-8 border-t border-white/10 overflow-hidden font-body select-none-bg"
+        class="relative bg-[#111113] dark:bg-[#0C0C0C] text-[#D4D4D4] pt-10 md:pt-16 lg:pt-[64px] pb-8 lg:pb-[32px] border-t border-white/10 overflow-hidden font-body select-none-bg"
         style="background-color: var(--footer-bg, #111113);">
 
     <!-- Background Artwork Layer (Monochrome Exact Match) -->
@@ -43,19 +44,19 @@
     </div>
 
     <!-- Main Footer Content -->
-    <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+    <div class="relative z-10 max-w-7xl lg:max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-[48px]">
         
         <!-- 4 Columns Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 md:gap-8 lg:gap-10 pb-8 md:pb-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 md:gap-8 lg:gap-[40px] pb-8 md:pb-12 lg:pb-[48px]">
             
             <!-- Col 1: Brand & Identity (4 Cols) -->
             <div class="lg:col-span-4 flex flex-col justify-between pb-6 border-b border-white/10 md:pb-0 md:border-b-0">
                 <div class="flex flex-col items-center text-center md:block md:text-left">
                     <!-- Logo & Brand Header -->
-                    <a href="{{ route('home') }}#home" class="inline-flex items-center gap-3 md:gap-3.5 group">
+                    <a href="{{ route('home') }}#home" class="inline-flex items-center gap-3 md:gap-3.5 lg:gap-[14px] group">
                         <img src="{{ $footerLogoUrl }}" 
                              alt="{{ $footerBrandName }} Logo" 
-                             class="w-11 h-11 md:w-12 md:h-12 rounded-full object-contain shrink-0 group-hover:scale-105 transition-transform duration-300 shadow-sm ring-1 ring-white/15 md:ring-0">
+                             class="w-11 h-11 md:w-12 md:h-12 lg:w-[48px] lg:h-[48px] rounded-full object-contain shrink-0 group-hover:scale-105 transition-transform duration-300 shadow-sm ring-1 ring-white/15 md:ring-0">
                         <div class="flex flex-col text-left">
                             <span class="font-sans text-xl md:text-2xl lg:text-[26px] font-bold tracking-tight text-white leading-tight">{{ $footerBrandName }}</span>
                             <span class="text-[9px] uppercase tracking-[0.22em] text-zinc-400 font-semibold mt-0.5">SLOW HOSPITALITY &amp; ROASTERY</span>
@@ -63,12 +64,12 @@
                     </a>
 
                     <!-- Description Text -->
-                    <p class="font-body text-xs text-zinc-300/90 leading-relaxed mt-3.5 md:mt-5 max-w-[330px] md:max-w-sm mx-auto md:mx-0 font-normal [text-wrap:pretty]">
+                    <p class="font-body text-xs lg:text-[12px] text-zinc-300/90 leading-relaxed mt-3.5 md:mt-5 lg:mt-[20px] max-w-[330px] md:max-w-sm lg:max-w-[384px] mx-auto md:mx-0 font-normal [text-wrap:pretty]">
                         Ruang santai bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan momen-momen sederhana yang berkesan.
                     </p>
 
                     <!-- Luxury Editorial Quote Block (Hidden on Mobile, Preserved on Desktop md+) -->
-                    <div class="footer-quote-box hidden md:flex mt-6 relative items-stretch gap-4 cursor-pointer group/quote select-none py-2 px-1 transition-all duration-500 hover:translate-x-1.5"
+                    <div class="footer-quote-box hidden md:flex mt-6 lg:mt-[24px] relative items-stretch gap-4 lg:gap-[16px] cursor-pointer group/quote select-none py-2 lg:py-[8px] px-1 lg:px-[4px] transition-all duration-500 hover:translate-x-1.5"
                          id="footer-quote-box"
                          role="region"
                          aria-label="Nucomu Cafe Slogan">
@@ -77,7 +78,7 @@
                         <div class="absolute -inset-2 rounded-2xl bg-gradient-to-r from-white/[0.06] via-white/[0.04] to-transparent opacity-0 group-hover/quote:opacity-100 transition-opacity duration-700 pointer-events-none blur-md"></div>
 
                         <!-- Oversized Decorative Quotation Mark Watermark -->
-                        <span class="absolute -top-3 left-1 font-sans italic font-bold text-5xl sm:text-6xl text-white/[0.05] select-none pointer-events-none leading-none transition-all duration-500 group-hover/quote:text-white/25 group-hover/quote:-translate-y-0.5" aria-hidden="true">&ldquo;</span>
+                        <span class="absolute -top-3 left-1 font-sans italic font-bold text-5xl sm:text-6xl lg:text-[60px] text-white/[0.05] select-none pointer-events-none leading-none transition-all duration-500 group-hover/quote:text-white/25 group-hover/quote:-translate-y-0.5" aria-hidden="true">&ldquo;</span>
 
                         <!-- Vertical Accent Bar with Slow-Drip Traveling Light Bead -->
                         <div class="w-[2.5px] bg-zinc-800/90 rounded-full relative overflow-hidden shrink-0 self-stretch min-h-[52px]">
@@ -108,12 +109,12 @@
 
             <!-- Col 2: Navigation Links (2 Cols) -->
             <div class="lg:col-span-2 text-center md:text-left">
-                <h4 class="text-[11px] md:text-xs font-bold tracking-[0.2em] md:tracking-[0.18em] text-white uppercase">
+                <h4 class="font-body text-[11px] md:text-xs lg:text-[12px] font-bold tracking-[0.2em] md:tracking-[0.18em] text-white uppercase">
                     NAVIGASI
                 </h4>
-                <div class="w-7 h-[2px] bg-white mt-2 mb-4 md:mb-6 mx-auto md:mx-0"></div>
+                <div class="w-7 lg:w-[28px] h-[2px] bg-white mt-2 lg:mt-[8px] mb-4 md:mb-6 lg:mb-[24px] mx-auto md:mx-0"></div>
 
-                <ul class="flex flex-wrap items-center justify-center gap-2 md:block md:space-y-3 font-body text-xs" id="footer-nav-list">
+                <ul class="flex flex-wrap items-center justify-center gap-2 md:block md:space-y-3 lg:space-y-[12px] font-body text-xs lg:text-[12px]" id="footer-nav-list">
                     @php
                         $footerNavLinks = [
                             ['label' => 'Home', 'url' => route('home').'#home'],
@@ -127,7 +128,7 @@
                     @foreach ($footerNavLinks as $idx => $link)
                         <li class="footer-nav-item" style="transition-delay: {{ $idx * 80 + 100 }}ms;">
                             <a href="{{ $link['url'] }}" class="group relative inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 active:scale-95 active:bg-white/15 md:min-h-0 md:px-0 md:py-0.5 md:rounded-none md:bg-transparent md:border-0 md:active:scale-100 md:active:bg-transparent text-zinc-200 md:text-zinc-300 hover:text-white transition-all duration-200 font-medium md:font-normal">
-                                <span class="hidden md:inline-block text-zinc-500 mr-2 text-[11px] font-mono group-hover:text-white group-hover:translate-x-[3px] transition-all duration-200">&gt;</span>
+                                <span class="hidden md:inline-block text-zinc-500 mr-2 lg:mr-[8px] text-[11px] font-mono group-hover:text-white group-hover:translate-x-[3px] transition-all duration-200">&gt;</span>
                                 <span class="relative">
                                     <span>{{ $link['label'] }}</span>
                                     <span class="hidden md:block absolute left-0 -bottom-0.5 w-0 h-[1.5px] bg-white group-hover:w-full transition-all duration-300 ease-out pointer-events-none rounded-full"></span>
@@ -140,67 +141,56 @@
 
             <!-- Col 3: Operational Hours (3 Cols) -->
             <div class="lg:col-span-3 text-center md:text-left">
-                <h4 class="text-[11px] md:text-xs font-bold tracking-[0.2em] md:tracking-[0.18em] text-white uppercase">
+                <h4 class="font-body text-[11px] md:text-xs lg:text-[12px] font-bold tracking-[0.2em] md:tracking-[0.18em] text-white uppercase">
                     JAM BUKA
                 </h4>
-                <div class="w-7 h-[2px] bg-white mt-2 mb-3.5 md:mb-4 mx-auto md:mx-0"></div>
+                <div class="w-7 lg:w-[28px] h-[2px] bg-white mt-2 lg:mt-[8px] mb-3.5 md:mb-4 lg:mb-[16px] mx-auto md:mx-0"></div>
 
                 <!-- Real-time Status Badge with Pulsing Glow -->
-                <div id="footer-status-badge" class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-white/10 text-[11px] text-zinc-300 backdrop-blur-sm mb-3.5 shadow-sm transition-all duration-300 mx-auto md:mx-0">
-                    <div class="relative flex items-center justify-center w-2.5 h-2.5 shrink-0">
+                <div id="footer-status-badge" class="inline-flex items-center gap-2.5 lg:gap-[10px] px-3.5 lg:px-[14px] py-1.5 lg:py-[6px] rounded-full bg-zinc-900/90 border border-white/10 text-[11px] text-zinc-300 backdrop-blur-sm mb-3.5 lg:mb-[14px] shadow-sm transition-all duration-300 mx-auto md:mx-0">
+                    <div class="relative flex items-center justify-center w-2.5 h-2.5 lg:w-[10px] lg:h-[10px] shrink-0">
                         <span id="footer-status-glow" class="absolute inset-0 rounded-full {{ $isOpen ? 'footer-pulse-open' : 'footer-pulse-closed' }}"></span>
-                        <span id="footer-status-dot" class="w-2 h-2 rounded-full relative z-10 {{ $isOpen ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)]' : 'bg-zinc-400' }}"></span>
+                        <span id="footer-status-dot" class="w-2 h-2 lg:w-[8px] lg:h-[8px] rounded-full relative z-10 {{ $isOpen ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)]' : 'bg-zinc-400' }}"></span>
                     </div>
                     <span id="footer-status-text" class="tracking-tight">{!! $statusText !!}</span>
                 </div>
 
                 <!-- Hours Card with Elevation & Row Highlight & Icon Micro-Animations -->
-<<<<<<< HEAD
                 @php $footerOpGroups = $operatingHours['groups'] ?? []; @endphp
-                <div class="footer-hours-card {{ count($footerOpGroups) === 2 ? 'grid grid-cols-2 divide-x divide-white/10' : 'block space-y-1' }} md:block md:divide-x-0 rounded-2xl bg-zinc-900/70 backdrop-blur-md border border-white/10 p-2 md:p-3.5 shadow-inner transition-all duration-300 hover:border-white/25 hover:shadow-[0_12px_32px_rgba(0,0,0,0.6),0_0_16px_rgba(255,255,255,0.04)] text-left">
+                <div class="footer-hours-card {{ count($footerOpGroups) === 2 ? 'grid grid-cols-2 divide-x divide-white/10' : 'block space-y-1' }} md:block md:divide-x-0 rounded-2xl lg:rounded-[16px] bg-zinc-900/75 dark:bg-white/[0.04] backdrop-blur-md border border-white/12 p-2 md:p-3.5 lg:p-[14px] shadow-inner transition-all duration-300 hover:border-white/25 hover:shadow-[0_12px_32px_rgba(0,0,0,0.6),0_0_16px_rgba(255,255,255,0.04)] text-left">
                     @foreach($footerOpGroups as $opIdx => $opGroup)
                         @if($opIdx > 0)
                             <!-- Dashed Divider (animated dash-offset on card hover, desktop only) -->
-                            <div class="hidden md:block my-2.5 overflow-hidden px-1">
+                            <div class="hidden md:block my-2.5 lg:my-[10px] overflow-hidden px-1">
                                 <svg class="footer-dash-line w-full h-[2px] block text-white/20" preserveAspectRatio="none" viewBox="0 0 200 2">
                                     <line x1="0" y1="1" x2="200" y2="1" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4, 4" />
                                 </svg>
                             </div>
                         @endif
-                        <div class="footer-op-row group/row flex flex-col items-center text-center gap-2 px-2 py-2.5 md:flex-row md:items-center md:text-left md:gap-3 md:p-2 rounded-xl transition-colors duration-200 hover:bg-white/[0.05] cursor-default">
-                            <div class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 text-zinc-300 transition-colors duration-200 group-hover/row:border-white/25 group-hover/row:text-white">
+                        <div class="footer-op-row group/row flex flex-col items-center text-center gap-2 px-2 py-2.5 md:flex-row md:items-center md:text-left md:gap-3 lg:gap-[12px] md:p-2 lg:p-[8px] rounded-xl lg:rounded-[12px] transition-colors duration-200 hover:bg-white/[0.05] cursor-default">
+                            <div class="w-8 h-8 md:w-9 md:h-9 lg:w-[36px] lg:h-[36px] rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 text-zinc-300 transition-colors duration-200 group-hover/row:border-white/25 group-hover/row:text-white">
                                 @if($opIdx === 0)
-                                    <svg class="footer-sun-icon w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg class="footer-sun-icon w-4 h-4 lg:w-[16px] lg:h-[16px] transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <circle cx="12" cy="12" r="4"/>
                                         <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
                                     </svg>
                                 @else
-                                    <svg class="footer-moon-icon w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg class="footer-moon-icon w-4 h-4 lg:w-[16px] lg:h-[16px] transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                                     </svg>
                                 @endif
                             </div>
                             <div class="min-w-0">
                                 <p class="text-[9.5px] md:text-[10px] font-semibold tracking-wider text-zinc-400 uppercase transition-colors group-hover/row:text-zinc-300">{{ strtoupper($opGroup['label']) }}</p>
-                                <p class="text-[12px] sm:text-[13px] md:text-sm font-bold text-white tracking-wide mt-0.5 tabular-nums whitespace-nowrap">{{ $opGroup['hours'] }}</p>
+                                <p class="text-[12px] sm:text-[13px] md:text-sm lg:text-[14px] font-bold text-white tracking-wide mt-0.5 tabular-nums whitespace-nowrap">{{ $opGroup['hours'] }}</p>
                             </div>
-=======
-                <div class="footer-hours-card grid grid-cols-2 divide-x divide-white/10 md:block md:divide-x-0 rounded-2xl bg-zinc-900/75 dark:bg-white/[0.04] border border-white/12 backdrop-blur-md p-2 md:p-3.5 shadow-inner transition-all duration-300 hover:border-white/25 hover:shadow-[0_12px_32px_rgba(0,0,0,0.6),0_0_16px_rgba(255,255,255,0.04)] text-left">
-                    <!-- Row: Senin – Sabtu -->
-                    <div class="footer-op-row group/row flex flex-col items-center text-center gap-2 px-2 py-2.5 md:flex-row md:items-center md:text-left md:gap-3 md:p-2 rounded-xl transition-colors duration-200 hover:bg-white/[0.05] cursor-default">
-                        <div class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 text-zinc-300 transition-colors duration-200 group-hover/row:border-white/25 group-hover/row:text-white">
-                            <svg class="footer-sun-icon w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="4"/>
-                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                            </svg>
->>>>>>> 5e565ecbf7a31fdc5f79c6a55f162c428fa8b4e9
                         </div>
                     @endforeach
                 </div>
 
                 <!-- Dining info -->
-                <div class="flex items-center justify-center md:justify-start gap-2 mt-3 text-[11.5px] md:text-xs text-zinc-400">
-                    <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <div class="flex items-center justify-center md:justify-start gap-2 lg:gap-[8px] mt-3 lg:mt-[12px] text-[11.5px] md:text-xs lg:text-[12px] text-zinc-400">
+                    <svg class="w-3.5 h-3.5 lg:w-[14px] lg:h-[14px] text-zinc-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"/>
                         <path d="M15 2v18"/>
                         <path d="M7 2v20"/>
@@ -212,21 +202,21 @@
 
             <!-- Col 4: Contact & Social Media (3 Cols) -->
             <div class="lg:col-span-3 text-center md:text-left">
-                <h4 class="text-[11px] md:text-xs font-bold tracking-[0.2em] md:tracking-[0.18em] text-white uppercase">
+                <h4 class="font-body text-[11px] md:text-xs lg:text-[12px] font-bold tracking-[0.2em] md:tracking-[0.18em] text-white uppercase">
                     HUBUNGI &amp; IKUTI KAMI
                 </h4>
-                <div class="w-7 h-[2px] bg-white mt-2 mb-4 md:mb-5 mx-auto md:mx-0"></div>
+                <div class="w-7 lg:w-[28px] h-[2px] bg-white mt-2 lg:mt-[8px] mb-4 md:mb-5 lg:mb-[20px] mx-auto md:mx-0"></div>
 
                 <!-- Dynamic Social Media Icon Circles (Only shown if filled by admin) -->
-                <div class="flex items-center justify-center md:justify-start gap-3 md:gap-2.5 mb-4 md:mb-5 flex-wrap">
+                <div class="flex items-center justify-center md:justify-start gap-3 md:gap-2.5 lg:gap-[10px] mb-4 md:mb-5 lg:mb-[20px] flex-wrap">
                     @if(!empty($footerInstagram))
                         <a href="{{ $footerInstagram }}" 
                            target="_blank" 
                            rel="noopener noreferrer" 
-                           class="w-11 h-11 md:w-9 md:h-9 rounded-full bg-zinc-800/80 hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
+                           class="w-11 h-11 md:w-9 md:h-9 lg:w-[36px] lg:h-[36px] rounded-full bg-zinc-800/80 hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
                            aria-label="Instagram Nucomu Cafe"
                            title="Instagram Nucomu Cafe">
-                            <i class="fa-brands fa-instagram text-base group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                            <i class="fa-brands fa-instagram text-base lg:text-[16px] group-hover:scale-110 transition-transform" aria-hidden="true"></i>
                         </a>
                     @endif
 
@@ -234,30 +224,30 @@
                         <a href="{{ $footerTiktok }}" 
                            target="_blank" 
                            rel="noopener noreferrer" 
-                           class="w-11 h-11 md:w-9 md:h-9 rounded-full bg-zinc-800/80 hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
+                           class="w-11 h-11 md:w-9 md:h-9 lg:w-[36px] lg:h-[36px] rounded-full bg-zinc-800/80 hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
                            aria-label="TikTok Nucomu Cafe"
                            title="TikTok Nucomu Cafe">
-                            <i class="fa-brands fa-tiktok text-sm group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                            <i class="fa-brands fa-tiktok text-sm lg:text-[14px] group-hover:scale-110 transition-transform" aria-hidden="true"></i>
                         </a>
                     @endif
 
-                    @if(!empty($footerGrabfood))
+                    @if(!empty($footerGrabfood) && $footerGrabActive)
                         <a href="{{ $footerGrabfood }}" 
                            target="_blank" 
                            rel="noopener noreferrer" 
-                           class="w-11 h-11 md:w-9 md:h-9 rounded-full bg-[#00B14F]/90 hover:bg-[#00B14F] text-white border border-[#00B14F]/40 hover:border-[#00B14F] transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
+                           class="w-11 h-11 md:w-9 md:h-9 lg:w-[36px] lg:h-[36px] rounded-full bg-[#00B14F]/90 hover:bg-[#00B14F] text-white border border-[#00B14F]/40 hover:border-[#00B14F] transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
                            aria-label="GrabFood Nucomu Cafe"
                            title="Kunjungi GrabFood Nucomu Cafe">
-                            <i class="fa-solid fa-bag-shopping text-sm group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                            <i class="fa-solid fa-bag-shopping text-sm lg:text-[14px] group-hover:scale-110 transition-transform" aria-hidden="true"></i>
                         </a>
                     @endif
 
                     @if(!empty($footerEmail))
                         <a href="mailto:{{ $footerEmail }}" 
-                           class="w-11 h-11 md:w-9 md:h-9 rounded-full bg-zinc-800/80 hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
+                           class="w-11 h-11 md:w-9 md:h-9 lg:w-[36px] lg:h-[36px] rounded-full bg-zinc-800/80 hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
                            aria-label="Email Nucomu Cafe"
                            title="{{ $footerEmail }}">
-                            <i class="fa-solid fa-envelope text-xs group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                            <i class="fa-solid fa-envelope text-xs lg:text-[12px] group-hover:scale-110 transition-transform" aria-hidden="true"></i>
                         </a>
                     @endif
 
@@ -265,10 +255,10 @@
                         <a href="{{ $footerMapsUrl }}" 
                            target="_blank" 
                            rel="noopener noreferrer" 
-                           class="w-11 h-11 md:w-9 md:h-9 rounded-full bg-zinc-800/80 hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
+                           class="w-11 h-11 md:w-9 md:h-9 lg:w-[36px] lg:h-[36px] rounded-full bg-zinc-800/80 hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white transition-all duration-200 flex items-center justify-center shadow-sm group active:scale-95"
                            aria-label="Lokasi Google Maps"
                            title="Buka Google Maps">
-                            <i class="fa-solid fa-location-dot text-sm group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                            <i class="fa-solid fa-location-dot text-sm lg:text-[14px] group-hover:scale-110 transition-transform" aria-hidden="true"></i>
                         </a>
                     @endif
                 </div>
@@ -276,16 +266,16 @@
                 <!-- Mobile Glass Card Wrapper for Contact Details (Flat & Unchanged on Desktop md+) -->
                 <div class="rounded-2xl bg-zinc-900/70 backdrop-blur-md border border-white/10 p-3.5 space-y-3 text-left md:rounded-none md:bg-transparent md:backdrop-blur-none md:border-0 md:p-0 md:space-y-0">
                     <!-- WhatsApp Contact Info -->
-                    <div class="flex items-center gap-2.5 text-xs mb-0 md:mb-3 text-zinc-300 pb-3 border-b border-white/10 md:pb-0 md:border-b-0">
+                    <div class="flex items-center gap-2.5 lg:gap-[10px] text-xs lg:text-[12px] mb-0 md:mb-3 lg:mb-[12px] text-zinc-300 pb-3 border-b border-white/10 md:pb-0 md:border-b-0">
                         <span class="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0 md:w-auto md:h-auto md:bg-transparent md:border-0 md:rounded-none">
-                            <i class="fa-brands fa-whatsapp text-emerald-500 text-base shrink-0" aria-hidden="true"></i>
+                            <i class="fa-brands fa-whatsapp text-emerald-500 text-base lg:text-[16px] shrink-0" aria-hidden="true"></i>
                         </span>
                         <span class="flex-1 min-w-0">
-                            <span class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold md:inline md:text-xs md:normal-case md:tracking-normal md:text-zinc-300 md:font-normal">WhatsApp<span class="hidden md:inline">:</span></span>
+                            <span class="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold md:inline md:text-xs lg:text-[12px] md:normal-case md:tracking-normal md:text-zinc-300 md:font-normal">WhatsApp<span class="hidden md:inline">:</span></span>
                             <a href="https://wa.me/{{ $footerWaClean }}" 
                                target="_blank" 
                                rel="noopener noreferrer" 
-                               class="inline-flex items-center font-bold text-white hover:underline transition-colors md:ml-1 text-[13px] md:text-xs tabular-nums">
+                               class="inline-flex items-center font-bold text-white hover:underline transition-colors md:ml-1 text-[13px] md:text-xs lg:text-[12px] tabular-nums">
                                 {{ $footerWaDisplay }}
                             </a>
                         </span>
@@ -299,7 +289,7 @@
                     </div>
 
                     <!-- Address Location Info -->
-                    <div class="flex items-start gap-2.5 text-xs text-zinc-400">
+                    <div class="flex items-start gap-2.5 lg:gap-[10px] text-xs lg:text-[12px] text-zinc-400">
                         <span class="w-8 h-8 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 mt-0.5 md:w-auto md:h-auto md:bg-transparent md:border-0 md:rounded-none">
                             <i class="fa-solid fa-location-dot text-zinc-400 shrink-0" aria-hidden="true"></i>
                         </span>
@@ -307,11 +297,11 @@
                             <a href="{{ $footerMapsUrl }}" 
                                target="_blank" 
                                rel="noopener noreferrer" 
-                               class="hover:text-zinc-200 transition-colors leading-relaxed text-[12px] md:text-xs text-zinc-300/90 md:text-zinc-400 [text-wrap:pretty]">
+                               class="hover:text-zinc-200 transition-colors leading-relaxed text-[12px] md:text-xs lg:text-[12px] text-zinc-300/90 md:text-zinc-400 [text-wrap:pretty]">
                                 {{ $footerAddress }}
                             </a>
                         @else
-                            <span class="leading-relaxed text-[12px] md:text-xs text-zinc-300/90 md:text-zinc-400 [text-wrap:pretty]">{{ $footerAddress }}</span>
+                            <span class="leading-relaxed text-[12px] md:text-xs lg:text-[12px] text-zinc-300/90 md:text-zinc-400 [text-wrap:pretty]">{{ $footerAddress }}</span>
                         @endif
                     </div>
                 </div>
@@ -320,9 +310,9 @@
         </div>
 
         <!-- Copyright & Bottom Row -->
-        <div class="pt-6 md:pt-10 pb-2 md:pb-4 border-t border-white/10 md:border-t-0 flex flex-col-reverse md:flex-row items-center justify-between gap-4 text-xs">
+        <div class="pt-6 md:pt-10 lg:pt-[40px] pb-2 md:pb-4 lg:pb-[16px] border-t border-white/10 md:border-t-0 flex flex-col-reverse md:flex-row items-center justify-between gap-4 lg:gap-[16px] text-xs lg:text-[12px]">
             <!-- Copyright Left -->
-            <p class="text-zinc-400 text-[11px] md:text-xs tracking-normal text-center md:text-left leading-relaxed max-w-[300px] md:max-w-none [text-wrap:pretty]">
+            <p class="text-zinc-400 text-[11px] md:text-xs lg:text-[12px] tracking-normal text-center md:text-left leading-relaxed max-w-[300px] md:max-w-none [text-wrap:pretty]">
                 &copy; {{ date('Y') }} Nucomu Cafe. Seluruh Hak Cipta Dilindungi. Tulungagung, Jawa Timur.
             </p>
 
@@ -331,8 +321,8 @@
                 <button type="button"
                         onclick="window.scrollTo({top: 0, behavior: 'smooth'})" 
                         aria-label="Kembali ke atas" 
-                        class="inline-flex items-center justify-center gap-2 px-4 h-11 md:w-9 md:h-9 md:px-0 rounded-full bg-zinc-900/90 hover:bg-white text-zinc-200 md:text-zinc-300 hover:text-[#111113] border border-white/15 hover:border-white transition-all duration-200 shadow-md shrink-0 group active:scale-95">
-                    <svg class="w-4 h-4 group-hover:-translate-y-0.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        class="inline-flex items-center justify-center gap-2 px-4 h-11 md:w-9 md:h-9 lg:w-[36px] lg:h-[36px] md:px-0 rounded-full bg-zinc-900/90 hover:bg-white text-zinc-200 md:text-zinc-300 hover:text-[#111113] border border-white/15 hover:border-white transition-all duration-200 shadow-md shrink-0 group active:scale-95">
+                    <svg class="w-4 h-4 lg:w-[16px] lg:h-[16px] group-hover:-translate-y-0.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m18 15-6-6-6 6"/>
                     </svg>
                     <span class="md:hidden text-[11px] font-semibold tracking-wider uppercase">Kembali ke Atas</span>
