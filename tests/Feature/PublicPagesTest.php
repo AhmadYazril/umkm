@@ -17,6 +17,7 @@ class PublicPagesTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('NUCOMU');
+        $response->assertSee('Buka Arsip Galeri');
     }
 
     public function test_gallery_page_returns_successful_response_without_errors(): void
@@ -24,6 +25,8 @@ class PublicPagesTest extends TestCase
         $response = $this->get('/galeri');
         $response->assertStatus(200);
         $response->assertSee('Galeri');
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertDontSee('Buka Arsip Galeri');
     }
 
     public function test_menu_page_returns_successful_response(): void

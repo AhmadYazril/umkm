@@ -6,9 +6,23 @@
 @include('home.sections.gallery', ['stories' => $gallery])
 
 <!-- Grid Arsip Visual Nucomu (Museum Exhibition Index) -->
-<section class="py-16 sm:py-20 relative bg-[var(--bg-page)] border-t border-[var(--border-soft)]">
+<section id="arsip-lengkap" class="py-16 sm:py-20 relative bg-[var(--bg-page)] border-t border-[var(--border-soft)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
+        <!-- Breadcrumbs & Back Link -->
+        <div class="mb-6">
+            <a href="{{ route('home') }}#gallery"
+               onclick="if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) { event.preventDefault(); window.history.back(); }"
+               class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] transition-colors group"
+               aria-label="Kembali ke Beranda">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform duration-200 group-hover:-translate-x-1" aria-hidden="true">
+                    <path d="M19 12H5"/>
+                    <path d="M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Kembali ke Beranda</span>
+            </a>
+        </div>
+
         <div class="mb-10 pb-6 border-b border-[var(--border-soft)]">
             <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
                 <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--text-muted)] block mb-3 pl-[0.2em]">Koleksi Visual Lengkap</span>
@@ -56,13 +70,37 @@
                     </div>
                 @endforeach
             </div>
+
+            <!-- Bottom Back Navigation -->
+            <div class="mt-12 sm:mt-16 text-center">
+                <a href="{{ route('home') }}#gallery"
+                   onclick="if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) { event.preventDefault(); window.history.back(); }"
+                   class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] transition-all shadow-sm group"
+                   aria-label="Kembali ke Beranda">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform duration-200 group-hover:-translate-x-1" aria-hidden="true">
+                        <path d="M19 12H5"/>
+                        <path d="M12 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Kembali ke Beranda</span>
+                </a>
+            </div>
         @else
             <div class="nu-glass-card text-center py-20 bg-[var(--surface)] backdrop-blur-md border border-[var(--border)] rounded-3xl p-8">
                 <svg class="w-16 h-16 text-[var(--text-faint)] mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
                 <h3 class="text-lg font-bold text-[var(--text)] mb-2">Galeri Foto Belum Tersedia</h3>
-                <p class="text-[var(--text-muted)] text-sm">Foto galeri akan segera diperbarui oleh Admin Nucomu Cafe.</p>
+                <p class="text-[var(--text-muted)] text-sm mb-6">Foto galeri akan segera diperbarui oleh Admin Nucomu Cafe.</p>
+                <a href="{{ route('home') }}#gallery"
+                   onclick="if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) { event.preventDefault(); window.history.back(); }"
+                   class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] transition-all shadow-sm group"
+                   aria-label="Kembali ke Beranda">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform duration-200 group-hover:-translate-x-1" aria-hidden="true">
+                        <path d="M19 12H5"/>
+                        <path d="M12 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Kembali ke Beranda</span>
+                </a>
             </div>
         @endif
 
