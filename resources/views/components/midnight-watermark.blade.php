@@ -1,27 +1,33 @@
 @props([
     'variant' => 'dark', // 'dark' (for dark #global-footer) | 'auto' (adapts to light/dark page theme)
+    'divider' => true,
 ])
 
 @php
     $isAuto = $variant === 'auto';
     $gradId = 'mt-' . \Illuminate\Support\Str::random(6);
+    $defaultClasses = $divider
+        ? 'mt-5 md:mt-6 pt-5 md:pt-6 relative flex flex-col items-center justify-center text-center select-none'
+        : 'relative flex flex-col items-center justify-center text-center select-none';
 @endphp
 
-<div {{ $attributes->merge(['class' => 'mt-5 md:mt-6 pt-5 md:pt-6 relative flex flex-col items-center justify-center text-center select-none']) }}
+<div {{ $attributes->merge(['class' => $defaultClasses]) }}
      aria-label="Watermark Midnight Team">
-    {{-- Delicate Gradient Hairline Divider --}}
-    <div class="w-full max-w-xs sm:max-w-sm h-px mb-5 md:mb-6 {{ $isAuto ? 'bg-gradient-to-r from-transparent via-zinc-900/12 dark:via-white/12 to-transparent' : 'bg-gradient-to-r from-transparent via-white/12 to-transparent' }}"
-         aria-hidden="true"></div>
+    @if($divider)
+        {{-- Delicate Gradient Hairline Divider --}}
+        <div class="w-full max-w-xs sm:max-w-sm h-px mb-5 md:mb-6 {{ $isAuto ? 'bg-gradient-to-r from-transparent via-zinc-900/12 dark:via-white/12 to-transparent' : 'bg-gradient-to-r from-transparent via-white/12 to-transparent' }}"
+             aria-hidden="true"></div>
+    @endif
 
     {{-- Aesthetic Centered Watermark: Official Midnight Team Logo on Top, "Midnight Team" Below --}}
-    <div class="group/mt relative inline-flex flex-col items-center justify-center gap-2 px-5 py-2 rounded-2xl transition-all duration-500 opacity-85 hover:opacity-100">
+    <div class="group/mt relative inline-flex flex-col items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl transition-all duration-500 opacity-85 hover:opacity-100">
         {{-- Subtle Midnight Ambient Glow Behind Logo --}}
-        <span class="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full blur-xl transition-all duration-500 {{ $isAuto ? 'bg-sky-500/10 dark:bg-sky-400/15 group-hover/mt:bg-sky-500/20 dark:group-hover/mt:bg-sky-400/25' : 'bg-sky-400/12 group-hover/mt:bg-sky-400/25' }}"
+        <span class="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full blur-xl transition-all duration-500 {{ $isAuto ? 'bg-sky-500/10 dark:bg-sky-400/15 group-hover/mt:bg-sky-500/20 dark:group-hover/mt:bg-sky-400/25' : 'bg-sky-400/12 group-hover/mt:bg-sky-400/25' }}"
               aria-hidden="true"></span>
 
         {{-- Official Midnight Team Crescent + 3D M Logo (Top) --}}
-        <div class="relative z-10 w-10 h-10 sm:w-11 sm:h-11 transition-transform duration-500 ease-out motion-safe:group-hover/mt:scale-105 motion-safe:group-hover/mt:-translate-y-0.5 drop-shadow-[0_4px_14px_rgba(59,130,246,0.28)]">
-            <svg class="w-full h-full overflow-visible" viewBox="0 0 82 82" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Midnight Team">
+        <div class="relative z-10 w-9 h-9 sm:w-10 sm:h-10 transition-transform duration-500 ease-out motion-safe:group-hover/mt:scale-105 motion-safe:group-hover/mt:-translate-y-0.5 drop-shadow-[0_4px_14px_rgba(59,130,246,0.28)]">
+            <svg class="w-full h-full overflow-visible" viewBox="0 0 82 82" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Midnight Team">
                 <defs>
                     <linearGradient id="{{ $gradId }}-crescGrad" x1="18" y1="12" x2="62" y2="70" gradientUnits="userSpaceOnUse">
                         <stop offset="0%" stop-color="#89D4FF"/>

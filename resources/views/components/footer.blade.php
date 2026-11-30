@@ -310,14 +310,21 @@
         </div>
 
         <!-- Copyright & Bottom Row -->
-        <div class="pt-6 md:pt-10 lg:pt-[40px] pb-2 md:pb-4 lg:pb-[16px] border-t border-white/10 md:border-t-0 flex flex-col-reverse md:flex-row items-center justify-between gap-4 lg:gap-[16px] text-xs lg:text-[12px]">
+        <div class="pt-6 md:pt-8 lg:pt-[32px] pb-2 md:pb-4 lg:pb-[16px] border-t border-white/10 md:border-t-0 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 lg:gap-8 text-xs lg:text-[12px] relative">
             <!-- Copyright Left -->
-            <p class="text-zinc-400 text-[11px] md:text-xs lg:text-[12px] tracking-normal text-center md:text-left leading-relaxed max-w-[300px] md:max-w-none [text-wrap:pretty]">
-                &copy; {{ date('Y') }} Nucomu Cafe. Seluruh Hak Cipta Dilindungi. Tulungagung, Jawa Timur.
-            </p>
+            <div class="order-3 md:order-1 flex-1 text-center md:text-left min-w-0">
+                <p class="text-zinc-400 text-[11px] md:text-xs lg:text-[12px] tracking-normal leading-relaxed max-w-[340px] md:max-w-none mx-auto md:mx-0 [text-wrap:pretty]">
+                    &copy; {{ date('Y') }} Nucomu Cafe. Seluruh Hak Cipta Dilindungi. Tulungagung, Jawa Timur.
+                </p>
+            </div>
+
+            <!-- Center Watermark: Midnight Team (Sejajar dengan Copyright & Tombol Ke Atas) -->
+            <div class="order-2 md:order-2 shrink-0 flex items-center justify-center">
+                <x-midnight-watermark variant="dark" :divider="false" />
+            </div>
 
             <!-- Back to Top Right -->
-            <div class="flex items-center">
+            <div class="order-1 md:order-3 flex-1 flex items-center justify-center md:justify-end min-w-0">
                 <button type="button"
                         onclick="window.scrollTo({top: 0, behavior: 'smooth'})" 
                         aria-label="Kembali ke atas" 
@@ -329,9 +336,6 @@
                 </button>
             </div>
         </div>
-
-        <!-- Bottom Aesthetic Watermark: Midnight Team -->
-        <x-midnight-watermark variant="dark" />
 
     </div>
 </footer>
