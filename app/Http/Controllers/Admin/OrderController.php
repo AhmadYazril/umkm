@@ -63,8 +63,34 @@ class OrderController extends Controller
 
         $orderModeZendo = $orderModeZendoTracking || $orderModeZendoChat;
 
+        // Resolve active tab & disabled methods for Tahap 1
+        $activeTab = $request->query('tab', 'riwayat');
+        if (! in_array($activeTab, ['riwayat', 'pengaturan'], true)) {
+            $activeTab = 'riwayat';
+        }
+
+        $disabledMethods = [];
+        if (! $orderModeDineIn) {
+            $disabledMethods[] = 'Makan di Cafe';
+        }
+        if (! $orderModeZendo) {
+            $disabledMethods[] = 'Zendo';
+        }
+
+        // Normalize unknown/legacy ?kind parameters to "Semua"
+        $allowedKinds = ['dine_in', 'zendo', 'zendo_tracking', 'grab'];
+        if ($request->filled('kind') && ! in_array($request->kind, $allowedKinds, true)) {
+            // Legacy kinds (zendo_chat, zendo_kasir, etc.) treated as "Semua"
+            $request->merge(['kind' => null]);
+        }
+
         $orderModeGrabfood = in_array((string) ($dbSettings['order_mode_grabfood'] ?? '1'), ['1', 'true', 'yes'], true);
         $grabfoodUrl = trim((string) ($dbSettings['grabfood_url'] ?? config('nucomu.contact.grabfood_url', '')));
+
+        // Legacy variables kept for view compat (deprecated channels removed from riwayat UI)
+        $totalChannelGrab = 0;
+        $revenueChannelGrab = 0;
+        $totalZendoChat = 0;
 
         // Saluran pemesanan yang saat ini aktif (ON)
         $activeChannels = [];
@@ -83,21 +109,32 @@ class OrderController extends Controller
         $activeChannel = null;
         $channelIsDisabled = false;
 
+        // Allowed channels for Riwayat tab: 'direct' and 'zendo' only (no grab, no zendo_chat)
         if ($request->filled('channel')) {
             $requestedChannel = strtolower(trim((string) $request->channel));
-            if (in_array($requestedChannel, [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO, Order::CHANNEL_GRAB], true)) {
-                $activeChannel = $requestedChannel;
-                // Jika saluran yang diminta saat ini sedang NONAKTIF (OFF), sembunyikan riwayatnya
-                if (! in_array($activeChannel, $activeChannels, true)) {
+            if ($requestedChannel === Order::CHANNEL_DIRECT) {
+                $activeChannel = Order::CHANNEL_DIRECT;
+                if (! $orderModeDineIn) {
                     $channelIsDisabled = true;
                     $query->whereRaw('1 = 0');
                 } else {
-                    $query->forChannel($activeChannel);
+                    $query->forChannel(Order::CHANNEL_DIRECT);
                 }
+            } elseif ($requestedChannel === Order::CHANNEL_ZENDO) {
+                $activeChannel = Order::CHANNEL_ZENDO;
+                if (! $orderModeZendo) {
+                    $channelIsDisabled = true;
+                    $query->whereRaw('1 = 0');
+                } else {
+                    $query->forChannel(Order::CHANNEL_ZENDO);
+                    $this->filterOnlyActiveZendoOrders($query);
+                }
+            } else {
+                // Tautan lama (?channel=grab) atau parameter tidak dikenal -> perlakukan sebagai "Semua"
+                $this->applyDefaultRiwayatScope($query, $orderModeDineIn, $orderModeZendo);
             }
         } else {
-            // Tampilan gabungan default: hanya tampilkan saluran yang saat ini aktif (ON)
-            $query->forChannels($activeChannels);
+            $this->applyDefaultRiwayatScope($query, $orderModeDineIn, $orderModeZendo);
         }
 
         if ($request->filled('status')) {
@@ -105,17 +142,23 @@ class OrderController extends Controller
         }
         if ($request->filled('kind')) {
             $requestedKind = (string) $request->kind;
-            // Cek apakah jenis layanan yang diminta termasuk saluran yang nonaktif
-            if (
-                (in_array($requestedKind, ['dine_in', Order::CHANNEL_DIRECT], true) && ! $orderModeDineIn) ||
-                (in_array($requestedKind, ['zendo', 'zendo_tracking', 'zendo_chat'], true) && ! $orderModeZendo) ||
-                ($requestedKind === Order::CHANNEL_GRAB && ! $orderModeGrabfood)
-            ) {
-                $channelIsDisabled = true;
-                $query->whereRaw('1 = 0');
-            } else {
-                $this->applyOrderKindFilter($query, $requestedKind);
+            if (in_array($requestedKind, ['dine_in', Order::CHANNEL_DIRECT], true)) {
+                if (! $orderModeDineIn) {
+                    $channelIsDisabled = true;
+                    $query->whereRaw('1 = 0');
+                } else {
+                    $query->forChannel(Order::CHANNEL_DIRECT);
+                }
+            } elseif ($requestedKind === Order::CHANNEL_ZENDO) {
+                if (! $orderModeZendo) {
+                    $channelIsDisabled = true;
+                    $query->whereRaw('1 = 0');
+                } else {
+                    $query->forChannel(Order::CHANNEL_ZENDO);
+                    $this->filterOnlyActiveZendoOrders($query);
+                }
             }
+            // Tautan lama (?kind=zendo_chat, ?kind=zendo_tracking, dll) -> perlakukan sebagai "Semua"
         }
         if ($request->filled('type')) {
             $query->where('order_type', $request->type);
@@ -134,10 +177,11 @@ class OrderController extends Controller
 
         $orders = $query->latest()->paginate(20)->withQueryString();
 
-        // Transaction Summary Metrics & Status Counts (Hanya untuk saluran yang sedang aktif/tampil)
-        $visibleBaseQuery = Order::forChannels($activeChannels);
+        // Transaction Summary Metrics — hanya dari pesanan yang tampil di riwayat (direct + active zendo)
+        $visibleBaseQuery = Order::query();
+        $this->applyDefaultRiwayatScope($visibleBaseQuery, $orderModeDineIn, $orderModeZendo);
 
-        $totalOrders = $visibleBaseQuery->count();
+        $totalOrders = (clone $visibleBaseQuery)->count();
         $pendingOrders = (clone $visibleBaseQuery)->where('status', 'pending')->count();
         $processingOrders = (clone $visibleBaseQuery)->where('status', 'processing')->count();
         $readyOrders = (clone $visibleBaseQuery)->where('status', 'ready')->count();
@@ -145,10 +189,14 @@ class OrderController extends Controller
         $cancelledOrders = (clone $visibleBaseQuery)->where('status', 'cancelled')->count();
         $totalRevenue = (int) (clone $visibleBaseQuery)->where('status', 'completed')->sum('total');
 
-        // Separated Channel Counts & Revenues (Hanya dihitung jika saluran ON; jika OFF bernilai 0 / riwayat disembunyikan)
+        // Separated Channel Counts & Revenues
         $totalChannelDirect = $orderModeDineIn ? Order::forChannel(Order::CHANNEL_DIRECT)->count() : 0;
-        $totalChannelZendo = $orderModeZendo ? Order::forChannel(Order::CHANNEL_ZENDO)->count() : 0;
-        $totalChannelGrab = $orderModeGrabfood ? Order::forChannel(Order::CHANNEL_GRAB)->count() : 0;
+        $totalChannelZendo = 0;
+        if ($orderModeZendo) {
+            $zQuery = Order::forChannel(Order::CHANNEL_ZENDO);
+            $this->filterOnlyActiveZendoOrders($zQuery);
+            $totalChannelZendo = $zQuery->count();
+        }
 
         $revenueChannelDirect = $orderModeDineIn ? (int) Order::forChannel(Order::CHANNEL_DIRECT)
             ->where('status', '!=', 'cancelled')
@@ -157,24 +205,21 @@ class OrderController extends Controller
             })
             ->sum('total') : 0;
 
-        $revenueChannelZendo = $orderModeZendo ? (int) Order::forChannel(Order::CHANNEL_ZENDO)
-            ->where('status', '!=', 'cancelled')
-            ->where(function ($q): void {
-                $q->where('status', 'completed')->orWhere('payment_status', 'paid');
-            })
-            ->sum('total') : 0;
-
-        $revenueChannelGrab = $orderModeGrabfood ? (int) Order::forChannel(Order::CHANNEL_GRAB)
-            ->where('status', '!=', 'cancelled')
-            ->where(function ($q): void {
-                $q->where('status', 'completed')->orWhere('payment_status', 'paid');
-            })
-            ->sum('total') : 0;
+        $revenueChannelZendo = 0;
+        if ($orderModeZendo) {
+            $rzQuery = Order::forChannel(Order::CHANNEL_ZENDO)
+                ->where('status', '!=', 'cancelled')
+                ->where(function ($q): void {
+                    $q->where('status', 'completed')->orWhere('payment_status', 'paid');
+                });
+            $this->filterOnlyActiveZendoOrders($rzQuery);
+            $revenueChannelZendo = (int) $rzQuery->sum('total');
+        }
 
         // Granular Kind Counts (jika saluran nonaktif, bernilai 0)
         $totalDineIn = $totalChannelDirect;
 
-        $totalZendoTracking = $orderModeZendoTracking ? Order::forChannel(Order::CHANNEL_ZENDO)
+        $totalZendoTracking = $orderModeZendoTracking ? Order::where('order_channel', Order::CHANNEL_ZENDO)
             ->where(function ($sub2): void {
                 $sub2->where('notes', 'like', '%Pin:%')
                     ->orWhere('notes', 'like', '%Tahap_Zendo%')
@@ -183,12 +228,17 @@ class OrderController extends Controller
             })
             ->count() : 0;
 
-        $totalZendoChat = $orderModeZendoChat ? Order::forChannel(Order::CHANNEL_ZENDO)
+        // Count deprecated orders (Chat Zendo + GrabFood) — ditampilkan teks info jika > 0, tidak dihitung di angka ringkasan
+        $deprecatedOrdersCount = Order::forChannel(Order::CHANNEL_GRAB)->count();
+        $deprecatedOrdersCount += Order::forChannel(Order::CHANNEL_ZENDO)
             ->where(function ($q): void {
                 $q->whereNull('notes')
                     ->orWhere(function ($n): void {
                         $n->where('notes', 'not like', '%Pin:%')
-                            ->where('notes', 'not like', '%Tahap_Zendo%');
+                            ->where('notes', 'not like', '%Tahap_Zendo%')
+                            ->where('notes', 'not like', '%[KASIR ZENDO]%')
+                            ->where('notes', 'not like', '%Input Kasir%')
+                            ->where('notes', 'not like', '%kasir%');
                     });
             })
             ->where(function ($sub3): void {
@@ -196,12 +246,20 @@ class OrderController extends Controller
                     ->orWhere('form_data', 'not like', '%customer_lat%');
             })
             ->whereDoesntHave('zendoDelivery')
-            ->count() : 0;
+            ->count();
 
-        $orderModeZendo = $orderModeZendoTracking || $orderModeZendoChat;
+        // Keep for Pengaturan tab compat; always 0 since grab is deprecated from riwayat
+        $totalChannelGrab = 0;
+        $revenueChannelGrab = 0;
+        $totalZendoChat = 0;
 
         $orderModeGrabfood = in_array((string) ($dbSettings['order_mode_grabfood'] ?? '1'), ['1', 'true', 'yes'], true);
         $grabfoodUrl = trim((string) ($dbSettings['grabfood_url'] ?? config('nucomu.contact.grabfood_url', '')));
+
+        // Legacy variables kept for view compat (deprecated channels removed from riwayat UI)
+        $totalChannelGrab = 0;
+        $revenueChannelGrab = 0;
+        $totalZendoChat = 0;
 
         // Sub-settings
         $orderDineInCash = ! isset($dbSettings['order_dine_in_cash']) || in_array((string) $dbSettings['order_dine_in_cash'], ['1', 'true', 'yes'], true);
@@ -252,7 +310,10 @@ class OrderController extends Controller
             'zendoWhatsapp',
             'zendoChatTemplate',
             'zendoTariff',
-            'zendoPublicUrl'
+            'zendoPublicUrl',
+            'activeTab',
+            'disabledMethods',
+            'deprecatedOrdersCount'
         ));
     }
 
@@ -708,13 +769,56 @@ class OrderController extends Controller
     }
 
     /**
-     * Apply kind or channel filter (dine_in/direct, zendo, zendo_tracking, zendo_chat, grab) to an Order query builder.
+     * Scope default riwayat orders: direct (Makan di Cafe) and active Zendo orders (with tracking or kasir markers).
+     * Excludes deprecated Chat Zendo and GrabFood orders.
+     */
+    protected function applyDefaultRiwayatScope(Builder $query, bool $orderModeDineIn, bool $orderModeZendo): void
+    {
+        $query->where(function (Builder $q) use ($orderModeDineIn, $orderModeZendo): void {
+            if ($orderModeDineIn && $orderModeZendo) {
+                $q->where(function (Builder $subDirect): void {
+                    $subDirect->forChannel(Order::CHANNEL_DIRECT);
+                })->orWhere(function (Builder $subZendo): void {
+                    $subZendo->forChannel(Order::CHANNEL_ZENDO);
+                    $this->filterOnlyActiveZendoOrders($subZendo);
+                });
+            } elseif ($orderModeDineIn) {
+                $q->forChannel(Order::CHANNEL_DIRECT);
+            } elseif ($orderModeZendo) {
+                $q->forChannel(Order::CHANNEL_ZENDO);
+                $this->filterOnlyActiveZendoOrders($q);
+            } else {
+                $q->whereRaw('1 = 0');
+            }
+        });
+    }
+
+    /**
+     * Only allow active Zendo orders (with live tracking GPS markers or created by kasir).
+     * Legacy Chat Zendo orders without tracking markers are excluded from the riwayat table.
+     */
+    protected function filterOnlyActiveZendoOrders(Builder $query): void
+    {
+        $query->where(function ($q): void {
+            $q->where('notes', 'like', '%Pin:%')
+                ->orWhere('notes', 'like', '%Tahap_Zendo%')
+                ->orWhere('notes', 'like', '%[KASIR ZENDO]%')
+                ->orWhere('notes', 'like', '%Input Kasir%')
+                ->orWhere('notes', 'like', '%kasir%')
+                ->orWhere('form_data', 'like', '%customer_lat%')
+                ->orWhereHas('zendoDelivery');
+        });
+    }
+
+    /**
+     * Apply kind or channel filter (dine_in/direct, zendo, zendo_tracking, grab) to an Order query builder.
+     * Legacy kinds (zendo_chat, zendo_kasir) are kept for export and backward compat.
      */
     protected function applyOrderKindFilter(Builder $query, string $kind): void
     {
         if (in_array($kind, ['dine_in', Order::CHANNEL_DIRECT], true)) {
             $query->forChannel(Order::CHANNEL_DIRECT);
-        } elseif ($kind === Order::CHANNEL_GRAB) {
+        } elseif ($kind === Order::CHANNEL_GRAB || $kind === 'grab') {
             $query->forChannel(Order::CHANNEL_GRAB);
         } elseif ($kind === Order::CHANNEL_ZENDO) {
             $query->forChannel(Order::CHANNEL_ZENDO);

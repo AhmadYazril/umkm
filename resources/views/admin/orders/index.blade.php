@@ -2,1285 +2,1026 @@
 @section('title', 'Transaksi — Nucomu Cafe')
 
 @section('content')
-<div class="space-y-6 max-w-7xl mx-auto pb-10">
+<div class="max-w-[1360px] mx-auto space-y-6 pb-10">
 
-    {{-- 1. Header Halaman Standar (x-page-header dengan Judul Tenang, Tombol ? Petunjuk & Scanner QR) --}}
+    {{-- =====================================================================
+         HEADER HALAMAN
+         ===================================================================== --}}
     <x-page-header title="Transaksi">
         <x-slot name="actions">
             <div class="flex items-center gap-2.5">
-                {{-- Tombol Buka POS Kasir --}}
+                {{-- Tombol POS Kasir --}}
                 <a href="{{ route('kasir.index') }}" target="_blank"
-                   class="min-h-[36px] px-3.5 py-2 rounded-xl text-[13px] font-semibold border bg-white hover:bg-stone-50 transition flex items-center gap-2 shadow-2xs btn-press"
-                   style="border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);"
-                   title="Buka POS Kasir (/kasir)">
+                   class="min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-semibold border bg-white hover:bg-stone-50 transition flex items-center gap-2 shadow-sm btn-press"
+                   style="border-color: var(--admin-border-card, #E5ECE8); color: var(--admin-text-main, #1B1F1D);"
+                   title="Buka POS Kasir">
                     <i class="fa-solid fa-cash-register text-xs" aria-hidden="true"></i>
                     <span>POS Kasir</span>
                 </a>
 
-                {{-- Tombol Petunjuk --}}
-                <button type="button"
-                        class="admin-help-link btn-press"
-                        id="orders-help-trigger"
-                        aria-expanded="false"
-                        aria-controls="orders-help-panel"
-                        onclick="toggleHelpPanel('orders-help-panel')">
-                    <i class="fa-regular fa-circle-question text-[13px]" aria-hidden="true"></i>
-                    <span class="toggle-label" data-open="? Petunjuk" data-close="Tutup petunjuk">? Petunjuk</span>
-                    <i class="fa-solid fa-chevron-down text-[10px] toggle-chevron" aria-hidden="true"></i>
-                </button>
-
-                {{-- Tombol Buka Scanner QR --}}
+                {{-- Tombol Scan QR --}}
                 <a href="{{ route('admin.orders.scan') }}"
-                   class="min-h-[36px] px-4 py-2 rounded-xl text-[13.5px] font-semibold transition flex items-center gap-2 shadow-sm cursor-pointer btn-press"
-                   style="background-color: var(--admin-btn-primary-bg, #2F6B4F); color: #FFFFFF;"
+                   class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 shadow-sm btn-press"
+                   style="background-color: #1F6B4A; color: #FFFFFF;"
                    title="Buka pemindai slip QR pesanan kasir">
                     <i class="fa-solid fa-qrcode text-xs" aria-hidden="true"></i>
-                    <span>Buka Scanner QR</span>
+                    <span>Scan QR</span>
                 </a>
             </div>
         </x-slot>
-
-        {{-- Panel Petunjuk Penggunaan (x-help-panel) --}}
-        <x-slot name="help">
-            <x-help-panel id="orders-help-panel" :trigger="false">
-                <div class="space-y-4">
-                    <div>
-                        <h3 class="text-[15px] font-bold tracking-tight" style="color: var(--admin-text-main, #1B1F1D); font-family: var(--font-heading);">
-                            Panduan Mengatur Cara Transaksi &amp; Pesanan
-                        </h3>
-                        <p class="text-[12.5px] mt-0.5 m-0" style="color: var(--admin-text-sub, #555D58);">
-                            Halaman ini mengatur bagaimana pelanggan bertransaksi di website kafe serta mencatat daftar pesanan masuk.
-                        </p>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                        <div class="p-3 rounded-xl border bg-white space-y-1.5" style="border-color: var(--admin-border-card, #E6E8E4);">
-                            <span class="w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center"
-                                  style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">1</span>
-                            <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">Makan di Cafe (Kasir)</div>
-                            <p class="text-[12px] leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                                Berdiri sendiri (bebas aktif/nonaktif). Pelanggan memilih menu dan bayar tunai atau QRIS, lalu kasir memindai slip QR barcode untuk konfirmasi lunas.
-                            </p>
-                        </div>
-                        <div class="p-3 rounded-xl border bg-white space-y-1.5" style="border-color: var(--admin-border-card, #E6E8E4);">
-                            <span class="w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center"
-                                  style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">2</span>
-                            <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">Antar via Zendo (Pelacakan)</div>
-                            <p class="text-[12px] leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                                Pengantaran kurir lengkap dengan peta GPS interaktif dan live tracking status kurir. <strong>Saling mengunci</strong> dengan mode chat Zendo.
-                            </p>
-                        </div>
-                        <div class="p-3 rounded-xl border bg-white space-y-1.5" style="border-color: var(--admin-border-card, #E6E8E4);">
-                            <span class="w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center"
-                                  style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">3</span>
-                            <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">Hanya Chat ke Zendo</div>
-                            <p class="text-[12px] leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                                Pesanan langsung dikirim lewat WhatsApp ke nomor Zendo dengan draf pesan otomatis. <strong>Saling mengunci</strong> dengan mode pelacakan kurir.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </x-help-panel>
-        </x-slot>
     </x-page-header>
 
-    {{-- Flash Notifications --}}
+    {{-- Flash Messages --}}
     @if(session('success'))
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-[13px] flex items-center justify-between gap-3 shadow-xs">
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2.5">
-                <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
+                <i class="fa-solid fa-circle-check text-emerald-600" aria-hidden="true"></i>
                 <span class="font-medium">{{ session('success') }}</span>
             </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold text-sm leading-none">&times;</button>
+            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold text-lg leading-none">&times;</button>
         </div>
     @endif
-
     @if(session('error'))
-        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-[13px] flex items-center justify-between gap-3 shadow-xs">
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-sm flex items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2.5">
-                <i class="fa-solid fa-circle-exclamation text-rose-600 text-sm"></i>
+                <i class="fa-solid fa-circle-exclamation text-rose-600" aria-hidden="true"></i>
                 <span class="font-medium">{{ session('error') }}</span>
             </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-rose-700 hover:text-rose-900 font-bold text-sm leading-none">&times;</button>
+            <button type="button" onclick="this.parentElement.remove()" class="text-rose-700 hover:text-rose-900 font-bold text-lg leading-none">&times;</button>
         </div>
     @endif
 
-    {{-- Banner Peringatan Jika Semua Mode Transaksi Sedang Nonaktif --}}
-    @if(! $orderModeDineIn && ! $orderModeZendoTracking && ! $orderModeZendoChat)
-        <div class="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-[13px] flex items-start gap-3.5 shadow-xs">
-            <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg mt-0.5 shrink-0"></i>
-            <div class="space-y-1">
-                <strong class="font-bold block text-sm">Semua cara pemesanan sedang dimatikan.</strong>
-                <p class="leading-relaxed m-0 text-amber-900">
-                    Pelanggan saat ini tidak dapat memesan melalui website. Tombol keranjang belanja disembunyikan dan daftar menu tampil sebagai katalog informasi. Aktifkan minimal salah satu saklar di bawah jika ingin menerima pesanan kembali.
-                </p>
-            </div>
-        </div>
-    @endif
+    {{-- =====================================================================
+         TAB NAVIGATION (Riwayat Pesanan / Pengaturan Metode)
+         ===================================================================== --}}
+    <div class="bg-white border rounded-2xl overflow-hidden shadow-sm" style="border-color: var(--admin-border-card, #E5ECE8);">
+        <div role="tablist" aria-label="Tab halaman Transaksi"
+             class="flex border-b" style="border-color: var(--admin-border-card, #E5ECE8);">
+            {{-- Tab Riwayat Pesanan --}}
+            <button id="tab-btn-riwayat"
+                    role="tab"
+                    aria-selected="{{ $activeTab === 'riwayat' ? 'true' : 'false' }}"
+                    aria-controls="tab-panel-riwayat"
+                    onclick="switchOrdersTab('riwayat', event)"
+                    class="tab-btn flex-1 sm:flex-none px-5 sm:px-8 py-4 text-[15px] font-bold border-b-2 transition-colors whitespace-nowrap
+                           {{ $activeTab === 'riwayat'
+                               ? 'border-[#1F6B4A] text-[#1F6B4A] bg-[#F0F7F4]'
+                               : 'border-transparent text-[#5C7266] hover:text-[#1F6B4A] hover:bg-[#F5F7F6]' }}">
+                <i class="fa-solid fa-list-ul text-xs mr-2" aria-hidden="true"></i>Riwayat Pesanan
+                @if($activeTab === 'riwayat' && $pendingOrders > 0)
+                    <span class="ml-2 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">{{ $pendingOrders }}</span>
+                @endif
+            </button>
 
-    {{-- 2. Ringkasan Metrik Transaksi --}}
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 anim-fade-up">
-        <div class="bg-white border rounded-2xl p-4 shadow-sm" style="border-color: var(--admin-border-card, #E6E8E4);">
-            <span class="text-[10px] uppercase font-mono font-bold tracking-wider text-muted-text block mb-1">Total Pesanan</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-extrabold font-mono" style="color: var(--admin-text-main, #1B1F1D);">{{ number_format($totalOrders, 0, ',', '.') }}</span>
-                <span class="w-7 h-7 rounded-lg bg-warm-stone text-charcoal flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-receipt"></i>
-                </span>
-            </div>
-        </div>
-
-        <div class="bg-white border rounded-2xl p-4 shadow-sm" style="border-color: var(--admin-border-card, #E6E8E4);">
-            <span class="text-[10px] uppercase font-mono font-bold tracking-wider text-amber-700 block mb-1">Pending</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-extrabold text-amber-900 font-mono">{{ number_format($pendingOrders, 0, ',', '.') }}</span>
-                <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-clock"></i>
-                </span>
-            </div>
-        </div>
-
-        <div class="bg-white border rounded-2xl p-4 shadow-sm" style="border-color: var(--admin-border-card, #E6E8E4);">
-            <span class="text-[10px] uppercase font-mono font-bold tracking-wider text-blue-700 block mb-1">Diproses</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-extrabold text-blue-900 font-mono">{{ number_format($processingOrders, 0, ',', '.') }}</span>
-                <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-fire-burner"></i>
-                </span>
-            </div>
+            {{-- Tab Pengaturan Metode --}}
+            <button id="tab-btn-pengaturan"
+                    role="tab"
+                    aria-selected="{{ $activeTab === 'pengaturan' ? 'true' : 'false' }}"
+                    aria-controls="tab-panel-pengaturan"
+                    onclick="switchOrdersTab('pengaturan', event)"
+                    class="tab-btn flex-1 sm:flex-none px-5 sm:px-8 py-4 text-[15px] font-bold border-b-2 transition-colors whitespace-nowrap
+                           {{ $activeTab === 'pengaturan'
+                               ? 'border-[#1F6B4A] text-[#1F6B4A] bg-[#F0F7F4]'
+                               : 'border-transparent text-[#5C7266] hover:text-[#1F6B4A] hover:bg-[#F5F7F6]' }}">
+                <i class="fa-solid fa-sliders text-xs mr-2" aria-hidden="true"></i>Pengaturan Metode
+            </button>
         </div>
 
-        <div class="bg-white border rounded-2xl p-4 shadow-sm" style="border-color: var(--admin-border-card, #E6E8E4);">
-            <span class="text-[10px] uppercase font-mono font-bold tracking-wider text-emerald-700 block mb-1">Selesai</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-extrabold text-emerald-900 font-mono">{{ number_format($completedOrders, 0, ',', '.') }}</span>
-                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-check"></i>
-                </span>
+        {{-- ================================================================
+             TAB PANEL: RIWAYAT PESANAN
+             ================================================================ --}}
+        <div id="tab-panel-riwayat"
+             role="tabpanel"
+             aria-labelledby="tab-btn-riwayat"
+             class="{{ $activeTab === 'riwayat' ? '' : 'hidden' }} p-5 sm:p-6 space-y-6">
+
+            {{-- Banner: Metode nonaktif --}}
+            @if(count($disabledMethods) > 0)
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-center gap-2.5">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 shrink-0" aria-hidden="true"></i>
+                    <span>Metode nonaktif: <strong>{{ implode(', ', $disabledMethods) }}</strong>. Atur di
+                        <button type="button" onclick="switchOrdersTab('pengaturan')"
+                                class="font-bold underline text-amber-800 hover:text-amber-900 cursor-pointer">tab Pengaturan Metode</button>.
+                    </span>
+                </div>
+            @endif
+
+            {{-- Banner: Semua metode nonaktif --}}
+            @if(! $orderModeDineIn && ! $orderModeZendoTracking && ! $orderModeZendoChat)
+                <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm flex items-start gap-3">
+                    <i class="fa-solid fa-store-slash text-rose-600 mt-0.5 shrink-0" aria-hidden="true"></i>
+                    <div>
+                        <strong class="block font-bold">Semua cara pemesanan sedang dimatikan.</strong>
+                        <p class="text-rose-800 mt-0.5 m-0">Pelanggan tidak dapat memesan melalui website. Aktifkan minimal satu metode di tab Pengaturan Metode.</p>
+                    </div>
+                </div>
+            @endif
+
+            {{-- ============================================================
+                 4 KARTU RINGKASAN (Pesanan Masuk, Pending, Diproses, Uang Masuk)
+                 ============================================================ --}}
+            <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                {{-- Kartu: Total Pesanan --}}
+                <div class="bg-white border rounded-2xl p-5 shadow-xs flex flex-col gap-1" style="border-color: var(--admin-border-card, #E5ECE8);">
+                    <span class="text-[13px] font-semibold text-[#4A5F54]">Total Pesanan</span>
+                    <span class="text-[32px] font-extrabold tabular-nums leading-tight" style="color: var(--admin-text-main, #1B1F1D);">{{ number_format($totalOrders, 0, ',', '.') }}</span>
+                    <span class="text-sm text-[#5C7266]">{{ $completedOrders }} selesai · {{ $cancelledOrders }} batal</span>
+                </div>
+
+                {{-- Kartu: Pending --}}
+                <div class="bg-white border rounded-2xl p-5 shadow-xs flex flex-col gap-1 {{ $pendingOrders > 0 ? 'border-amber-300' : '' }}" style="{{ $pendingOrders > 0 ? '' : 'border-color: var(--admin-border-card, #E5ECE8);' }}">
+                    <span class="text-[13px] font-semibold {{ $pendingOrders > 0 ? 'text-amber-700' : 'text-[#4A5F54]' }}">Menunggu Proses</span>
+                    <span class="text-[32px] font-extrabold tabular-nums leading-tight {{ $pendingOrders > 0 ? 'text-amber-900' : '' }}" style="{{ $pendingOrders > 0 ? '' : 'color: var(--admin-text-main, #1B1F1D);' }}">{{ number_format($pendingOrders, 0, ',', '.') }}</span>
+                    <span class="text-sm text-[#5C7266]">{{ $processingOrders }} sedang diproses</span>
+                </div>
+
+                {{-- Kartu: Siap/Selesai --}}
+                <div class="bg-white border rounded-2xl p-5 shadow-xs flex flex-col gap-1" style="border-color: var(--admin-border-card, #E5ECE8);">
+                    <span class="text-[13px] font-semibold text-[#4A5F54]">Siap & Selesai</span>
+                    <span class="text-[32px] font-extrabold tabular-nums leading-tight text-[#1F6B4A]">{{ number_format($readyOrders + $completedOrders, 0, ',', '.') }}</span>
+                    <span class="text-sm text-[#5C7266]">{{ $readyOrders }} siap saji · {{ $completedOrders }} selesai</span>
+                </div>
+
+                {{-- Kartu: Uang Masuk --}}
+                <div class="bg-white border rounded-2xl p-5 shadow-xs flex flex-col gap-1" style="border-color: var(--admin-border-card, #E5ECE8);">
+                    <span class="text-[13px] font-semibold text-[#4A5F54]">Uang Masuk</span>
+                    <span class="text-xl sm:text-2xl font-extrabold tabular-nums leading-tight text-[#1F6B4A] truncate">Rp&nbsp;{{ number_format($totalRevenue, 0, ',', '.') }}</span>
+                    <span class="text-sm text-[#5C7266]">dari pesanan selesai</span>
+                </div>
             </div>
-        </div>
 
-        <div class="col-span-2 lg:col-span-1 bg-white border rounded-2xl p-4 shadow-sm" style="border-color: var(--admin-border-card, #E6E8E4);">
-            <span class="text-[10px] uppercase font-mono font-bold tracking-wider text-muted-text block mb-1">Omzet Selesai</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-lg sm:text-xl font-extrabold font-mono truncate" style="color: var(--admin-text-main, #1B1F1D);">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</span>
-                <span class="w-7 h-7 rounded-lg bg-warm-stone text-charcoal flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-wallet"></i>
-                </span>
-            </div>
-        </div>
-    </div>
+            {{-- ============================================================
+                 REKAP & UNDUH LAPORAN
+                 ============================================================ --}}
+            <div id="rekap-laporan-section" class="bg-white border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4" style="border-color: var(--admin-border-card, #E5ECE8);">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-[18px] font-bold m-0" style="color: var(--admin-text-main, #1B1F1D);">Unduh Laporan</h3>
+                        <p class="text-sm text-[#5C7266] mt-0.5 m-0">Unduh rekap penjualan dalam format PDF, cetak, atau CSV/Excel.</p>
+                    </div>
+                    {{-- Quick download buttons --}}
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="{{ route('admin.orders.export', ['period' => 'daily', 'date' => now()->toDateString(), 'format' => 'pdf']) }}"
+                           class="min-h-[44px] px-4 py-2 rounded-xl bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] border border-[#E5ECE8] text-sm font-semibold transition flex items-center gap-2 btn-press"
+                           title="PDF rekap hari ini">
+                            <i class="fa-solid fa-file-arrow-down text-[#1F6B4A]" aria-hidden="true"></i>
+                            <span>Hari Ini</span>
+                        </a>
+                        <a href="{{ route('admin.orders.export', ['period' => 'weekly', 'week_date' => now()->toDateString(), 'format' => 'pdf']) }}"
+                           class="min-h-[44px] px-4 py-2 rounded-xl bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] border border-[#E5ECE8] text-sm font-semibold transition flex items-center gap-2 btn-press"
+                           title="PDF rekap minggu ini">
+                            <i class="fa-solid fa-file-arrow-down text-[#1F6B4A]" aria-hidden="true"></i>
+                            <span>Minggu Ini</span>
+                        </a>
+                        <a href="{{ route('admin.orders.export', ['period' => 'monthly', 'month' => now()->format('Y-m'), 'format' => 'pdf']) }}"
+                           class="min-h-[44px] px-4 py-2 rounded-xl bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] border border-[#E5ECE8] text-sm font-semibold transition flex items-center gap-2 btn-press"
+                           title="PDF rekap bulan ini">
+                            <i class="fa-solid fa-file-arrow-down text-[#1F6B4A]" aria-hidden="true"></i>
+                            <span>Bulan Ini</span>
+                        </a>
+                    </div>
+                </div>
 
-    {{-- 3. Form Pengaturan 3 Mode Transaksi --}}
-    <div class="bg-white border rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm anim-fade-up space-y-6" style="border-color: var(--admin-border-card, #E6E8E4);">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b" style="border-color: var(--admin-border-card, #E6E8E4);">
-            <div>
-                <h3 class="text-base sm:text-lg font-bold flex items-center gap-2 m-0" style="color: var(--admin-text-main, #1B1F1D);">
-                    <i class="fa-solid fa-sliders text-xs"></i>
-                    <span>Pengaturan Cara Transaksi Kafe</span>
-                </h3>
-                <p class="text-xs mt-0.5 m-0" style="color: var(--admin-text-sub, #555D58);">
-                    Tentukan cara transaksi yang dibuka untuk customer. Masing-masing mode memiliki saklar ON/OFF sendiri.
-                </p>
-            </div>
-        </div>
-
-        <form action="{{ route('admin.orders.updateSettings') }}" method="POST" enctype="multipart/form-data" id="orderSettingsForm" class="space-y-6">
-            @csrf
-
-            {{-- Penanda mode antar mana yang terakhir disentuh admin (untuk normalisasi saling mengunci) --}}
-            <input type="hidden" name="last_changed_mode" id="last_changed_mode" value="">
-
-            {{-- 4 Kartu Saluran Pesanan Grid (Pesan di Tempat, Zendo Tracking, Zendo Chat, GrabFood) --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-
-                {{-- KARTU MODE 1: Makan di Cafe (Kasir) --}}
-                <div id="card_mode_dine_in" 
-                     class="p-4 rounded-2xl border transition-all space-y-3.5 flex flex-col justify-between {{ $orderModeDineIn ? 'bg-[#FAFDFB] border-emerald-300' : 'bg-warm-stone/20 border-[#E6E8E4]' }}">
-                    <div class="space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-xl bg-[#2F6B4F] text-white flex items-center justify-center text-sm shadow-xs shrink-0">
-                                    <i class="fa-solid fa-store"></i>
-                                </span>
-                                <div>
-                                    <h4 class="text-sm font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">Makan di Cafe</h4>
-                                    <span id="badge_mode_dine_in" class="text-[10px] font-mono font-bold uppercase tracking-wider {{ $orderModeDineIn ? 'text-emerald-700' : 'text-muted-text' }}">
-                                        {{ $orderModeDineIn ? '● Status: AKTIF' : '○ Status: NONAKTIF' }}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {{-- Switch ON/OFF --}}
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
-                                <input type="checkbox" 
-                                       name="order_mode_dine_in" 
-                                       id="order_mode_dine_in" 
-                                       value="1" 
-                                       class="sr-only peer" 
-                                       {{ $orderModeDineIn ? 'checked' : '' }}
-                                       onchange="handleModeSwitchChange('dine_in', this)">
-                                <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2F6B4F]"></div>
-                            </label>
+                {{-- Form export kustom --}}
+                <form action="{{ route('admin.orders.export') }}" method="GET" id="recapExportForm" class="pt-4 border-t space-y-4" style="border-color: var(--admin-border-card, #E5ECE8);">
+                    <input type="hidden" name="format" id="recapFormatInput" value="pdf">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        {{-- Periode --}}
+                        <div>
+                            <label for="recapPeriodSelect" class="block text-[13px] font-semibold mb-1.5 text-[#4A5F54]">Periode</label>
+                            <select name="period" id="recapPeriodSelect"
+                                    onchange="toggleRecapPeriodInputs(this.value)"
+                                    class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition cursor-pointer">
+                                <option value="daily">Per Hari</option>
+                                <option value="weekly">Per Minggu</option>
+                                <option value="monthly">Per Bulan</option>
+                            </select>
                         </div>
 
-                        <p class="text-xs leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                            Customer memesan makan di tempat / bawa pulang dan menerima slip dengan barcode/QR. Kasir memindai slip untuk konfirmasi lunas.
-                        </p>
+                        {{-- Input Tanggal (menyesuaikan pilihan periode) --}}
+                        <div>
+                            <div id="recapInputWrap_daily">
+                                <label for="recapDateInput" class="block text-[13px] font-semibold mb-1.5 text-[#4A5F54]">Pilih Tanggal</label>
+                                <input type="date" name="date" id="recapDateInput"
+                                       value="{{ request('date', now()->toDateString()) }}"
+                                       class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition">
+                            </div>
+                            <div id="recapInputWrap_weekly" class="hidden">
+                                <label for="recapWeekDateInput" class="block text-[13px] font-semibold mb-1.5 text-[#4A5F54]">Tanggal Acuan Minggu</label>
+                                <input type="date" name="week_date" id="recapWeekDateInput"
+                                       value="{{ now()->toDateString() }}"
+                                       class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition">
+                            </div>
+                            <div id="recapInputWrap_monthly" class="hidden">
+                                <label for="recapMonthInput" class="block text-[13px] font-semibold mb-1.5 text-[#4A5F54]">Pilih Bulan</label>
+                                <input type="month" name="month" id="recapMonthInput"
+                                       value="{{ now()->format('Y-m') }}"
+                                       class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition">
+                            </div>
+                        </div>
+
+                        {{-- Filter Status --}}
+                        <div>
+                            <label for="recapStatusSelect" class="block text-[13px] font-semibold mb-1.5 text-[#4A5F54]">Status Pesanan</label>
+                            <select name="status" id="recapStatusSelect"
+                                    class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition cursor-pointer">
+                                <option value="all">Semua Status</option>
+                                <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
+                                <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Sedang Diproses</option>
+                                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu</option>
+                                <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Batal</option>
+                            </select>
+                        </div>
                     </div>
 
-                    {{-- Sub-Pengaturan Mode 1: Pilihan Pembayaran & QRIS --}}
-                    <div class="pt-3 border-t space-y-3 text-xs" style="border-color: var(--admin-border-card, #E6E8E4);">
-                        <span class="text-[11px] font-bold block" style="color: var(--admin-text-main, #1B1F1D);">
-                            Pilihan Pembayaran Kasir:
+                    <div class="flex flex-wrap items-center justify-end gap-2.5">
+                        <button type="button" onclick="submitRecapExport('csv', false)"
+                                class="min-h-[44px] px-4 py-2 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] text-sm font-semibold transition flex items-center gap-2 cursor-pointer btn-press">
+                            <i class="fa-solid fa-file-csv text-[#1F6B4A]" aria-hidden="true"></i>
+                            <span>CSV / Excel</span>
+                        </button>
+                        <button type="button" onclick="submitRecapExport('print', true)"
+                                class="min-h-[44px] px-4 py-2 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-semibold transition flex items-center gap-2 cursor-pointer btn-press">
+                            <i class="fa-solid fa-print" aria-hidden="true"></i>
+                            <span>Cetak</span>
+                        </button>
+                        <button type="submit"
+                                onclick="document.getElementById('recapFormatInput').value = 'pdf'; document.getElementById('recapExportForm').removeAttribute('target');"
+                                class="min-h-[44px] px-5 py-2 rounded-xl font-bold text-sm transition shadow-sm flex items-center gap-2 cursor-pointer btn-press"
+                                style="background-color: #1F6B4A; color: #FFFFFF;">
+                            <i class="fa-solid fa-file-pdf text-xs" aria-hidden="true"></i>
+                            <span>Unduh PDF</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {{-- ============================================================
+                 FILTER BARIS TUNGGAL + PENCARIAN
+                 ============================================================ --}}
+            <div id="transaction-history-section" class="space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+
+                    {{-- Filter: Cara Pembelian + Status --}}
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        {{-- Semua --}}
+                        <a href="{{ route('admin.orders.index', array_merge(request()->except('channel', 'kind', 'status', 'page'), ['tab' => 'riwayat'])) }}"
+                           class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap flex items-center
+                                  {{ (! request('channel') && ! request('kind') && ! request('status')) ? 'bg-[#1B1F1D] text-white' : 'text-[#5C7266] hover:text-[#1B1F1D] hover:bg-[#F5F7F6] border border-[#E5ECE8]' }}">
+                            Semua ({{ $totalOrders }})
+                        </a>
+
+                        {{-- Makan di Cafe --}}
+                        <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'direct', 'tab' => 'riwayat'])) }}"
+                           class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap flex items-center gap-2
+                                  {{ request('channel') === 'direct' ? 'bg-[#1F6B4A] text-white' : 'text-[#5C7266] hover:text-[#1B1F1D] hover:bg-[#F5F7F6] border border-[#E5ECE8]' }}
+                                  {{ ! $orderModeDineIn ? 'opacity-60' : '' }}">
+                            <i class="fa-solid fa-store text-xs" aria-hidden="true"></i>
+                            <span>Makan di Cafe ({{ $totalChannelDirect }})</span>
+                        </a>
+
+                        {{-- Zendo --}}
+                        <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'zendo', 'tab' => 'riwayat'])) }}"
+                           class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap flex items-center gap-2
+                                  {{ request('channel') === 'zendo' ? 'bg-[#1F6B4A] text-white' : 'text-[#5C7266] hover:text-[#1B1F1D] hover:bg-[#F5F7F6] border border-[#E5ECE8]' }}
+                                  {{ ! $orderModeZendo ? 'opacity-60' : '' }}">
+                            <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="" class="w-4 h-4 rounded-full object-cover {{ request('channel') === 'zendo' ? '' : ($orderModeZendo ? '' : 'grayscale') }}">
+                            <span>Zendo ({{ $totalChannelZendo }})</span>
+                        </a>
+                    </div>
+
+                    {{-- Filter: Status (tabs bergaris bawah) --}}
+                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar sm:ml-auto">
+                        @php
+                            $statusLinks = [
+                                null => ['label' => 'Semua Status', 'count' => $totalOrders],
+                                'pending' => ['label' => 'Pending', 'count' => $pendingOrders],
+                                'processing' => ['label' => 'Diproses', 'count' => $processingOrders],
+                                'ready' => ['label' => 'Siap', 'count' => $readyOrders],
+                                'completed' => ['label' => 'Selesai', 'count' => $completedOrders],
+                                'cancelled' => ['label' => 'Batal', 'count' => $cancelledOrders],
+                            ];
+                        @endphp
+                        @foreach($statusLinks as $sv => $sd)
+                            @php
+                                $isActive = $sv === null ? ! request('status') : request('status') === $sv;
+                                $params = $sv ? array_merge(request()->except('page'), ['status' => $sv, 'tab' => 'riwayat']) : array_merge(request()->except('status', 'page'), ['tab' => 'riwayat']);
+                                $colors = [
+                                    'pending' => 'text-amber-900 bg-amber-100 border-amber-300',
+                                    'processing' => 'text-blue-900 bg-blue-100 border-blue-300',
+                                    'ready' => 'text-purple-900 bg-purple-100 border-purple-300',
+                                    'completed' => 'text-emerald-900 bg-emerald-100 border-emerald-300',
+                                    'cancelled' => 'text-rose-900 bg-rose-100 border-rose-300',
+                                ];
+                                $activeClass = $isActive ? ($colors[$sv] ?? 'bg-[#1B1F1D] text-white border-transparent') : 'text-[#5C7266] hover:text-[#1B1F1D] hover:bg-[#F5F7F6] border border-[#E5ECE8]';
+                            @endphp
+                            <a href="{{ route('admin.orders.index', $params) }}"
+                               class="min-h-[44px] px-3.5 py-2 rounded-xl text-[13px] font-bold transition whitespace-nowrap flex items-center border {{ $activeClass }}">
+                                {{ $sd['label'] }}
+                                @if($sd['count'] > 0)
+                                    <span class="ml-1.5 text-xs font-mono">{{ $sd['count'] }}</span>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Baris pencarian + filter tanggal --}}
+                <div class="flex flex-col sm:flex-row gap-3">
+                    {{-- Search --}}
+                    <form action="{{ route('admin.orders.index') }}" method="GET" class="relative flex-1">
+                        <input type="hidden" name="tab" value="riwayat">
+                        @if(request('channel'))<input type="hidden" name="channel" value="{{ request('channel') }}">@endif
+                        @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
+                        <input type="text" name="search" value="{{ request('search') }}"
+                               placeholder="Cari kode pesanan, nama, atau nomor HP…"
+                               class="w-full min-h-[44px] pl-10 pr-9 py-2.5 rounded-xl border border-[#E5ECE8] bg-white text-sm text-[#1B1F1D] placeholder-[#9BA8A2] focus:outline-none focus:border-[#1F6B4A] transition shadow-xs">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9BA8A2]">
+                            <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
                         </span>
+                        @if(request('search'))
+                            <a href="{{ route('admin.orders.index', array_merge(request()->except('search', 'page'), ['tab' => 'riwayat'])) }}"
+                               class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#9BA8A2] hover:text-rose-500 transition"
+                               title="Hapus pencarian">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                    </form>
 
-                        <div class="grid grid-cols-2 gap-2">
-                            <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-[#E6E8E4] cursor-pointer hover:border-neutral-400 select-none">
-                                <input type="checkbox" name="order_dine_in_cash" value="1" class="accent-[#2F6B4F] w-4 h-4" {{ $orderDineInCash ? 'checked' : '' }}>
-                                <span class="font-semibold text-xs" style="color: var(--admin-text-main, #1B1F1D);">Tunai (Cash)</span>
-                            </label>
-                            <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-[#E6E8E4] cursor-pointer hover:border-neutral-400 select-none">
-                                <input type="checkbox" name="order_dine_in_qris" id="order_dine_in_qris" value="1" class="accent-[#2F6B4F] w-4 h-4" {{ $orderDineInQris ? 'checked' : '' }} onchange="toggleQrisUploadWrap(this.checked)">
-                                <span class="font-semibold text-xs" style="color: var(--admin-text-main, #1B1F1D);">QRIS</span>
-                            </label>
-                        </div>
+                    {{-- Filter Tanggal --}}
+                    <form action="{{ route('admin.orders.index') }}" method="GET" class="flex gap-2 items-center">
+                        <input type="hidden" name="tab" value="riwayat">
+                        @if(request('channel'))<input type="hidden" name="channel" value="{{ request('channel') }}">@endif
+                        @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
+                        <input type="date" name="date" value="{{ request('date', '') }}"
+                               class="min-h-[44px] px-3 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition">
+                        <button type="submit"
+                                class="min-h-[44px] px-4 py-2 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-sm font-semibold text-[#1B1F1D] transition btn-press">
+                            Cari
+                        </button>
+                        @if(request('date'))
+                            <a href="{{ route('admin.orders.index', array_merge(request()->except('date', 'page'), ['tab' => 'riwayat'])) }}"
+                               class="min-h-[44px] px-3 py-2 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-sm text-[#5C7266] transition btn-press flex items-center gap-1.5">
+                                <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>Hapus
+                            </a>
+                        @endif
+                    </form>
+                </div>
 
-                        {{-- Upload Gambar QRIS Toko --}}
-                        <div id="qris_upload_wrap" class="space-y-2 pt-1">
-                            <label class="block text-[11px] font-bold" style="color: var(--admin-text-main, #1B1F1D);">
-                                Foto Kode QRIS Kafe <span class="text-muted-text font-normal">(Opsional)</span>
-                            </label>
+                {{-- Note: pesanan deprecated tidak ditampilkan --}}
+                @if($deprecatedOrdersCount > 0)
+                    <p class="text-sm text-[#5C7266]">
+                        {{ $deprecatedOrdersCount }} pesanan lama dari metode yang sudah tidak dipakai tidak ditampilkan.
+                    </p>
+                @endif
 
-                            @if(!empty($qrisImage) && file_exists(public_path($qrisImage)))
-                                <div class="p-2.5 rounded-xl bg-white border border-[#E6E8E4] flex items-center justify-between gap-3">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <img src="{{ asset($qrisImage) }}" alt="QRIS Kafe" class="w-10 h-10 object-contain rounded border border-[#E6E8E4] bg-white shrink-0">
-                                        <div class="min-w-0">
-                                            <span class="text-[11px] font-mono font-bold block truncate" style="color: var(--admin-text-main, #1B1F1D);">QRIS Aktif</span>
-                                            <span class="text-[10px] text-emerald-700 block">Tersimpan</span>
+                {{-- ========================================================
+                     TABEL PESANAN
+                     ======================================================== --}}
+                <div class="bg-white border rounded-2xl overflow-hidden shadow-xs" style="border-color: var(--admin-border-card, #E5ECE8);">
+
+                    {{-- Mobile Card List (< 768px) --}}
+                    <div class="md:hidden divide-y" style="border-color: var(--admin-border-card, #E5ECE8);">
+                        @forelse($orders as $order)
+                            <div class="p-4 space-y-3 hover:bg-[#F5F7F6] transition-colors">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-mono font-extrabold text-sm" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->code }}</span>
+                                            <span class="text-[13px] text-[#5C7266] font-mono">{{ $order->created_at->format('d/m H:i') }} WIB</span>
                                         </div>
+                                        <p class="font-bold text-sm mt-0.5 truncate" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->customer_name }}</p>
+                                        <span class="text-[13px] text-[#5C7266] font-mono block">{{ $order->customer_phone && $order->customer_phone !== '-' ? $order->customer_phone : 'Kasir' }}</span>
+                                        @if($order->delivery_address)
+                                            <span class="text-[13px] text-[#5C7266] line-clamp-1 mt-0.5 block">📍 {{ $order->delivery_address }}</span>
+                                        @endif
                                     </div>
-                                    <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 hover:text-rose-800 cursor-pointer">
-                                        <input type="checkbox" name="remove_qris_image" value="1" class="accent-rose-600">
-                                        <span>Hapus</span>
-                                    </label>
+                                    <div class="shrink-0 text-right">
+                                        <span class="font-mono font-extrabold text-sm block" style="color: var(--admin-text-main, #1B1F1D);">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                                        <span class="text-[13px] font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700' }}">
+                                            {{ $order->payment_status === 'paid' ? '● Lunas' : '○ Belum Bayar' }}
+                                        </span>
+                                    </div>
                                 </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--admin-border-card, #E5ECE8);">
+                                    <div>
+                                        @if($order->channel === 'zendo')
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0F7F4] text-[#1F6B4A] border border-[#C5DCCE] text-[13px] font-bold">
+                                                <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-3.5 h-3.5 rounded-full object-cover">
+                                                Zendo
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#1B1F1D] border border-[#E5ECE8] text-[13px] font-bold">
+                                                <i class="fa-solid fa-store text-[#1F6B4A] text-xs" aria-hidden="true"></i>
+                                                {{ $order->order_type === 'take_away' ? 'Bawa Pulang' : 'Makan di Cafe' }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <form action="{{ route('admin.orders.updateStatus', $order->id) }}" method="POST" class="inline-block">
+                                            @csrf
+                                            <select name="status"
+                                                    data-prev="{{ $order->status }}"
+                                                    onchange="handleQuickStatusChange(this, '{{ $order->code }}')"
+                                                    class="text-[13px] font-bold rounded-lg border px-2 py-1 cursor-pointer transition shadow-xs focus:outline-none
+                                                           {{ $order->status === 'completed' ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : ($order->status === 'processing' ? 'bg-blue-50 text-blue-900 border-blue-300' : ($order->status === 'ready' ? 'bg-purple-50 text-purple-900 border-purple-300' : ($order->status === 'cancelled' ? 'bg-rose-50 text-rose-900 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-300'))) }}">
+                                                <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
+                                                <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Diproses</option>
+                                                <option value="ready" {{ $order->status === 'ready' ? 'selected' : '' }}>Siap Saji</option>
+                                                <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Selesai</option>
+                                                <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Batal</option>
+                                            </select>
+                                        </form>
+                                        <a href="{{ route('admin.orders.show', $order->id) }}"
+                                           class="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] text-[13px] font-bold transition btn-press">
+                                            Detail
+                                        </a>
+                                        <a href="{{ route('admin.orders.receipt', $order->id) }}"
+                                           target="_blank"
+                                           class="p-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#5C7266] transition btn-press"
+                                           title="Cetak Nota">
+                                            <i class="fa-solid fa-print text-sm" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="px-6 py-12 text-center text-[#5C7266]">
+                                <div class="w-12 h-12 rounded-2xl bg-[#F5F7F6] flex items-center justify-center mx-auto mb-3 text-[#9BA8A2]">
+                                    <i class="fa-solid fa-receipt text-xl" aria-hidden="true"></i>
+                                </div>
+                                <p class="font-bold text-sm text-[#1B1F1D]">Tidak ada pesanan ditemukan</p>
+                                <p class="text-sm mt-1">Coba ubah filter atau kata kunci pencarian.</p>
+                            </div>
+                        @endforelse
+                    </div>
+
+                    {{-- Desktop Table (>= 768px) --}}
+                    <div class="hidden md:block overflow-x-auto">
+                        <table class="w-full text-left text-sm text-[#1B1F1D]">
+                            <thead class="bg-[#F5F7F6] text-[13px] font-semibold text-[#4A5F54] border-b" style="border-color: var(--admin-border-card, #E5ECE8);">
+                                <tr>
+                                    <th class="px-5 py-3.5 font-semibold">Kode & Waktu</th>
+                                    <th class="px-5 py-3.5 font-semibold">Pemesan</th>
+                                    <th class="px-5 py-3.5 font-semibold">Cara Pembelian</th>
+                                    <th class="px-5 py-3.5 font-semibold">Total</th>
+                                    <th class="px-5 py-3.5 font-semibold">Pembayaran</th>
+                                    <th class="px-5 py-3.5 font-semibold">Status</th>
+                                    <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y" style="border-color: var(--admin-border-card, #E5ECE8);">
+                                @forelse($orders as $order)
+                                    <tr class="hover:bg-[#F5F7F6] transition-colors">
+                                        {{-- Kode & Waktu --}}
+                                        <td class="px-5 py-4">
+                                            <span class="font-mono font-bold block text-[15px]" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->code }}</span>
+                                            <span class="text-[13px] text-[#5C7266] font-mono">{{ $order->created_at->format('d/m/Y H:i') }} WIB</span>
+                                        </td>
+
+                                        {{-- Pemesan --}}
+                                        <td class="px-5 py-4">
+                                            <span class="font-bold block" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->customer_name }}</span>
+                                            <span class="text-[13px] text-[#5C7266] font-mono">{{ $order->customer_phone && $order->customer_phone !== '-' ? $order->customer_phone : 'Kasir' }}</span>
+                                            @if($order->delivery_address)
+                                                <span class="text-[13px] text-[#5C7266] line-clamp-1 mt-0.5 block" title="{{ $order->delivery_address }}">📍 {{ $order->delivery_address }}</span>
+                                            @endif
+                                        </td>
+
+                                        {{-- Cara Pembelian --}}
+                                        <td class="px-5 py-4">
+                                            @if($order->channel === 'zendo')
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0F7F4] text-[#1F6B4A] border border-[#C5DCCE] text-[13px] font-bold">
+                                                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-4 h-4 rounded-full object-cover">
+                                                    Zendo
+                                                </span>
+                                                @if($order->delivery_fee > 0)
+                                                    <span class="text-[13px] text-[#5C7266] font-mono block mt-1">Ongkir: Rp {{ number_format($order->delivery_fee, 0, ',', '.') }}</span>
+                                                @endif
+                                            @else
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#1B1F1D] border border-[#E5ECE8] text-[13px] font-bold">
+                                                    <i class="fa-solid fa-store text-[#1F6B4A] text-xs" aria-hidden="true"></i>
+                                                    {{ $order->order_type === 'take_away' ? 'Makan di Cafe – Bawa Pulang' : 'Makan di Cafe – Di Tempat' }}
+                                                </span>
+                                                <span class="text-[13px] text-[#5C7266] font-mono block mt-1">
+                                                    {{ $order->effective_barcode_type === 'barcode' ? 'Barcode Garis' : 'QR Code' }}@if($order->table) · Meja #{{ $order->table->number }}@endif
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        {{-- Total --}}
+                                        <td class="px-5 py-4">
+                                            <span class="font-mono font-bold block text-[15px]" style="color: var(--admin-text-main, #1B1F1D);">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                                            @php $cnt = $order->items_count ?? $order->items->count(); @endphp
+                                            @if($cnt)
+                                                <span class="text-[13px] text-[#5C7266] font-mono">{{ $cnt }} item</span>
+                                            @endif
+                                        </td>
+
+                                        {{-- Pembayaran --}}
+                                        <td class="px-5 py-4">
+                                            <span class="text-sm font-semibold block uppercase" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->payment_method_label }}</span>
+                                            <span class="text-[13px] font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700' }}">
+                                                {{ $order->payment_status === 'paid' ? '● Lunas' : '○ Belum Bayar' }}
+                                            </span>
+                                        </td>
+
+                                        {{-- Status & Ubah Cepat --}}
+                                        <td class="px-5 py-4">
+                                            <form action="{{ route('admin.orders.updateStatus', $order->id) }}" method="POST" class="inline-block">
+                                                @csrf
+                                                <select name="status"
+                                                        data-prev="{{ $order->status }}"
+                                                        onchange="handleQuickStatusChange(this, '{{ $order->code }}')"
+                                                        title="Ubah status pesanan"
+                                                        class="text-[13px] font-bold rounded-xl border px-2.5 py-1.5 cursor-pointer transition shadow-xs focus:outline-none
+                                                               {{ $order->status === 'completed' ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : ($order->status === 'processing' ? 'bg-blue-50 text-blue-900 border-blue-300' : ($order->status === 'ready' ? 'bg-purple-50 text-purple-900 border-purple-300' : ($order->status === 'cancelled' ? 'bg-rose-50 text-rose-900 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-300'))) }}">
+                                                    <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
+                                                    <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Diproses</option>
+                                                    <option value="ready" {{ $order->status === 'ready' ? 'selected' : '' }}>Siap Saji</option>
+                                                    <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Selesai</option>
+                                                    <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Batal</option>
+                                                </select>
+                                            </form>
+                                        </td>
+
+                                        {{-- Aksi --}}
+                                        <td class="px-5 py-4 text-right">
+                                            <div class="inline-flex items-center gap-1.5">
+                                                <a href="{{ route('admin.orders.show', $order->id) }}"
+                                                   class="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] text-[13px] font-bold transition btn-press">
+                                                    Detail
+                                                </a>
+                                                <a href="{{ route('admin.orders.receipt', $order->id) }}"
+                                                   target="_blank"
+                                                   class="p-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#5C7266] transition btn-press"
+                                                   title="Cetak Nota">
+                                                    <i class="fa-solid fa-print text-sm" aria-hidden="true"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="px-6 py-14 text-center text-[#5C7266]">
+                                            @if($channelIsDisabled ?? false)
+                                                <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto mb-3">
+                                                    <i class="fa-solid fa-eye-slash text-xl" aria-hidden="true"></i>
+                                                </div>
+                                                <p class="font-bold text-sm text-amber-900">Metode ini sedang nonaktif</p>
+                                                <p class="text-sm text-amber-800/80 mt-1 max-w-sm mx-auto">Aktifkan di <button type="button" onclick="switchOrdersTab('pengaturan')" class="font-bold underline">tab Pengaturan Metode</button> untuk melihat riwayat.</p>
+                                            @else
+                                                <div class="w-12 h-12 rounded-2xl bg-[#F5F7F6] flex items-center justify-center mx-auto mb-3">
+                                                    <i class="fa-solid fa-receipt text-xl" aria-hidden="true"></i>
+                                                </div>
+                                                <p class="font-bold text-sm text-[#1B1F1D]">Tidak ada pesanan ditemukan</p>
+                                                <p class="text-sm mt-1">Coba ubah filter atau kata kunci pencarian.</p>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {{-- Pagination --}}
+                    <div class="p-4 border-t bg-[#F5F7F6]/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-[#5C7266]" style="border-color: var(--admin-border-card, #E5ECE8);">
+                        <div>
+                            @if($orders->total() > 0)
+                                Menampilkan <span class="font-bold text-[#1B1F1D]">{{ $orders->firstItem() }}</span>–<span class="font-bold text-[#1B1F1D]">{{ $orders->lastItem() }}</span> dari <span class="font-bold text-[#1B1F1D]">{{ $orders->total() }}</span> pesanan
+                            @else
+                                Menampilkan 0 pesanan
                             @endif
-
-                            <input type="file" 
-                                   name="qris_image" 
-                                   accept="image/png,image/jpeg,image/webp" 
-                                   class="w-full text-xs text-muted-text file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[#E6E8E4] file:bg-warm-stone file:text-xs file:font-bold file:text-charcoal hover:file:bg-neutral-200 cursor-pointer">
-                            <p class="text-[10px] text-muted-text m-0">
-                                Format PNG/JPG/WebP rasio 1:1, maks 2 MB.
-                            </p>
                         </div>
-                    </div>
-                </div>
-
-                {{-- KARTU MODE 2: Antar via Zendo (Pelacakan Kurir) --}}
-                <div id="card_mode_zendo_tracking" 
-                     class="p-4 rounded-2xl border transition-all space-y-3.5 flex flex-col justify-between {{ $orderModeZendoTracking ? 'bg-[#FAFDFB] border-emerald-300' : 'bg-warm-stone/20 border-[#E6E8E4]' }}">
-                    <div class="space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-xl bg-[#2F6B4F] text-white flex items-center justify-center text-sm shadow-xs shrink-0">
-                                    <i class="fa-solid fa-map-location-dot"></i>
+                        @if($orders->hasPages())
+                            <div class="flex items-center gap-1">
+                                @if($orders->onFirstPage())
+                                    <span class="px-3 py-1.5 rounded-lg border border-[#E5ECE8] bg-neutral-100 text-neutral-400 text-[13px] font-semibold cursor-not-allowed">&laquo; Sebelumnya</span>
+                                @else
+                                    <a href="{{ $orders->previousPageUrl() }}" class="px-3 py-1.5 rounded-lg border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] text-[13px] font-semibold transition">&laquo; Sebelumnya</a>
+                                @endif
+                                <span class="px-3 py-1.5 rounded-lg bg-white border border-[#E5ECE8] text-[13px] font-bold text-[#1B1F1D]">
+                                    Hal {{ $orders->currentPage() }} / {{ $orders->lastPage() }}
                                 </span>
-                                <div>
-                                    <h4 class="text-sm font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">Antar via Zendo</h4>
-                                    <span id="badge_mode_zendo_tracking" class="text-[10px] font-mono font-bold uppercase tracking-wider {{ $orderModeZendoTracking ? 'text-emerald-700' : 'text-muted-text' }}">
-                                        {{ $orderModeZendoTracking ? '● Status: AKTIF (Pelacakan)' : '○ Status: NONAKTIF' }}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {{-- Switch ON/OFF --}}
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
-                                <input type="checkbox" 
-                                       name="order_mode_zendo_tracking" 
-                                       id="order_mode_zendo_tracking" 
-                                       value="1" 
-                                       class="sr-only peer" 
-                                       {{ $orderModeZendoTracking ? 'checked' : '' }}
-                                       onchange="handleModeSwitchChange('tracking', this)">
-                                <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2F6B4F]"></div>
-                            </label>
-                        </div>
-
-                        <p class="text-xs leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                            Pengantaran pesanan oleh kurir Zendo dengan pemantauan posisi kurir di peta interaktif secara langsung (live tracking GPS).
-                        </p>
-                    </div>
-
-                    {{-- Informasi Saling Mengunci & Bagian Lipat Pengaturan --}}
-                    <div class="pt-3 border-t space-y-3 text-xs" style="border-color: var(--admin-border-card, #E6E8E4);">
-                        <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-[11px] flex items-start gap-2">
-                            <i class="fa-solid fa-lock text-amber-700 mt-0.5 shrink-0 text-xs"></i>
-                            <span><strong>Saling mengunci:</strong> Menyalakan mode ini otomatis mematikan mode chat WhatsApp Zendo di sebelah kanan.</span>
-                        </div>
-
-                        {{-- Bagian Lipat: Pengaturan Pelacakan Kurir & Nomor Zendo --}}
-                        <details class="group rounded-xl border bg-white overflow-hidden" style="border-color: var(--admin-border-card, #E6E8E4);">
-                            <summary class="px-3 py-2.5 flex items-center justify-between font-bold text-xs cursor-pointer select-none hover:bg-warm-stone/20 transition-colors" style="color: var(--admin-text-main, #1B1F1D);">
-                                <span class="flex items-center gap-2">
-                                    <i class="fa-solid fa-sliders text-muted-text text-[11px]"></i>
-                                    <span>Pengaturan Pelacakan</span>
-                                </span>
-                                <i class="fa-solid fa-chevron-down text-[10px] text-muted-text group-open:rotate-180 transition-transform"></i>
-                            </summary>
-
-                            <div class="p-3 border-t space-y-3 text-xs bg-[#FAFDFB]/60" style="border-color: var(--admin-border-card, #E6E8E4);">
-                                {{-- Nomor WhatsApp Kurir Zendo --}}
-                                <div>
-                                    <label for="zendo_whatsapp_mode2" class="block text-[11px] font-bold mb-1" style="color: var(--admin-text-main, #1B1F1D);">
-                                        Nomor WhatsApp Zendo <span class="text-rose-500">*</span>
-                                    </label>
-                                    <input type="text" 
-                                           id="zendo_whatsapp_mode2" 
-                                           value="{{ old('zendo_whatsapp', $zendoWhatsapp) }}" 
-                                           placeholder="085707300240"
-                                           class="zendo-wa-input w-full px-3 py-2 rounded-xl border border-[#E6E8E4] bg-white text-xs font-mono font-semibold focus:outline-none focus:border-neutral-800 transition">
-                                    <span class="text-[10px] text-muted-text mt-0.5 block">Tersinkronisasi dengan Kontak &amp; Mode Chat (key: <code>zendo_whatsapp</code>).</span>
-                                </div>
-
-                                {{-- Ringkasan Pengaturan Tarif & Armada yang Sudah Ada --}}
-                                <div class="p-2.5 rounded-xl bg-warm-stone/20 border border-[#E6E8E4] space-y-1 text-[11px]">
-                                    <div class="flex justify-between text-muted-text">
-                                        <span>Tarif 0 &ndash; 3 km:</span>
-                                        <strong class="font-mono text-charcoal">Rp {{ number_format($zendoTariff['tier_0_3'] ?? 10000, 0, ',', '.') }}</strong>
-                                    </div>
-                                    <div class="flex justify-between text-muted-text">
-                                        <span>Tarif 3,1 &ndash; 4 km:</span>
-                                        <strong class="font-mono text-charcoal">Rp {{ number_format($zendoTariff['tier_3_4'] ?? 12000, 0, ',', '.') }}</strong>
-                                    </div>
-                                    <div class="flex justify-between text-muted-text">
-                                        <span>Tarif &gt;7 km:</span>
-                                        <strong class="font-mono text-charcoal">+Rp {{ number_format($zendoTariff['extra_per_km'] ?? 2500, 0, ',', '.') }}/km</strong>
-                                    </div>
-                                    @if(!empty($zendoPublicUrl))
-                                        <div class="flex justify-between text-muted-text pt-1 border-t border-[#E6E8E4]">
-                                            <span>Domain Tracking:</span>
-                                            <strong class="font-mono text-charcoal truncate">{{ $zendoPublicUrl }}</strong>
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <div class="pt-0.5">
-                                    <a href="{{ route('admin.zendo.index') }}" 
-                                       class="inline-flex items-center gap-1.5 font-bold text-[11.5px] hover:underline" 
-                                       style="color: var(--admin-btn-primary-bg, #2F6B4F);">
-                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                                        <span>Buka Pengaturan Lengkap Armada &amp; Tarif Zendo</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </details>
-                    </div>
-                </div>
-
-                {{-- KARTU MODE 3: Hanya Chat ke Zendo (WhatsApp) --}}
-                <div id="card_mode_zendo_chat" 
-                     class="p-4 rounded-2xl border transition-all space-y-3.5 flex flex-col justify-between {{ $orderModeZendoChat ? 'bg-[#FAFDFB] border-emerald-300' : 'bg-warm-stone/20 border-[#E6E8E4]' }}">
-                    <div class="space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm shadow-xs shrink-0">
-                                    <i class="fa-brands fa-whatsapp"></i>
-                                </span>
-                                <div>
-                                    <h4 class="text-sm font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">Hanya Chat ke Zendo</h4>
-                                    <span id="badge_mode_zendo_chat" class="text-[10px] font-mono font-bold uppercase tracking-wider {{ $orderModeZendoChat ? 'text-emerald-700' : 'text-muted-text' }}">
-                                        {{ $orderModeZendoChat ? '● Status: AKTIF (Chat WA)' : '○ Status: NONAKTIF' }}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {{-- Switch ON/OFF --}}
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
-                                <input type="checkbox" 
-                                       name="order_mode_zendo_chat" 
-                                       id="order_mode_zendo_chat" 
-                                       value="1" 
-                                       class="sr-only peer" 
-                                       {{ $orderModeZendoChat ? 'checked' : '' }}
-                                       onchange="handleModeSwitchChange('chat', this)">
-                                <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                            </label>
-                        </div>
-
-                        <p class="text-xs leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                            Pesanan langsung dikirim lewat WhatsApp ke nomor Zendo dengan draf pesan otomatis tanpa peta pelacakan kurir.
-                        </p>
-                    </div>
-
-                    {{-- Informasi Saling Mengunci & Input Singkat --}}
-                    <div class="pt-3 border-t space-y-2 text-xs" style="border-color: var(--admin-border-card, #E6E8E4);">
-                        <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-[11px] flex items-start gap-2">
-                            <i class="fa-solid fa-lock text-amber-700 mt-0.5 shrink-0 text-xs"></i>
-                            <span><strong>Saling mengunci:</strong> Menyalakan mode ini otomatis mematikan mode pelacakan kurir di sebelah kiri.</span>
-                        </div>
-
-                        {{-- Nomor WhatsApp Zendo --}}
-                        <div>
-                            <label for="zendo_whatsapp" class="block text-[11px] font-bold mb-1" style="color: var(--admin-text-main, #1B1F1D);">
-                                Nomor WhatsApp Zendo <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text" 
-                                   id="zendo_whatsapp" 
-                                   name="zendo_whatsapp" 
-                                   value="{{ old('zendo_whatsapp', $zendoWhatsapp) }}" 
-                                   placeholder="085707300240"
-                                   class="zendo-wa-input w-full px-3 py-2 rounded-xl border border-[#E6E8E4] bg-white text-xs font-mono font-semibold focus:outline-none focus:border-neutral-800 transition">
-                            <span class="text-[10px] text-muted-text mt-0.5 block">Tersinkronisasi dengan halaman Kontak (key: <code>zendo_whatsapp</code>).</span>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- KARTU MODE 4: GrabFood (Mitra Pesanan) --}}
-                <div id="card_mode_grabfood" 
-                     class="p-4 rounded-2xl border transition-all space-y-3.5 flex flex-col justify-between {{ $orderModeGrabfood ? 'bg-[#FAFDFB] border-[#00B14F]' : 'bg-warm-stone/20 border-[#E6E8E4]' }}">
-                    <div class="space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-xl bg-white border border-emerald-200 text-[#00B14F] flex items-center justify-center text-sm shadow-xs shrink-0 p-1">
-                                    <img src="{{ asset('images/logos/grabfood.png') }}" alt="GrabFood" class="w-6 h-6 object-contain">
-                                </span>
-                                <div>
-                                    <h4 class="text-sm font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">GrabFood</h4>
-                                    <span id="badge_mode_grabfood" class="text-[10px] font-mono font-bold uppercase tracking-wider {{ $orderModeGrabfood ? 'text-[#008C3E]' : 'text-muted-text' }}">
-                                        {{ $orderModeGrabfood ? '● Status: AKTIF' : '○ Status: NONAKTIF' }}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {{-- Switch ON/OFF --}}
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
-                                <input type="checkbox" 
-                                       name="order_mode_grabfood" 
-                                       id="order_mode_grabfood" 
-                                       value="1" 
-                                       class="sr-only peer" 
-                                       {{ $orderModeGrabfood ? 'checked' : '' }}
-                                       onchange="handleModeSwitchChange('grabfood', this)">
-                                <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00B14F]"></div>
-                            </label>
-                        </div>
-
-                        <p class="text-xs leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                            Pelanggan memesan via GrabFood melalui link outlet kafe. Driver Grab menyampaikan pesanan langsung ke kasir (tanpa barcode).
-                        </p>
-                    </div>
-
-                    {{-- Sub-Pengaturan Mode 4: Tautan Outlet GrabFood & Tes Link --}}
-                    <div class="pt-3 border-t space-y-2 text-xs" style="border-color: var(--admin-border-card, #E6E8E4);">
-                        <div>
-                            <label for="grabfood_url" class="block text-[11px] font-bold mb-1" style="color: var(--admin-text-main, #1B1F1D);">
-                                Tautan Resto GrabFood Kafe
-                            </label>
-                            <input type="url" 
-                                   id="grabfood_url" 
-                                   name="grabfood_url" 
-                                   value="{{ old('grabfood_url', $grabfoodUrl) }}" 
-                                   placeholder="https://food.grab.com/id/id/restaurant/..."
-                                   class="w-full px-3 py-2 rounded-xl border border-[#E6E8E4] bg-white text-xs font-mono font-semibold focus:outline-none focus:border-neutral-800 transition">
-                            <span class="text-[10px] text-muted-text mt-0.5 block">Tersinkronisasi dengan Kontak &amp; tombol GrabFood web.</span>
-                        </div>
-
-                        @if(!empty($grabfoodUrl))
-                            <div class="pt-1">
-                                <a href="{{ $grabfoodUrl }}" 
-                                   target="_blank" 
-                                   rel="noopener noreferrer" 
-                                   class="inline-flex items-center gap-1.5 font-bold text-[11.5px] text-[#008C3E] hover:underline">
-                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                                    <span>Tes Buka Outlet GrabFood</span>
-                                </a>
+                                @if($orders->hasMorePages())
+                                    <a href="{{ $orders->nextPageUrl() }}" class="px-3 py-1.5 rounded-lg border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] text-[13px] font-semibold transition">Berikutnya &raquo;</a>
+                                @else
+                                    <span class="px-3 py-1.5 rounded-lg border border-[#E5ECE8] bg-neutral-100 text-neutral-400 text-[13px] font-semibold cursor-not-allowed">Berikutnya &raquo;</span>
+                                @endif
                             </div>
                         @endif
                     </div>
                 </div>
+            </div>{{-- /#transaction-history-section --}}
+        </div>{{-- /#tab-panel-riwayat --}}
 
-            </div>
+        {{-- ================================================================
+             TAB PANEL: PENGATURAN METODE
+             ================================================================ --}}
+        <div id="tab-panel-pengaturan"
+             role="tabpanel"
+             aria-labelledby="tab-btn-pengaturan"
+             class="{{ $activeTab === 'pengaturan' ? '' : 'hidden' }} p-5 sm:p-6 space-y-6">
 
-            {{-- Template Chat WhatsApp Zendo Editor (Bawah 3 Kartu) --}}
-            <div class="p-4 sm:p-5 rounded-2xl border space-y-3" style="border-color: var(--admin-border-card, #E6E8E4); background-color: #FAFDFB;">
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+            {{-- Banner jika semua metode OFF --}}
+            @if(! $orderModeDineIn && ! $orderModeZendoTracking && ! $orderModeZendoChat)
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm flex items-start gap-3">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0" aria-hidden="true"></i>
                     <div>
-                        <label for="zendoChatTemplateTextarea" class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 m-0" style="color: var(--admin-text-main, #1B1F1D);">
-                            <i class="fa-solid fa-comment-dots text-emerald-600"></i>
-                            <span>Template Pesan WhatsApp ke Zendo</span>
-                        </label>
-                        <p class="text-[11px] mt-0.5 m-0" style="color: var(--admin-text-sub, #555D58);">
-                            Draf teks ini akan otomatis tersusun saat pelanggan mengirim pesanan ke WhatsApp Zendo.
-                        </p>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <button type="button" 
-                                onclick="document.getElementById('resetTemplateForm').submit();"
-                                class="px-3 py-1.5 rounded-lg border border-[#E6E8E4] bg-white hover:bg-neutral-100 text-charcoal text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-rotate-left text-[10px]"></i>
-                            <span>Reset ke Bawaan</span>
-                        </button>
+                        <strong class="block font-bold">Semua cara pemesanan sedang dimatikan.</strong>
+                        <p class="text-amber-900 mt-0.5 m-0">Pelanggan tidak dapat memesan melalui website. Aktifkan minimal satu metode di bawah.</p>
                     </div>
                 </div>
-
-                {{-- Interactive Variable Chips --}}
-                <div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider block mb-1 text-muted-text">
-                        Klik Variabel untuk Menyisipkan ke Template:
-                    </span>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="insertVariable('{kode_pesanan}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-[#E6E8E4] text-[11px] font-mono font-bold text-ink-black transition cursor-pointer">
-                            {kode_pesanan}
-                        </button>
-                        <button type="button" onclick="insertVariable('{nama}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-[#E6E8E4] text-[11px] font-mono font-bold text-ink-black transition cursor-pointer">
-                            {nama}
-                        </button>
-                        <button type="button" onclick="insertVariable('{telepon}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-[#E6E8E4] text-[11px] font-mono font-bold text-ink-black transition cursor-pointer">
-                            {telepon}
-                        </button>
-                        <button type="button" onclick="insertVariable('{alamat}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-[#E6E8E4] text-[11px] font-mono font-bold text-ink-black transition cursor-pointer">
-                            {alamat}
-                        </button>
-                        <button type="button" onclick="insertVariable('{daftar_pesanan}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-[#E6E8E4] text-[11px] font-mono font-bold text-ink-black transition cursor-pointer">
-                            {daftar_pesanan}
-                        </button>
-                        <button type="button" onclick="insertVariable('{total}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-[#E6E8E4] text-[11px] font-mono font-bold text-ink-black transition cursor-pointer">
-                            {total}
-                        </button>
-                        <button type="button" onclick="insertVariable('{subtotal}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-[#E6E8E4] text-[11px] font-mono font-bold text-ink-black transition cursor-pointer">
-                            {subtotal}
-                        </button>
-                        <button type="button" onclick="insertVariable('{ongkir}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-[#E6E8E4] text-[11px] font-mono font-bold text-ink-black transition cursor-pointer">
-                            {ongkir}
-                        </button>
-                        <button type="button" onclick="insertVariable('{catatan}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-[#E6E8E4] text-[11px] font-mono font-bold text-ink-black transition cursor-pointer">
-                            {catatan}
-                        </button>
-                    </div>
-                </div>
-
-                {{-- Textarea --}}
-                <textarea id="zendoChatTemplateTextarea" 
-                          name="zendo_chat_template" 
-                          rows="6" 
-                          class="w-full p-3 rounded-xl border border-[#E6E8E4] bg-white text-xs font-mono text-ink-black leading-relaxed focus:outline-none focus:border-neutral-800 transition resize-y">{{ old('zendo_chat_template', $zendoChatTemplate) }}</textarea>
-            </div>
-
-            {{-- Tombol Simpan Pengaturan & Indikator Belum Disimpan --}}
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t" style="border-color: var(--admin-border-card, #E6E8E4);">
-                <div id="unsavedSettingsNotice" class="hidden text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-2xs">
-                    <i class="fa-solid fa-circle-exclamation text-amber-600 text-sm shrink-0"></i>
-                    <span>Pengaturan telah diubah. Klik tombol <strong>Simpan Pengaturan Transaksi</strong> di sebelah kanan untuk mengonfirmasi dan menerapkan perubahan.</span>
-                </div>
-
-                <div class="flex items-center justify-end gap-3 ml-auto">
-                    <button type="submit" 
-                            id="btnSaveOrderSettings"
-                            class="min-h-[42px] px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-2 cursor-pointer btn-press"
-                            style="background-color: var(--admin-btn-primary-bg, #2F6B4F); color: #FFFFFF;">
-                        <i class="fa-solid fa-floppy-disk text-xs"></i>
-                        <span>Simpan Pengaturan Transaksi</span>
-                    </button>
-                </div>
-            </div>
-        </form>
-
-        {{-- Form Reset Template (Hidden) --}}
-        <form id="resetTemplateForm" action="{{ route('admin.orders.resetTemplate') }}" method="POST" class="hidden" onsubmit="return confirm('Kembalikan format pesan chat WhatsApp Kurir Zendo ke format standar bawaan?');">
-            @csrf
-        </form>
-    </div>
-
-    {{-- 3B. Rekapitulasi & Download Laporan Transaksi (PDF / Cetak / CSV — Per Hari, Minggu, Bulan) --}}
-    <div id="rekap-laporan-section" class="bg-white border rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm anim-fade-up space-y-5" style="border-color: var(--admin-border-card, #E6E8E4);">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--admin-border-card, #E6E8E4);">
-            <div class="flex items-start sm:items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-emerald-50 text-[#2F6B4F] border border-emerald-200 flex items-center justify-center text-sm shrink-0">
-                    <i class="fa-solid fa-file-pdf"></i>
-                </span>
-                <div>
-                    <h3 class="text-base sm:text-lg font-bold m-0" style="color: var(--admin-text-main, #1B1F1D);">
-                        Rekapitulasi &amp; Download Laporan Transaksi
-                    </h3>
-                    <p class="text-xs mt-0.5 m-0" style="color: var(--admin-text-sub, #555D58);">
-                        Unduh rekap laporan penjualan dalam format <strong>PDF (.pdf)</strong>, <strong>Cetak Laporan</strong>, atau <strong>CSV/Excel</strong> berdasarkan periode <strong>Per Hari</strong>, <strong>Per Minggu</strong>, maupun <strong>Per Bulan</strong>.
-                    </p>
-                </div>
-            </div>
-
-            {{-- Quick 1-Click PDF Recap Buttons --}}
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('admin.orders.export', ['period' => 'daily', 'date' => now()->toDateString(), 'format' => 'pdf']) }}"
-                   class="px-3 py-2 rounded-xl bg-warm-stone/60 hover:bg-warm-stone text-ink-black border border-[#E6E8E4] text-xs font-bold transition flex items-center gap-1.5 btn-press"
-                   title="Langsung unduh PDF rekap transaksi hari ini">
-                    <i class="fa-solid fa-file-arrow-down text-[#2F6B4F]"></i>
-                    <span>PDF Hari Ini</span>
-                </a>
-                <a href="{{ route('admin.orders.export', ['period' => 'weekly', 'week_date' => now()->toDateString(), 'format' => 'pdf']) }}"
-                   class="px-3 py-2 rounded-xl bg-warm-stone/60 hover:bg-warm-stone text-ink-black border border-[#E6E8E4] text-xs font-bold transition flex items-center gap-1.5 btn-press"
-                   title="Langsung unduh PDF rekap transaksi minggu ini">
-                    <i class="fa-solid fa-file-arrow-down text-[#2F6B4F]"></i>
-                    <span>PDF Minggu Ini</span>
-                </a>
-                <a href="{{ route('admin.orders.export', ['period' => 'monthly', 'month' => now()->format('Y-m'), 'format' => 'pdf']) }}"
-                   class="px-3 py-2 rounded-xl bg-warm-stone/60 hover:bg-warm-stone text-ink-black border border-[#E6E8E4] text-xs font-bold transition flex items-center gap-1.5 btn-press"
-                   title="Langsung unduh PDF rekap transaksi bulan ini">
-                    <i class="fa-solid fa-file-arrow-down text-[#2F6B4F]"></i>
-                    <span>PDF Bulan Ini</span>
-                </a>
-            </div>
-        </div>
-
-        <form action="{{ route('admin.orders.export') }}" method="GET" id="recapExportForm" class="space-y-4">
-            <input type="hidden" name="format" id="recapFormatInput" value="pdf">
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                {{-- Pilihan Periode: Harian / Mingguan / Bulanan --}}
-                <div>
-                    <label for="recapPeriodSelect" class="block text-[11px] font-bold mb-1.5 uppercase tracking-wider text-muted-text">
-                        Periode Rekap
-                    </label>
-                    <select name="period"
-                            id="recapPeriodSelect"
-                            onchange="toggleRecapPeriodInputs(this.value)"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8E4] bg-white text-xs font-bold text-ink-black focus:outline-none focus:border-neutral-800 transition cursor-pointer">
-                        <option value="daily">Per Hari (Harian)</option>
-                        <option value="weekly">Per Minggu (Mingguan)</option>
-                        <option value="monthly">Per Bulan (Bulanan)</option>
-                    </select>
-                </div>
-
-                {{-- Input Tanggal (Tampil menyesuaikan periode yang dipilih) --}}
-                <div>
-                    <div id="recapInputWrap_daily">
-                        <label for="recapDateInput" class="block text-[11px] font-bold mb-1.5 uppercase tracking-wider text-muted-text">
-                            Pilih Tanggal (Harian)
-                        </label>
-                        <input type="date"
-                               name="date"
-                               id="recapDateInput"
-                               value="{{ request('date', now()->toDateString()) }}"
-                               class="w-full px-3.5 py-2 rounded-xl border border-[#E6E8E4] bg-white text-xs font-mono font-semibold text-ink-black focus:outline-none focus:border-neutral-800 transition">
-                    </div>
-
-                    <div id="recapInputWrap_weekly" class="hidden">
-                        <label for="recapWeekDateInput" class="block text-[11px] font-bold mb-1.5 uppercase tracking-wider text-muted-text">
-                            Tanggal Acuan Minggu (Sen&ndash;Min)
-                        </label>
-                        <input type="date"
-                               name="week_date"
-                               id="recapWeekDateInput"
-                               value="{{ now()->toDateString() }}"
-                               class="w-full px-3.5 py-2 rounded-xl border border-[#E6E8E4] bg-white text-xs font-mono font-semibold text-ink-black focus:outline-none focus:border-neutral-800 transition">
-                    </div>
-
-                    <div id="recapInputWrap_monthly" class="hidden">
-                        <label for="recapMonthInput" class="block text-[11px] font-bold mb-1.5 uppercase tracking-wider text-muted-text">
-                            Pilih Bulan &amp; Tahun
-                        </label>
-                        <input type="month"
-                               name="month"
-                               id="recapMonthInput"
-                               value="{{ now()->format('Y-m') }}"
-                               class="w-full px-3.5 py-2 rounded-xl border border-[#E6E8E4] bg-white text-xs font-mono font-semibold text-ink-black focus:outline-none focus:border-neutral-800 transition">
-                    </div>
-                </div>
-
-                {{-- Filter Jenis Transaksi --}}
-                <div>
-                    <label for="recapKindSelect" class="block text-[11px] font-bold mb-1.5 uppercase tracking-wider text-muted-text">
-                        Filter Jenis Layanan
-                    </label>
-                    <select name="kind"
-                            id="recapKindSelect"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8E4] bg-white text-xs font-semibold text-ink-black focus:outline-none focus:border-neutral-800 transition cursor-pointer">
-                        <option value="all">Semua Sumber &amp; Layanan</option>
-                        <option value="dine_in" {{ request('kind') === 'dine_in' || request('channel') === 'direct' ? 'selected' : '' }}>Di Tempat (Barcode / Langsung)</option>
-                        <option value="zendo" {{ request('kind') === 'zendo' || request('channel') === 'zendo' ? 'selected' : '' }}>Semua Zendo (Pelacakan + Chat + Kasir)</option>
-                        <option value="zendo_tracking" {{ request('kind') === 'zendo_tracking' ? 'selected' : '' }}>Antar via Zendo (Pelacakan)</option>
-                        <option value="zendo_chat" {{ request('kind') === 'zendo_chat' ? 'selected' : '' }}>Chat Zendo (WhatsApp)</option>
-                        <option value="grab" {{ request('kind') === 'grab' || request('channel') === 'grab' ? 'selected' : '' }}>GrabFood (Input Kasir)</option>
-                    </select>
-                </div>
-
-                {{-- Filter Status Pesanan --}}
-                <div>
-                    <label for="recapStatusSelect" class="block text-[11px] font-bold mb-1.5 uppercase tracking-wider text-muted-text">
-                        Filter Status Pesanan
-                    </label>
-                    <select name="status"
-                            id="recapStatusSelect"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8E4] bg-white text-xs font-semibold text-ink-black focus:outline-none focus:border-neutral-800 transition cursor-pointer">
-                        <option value="all">Semua Status Transaksi</option>
-                        <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Hanya Selesai (Completed)</option>
-                        <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Sedang Diproses</option>
-                        <option value="ready" {{ request('status') === 'ready' ? 'selected' : '' }}>Siap Saji</option>
-                        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Batal</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
-                <button type="button"
-                        onclick="submitRecapExport('csv', false)"
-                        class="px-4 py-2.5 rounded-xl border border-[#E6E8E4] bg-white hover:bg-warm-stone/50 text-ink-black text-xs font-bold transition flex items-center gap-2 cursor-pointer btn-press">
-                    <i class="fa-solid fa-file-csv text-emerald-700"></i>
-                    <span>Download CSV / Excel</span>
-                </button>
-
-                <button type="button"
-                        onclick="submitRecapExport('print', true)"
-                        class="px-4 py-2.5 rounded-xl border border-[#E6E8E4] bg-warm-stone/60 hover:bg-warm-stone text-ink-black text-xs font-bold transition flex items-center gap-2 cursor-pointer btn-press">
-                    <i class="fa-solid fa-print text-charcoal"></i>
-                    <span>Cetak / Pratinjau PDF</span>
-                </button>
-
-                <button type="submit"
-                        onclick="document.getElementById('recapFormatInput').value = 'pdf'; document.getElementById('recapExportForm').removeAttribute('target');"
-                        class="px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-sm flex items-center gap-2 cursor-pointer btn-press"
-                        style="background-color: var(--admin-btn-primary-bg, #2F6B4F); color: #FFFFFF;">
-                    <i class="fa-solid fa-file-pdf text-xs"></i>
-                    <span>Download Rekap PDF (.pdf)</span>
-                </button>
-            </div>
-        </form>
-    </div>
-
-    {{-- =========================================================================
-         4 & 5. RIWAYAT TRANSAKSI TERPISAH (Barcode/Langsung, Zendo, GrabFood)
-         Dibungkus id="transaction-history-section" agar mudah dihubungkan dengan toggle hide riwayat transaksi
-         ========================================================================= --}}
-    <div id="transaction-history-section" data-section="transaction-history" class="space-y-4">
-
-    {{-- 4A. Pemisahan 3 Sumber Riwayat Transaksi (Di Tempat/Barcode, Zendo, GrabFood) --}}
-    <div class="bg-white border rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm anim-fade-up space-y-3.5" style="border-color: var(--admin-border-card, #E6E8E4);">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-                <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2 m-0" style="color: var(--admin-text-main, #1B1F1D);">
-                    <i class="fa-solid fa-layer-group text-xs text-[#2F6B4F]"></i>
-                    <span>Riwayat Transaksi Terpisah per Sumber</span>
-                </h3>
-                <p class="text-[11.5px] mt-0.5 m-0" style="color: var(--admin-text-sub, #555D58);">
-                    Pilih kategori di bawah untuk melihat riwayat transaksi <strong>Di Tempat (Barcode)</strong>, <strong>Zendo</strong>, atau <strong>GrabFood</strong> secara terpisah.
-                </p>
-            </div>
-            @if(request('channel') || request('kind'))
-                <a href="{{ route('admin.orders.index', request()->except('channel', 'kind', 'page')) }}"
-                   class="px-3 py-1.5 rounded-xl bg-warm-stone hover:bg-neutral-200 text-ink-black text-xs font-bold transition inline-flex items-center gap-1.5 self-start sm:self-auto">
-                    <i class="fa-solid fa-rotate-left text-[10px]"></i>
-                    <span>Tampilkan Semua ({{ $totalOrders }})</span>
-                </a>
             @endif
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {{-- Kartu 1: Di Tempat / Barcode (Langsung) --}}
-            <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'direct'])) }}"
-               class="group p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ ($activeChannel === 'direct' || request('kind') === 'dine_in') ? 'bg-[#FAFDFB] border-[#2F6B4F] ring-2 ring-[#2F6B4F]/20 shadow-xs' : 'bg-white border-[#E6E8E4] hover:border-[#2F6B4F]/60' }} {{ $orderModeDineIn ? '' : 'opacity-70 bg-stone-50/60' }}">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-11 h-11 rounded-xl {{ $orderModeDineIn ? 'bg-[#E6F0EA] text-[#2F6B4F]' : 'bg-neutral-100 text-neutral-400' }} flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-barcode"></i>
-                    </span>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="block text-xs font-extrabold truncate" style="color: var(--admin-text-main, #1B1F1D);">Di Tempat (Barcode)</span>
-                            <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded {{ $orderModeDineIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
-                                {{ $orderModeDineIn ? 'Aktif' : 'OFF' }}
-                            </span>
-                        </div>
-                        <span class="block text-[10.5px] text-muted-text truncate">{{ $orderModeDineIn ? 'Transaksi langsung • QR / Garis' : 'Riwayat disembunyikan' }}</span>
-                        <span class="block text-xs font-mono font-bold {{ $orderModeDineIn ? 'text-[#2F6B4F]' : 'text-neutral-400 line-through' }} mt-0.5">
-                            Rp {{ number_format($revenueChannelDirect, 0, ',', '.') }}
-                        </span>
+            {{-- Form Pengaturan --}}
+            <form action="{{ route('admin.orders.updateSettings') }}" method="POST" enctype="multipart/form-data" id="orderSettingsForm" class="space-y-6">
+                @csrf
+                <input type="hidden" name="tab" value="pengaturan">
+                <input type="hidden" name="last_changed_mode" id="last_changed_mode" value="">
+
+                {{-- Header form --}}
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b" style="border-color: var(--admin-border-card, #E5ECE8);">
+                    <div>
+                        <h3 class="text-[18px] font-bold m-0" style="color: var(--admin-text-main, #1B1F1D);">Cara Pemesanan Kafe</h3>
+                        <p class="text-sm text-[#5C7266] mt-0.5 m-0">Aktifkan atau nonaktifkan cara pemesanan yang tersedia untuk pelanggan.</p>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl {{ $orderModeDineIn ? 'bg-[#E6F0EA] text-[#2F6B4F]' : 'bg-neutral-100 text-neutral-400' }} font-mono font-extrabold text-sm shrink-0">
-                    {{ $orderModeDineIn ? number_format($totalChannelDirect, 0, ',', '.') : 'Off' }}
-                </span>
-            </a>
 
-            {{-- Kartu 2: Zendo --}}
-            <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'zendo'])) }}"
-               class="group p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ ($activeChannel === 'zendo' || in_array(request('kind'), ['zendo', 'zendo_tracking', 'zendo_chat'], true)) ? 'bg-rose-50/70 border-rose-500 ring-2 ring-rose-200 shadow-xs' : 'bg-white border-[#E6E8E4] hover:border-rose-400' }} {{ $orderModeZendo ? '' : 'opacity-70 bg-stone-50/60' }}">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Logo Zendo" class="w-11 h-11 rounded-full object-cover border {{ $orderModeZendo ? 'border-rose-200' : 'border-neutral-200 grayscale' }} bg-white shrink-0 shadow-2xs">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="block text-xs font-extrabold truncate" style="color: var(--admin-text-main, #1B1F1D);">Riwayat Zendo</span>
-                            <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded {{ $orderModeZendo ? 'bg-rose-50 text-rose-700' : 'bg-rose-100 text-rose-700' }}">
-                                {{ $orderModeZendo ? 'Aktif' : 'OFF' }}
-                            </span>
+                {{-- 2 Kartu Mode (grid 2 kolom) --}}
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+                    {{-- KARTU MODE 1: Makan di Cafe (Kasir) --}}
+                    <div id="card_mode_dine_in"
+                         class="p-5 rounded-2xl border transition-all space-y-4 flex flex-col justify-between {{ $orderModeDineIn ? 'bg-[#FAFDFB] border-[#1F6B4A]/40' : 'bg-[#F5F7F6] border-[#E5ECE8]' }}">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-[#1F6B4A] text-white flex items-center justify-center text-base shadow-xs shrink-0">
+                                        <i class="fa-solid fa-store" aria-hidden="true"></i>
+                                    </span>
+                                    <div>
+                                        <h4 class="text-[15px] font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">Makan di Cafe</h4>
+                                        <span id="badge_mode_dine_in"
+                                              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5
+                                                     {{ $orderModeDineIn ? 'bg-[#E3F4EA] text-[#1F6B4A]' : 'bg-[#EAECEB] text-[#5C7266]' }}">
+                                            {{ $orderModeDineIn ? '● Aktif' : 'Nonaktif' }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {{-- Toggle --}}
+                                <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                                    <input type="checkbox" name="order_mode_dine_in" id="order_mode_dine_in" value="1"
+                                           class="sr-only peer" {{ $orderModeDineIn ? 'checked' : '' }}
+                                           onchange="handleModeSwitchChange('dine_in', this)">
+                                    <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1F6B4A]"></div>
+                                </label>
+                            </div>
+                            <p class="text-sm text-[#5C7266] leading-relaxed m-0">
+                                Pelanggan memesan makan di tempat atau bawa pulang dan mendapat slip dengan barcode/QR. Kasir memindai slip untuk konfirmasi lunas.
+                            </p>
                         </div>
-                        <span class="block text-[10.5px] text-muted-text truncate">{{ $orderModeZendo ? 'Kurir Zendo • Tanpa Barcode' : 'Riwayat disembunyikan' }}</span>
-                        <span class="block text-xs font-mono font-bold {{ $orderModeZendo ? 'text-rose-700' : 'text-neutral-400 line-through' }} mt-0.5">
-                            Rp {{ number_format($revenueChannelZendo, 0, ',', '.') }}
-                        </span>
+
+                        {{-- Sub-pengaturan: Pilihan Pembayaran & QRIS --}}
+                        <div class="pt-4 border-t space-y-3" style="border-color: var(--admin-border-card, #E5ECE8);">
+                            <span class="text-[13px] font-bold block" style="color: var(--admin-text-main, #1B1F1D);">Pilihan Pembayaran Kasir:</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="flex items-center gap-2 p-3 rounded-xl bg-white border border-[#E5ECE8] cursor-pointer hover:border-neutral-400 select-none">
+                                    <input type="checkbox" name="order_dine_in_cash" value="1" class="accent-[#1F6B4A] w-4 h-4" {{ $orderDineInCash ? 'checked' : '' }}>
+                                    <span class="font-semibold text-sm" style="color: var(--admin-text-main, #1B1F1D);">Tunai (Cash)</span>
+                                </label>
+                                <label class="flex items-center gap-2 p-3 rounded-xl bg-white border border-[#E5ECE8] cursor-pointer hover:border-neutral-400 select-none">
+                                    <input type="checkbox" name="order_dine_in_qris" id="order_dine_in_qris" value="1" class="accent-[#1F6B4A] w-4 h-4" {{ $orderDineInQris ? 'checked' : '' }} onchange="toggleQrisUploadWrap(this.checked)">
+                                    <span class="font-semibold text-sm" style="color: var(--admin-text-main, #1B1F1D);">QRIS</span>
+                                </label>
+                            </div>
+
+                            {{-- Upload Foto QRIS --}}
+                            <div id="qris_upload_wrap" class="space-y-2">
+                                <label class="block text-[13px] font-bold" style="color: var(--admin-text-main, #1B1F1D);">
+                                    Foto Kode QRIS Kafe <span class="text-[#5C7266] font-normal">(opsional)</span>
+                                </label>
+                                @if(!empty($qrisImage) && file_exists(public_path($qrisImage)))
+                                    <div class="p-3 rounded-xl bg-white border border-[#E5ECE8] flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <img src="{{ asset($qrisImage) }}" alt="QRIS Kafe" class="w-10 h-10 object-contain rounded border border-[#E5ECE8] bg-white shrink-0">
+                                            <div class="min-w-0">
+                                                <span class="text-[13px] font-bold block truncate" style="color: var(--admin-text-main, #1B1F1D);">QRIS Aktif</span>
+                                                <span class="text-[13px] text-emerald-700 block">Tersimpan</span>
+                                            </div>
+                                        </div>
+                                        <label class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-rose-600 hover:text-rose-800 cursor-pointer">
+                                            <input type="checkbox" name="remove_qris_image" value="1" class="accent-rose-600">
+                                            <span>Hapus</span>
+                                        </label>
+                                    </div>
+                                @endif
+                                <input type="file" name="qris_image" accept="image/png,image/jpeg,image/webp"
+                                       class="w-full text-sm text-[#5C7266] file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border file:border-[#E5ECE8] file:bg-[#F5F7F6] file:text-[13px] file:font-bold file:text-[#1B1F1D] hover:file:bg-[#E5ECE8] cursor-pointer">
+                                <p class="text-[13px] text-[#5C7266] m-0">Format PNG/JPG/WebP, rasio 1:1, maks 2 MB.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- KARTU MODE 2: Antar via Zendo (Pelacakan Kurir) --}}
+                    <div id="card_mode_zendo_tracking"
+                         class="p-5 rounded-2xl border transition-all space-y-4 flex flex-col justify-between {{ $orderModeZendoTracking ? 'bg-[#FAFDFB] border-[#1F6B4A]/40' : 'bg-[#F5F7F6] border-[#E5ECE8]' }}">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-[#1F6B4A] text-white flex items-center justify-center text-base shadow-xs shrink-0">
+                                        <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                                    </span>
+                                    <div>
+                                        <h4 class="text-[15px] font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">Antar via Zendo</h4>
+                                        <span id="badge_mode_zendo_tracking"
+                                              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5
+                                                     {{ $orderModeZendoTracking ? 'bg-[#E3F4EA] text-[#1F6B4A]' : 'bg-[#EAECEB] text-[#5C7266]' }}">
+                                            {{ $orderModeZendoTracking ? '● Aktif (Pelacakan)' : 'Nonaktif' }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {{-- Toggle --}}
+                                <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                                    <input type="checkbox" name="order_mode_zendo_tracking" id="order_mode_zendo_tracking" value="1"
+                                           class="sr-only peer" {{ $orderModeZendoTracking ? 'checked' : '' }}
+                                           onchange="handleModeSwitchChange('tracking', this)">
+                                    <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1F6B4A]"></div>
+                                </label>
+                            </div>
+                            <p class="text-sm text-[#5C7266] leading-relaxed m-0">
+                                Pengantaran pesanan oleh kurir Zendo dengan pemantauan posisi kurir di peta interaktif secara langsung (live tracking GPS).
+                            </p>
+                            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-[13px] flex items-start gap-2">
+                                <i class="fa-solid fa-lock text-amber-700 mt-0.5 shrink-0 text-xs" aria-hidden="true"></i>
+                                <span><strong>Saling mengunci:</strong> Menyalakan mode ini otomatis mematikan mode Chat Zendo di bawah.</span>
+                            </div>
+                        </div>
+
+                        {{-- Pengaturan Nomor WA & Tarif --}}
+                        <div class="pt-4 border-t space-y-3" style="border-color: var(--admin-border-card, #E5ECE8);">
+                            <details class="group rounded-xl border bg-white overflow-hidden" style="border-color: var(--admin-border-card, #E5ECE8);">
+                                <summary class="px-4 py-3 flex items-center justify-between font-bold text-[13px] cursor-pointer select-none hover:bg-[#F5F7F6] transition-colors" style="color: var(--admin-text-main, #1B1F1D);">
+                                    <span class="flex items-center gap-2">
+                                        <i class="fa-solid fa-sliders text-[#5C7266] text-xs" aria-hidden="true"></i>
+                                        Pengaturan Pelacakan
+                                    </span>
+                                    <i class="fa-solid fa-chevron-down text-xs text-[#5C7266] group-open:rotate-180 transition-transform" aria-hidden="true"></i>
+                                </summary>
+                                <div class="p-4 border-t space-y-3 bg-[#FAFDFB]/60" style="border-color: var(--admin-border-card, #E5ECE8);">
+                                    <div>
+                                        <label for="zendo_whatsapp_mode2" class="block text-[13px] font-bold mb-1" style="color: var(--admin-text-main, #1B1F1D);">
+                                            Nomor WhatsApp Zendo <span class="text-rose-500">*</span>
+                                        </label>
+                                        <input type="text" id="zendo_whatsapp_mode2"
+                                               value="{{ old('zendo_whatsapp', $zendoWhatsapp) }}"
+                                               placeholder="085707300240"
+                                               class="zendo-wa-input w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono font-semibold focus:outline-none focus:border-[#1F6B4A] transition">
+                                        <span class="text-[13px] text-[#5C7266] mt-0.5 block">Tersinkronisasi dengan Kontak & Mode Chat (key: <code>zendo_whatsapp</code>).</span>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-[#F5F7F6] border border-[#E5ECE8] space-y-1 text-[13px]">
+                                        <div class="flex justify-between text-[#5C7266]">
+                                            <span>Tarif 0–3 km:</span>
+                                            <strong class="font-mono text-[#1B1F1D]">Rp {{ number_format($zendoTariff['tier_0_3'] ?? 10000, 0, ',', '.') }}</strong>
+                                        </div>
+                                        <div class="flex justify-between text-[#5C7266]">
+                                            <span>Tarif 3,1–4 km:</span>
+                                            <strong class="font-mono text-[#1B1F1D]">Rp {{ number_format($zendoTariff['tier_3_4'] ?? 12000, 0, ',', '.') }}</strong>
+                                        </div>
+                                        <div class="flex justify-between text-[#5C7266]">
+                                            <span>Tarif &gt;7 km:</span>
+                                            <strong class="font-mono text-[#1B1F1D]">+Rp {{ number_format($zendoTariff['extra_per_km'] ?? 2500, 0, ',', '.') }}/km</strong>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <a href="{{ route('admin.zendo.index') }}"
+                                           class="inline-flex items-center gap-1.5 font-bold text-sm hover:underline"
+                                           style="color: #1F6B4A;">
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
+                                            Buka Pengaturan Armada & Tarif Zendo
+                                        </a>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+
+                    {{-- KARTU MODE 3: Hanya Chat ke Zendo (WhatsApp) --}}
+                    <div id="card_mode_zendo_chat"
+                         class="p-5 rounded-2xl border transition-all space-y-4 flex flex-col justify-between {{ $orderModeZendoChat ? 'bg-[#FAFDFB] border-[#1F6B4A]/40' : 'bg-[#F5F7F6] border-[#E5ECE8]' }}">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-xs shrink-0">
+                                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                    </span>
+                                    <div>
+                                        <h4 class="text-[15px] font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">Hanya Chat ke Zendo</h4>
+                                        <span id="badge_mode_zendo_chat"
+                                              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5
+                                                     {{ $orderModeZendoChat ? 'bg-[#E3F4EA] text-[#1F6B4A]' : 'bg-[#EAECEB] text-[#5C7266]' }}">
+                                            {{ $orderModeZendoChat ? '● Aktif (Chat WA)' : 'Nonaktif' }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {{-- Toggle --}}
+                                <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                                    <input type="checkbox" name="order_mode_zendo_chat" id="order_mode_zendo_chat" value="1"
+                                           class="sr-only peer" {{ $orderModeZendoChat ? 'checked' : '' }}
+                                           onchange="handleModeSwitchChange('chat', this)">
+                                    <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1F6B4A]"></div>
+                                </label>
+                            </div>
+                            <p class="text-sm text-[#5C7266] leading-relaxed m-0">
+                                Pesanan langsung dikirim lewat WhatsApp ke nomor Zendo dengan draf pesan otomatis tanpa peta pelacakan kurir.
+                            </p>
+                            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-[13px] flex items-start gap-2">
+                                <i class="fa-solid fa-lock text-amber-700 mt-0.5 shrink-0 text-xs" aria-hidden="true"></i>
+                                <span><strong>Saling mengunci:</strong> Menyalakan mode ini otomatis mematikan mode Pelacakan Kurir di atas.</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t space-y-2" style="border-color: var(--admin-border-card, #E5ECE8);">
+                            <label for="zendo_whatsapp" class="block text-[13px] font-bold" style="color: var(--admin-text-main, #1B1F1D);">
+                                Nomor WhatsApp Zendo <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="zendo_whatsapp" name="zendo_whatsapp"
+                                   value="{{ old('zendo_whatsapp', $zendoWhatsapp) }}"
+                                   placeholder="085707300240"
+                                   class="zendo-wa-input w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono font-semibold focus:outline-none focus:border-[#1F6B4A] transition">
+                            <span class="text-[13px] text-[#5C7266] block">Tersinkronisasi dengan halaman Kontak (key: <code>zendo_whatsapp</code>).</span>
+                        </div>
+                    </div>
+
+                    {{-- KARTU MODE 4: GrabFood (Mitra Pesanan) — tetap ada di pengaturan saja --}}
+                    <div id="card_mode_grabfood"
+                         class="p-5 rounded-2xl border transition-all space-y-4 flex flex-col justify-between {{ $orderModeGrabfood ? 'bg-[#FAFDFB] border-[#00B14F]/40' : 'bg-[#F5F7F6] border-[#E5ECE8]' }}">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-[#00B14F] flex items-center justify-center text-base shadow-xs shrink-0 p-1">
+                                        <img src="{{ asset('images/logos/grabfood.png') }}" alt="GrabFood" class="w-7 h-7 object-contain">
+                                    </span>
+                                    <div>
+                                        <h4 class="text-[15px] font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">GrabFood</h4>
+                                        <span id="badge_mode_grabfood"
+                                              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5
+                                                     {{ $orderModeGrabfood ? 'bg-emerald-50 text-[#008C3E]' : 'bg-[#EAECEB] text-[#5C7266]' }}">
+                                            {{ $orderModeGrabfood ? '● Aktif' : 'Nonaktif' }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {{-- Toggle --}}
+                                <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                                    <input type="checkbox" name="order_mode_grabfood" id="order_mode_grabfood" value="1"
+                                           class="sr-only peer" {{ $orderModeGrabfood ? 'checked' : '' }}
+                                           onchange="handleModeSwitchChange('grabfood', this)">
+                                    <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00B14F]"></div>
+                                </label>
+                            </div>
+                            <p class="text-sm text-[#5C7266] leading-relaxed m-0">
+                                Pelanggan memesan via GrabFood melalui link outlet kafe. Driver Grab menyampaikan pesanan langsung ke kasir (tanpa barcode).
+                            </p>
+                            <p class="text-[13px] text-[#5C7266] bg-[#F5F7F6] border border-[#E5ECE8] rounded-xl p-3 m-0">
+                                <i class="fa-solid fa-circle-info text-xs mr-1" aria-hidden="true"></i>
+                                Pesanan GrabFood dicatat secara terpisah dan tidak muncul di tab Riwayat Pesanan.
+                            </p>
+                        </div>
+
+                        <div class="pt-4 border-t space-y-2" style="border-color: var(--admin-border-card, #E5ECE8);">
+                            <label for="grabfood_url" class="block text-[13px] font-bold" style="color: var(--admin-text-main, #1B1F1D);">Tautan Resto GrabFood Kafe</label>
+                            <input type="url" id="grabfood_url" name="grabfood_url"
+                                   value="{{ old('grabfood_url', $grabfoodUrl) }}"
+                                   placeholder="https://food.grab.com/id/id/restaurant/..."
+                                   class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono font-semibold focus:outline-none focus:border-[#1F6B4A] transition">
+                            @if(!empty($grabfoodUrl))
+                                <a href="{{ $grabfoodUrl }}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1.5 font-bold text-[13px] text-[#008C3E] hover:underline">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
+                                    Tes Buka Outlet GrabFood
+                                </a>
+                            @endif
+                        </div>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl {{ $orderModeZendo ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-neutral-100 text-neutral-400' }} font-mono font-extrabold text-sm shrink-0">
-                    {{ $orderModeZendo ? number_format($totalChannelZendo, 0, ',', '.') : 'Off' }}
-                </span>
-            </a>
 
-            {{-- Kartu 3: GrabFood --}}
-            <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'grab'])) }}"
-               class="group p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 {{ ($activeChannel === 'grab' || request('kind') === 'grab') ? 'bg-emerald-50/80 border-[#00B14F] ring-2 ring-emerald-200 shadow-xs' : 'bg-white border-[#E6E8E4] hover:border-[#00B14F]' }} {{ $orderModeGrabfood ? '' : 'opacity-70 bg-stone-50/60' }}">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img src="{{ asset('images/logos/grabfood.png') }}" alt="Logo GrabFood" class="w-11 h-11 rounded-xl object-contain border {{ $orderModeGrabfood ? 'border-emerald-200' : 'border-neutral-200 grayscale' }} bg-white p-1 shrink-0 shadow-2xs">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="block text-xs font-extrabold truncate" style="color: var(--admin-text-main, #1B1F1D);">Riwayat GrabFood</span>
-                            <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded {{ $orderModeGrabfood ? 'bg-emerald-50 text-[#008C3E]' : 'bg-rose-100 text-rose-700' }}">
-                                {{ $orderModeGrabfood ? 'Aktif' : 'OFF' }}
-                            </span>
+                {{-- Template Chat WhatsApp Zendo --}}
+                <div class="p-5 rounded-2xl border space-y-3" style="border-color: var(--admin-border-card, #E5ECE8); background-color: #FAFDFB;">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                        <div>
+                            <label for="zendoChatTemplateTextarea" class="text-[15px] font-bold flex items-center gap-1.5 m-0" style="color: var(--admin-text-main, #1B1F1D);">
+                                <i class="fa-solid fa-comment-dots text-emerald-600" aria-hidden="true"></i>
+                                Template Pesan WhatsApp ke Zendo
+                            </label>
+                            <p class="text-[13px] mt-0.5 m-0 text-[#5C7266]">Draf teks ini otomatis tersusun saat pelanggan mengirim pesanan ke WhatsApp Zendo.</p>
                         </div>
-                        <span class="block text-[10.5px] text-muted-text truncate">{{ $orderModeGrabfood ? 'Mitra Grab • Tanpa Barcode' : 'Riwayat disembunyikan' }}</span>
-                        <span class="block text-xs font-mono font-bold {{ $orderModeGrabfood ? 'text-[#008C3E]' : 'text-neutral-400 line-through' }} mt-0.5">
-                            Rp {{ number_format($revenueChannelGrab, 0, ',', '.') }}
-                        </span>
+                        <button type="button"
+                                onclick="document.getElementById('resetTemplateForm').submit();"
+                                class="min-h-[44px] px-4 py-2 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-rotate-left text-xs" aria-hidden="true"></i>
+                            Reset ke Bawaan
+                        </button>
+                    </div>
+
+                    {{-- Chip variabel --}}
+                    <div>
+                        <span class="text-[13px] font-semibold text-[#5C7266] block mb-1.5">Klik variabel untuk menyisipkan ke template:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach(['{kode_pesanan}', '{nama}', '{telepon}', '{alamat}', '{daftar_pesanan}', '{total}', '{subtotal}', '{ongkir}', '{catatan}'] as $var)
+                                <button type="button" onclick="insertVariable('{{ $var }}')"
+                                        class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#F5F7F6] border border-[#E5ECE8] text-[13px] font-mono font-bold text-[#1B1F1D] transition cursor-pointer">
+                                    {{ $var }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <textarea id="zendoChatTemplateTextarea" name="zendo_chat_template" rows="6"
+                              class="w-full p-3 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono text-[#1B1F1D] leading-relaxed focus:outline-none focus:border-[#1F6B4A] transition resize-y">{{ old('zendo_chat_template', $zendoChatTemplate) }}</textarea>
+                </div>
+
+                {{-- Tombol Simpan --}}
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t" style="border-color: var(--admin-border-card, #E5ECE8);">
+                    <div id="unsavedSettingsNotice" class="hidden text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-xs">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 shrink-0" aria-hidden="true"></i>
+                        <span>Ada perubahan yang belum disimpan.</span>
+                    </div>
+                    <div class="flex items-center justify-end gap-3 ml-auto">
+                        <button type="submit" id="btnSaveOrderSettings"
+                                class="min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-sm uppercase tracking-wide transition shadow-sm flex items-center justify-center gap-2 cursor-pointer btn-press"
+                                style="background-color: #1F6B4A; color: #FFFFFF;">
+                            <i class="fa-solid fa-floppy-disk text-xs" aria-hidden="true"></i>
+                            <span>Simpan Pengaturan</span>
+                        </button>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl {{ $orderModeGrabfood ? 'bg-emerald-50 text-[#008C3E] border border-emerald-200' : 'bg-neutral-100 text-neutral-400' }} font-mono font-extrabold text-sm shrink-0">
-                    {{ $orderModeGrabfood ? number_format($totalChannelGrab, 0, ',', '.') : 'Off' }}
-                </span>
-            </a>
-        </div>
-    </div>
-
-    {{-- 4. Filter Jenis Pemesanan, Filter Status Tabs & Pencarian --}}
-    <div class="space-y-3 anim-fade-up">
-
-        {{-- Baris 1: Filter Berdasarkan Jenis Pemesanan --}}
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border text-xs" style="border-color: var(--admin-border-card, #E6E8E4);">
-            <div class="flex items-center gap-2 text-muted-text font-bold uppercase tracking-wider text-[11px] shrink-0">
-                <i class="fa-solid fa-filter text-xs"></i>
-                <span>Filter Detail:</span>
-            </div>
-
-            <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 w-full sm:w-auto">
-                {{-- Semua Jenis --}}
-                <a href="{{ route('admin.orders.index', request()->except('kind', 'channel', 'page')) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold {{ (!request('kind') && !request('channel')) ? 'bg-[#1B1F1D] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }}">
-                    Semua ({{ $totalOrders }})
-                </a>
-
-                {{-- Di Tempat (Barcode) --}}
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'direct'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ (request('channel') === 'direct' || request('kind') === 'dine_in') ? 'bg-[#2F6B4F] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeDineIn ? '' : 'opacity-60' }}">
-                    <i class="fa-solid fa-barcode text-[11px]"></i>
-                    <span>Di Tempat ({{ $orderModeDineIn ? $totalChannelDirect : 'Off' }})</span>
-                </a>
-
-                {{-- Zendo (Semua) --}}
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'zendo'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ request('channel') === 'zendo' ? 'bg-rose-600 text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeZendo ? '' : 'opacity-60' }}">
-                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-4 h-4 rounded-full object-cover bg-white {{ $orderModeZendo ? '' : 'grayscale' }}">
-                    <span>Zendo ({{ $orderModeZendo ? $totalChannelZendo : 'Off' }})</span>
-                </a>
-
-                {{-- Antar Zendo (Pelacakan) --}}
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('channel', 'page'), ['kind' => 'zendo_tracking'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ request('kind') === 'zendo_tracking' ? 'bg-[#2F6B4F] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeZendoTracking ? '' : 'opacity-60' }}">
-                    <i class="fa-solid fa-map-location-dot text-[11px]"></i>
-                    <span>Antar Zendo ({{ $orderModeZendoTracking ? $totalZendoTracking : 'Off' }})</span>
-                </a>
-
-                {{-- Chat Zendo (WA) --}}
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('channel', 'page'), ['kind' => 'zendo_chat'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ request('kind') === 'zendo_chat' ? 'bg-emerald-700 text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeZendoChat ? '' : 'opacity-60' }}">
-                    <i class="fa-brands fa-whatsapp text-[12px]"></i>
-                    <span>Chat Zendo ({{ $orderModeZendoChat ? $totalZendoChat : 'Off' }})</span>
-                </a>
-
-                {{-- GrabFood --}}
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'grab'])) }}" 
-                   class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap font-bold flex items-center gap-1.5 {{ (request('channel') === 'grab' || request('kind') === 'grab') ? 'bg-[#00B14F] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone/50' }} {{ $orderModeGrabfood ? '' : 'opacity-60' }}">
-                    <img src="{{ asset('images/logos/grabfood.png') }}" alt="GrabFood" class="w-4 h-4 rounded object-contain bg-white {{ $orderModeGrabfood ? '' : 'grayscale' }}">
-                    <span>GrabFood ({{ $orderModeGrabfood ? $totalChannelGrab : 'Off' }})</span>
-                </a>
-            </div>
-        </div>
-
-        {{-- Baris 2: Filter Status Pesanan & Pencarian --}}
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b text-xs font-bold" style="border-color: var(--admin-border-card, #E6E8E4);">
-            
-            {{-- Status Filter Tabs --}}
-            <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar pb-1">
-                <a href="{{ route('admin.orders.index', request()->except('status', 'page')) }}" 
-                   class="px-3.5 py-2 rounded-xl transition-all whitespace-nowrap {{ !request('status') ? 'bg-[#1B1F1D] text-white shadow-xs' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone' }}">
-                    Semua Status ({{ $totalOrders }})
-                </a>
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('page'), ['status' => 'pending'])) }}" 
-                   class="px-3.5 py-2 rounded-xl transition-all whitespace-nowrap {{ request('status') === 'pending' ? 'bg-amber-100 text-amber-900 border border-amber-300 font-bold' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone' }}">
-                    Pending ({{ $pendingOrders }})
-                </a>
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('page'), ['status' => 'processing'])) }}" 
-                   class="px-3.5 py-2 rounded-xl transition-all whitespace-nowrap {{ request('status') === 'processing' ? 'bg-blue-100 text-blue-900 border border-blue-300 font-bold' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone' }}">
-                    Diproses ({{ $processingOrders }})
-                </a>
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('page'), ['status' => 'ready'])) }}" 
-                   class="px-3.5 py-2 rounded-xl transition-all whitespace-nowrap {{ request('status') === 'ready' ? 'bg-purple-100 text-purple-900 border border-purple-300 font-bold' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone' }}">
-                    Siap Saji ({{ $readyOrders }})
-                </a>
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('page'), ['status' => 'completed'])) }}" 
-                   class="px-3.5 py-2 rounded-xl transition-all whitespace-nowrap {{ request('status') === 'completed' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone' }}">
-                    Selesai ({{ $completedOrders }})
-                </a>
-                <a href="{{ route('admin.orders.index', array_merge(request()->except('page'), ['status' => 'cancelled'])) }}" 
-                   class="px-3.5 py-2 rounded-xl transition-all whitespace-nowrap {{ request('status') === 'cancelled' ? 'bg-rose-100 text-rose-900 border border-rose-300 font-bold' : 'text-muted-text hover:text-ink-black hover:bg-warm-stone' }}">
-                    Batal ({{ $cancelledOrders }})
-                </a>
-            </div>
-
-            {{-- Search Input (Preserves current filters) --}}
-            <form action="{{ route('admin.orders.index') }}" method="GET" class="relative w-full sm:w-72">
-                @if(request('channel'))
-                    <input type="hidden" name="channel" value="{{ request('channel') }}">
-                @endif
-                @if(request('kind'))
-                    <input type="hidden" name="kind" value="{{ request('kind') }}">
-                @endif
-                @if(request('status'))
-                    <input type="hidden" name="status" value="{{ request('status') }}">
-                @endif
-                <input type="text" 
-                       name="search" 
-                       value="{{ request('search') }}" 
-                       placeholder="Cari kode / nama / HP..."
-                       class="w-full pl-9 pr-8 py-2 rounded-xl border border-[#E6E8E4] bg-white text-xs text-ink-black placeholder-muted-text focus:outline-none focus:border-neutral-800 transition shadow-xs">
-                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-text text-xs">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </span>
-                @if(request('search'))
-                    <a href="{{ route('admin.orders.index', request()->except('search', 'page')) }}" 
-                       class="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-text hover:text-rose-600 text-xs" 
-                       title="Hapus pencarian">
-                        <i class="fa-solid fa-xmark"></i>
-                    </a>
-                @endif
             </form>
 
-        </div>
-
-    </div>
-
-    {{-- 5. Tabel Pesanan Masuk (Kartu Responsif di Mobile, Tabel Penuh di Desktop) --}}
-    <div class="bg-white border rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm anim-fade-up" style="border-color: var(--admin-border-card, #E6E8E4);">
-        {{-- Mobile Card List (< 768px) --}}
-        <div class="md:hidden divide-y" style="border-color: var(--admin-border-card, #E6E8E4);">
-            @forelse($orders as $order)
-                <div class="p-3.5 space-y-2.5 hover:bg-warm-stone/20 transition-colors">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-mono font-extrabold text-xs" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->code }}</span>
-                                <span class="text-[10px] text-muted-text font-mono">{{ $order->created_at->format('d/m H:i') }} WIB</span>
-                            </div>
-                            <p class="font-bold text-xs mt-0.5 truncate" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->customer_name }}</p>
-                            <span class="text-[10.5px] text-muted-text font-mono block">{{ $order->customer_phone && $order->customer_phone !== '-' ? $order->customer_phone : 'Slip QR / Kasir' }}</span>
-                            @if($order->delivery_address)
-                                <span class="text-[10px] text-charcoal/70 line-clamp-1 mt-0.5 block">📍 {{ $order->delivery_address }}</span>
-                            @endif
-                        </div>
-
-                        <div class="shrink-0 text-right">
-                            <span class="font-mono font-extrabold text-sm block" style="color: var(--admin-text-main, #1B1F1D);">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
-                            <span class="text-[10px] font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700' }}">
-                                {{ $order->payment_status === 'paid' ? '● Lunas' : '○ Belum Bayar' }} ({{ $order->payment_method_label }})
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E6E8E4]/70">
-                        <div>
-                            @if($order->channel === 'grab')
-                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
-                                    <img src="{{ asset('images/logos/grabfood.png') }}" alt="GrabFood" class="w-3.5 h-3.5 object-contain rounded bg-white">
-                                    <span>GrabFood</span>
-                                </span>
-                            @elseif($order->kind === 'zendo_tracking')
-                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-bold">
-                                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-3.5 h-3.5 rounded-full object-cover">
-                                    <span>Antar Zendo</span>
-                                </span>
-                            @elseif($order->channel === 'zendo')
-                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-bold">
-                                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-3.5 h-3.5 rounded-full object-cover">
-                                    <span>{{ $order->kind === 'zendo_kasir' ? 'Zendo (Kasir)' : 'Chat Zendo' }}</span>
-                                </span>
-                            @else
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-100 text-charcoal border border-[#E6E8E4] text-[10px] font-bold">
-                                    <i class="fa-solid fa-barcode text-[#2F6B4F]"></i> Di Tempat ({{ $order->order_type === 'take_away' ? 'Take Away' : 'Dine-In' }})
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="flex items-center gap-1.5">
-                            <form action="{{ route('admin.orders.updateStatus', $order->id) }}" method="POST" class="inline-block">
-                                @csrf
-                                <select name="status" 
-                                        data-prev="{{ $order->status }}"
-                                        onchange="handleQuickStatusChange(this, '{{ $order->code }}')" 
-                                        class="text-[11px] font-bold rounded-lg border px-2 py-1 cursor-pointer transition shadow-2xs focus:outline-none {{ $order->status === 'completed' ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : ($order->status === 'processing' ? 'bg-blue-50 text-blue-900 border-blue-300' : ($order->status === 'ready' ? 'bg-purple-50 text-purple-900 border-purple-300' : ($order->status === 'cancelled' ? 'bg-rose-50 text-rose-900 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-300'))) }}">
-                                    <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                    <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Diproses</option>
-                                    <option value="ready" {{ $order->status === 'ready' ? 'selected' : '' }}>Siap Saji</option>
-                                    <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Selesai</option>
-                                    <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Batal</option>
-                                </select>
-                            </form>
-                            <a href="{{ route('admin.orders.show', $order->id) }}" 
-                               class="px-2.5 py-1 rounded-lg bg-warm-stone hover:bg-neutral-200 text-charcoal text-[11px] font-bold transition btn-press">
-                                Detail
-                            </a>
-                            <a href="{{ route('admin.orders.receipt', $order->id) }}" 
-                               target="_blank" 
-                               class="p-1.5 rounded-lg bg-warm-stone hover:bg-neutral-200 text-muted-text transition btn-press" 
-                               title="Cetak Nota">
-                                <i class="fa-solid fa-print text-xs"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <div class="px-6 py-10 text-center text-muted-text">
-                    <div class="w-11 h-11 rounded-2xl bg-warm-stone flex items-center justify-center mx-auto mb-2.5 text-muted-text">
-                        <i class="fa-solid fa-receipt text-base"></i>
-                    </div>
-                    <p class="font-bold text-xs" style="color: var(--admin-text-main, #1B1F1D);">Tidak ada pesanan ditemukan</p>
-                </div>
-            @endforelse
-        </div>
-
-        {{-- Desktop Table (>= 768px) --}}
-        <div class="hidden md:block overflow-x-auto">
-            <table class="w-full text-left text-xs text-charcoal">
-                <thead class="bg-warm-stone/50 text-muted-text uppercase text-[10px] font-mono tracking-widest border-b" style="border-color: var(--admin-border-card, #E6E8E4);">
-                    <tr>
-                        <th class="px-6 py-4">Kode &amp; Waktu</th>
-                        <th class="px-6 py-4">Pemesan</th>
-                        <th class="px-6 py-4">Jenis Transaksi</th>
-                        <th class="px-6 py-4">Total</th>
-                        <th class="px-6 py-4">Pembayaran</th>
-                        <th class="px-6 py-4">Status &amp; Ubah</th>
-                        <th class="px-6 py-4 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y" style="border-color: var(--admin-border-card, #E6E8E4);">
-                    @forelse($orders as $order)
-                        <tr class="hover:bg-warm-stone/30 transition-colors">
-                            {{-- Kode & Waktu --}}
-                            <td class="px-6 py-4">
-                                <span class="font-mono font-bold block text-sm" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->code }}</span>
-                                <span class="text-[10px] text-muted-text font-mono">{{ $order->created_at->format('d/m/Y H:i') }} WIB</span>
-                            </td>
-
-                            {{-- Pemesan --}}
-                            <td class="px-6 py-4">
-                                <span class="font-bold text-sm block" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->customer_name }}</span>
-                                <span class="text-[11px] text-muted-text font-mono">{{ $order->customer_phone && $order->customer_phone !== '-' ? $order->customer_phone : 'Slip QR / Kasir' }}</span>
-                                @if($order->delivery_address)
-                                    <span class="text-[10px] text-charcoal/70 line-clamp-1 mt-0.5" title="{{ $order->delivery_address }}">
-                                        📍 {{ $order->delivery_address }}
-                                    </span>
-                                @endif
-                            </td>
-
-                            {{-- Jenis Transaksi (Terpetakan Akurat + Logo Mitra) --}}
-                            <td class="px-6 py-4">
-                                @if($order->channel === 'grab')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
-                                        <img src="{{ asset('images/logos/grabfood.png') }}" alt="GrabFood" class="w-4 h-4 rounded object-contain bg-white">
-                                        <span>GrabFood (Input Kasir)</span>
-                                    </span>
-                                    <span class="text-[10px] text-muted-text font-mono block mt-1">Tanpa Barcode</span>
-                                @elseif($order->kind === 'zendo_tracking')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-bold">
-                                        <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-4 h-4 rounded-full object-cover">
-                                        <span>Antar Zendo (Pelacakan)</span>
-                                    </span>
-                                    @if($order->delivery_fee > 0)
-                                        <span class="text-[10px] text-muted-text font-mono block mt-1">Ongkir: Rp {{ number_format($order->delivery_fee, 0, ',', '.') }}</span>
-                                    @else
-                                        <span class="text-[10px] text-muted-text font-mono block mt-1">Tanpa Barcode</span>
-                                    @endif
-                                @elseif($order->channel === 'zendo')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-bold">
-                                        <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-4 h-4 rounded-full object-cover">
-                                        <span>{{ $order->kind === 'zendo_kasir' ? 'Zendo (Input Kasir)' : 'Chat Zendo (WA)' }}</span>
-                                    </span>
-                                    @if($order->delivery_fee > 0)
-                                        <span class="text-[10px] text-muted-text font-mono block mt-1">Ongkir: Rp {{ number_format($order->delivery_fee, 0, ',', '.') }}</span>
-                                    @else
-                                        <span class="text-[10px] text-muted-text font-mono block mt-1">Tanpa Barcode</span>
-                                    @endif
-                                @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 text-charcoal border border-[#E6E8E4] text-[10px] font-bold">
-                                        <i class="fa-solid fa-barcode text-[#2F6B4F]"></i> Di Tempat ({{ $order->order_type === 'take_away' ? 'Bawa Pulang' : 'Makan di Tempat' }})
-                                    </span>
-                                    <span class="text-[10px] text-muted-text font-mono block mt-1">
-                                        {{ $order->effective_barcode_type === 'barcode' ? 'Barcode Garis' : 'QR Code' }}@if($order->table) &bull; Meja #{{ $order->table->number }}@endif
-                                    </span>
-                                @endif
-                            </td>
-
-                            {{-- Total --}}
-                            <td class="px-6 py-4">
-                                <span class="font-mono font-bold text-sm block" style="color: var(--admin-text-main, #1B1F1D);">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
-                                @if($order->items_count ?? $order->items->count())
-                                    <span class="text-[10px] text-muted-text font-mono">{{ $order->items_count ?? $order->items->count() }} Item menu</span>
-                                @endif
-                            </td>
-
-                            {{-- Pembayaran --}}
-                            <td class="px-6 py-4">
-                                <span class="text-[11px] font-semibold block uppercase" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->payment_method_label }}</span>
-                                <span class="text-[10px] font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700' }}">
-                                    {{ $order->payment_status === 'paid' ? '● Lunas' : '○ Belum Bayar' }}
-                                </span>
-                            </td>
-
-                            {{-- Status & Ubah Cepat Langsung di Tabel --}}
-                            <td class="px-6 py-4">
-                                <form action="{{ route('admin.orders.updateStatus', $order->id) }}" method="POST" class="inline-block">
-                                    @csrf
-                                    <select name="status" 
-                                            data-prev="{{ $order->status }}"
-                                            onchange="handleQuickStatusChange(this, '{{ $order->code }}')" 
-                                            class="text-[11px] font-bold rounded-xl border px-2.5 py-1 cursor-pointer transition shadow-2xs focus:outline-none {{ $order->status === 'completed' ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : ($order->status === 'processing' ? 'bg-blue-50 text-blue-900 border-blue-300' : ($order->status === 'ready' ? 'bg-purple-50 text-purple-900 border-purple-300' : ($order->status === 'cancelled' ? 'bg-rose-50 text-rose-900 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-300'))) }}"
-                                            title="Klik untuk langsung memperbarui status pesanan">
-                                        <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                        <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Diproses</option>
-                                        <option value="ready" {{ $order->status === 'ready' ? 'selected' : '' }}>Siap Saji</option>
-                                        <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Selesai</option>
-                                        <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Batal</option>
-                                    </select>
-                                </form>
-                            </td>
-
-                            {{-- Aksi --}}
-                            <td class="px-6 py-4 text-right">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <a href="{{ route('admin.orders.show', $order->id) }}" 
-                                       class="px-3 py-1.5 rounded-lg bg-warm-stone hover:bg-neutral-200 text-charcoal text-xs font-bold transition btn-press">
-                                        Detail
-                                    </a>
-                                    <a href="{{ route('admin.orders.receipt', $order->id) }}" 
-                                       target="_blank" 
-                                       class="p-1.5 rounded-lg bg-warm-stone hover:bg-neutral-200 text-muted-text transition btn-press" 
-                                       title="Cetak Nota">
-                                        <i class="fa-solid fa-print text-xs"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-6 py-12 text-center text-muted-text">
-                                @if($channelIsDisabled ?? false)
-                                    <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto mb-3">
-                                        <i class="fa-solid fa-eye-slash text-lg"></i>
-                                    </div>
-                                    <p class="font-bold text-sm text-amber-900">Riwayat Transaksi Disembunyikan</p>
-                                    <p class="text-xs text-amber-800/80 mt-1 max-w-md mx-auto">
-                                        Saluran pemesanan ini saat ini sedang dalam posisi <strong>NONAKTIF (OFF)</strong> pada pengaturan di atas, sehingga seluruh riwayat transaksinya disembunyikan.
-                                    </p>
-                                    <p class="text-xs text-muted-text mt-2">
-                                        Untuk menampilkan kembali riwayat transaksi ini, silakan aktifkan kembali saluran terkait pada kartu pengaturan mode transaksi di bagian atas.
-                                    </p>
-                                @elseif(empty($activeChannels ?? []))
-                                    <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center mx-auto mb-3">
-                                        <i class="fa-solid fa-store-slash text-lg"></i>
-                                    </div>
-                                    <p class="font-bold text-sm text-rose-900">Semua Saluran Pemesanan Sedang Nonaktif</p>
-                                    <p class="text-xs text-rose-800/80 mt-1 max-w-md mx-auto">
-                                        Seluruh mode transaksi (Di Tempat, Zendo, dan GrabFood) sedang dalam posisi OFF, sehingga riwayat transaksi disembunyikan sementara.
-                                    </p>
-                                @else
-                                    <div class="w-12 h-12 rounded-2xl bg-warm-stone flex items-center justify-center mx-auto mb-3 text-muted-text">
-                                        <i class="fa-solid fa-receipt text-lg"></i>
-                                    </div>
-                                    <p class="font-bold text-sm" style="color: var(--admin-text-main, #1B1F1D);">Tidak ada pesanan ditemukan</p>
-                                    <p class="text-xs text-muted-text mt-1">Coba sesuaikan kata kunci pencarian atau ubah tab jenis &amp; status filter.</p>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        {{-- Pagination Bahasa Indonesia --}}
-        <div class="p-4 border-t bg-warm-stone/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-text" style="border-color: var(--admin-border-card, #E6E8E4);">
-            <div>
-                @if($orders->total() > 0)
-                    Menampilkan <span class="font-bold text-ink-black">{{ $orders->firstItem() }}</span> &ndash; <span class="font-bold text-ink-black">{{ $orders->lastItem() }}</span> dari <span class="font-bold text-ink-black">{{ $orders->total() }}</span> pesanan
-                @else
-                    Menampilkan 0 pesanan
-                @endif
-            </div>
-
-            @if($orders->hasPages())
-                <div class="flex items-center gap-1">
-                    {{-- Previous Page Link --}}
-                    @if ($orders->onFirstPage())
-                        <span class="px-3 py-1.5 rounded-lg border border-[#E6E8E4] bg-neutral-100 text-neutral-400 text-xs font-semibold cursor-not-allowed">
-                            &laquo; Sebelumnya
-                        </span>
-                    @else
-                        <a href="{{ $orders->previousPageUrl() }}" class="px-3 py-1.5 rounded-lg border border-[#E6E8E4] bg-white hover:bg-neutral-100 text-ink-black text-xs font-semibold transition">
-                            &laquo; Sebelumnya
-                        </a>
-                    @endif
-
-                    <span class="px-3 py-1.5 rounded-lg bg-white border border-[#E6E8E4] text-xs font-bold text-ink-black">
-                        Hal {{ $orders->currentPage() }} / {{ $orders->lastPage() }}
-                    </span>
-
-                    {{-- Next Page Link --}}
-                    @if ($orders->hasMorePages())
-                        <a href="{{ $orders->nextPageUrl() }}" class="px-3 py-1.5 rounded-lg border border-[#E6E8E4] bg-white hover:bg-neutral-100 text-ink-black text-xs font-semibold transition">
-                            Berikutnya &raquo;
-                        </a>
-                    @else
-                        <span class="px-3 py-1.5 rounded-lg border border-[#E6E8E4] bg-neutral-100 text-neutral-400 text-xs font-semibold cursor-not-allowed">
-                            Berikutnya &raquo;
-                        </span>
-                    @endif
-                </div>
-            @endif
-        </div>
-    </div>
-
-    </div>{{-- /#transaction-history-section --}}
+            {{-- Form Reset Template (tersembunyi) --}}
+            <form id="resetTemplateForm" action="{{ route('admin.orders.resetTemplate') }}" method="POST" class="hidden"
+                  onsubmit="return confirm('Kembalikan format pesan chat WhatsApp ke format standar bawaan?');">
+                @csrf
+            </form>
+        </div>{{-- /#tab-panel-pengaturan --}}
+    </div>{{-- /.tab-container --}}
 
 </div>
 
-{{-- Script for Confirmation Dialog, Mutual Locking, Two-Way Phone Sync & Helpers --}}
+{{-- =========================================================================
+     JAVASCRIPT
+     ========================================================================= --}}
 <script>
+    // ── Tab switching ──────────────────────────────────────────────────────────
+    function switchOrdersTab(tab, event) {
+        if (event) { event.preventDefault(); }
+
+        const panels = { riwayat: 'tab-panel-riwayat', pengaturan: 'tab-panel-pengaturan' };
+        const btns   = { riwayat: 'tab-btn-riwayat',   pengaturan: 'tab-btn-pengaturan' };
+
+        Object.keys(panels).forEach(t => {
+            const panel = document.getElementById(panels[t]);
+            const btn   = document.getElementById(btns[t]);
+            if (!panel || !btn) return;
+
+            const isActive = t === tab;
+            panel.classList.toggle('hidden', !isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+            const activeClass  = ['border-[#1F6B4A]', 'text-[#1F6B4A]', 'bg-[#F0F7F4]'];
+            const inactiveClass = ['border-transparent', 'text-[#5C7266]'];
+            if (isActive) {
+                activeClass.forEach(c => btn.classList.add(c));
+                inactiveClass.forEach(c => btn.classList.remove(c));
+            } else {
+                activeClass.forEach(c => btn.classList.remove(c));
+                inactiveClass.forEach(c => btn.classList.add(c));
+            }
+        });
+
+        // Update URL without reload
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', tab);
+            history.pushState({}, '', url.toString());
+        } catch (e) {}
+    }
+
+    // ── Mode switch handlers ───────────────────────────────────────────────────
     function confirmDisableLastMode(inputEl) {
         if (!inputEl.checked) {
-            const dineIn = document.getElementById('order_mode_dine_in')?.checked || false;
+            const dineIn   = document.getElementById('order_mode_dine_in')?.checked || false;
             const tracking = document.getElementById('order_mode_zendo_tracking')?.checked || false;
-            const chat = document.getElementById('order_mode_zendo_chat')?.checked || false;
-            const grab = document.getElementById('order_mode_grabfood')?.checked || false;
+            const chat     = document.getElementById('order_mode_zendo_chat')?.checked || false;
+            const grab     = document.getElementById('order_mode_grabfood')?.checked || false;
             const totalActive = [dineIn, tracking, chat, grab].filter(Boolean).length;
-
             if (totalActive === 0) {
                 const confirmed = confirm(
                     'Perhatian: Ini adalah saluran pesanan terakhir yang masih aktif.\n\n' +
-                    'Jika Anda mematikannya, semua cara pemesanan (Pesan di Tempat, Zendo, dan GrabFood) akan dinonaktifkan.\n\n' +
-                    'Apakah Anda yakin ingin mematikan saluran pesanan ini?'
+                    'Jika Anda mematikannya, semua cara pemesanan akan dinonaktifkan.\n\n' +
+                    'Apakah Anda yakin ingin mematikan saluran ini?'
                 );
-                if (!confirmed) {
-                    inputEl.checked = true;
-                    return false;
-                }
+                if (!confirmed) { inputEl.checked = true; return false; }
             }
         }
         return true;
@@ -1288,222 +1029,182 @@
 
     function handleModeSwitchChange(mode, inputEl) {
         if (!confirmDisableLastMode(inputEl)) {
-            // Jika pengguna membatalkan dialog konfirmasi, kembalikan tampilan visual tetap aktif
             if (mode === 'dine_in') updateDineInState(true);
             else if (mode === 'tracking') toggleZendoMode('tracking', true);
             else if (mode === 'chat') toggleZendoMode('chat', true);
             else if (mode === 'grabfood') updateGrabfoodState(true);
             return;
         }
-
-        if (mode === 'dine_in') {
-            updateDineInState(inputEl.checked);
-        } else if (mode === 'tracking' || mode === 'chat') {
-            toggleZendoMode(mode, inputEl.checked);
-        } else if (mode === 'grabfood') {
-            updateGrabfoodState(inputEl.checked);
-        }
-
-        // Tandai ada perubahan pengaturan yang belum disimpan (disimpan setelah klik tombol Simpan Pengaturan Transaksi)
+        if (mode === 'dine_in')  updateDineInState(inputEl.checked);
+        else if (mode === 'tracking' || mode === 'chat') toggleZendoMode(mode, inputEl.checked);
+        else if (mode === 'grabfood') updateGrabfoodState(inputEl.checked);
         markSettingsAsUnsaved();
     }
 
     function markSettingsAsUnsaved() {
         const notice = document.getElementById('unsavedSettingsNotice');
-        const btn = document.getElementById('btnSaveOrderSettings');
-        if (notice) {
-            notice.classList.remove('hidden');
-        }
-        if (btn) {
-            btn.classList.add('ring-4', 'ring-[#2F6B4F]/30');
+        const btn    = document.getElementById('btnSaveOrderSettings');
+        if (notice) notice.classList.remove('hidden');
+        if (btn)    btn.classList.add('ring-4', 'ring-[#1F6B4A]/30');
+    }
+
+    function updateDineInState(checked) {
+        const card  = document.getElementById('card_mode_dine_in');
+        const badge = document.getElementById('badge_mode_dine_in');
+        if (!card || !badge) return;
+        const activeCard  = ['bg-[#FAFDFB]', 'border-[#1F6B4A]/40'];
+        const inactiveCard = ['bg-[#F5F7F6]', 'border-[#E5ECE8]'];
+        if (checked) {
+            activeCard.forEach(c => card.classList.add(c));
+            inactiveCard.forEach(c => card.classList.remove(c));
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#E3F4EA] text-[#1F6B4A]';
+            badge.innerText = '● Aktif';
+        } else {
+            inactiveCard.forEach(c => card.classList.add(c));
+            activeCard.forEach(c => card.classList.remove(c));
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#EAECEB] text-[#5C7266]';
+            badge.innerText = 'Nonaktif';
         }
     }
 
     function updateGrabfoodState(checked) {
-        const card = document.getElementById('card_mode_grabfood');
+        const card  = document.getElementById('card_mode_grabfood');
         const badge = document.getElementById('badge_mode_grabfood');
         if (!card || !badge) return;
         if (checked) {
-            card.classList.remove('bg-warm-stone/20', 'border-[#E6E8E4]');
-            card.classList.add('bg-[#FAFDFB]', 'border-[#00B14F]');
-            badge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-[#008C3E]';
-            badge.innerText = '● Status: AKTIF';
+            card.classList.remove('bg-[#F5F7F6]', 'border-[#E5ECE8]');
+            card.classList.add('bg-[#FAFDFB]', 'border-[#00B14F]/40');
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-emerald-50 text-[#008C3E]';
+            badge.innerText = '● Aktif';
         } else {
-            card.classList.remove('bg-[#FAFDFB]', 'border-[#00B14F]');
-            card.classList.add('bg-warm-stone/20', 'border-[#E6E8E4]');
-            badge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-muted-text';
-            badge.innerText = '○ Status: NONAKTIF';
-        }
-    }
-
-    function updateDineInState(checked) {
-        const card = document.getElementById('card_mode_dine_in');
-        const badge = document.getElementById('badge_mode_dine_in');
-        if (checked) {
-            card.classList.remove('bg-warm-stone/20', 'border-[#E6E8E4]');
-            card.classList.add('bg-[#FAFDFB]', 'border-emerald-300');
-            badge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700';
-            badge.innerText = '● Status: AKTIF';
-        } else {
-            card.classList.remove('bg-[#FAFDFB]', 'border-emerald-300');
-            card.classList.add('bg-warm-stone/20', 'border-[#E6E8E4]');
-            badge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-muted-text';
-            badge.innerText = '○ Status: NONAKTIF';
+            card.classList.remove('bg-[#FAFDFB]', 'border-[#00B14F]/40');
+            card.classList.add('bg-[#F5F7F6]', 'border-[#E5ECE8]');
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#EAECEB] text-[#5C7266]';
+            badge.innerText = 'Nonaktif';
         }
     }
 
     function toggleZendoMode(toggledMode, isChecked) {
         const trackingInput = document.getElementById('order_mode_zendo_tracking');
-        const chatInput = document.getElementById('order_mode_zendo_chat');
-        const lastChangedInput = document.getElementById('last_changed_mode');
-
-        const trackingCard = document.getElementById('card_mode_zendo_tracking');
+        const chatInput     = document.getElementById('order_mode_zendo_chat');
+        const lastChanged   = document.getElementById('last_changed_mode');
+        const trackingCard  = document.getElementById('card_mode_zendo_tracking');
         const trackingBadge = document.getElementById('badge_mode_zendo_tracking');
-        const chatCard = document.getElementById('card_mode_zendo_chat');
-        const chatBadge = document.getElementById('badge_mode_zendo_chat');
+        const chatCard      = document.getElementById('card_mode_zendo_chat');
+        const chatBadge     = document.getElementById('badge_mode_zendo_chat');
 
-        if (toggledMode === 'tracking' && isChecked) {
-            // Mode pelacakan kurir dinyalakan -> otomatis matikan mode chat Zendo
-            chatInput.checked = false;
-            lastChangedInput.value = 'tracking';
-        } else if (toggledMode === 'chat' && isChecked) {
-            // Mode chat Zendo dinyalakan -> otomatis matikan mode pelacakan kurir
-            trackingInput.checked = false;
-            lastChangedInput.value = 'chat';
-        } else {
-            lastChangedInput.value = '';
-        }
+        if (toggledMode === 'tracking' && isChecked) { chatInput.checked = false; lastChanged.value = 'tracking'; }
+        else if (toggledMode === 'chat' && isChecked) { trackingInput.checked = false; lastChanged.value = 'chat'; }
+        else { lastChanged.value = ''; }
 
-        // Sinkronisasi tampilan visual kartu Pelacakan
+        const activeCard   = ['bg-[#FAFDFB]', 'border-[#1F6B4A]/40'];
+        const inactiveCard = ['bg-[#F5F7F6]', 'border-[#E5ECE8]'];
+
+        // Tracking card
         if (trackingInput.checked) {
-            trackingCard.classList.remove('bg-warm-stone/20', 'border-[#E6E8E4]');
-            trackingCard.classList.add('bg-[#FAFDFB]', 'border-emerald-300');
-            trackingBadge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700';
-            trackingBadge.innerText = '● Status: AKTIF (Pelacakan)';
+            activeCard.forEach(c => trackingCard.classList.add(c));
+            inactiveCard.forEach(c => trackingCard.classList.remove(c));
+            trackingBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#E3F4EA] text-[#1F6B4A]';
+            trackingBadge.innerText = '● Aktif (Pelacakan)';
         } else {
-            trackingCard.classList.remove('bg-[#FAFDFB]', 'border-emerald-300');
-            trackingCard.classList.add('bg-warm-stone/20', 'border-[#E6E8E4]');
-            trackingBadge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-muted-text';
-            trackingBadge.innerText = '○ Status: NONAKTIF';
+            inactiveCard.forEach(c => trackingCard.classList.add(c));
+            activeCard.forEach(c => trackingCard.classList.remove(c));
+            trackingBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#EAECEB] text-[#5C7266]';
+            trackingBadge.innerText = 'Nonaktif';
         }
-
-        // Sinkronisasi tampilan visual kartu Chat Zendo
+        // Chat card
         if (chatInput.checked) {
-            chatCard.classList.remove('bg-warm-stone/20', 'border-[#E6E8E4]');
-            chatCard.classList.add('bg-[#FAFDFB]', 'border-emerald-300');
-            chatBadge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700';
-            chatBadge.innerText = '● Status: AKTIF (Chat WA)';
+            activeCard.forEach(c => chatCard.classList.add(c));
+            inactiveCard.forEach(c => chatCard.classList.remove(c));
+            chatBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#E3F4EA] text-[#1F6B4A]';
+            chatBadge.innerText = '● Aktif (Chat WA)';
         } else {
-            chatCard.classList.remove('bg-[#FAFDFB]', 'border-emerald-300');
-            chatCard.classList.add('bg-warm-stone/20', 'border-[#E6E8E4]');
-            chatBadge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider text-muted-text';
-            chatBadge.innerText = '○ Status: NONAKTIF';
+            inactiveCard.forEach(c => chatCard.classList.add(c));
+            activeCard.forEach(c => chatCard.classList.remove(c));
+            chatBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#EAECEB] text-[#5C7266]';
+            chatBadge.innerText = 'Nonaktif';
         }
     }
 
     function toggleQrisUploadWrap(checked) {
         const wrap = document.getElementById('qris_upload_wrap');
-        if (wrap) {
-            wrap.style.display = checked ? 'block' : 'none';
-        }
+        if (wrap) wrap.style.display = checked ? 'block' : 'none';
     }
 
+    // ── Rekap export helpers ──────────────────────────────────────────────────
     function toggleRecapPeriodInputs(period) {
         ['daily', 'weekly', 'monthly'].forEach(p => {
             const el = document.getElementById('recapInputWrap_' + p);
-            if (el) {
-                if (p === period) el.classList.remove('hidden');
-                else el.classList.add('hidden');
-            }
+            if (el) { if (p === period) el.classList.remove('hidden'); else el.classList.add('hidden'); }
         });
     }
 
     function submitRecapExport(format, newTab) {
-        const form = document.getElementById('recapExportForm');
+        const form     = document.getElementById('recapExportForm');
         const fmtInput = document.getElementById('recapFormatInput');
         if (!form || !fmtInput) return;
         fmtInput.value = format;
-        if (newTab) {
-            form.setAttribute('target', '_blank');
-        } else {
-            form.removeAttribute('target');
-        }
+        if (newTab) form.setAttribute('target', '_blank');
+        else form.removeAttribute('target');
         form.submit();
     }
 
+    // ── Template variable insert ──────────────────────────────────────────────
     function insertVariable(tag) {
         const textarea = document.getElementById('zendoChatTemplateTextarea');
         if (!textarea) return;
-
         const start = textarea.selectionStart;
-        const end = textarea.selectionEnd;
-        const text = textarea.value;
-
-        textarea.value = text.substring(0, start) + tag + text.substring(end);
+        const end   = textarea.selectionEnd;
+        textarea.value = textarea.value.substring(0, start) + tag + textarea.value.substring(end);
         textarea.focus();
         textarea.selectionStart = textarea.selectionEnd = start + tag.length;
     }
 
-    // Quick order status change handler with confirmation for 'cancelled' and 'completed'
+    // ── Quick status change ───────────────────────────────────────────────────
     function handleQuickStatusChange(selectEl, orderCode) {
-        const newStatus = selectEl.value;
+        const newStatus  = selectEl.value;
         const prevStatus = selectEl.getAttribute('data-prev') || selectEl.defaultValue;
-
         if (newStatus === 'cancelled') {
-            if (!confirm(`Konfirmasi: Apakah Anda yakin ingin membatalkan pesanan ${orderCode}?`)) {
-                selectEl.value = prevStatus;
-                return false;
-            }
+            if (!confirm(`Konfirmasi: Batalkan pesanan ${orderCode}?`)) { selectEl.value = prevStatus; return false; }
         } else if (newStatus === 'completed') {
-            if (!confirm(`Konfirmasi: Tandai pesanan ${orderCode} sebagai Selesai?`)) {
-                selectEl.value = prevStatus;
-                return false;
-            }
+            if (!confirm(`Konfirmasi: Tandai pesanan ${orderCode} sebagai Selesai?`)) { selectEl.value = prevStatus; return false; }
         }
-
         selectEl.setAttribute('data-prev', newStatus);
         selectEl.form.submit();
     }
 
-    // Two-way synchronization for Zendo WhatsApp phone number inputs (Mode 2 & Mode 3)
+    // ── DOMContentLoaded ──────────────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', () => {
-        // Pulihkan posisi scroll setelah menyimpan pengaturan
+        // Pulihkan posisi scroll setelah simpan pengaturan
         try {
             const savedScroll = sessionStorage.getItem('admin_orders_scroll');
             if (savedScroll !== null) {
                 sessionStorage.removeItem('admin_orders_scroll');
-                requestAnimationFrame(() => {
-                    window.scrollTo({ top: Number(savedScroll), behavior: 'instant' });
-                });
+                requestAnimationFrame(() => window.scrollTo({ top: Number(savedScroll), behavior: 'instant' }));
             }
         } catch (e) {}
 
+        // Tandai belum disimpan saat ada perubahan di form
         const settingsForm = document.getElementById('orderSettingsForm');
         if (settingsForm) {
-            settingsForm.addEventListener('change', (e) => {
-                if (e.target && e.target.type !== 'submit') {
-                    markSettingsAsUnsaved();
-                }
+            settingsForm.addEventListener('change', e => {
+                if (e.target && e.target.type !== 'submit') markSettingsAsUnsaved();
             });
             settingsForm.addEventListener('submit', () => {
-                try {
-                    sessionStorage.setItem('admin_orders_scroll', window.scrollY.toString());
-                } catch (e) {}
-
+                try { sessionStorage.setItem('admin_orders_scroll', window.scrollY.toString()); } catch (e) {}
                 const btn = document.getElementById('btnSaveOrderSettings');
                 if (btn) {
                     btn.disabled = true;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Menyimpan Pengaturan...</span>';
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Menyimpan...</span>';
                 }
             });
         }
 
+        // Sinkronisasi dua-arah nomor WhatsApp Zendo
         const waInputs = document.querySelectorAll('.zendo-wa-input');
         waInputs.forEach(input => {
             input.addEventListener('input', function() {
-                waInputs.forEach(other => {
-                    if (other !== this) other.value = this.value;
-                });
+                waInputs.forEach(other => { if (other !== this) other.value = this.value; });
             });
         });
     });

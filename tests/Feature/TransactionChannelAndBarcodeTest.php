@@ -315,16 +315,16 @@ class TransactionChannelAndBarcodeTest extends TestCase
             'created_at' => now(),
         ]);
 
-        // Index page shows separated summary cards & wrapper id for teammate's hide feature
+        // Index page: riwayat hanya menampilkan 2 saluran (Makan di Cafe & Zendo)
+        // GrabFood tidak tampil di riwayat dan teks catatan pesanan lama muncul
         $indexRes = $this->actingAs($admin)->get(route('admin.orders.index'));
         $indexRes->assertOk();
         $indexRes->assertSee('id="transaction-history-section"', false);
-        $indexRes->assertSee('Riwayat Transaksi Terpisah per Sumber');
+        $indexRes->assertSee('Makan di Cafe');
         $indexRes->assertSee('images/logos/zendo-courier.png');
-        $indexRes->assertSee('images/logos/grabfood.png');
+        $indexRes->assertSee('pesanan lama dari metode yang sudah tidak dipakai tidak ditampilkan');
         $this->assertSame(1, $indexRes->viewData('totalChannelDirect'));
         $this->assertSame(1, $indexRes->viewData('totalChannelZendo'));
-        $this->assertSame(1, $indexRes->viewData('totalChannelGrab'));
 
         // Filter channel=direct
         $resDirect = $this->actingAs($admin)->get(route('admin.orders.index', ['channel' => 'direct']));
@@ -338,11 +338,11 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->assertCount(1, $resZendo->viewData('orders'));
         $this->assertSame($zendoOrder->code, $resZendo->viewData('orders')->first()->code);
 
-        // Filter channel=grab
+        // Tautan lama channel=grab diperlakukan sebagai "Semua" tanpa error, pesanan grab tidak tampil di riwayat
         $resGrab = $this->actingAs($admin)->get(route('admin.orders.index', ['channel' => 'grab']));
         $resGrab->assertOk();
-        $this->assertCount(1, $resGrab->viewData('orders'));
-        $this->assertSame($grabOrder->code, $resGrab->viewData('orders')->first()->code);
+        // Menampilkan pesanan aktif (Direct & Zendo), tidak menampilkan Grab
+        $this->assertCount(2, $resGrab->viewData('orders'));
 
         // Export PDF filtered by channel=grab contains ONLY the Grab order
         $pdfRes = $this->actingAs($admin)->get(route('admin.orders.export', [
