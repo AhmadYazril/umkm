@@ -213,6 +213,27 @@
             'theme' => $isDarkTheme ? 'dark' : 'light',
             'floaters' => [],
         ],
+        [
+            'id' => 'pistachio',
+            'type' => 'product',
+            'label' => '04 / ARTISANAL PASTRY',
+            'giant_headline' => 'PISTACHIO',
+            'giant_headline_size' => 'text-[clamp(3.2rem,11.5vw,9.8rem)] tracking-tight',
+            'giant_headline_class' => 'hero-giant-headline-text',
+            'subtext' => null,
+            'cta_primary' => [
+                'text' => 'Lihat Menu',
+                'url' => route('home') . '#menu',
+            ],
+            'product_image' => 'images/hero/pistachio-cake.webp',
+            'product_name' => 'Pistachio Basque Cheesecake',
+            'img_width' => 640,
+            'img_height' => 450,
+            'aspect_ratio' => 'auto',
+            'bg_color' => '#121212',
+            'theme' => 'dark',
+            'floaters' => [],
+        ],
     ];
 
     // Di environment lokal tampilkan semua slide
@@ -687,6 +708,134 @@
 
                 </div>
 
+            @elseif($slide['id'] === 'pistachio')
+                <!-- -----------------------------------------------------------------
+                     SLIDE 4: PISTACHIO PASTRY - PISTACHIO (DARK EDITORIAL POSTER + 3D DONUT & PISTACHIOS)
+                     ----------------------------------------------------------------- -->
+                <div class="relative w-full h-full flex items-center justify-center overflow-hidden select-none"
+                     style="background: linear-gradient(145deg, #151813 0%, #10120E 55%, #0B0D09 100%);">
+
+                    <!-- SVG 3D Definitions for Pistachio Nuts, Kernels & Drops -->
+                    <svg width="0" height="0" class="absolute pointer-events-none" style="display:none;" aria-hidden="true">
+                        <defs>
+                            <!-- 3D Pistachio Nut in Shell -->
+                            <radialGradient id="pistaShellGrad" cx="35%" cy="30%" r="65%">
+                                <stop offset="0%" stop-color="#FAF1E0"/>
+                                <stop offset="35%" stop-color="#E5CFAB"/>
+                                <stop offset="75%" stop-color="#B39364"/>
+                                <stop offset="100%" stop-color="#73542E"/>
+                            </radialGradient>
+                            <radialGradient id="pistaKernelGrad" cx="40%" cy="32%" r="60%">
+                                <stop offset="0%" stop-color="#E8F89A"/>
+                                <stop offset="40%" stop-color="#A2D138"/>
+                                <stop offset="80%" stop-color="#6E9519"/>
+                                <stop offset="100%" stop-color="#45610C"/>
+                            </radialGradient>
+                            <linearGradient id="pistaInnerDark" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38210D"/>
+                                <stop offset="100%" stop-color="#1A0D03"/>
+                            </linearGradient>
+                            <linearGradient id="pistaSkinAccent" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#9C4459" stop-opacity="0.85"/>
+                                <stop offset="100%" stop-color="#5E2230" stop-opacity="0.3"/>
+                            </linearGradient>
+
+                            <symbol id="pista-nut-3d" viewBox="0 0 100 70">
+                                <ellipse cx="50" cy="35" rx="46" ry="30" fill="url(#pistaShellGrad)"/>
+                                <path d="M7 35 C 18 19, 82 19, 93 35 C 82 51, 18 51, 7 35 Z" fill="url(#pistaInnerDark)"/>
+                                <ellipse cx="50" cy="35" rx="33" ry="18" fill="url(#pistaKernelGrad)"/>
+                                <path d="M28 26 Q 44 21 56 25 Q 42 32 28 26 Z" fill="url(#pistaSkinAccent)"/>
+                                <ellipse cx="45" cy="30" rx="16" ry="7" fill="#F4FFC2" opacity="0.6"/>
+                                <path d="M50 5 L50 65" stroke="#7A5A30" stroke-width="2.2" opacity="0.65" stroke-linecap="round"/>
+                                <path d="M14 26 C 26 12, 70 10, 86 20" stroke="#FFF" stroke-width="2.5" opacity="0.45" stroke-linecap="round" fill="none"/>
+                            </symbol>
+
+                            <!-- 3D Shelled Pistachio Kernel -->
+                            <symbol id="pista-ker-3d" viewBox="0 0 100 70">
+                                <ellipse cx="50" cy="35" rx="44" ry="28" fill="url(#pistaKernelGrad)"/>
+                                <path d="M10 33 C 20 16, 75 14, 90 27 C 82 20, 26 21, 10 33 Z" fill="url(#pistaSkinAccent)"/>
+                                <ellipse cx="42" cy="27" rx="24" ry="10" fill="#F6FED6" opacity="0.65"/>
+                                <ellipse cx="50" cy="35" rx="44" ry="28" fill="none" stroke="#48680E" stroke-width="2.5" opacity="0.55"/>
+                                <path d="M18 22 C 32 13, 68 13, 82 21" stroke="#FFF" stroke-width="2.2" opacity="0.5" stroke-linecap="round" fill="none"/>
+                            </symbol>
+
+                            <!-- 3D Cream Droplet -->
+                            <radialGradient id="pistaDropGrad" cx="35%" cy="30%" r="65%">
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="45%" stop-color="#FAF5E8"/>
+                                <stop offset="85%" stop-color="#D8CFB5"/>
+                                <stop offset="100%" stop-color="#A1967B"/>
+                            </radialGradient>
+                            <symbol id="pista-drop-3d" viewBox="0 0 40 60">
+                                <path d="M20 2 C30 22 38 32 38 42 A 18 18 0 0 1 2 42 C 2 32 10 22 20 2 Z" fill="url(#pistaDropGrad)"/>
+                                <ellipse cx="14" cy="38" rx="5" ry="9" fill="#FFFFFF" opacity="0.85"/>
+                            </symbol>
+                        </defs>
+                    </svg>
+
+                    <!-- Pistachio Green Spotlight Glow behind center donut -->
+                    <div class="hero-glow-pistachio" aria-hidden="true"></div>
+
+                    <!-- 1. Giant Headline Behind Product: PISTACHIO (z-10) -->
+                    <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 transition-transform duration-300">
+                        <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(3.2rem,11.5vw,9.8rem)]' }} leading-none tracking-tight text-center whitespace-nowrap hero-giant-headline-text select-none">
+                            PISTACHIO
+                        </span>
+                    </div>
+
+                    <!-- 2. 13 Scattered 3D Pistachio Floaters across full slide (z-25) -->
+                    <div class="hero-pista-scatter absolute inset-0 pointer-events-none overflow-hidden z-25" aria-hidden="true">
+                        <div class="hero-floater" style="position:absolute;left:19%;top:12%;width:70px;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.5));" data-depth="24"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(-25deg)"><use href="#pista-nut-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:27%;top:30%;width:60px;animation-delay:-1s;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45));" data-depth="18"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(40deg)"><use href="#pista-ker-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:40%;top:7%;width:46px;animation-delay:-2s;filter:drop-shadow(0 5px 8px rgba(0,0,0,0.4));" data-depth="28"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-ker-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:58%;top:6%;width:78px;animation-delay:-3s;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.5));" data-depth="22"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(15deg)"><use href="#pista-nut-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:75%;top:28%;width:56px;animation-delay:-1.5s;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45));" data-depth="20"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-ker-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:73%;top:55%;width:64px;animation-delay:-4s;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.5));" data-depth="25"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(-30deg)"><use href="#pista-nut-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:22%;top:62%;width:62px;animation-delay:-2.5s;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.5));" data-depth="17"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(30deg)"><use href="#pista-nut-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:15%;top:80%;width:84px;animation-delay:-3.5s;filter:drop-shadow(0 12px 20px rgba(0,0,0,0.6));opacity:0.9" data-depth="32"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(-15deg)"><use href="#pista-nut-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:78%;top:78%;width:58px;animation-delay:-.5s;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45));" data-depth="19"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-ker-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:58%;top:86%;width:70px;animation-delay:-2s;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.5));" data-depth="14"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(20deg)"><use href="#pista-nut-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:36%;top:84%;width:46px;animation-delay:-1s;filter:drop-shadow(0 5px 8px rgba(0,0,0,0.4));" data-depth="26"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-ker-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:50%;top:76%;width:26px;animation-delay:-3s;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.35));" data-depth="15"><svg viewBox="0 0 40 60" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-drop-3d"/></svg></div>
+                        <div class="hero-floater" style="position:absolute;left:33%;top:50%;width:22px;animation-delay:-2s;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.35));" data-depth="21"><svg viewBox="0 0 40 60" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-drop-3d"/></svg></div>
+                    </div>
+
+                    <!-- 3. Central Donut with 3D Float Levitation (z-20) -->
+                    <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-24 max-md:-mt-6">
+                        <div class="relative flex items-center justify-center">
+                            <img src="{{ asset($slide['product_image']) }}"
+                                 alt="{{ $slide['product_name'] }}"
+                                 width="{{ $slide['img_width'] ?? 353 }}"
+                                 height="{{ $slide['img_height'] ?? 302 }}"
+                                 loading="eager"
+                                 decoding="async"
+                                 class="w-auto max-h-[220px] sm:max-h-[300px] lg:max-h-[360px] xl:max-h-[400px] object-contain hero-donut-3d select-none">
+                            <div class="hero-cake-shadow-warm" aria-hidden="true"></div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Left Product Information & CTA in Bottom Left (z-30) -->
+                    <div class="hero-product-info absolute max-sm:bottom-[80px] bottom-10 lg:bottom-14 left-5 sm:left-8 lg:left-14 z-30 text-left max-w-xs sm:max-w-sm pointer-events-auto">
+                        <!-- Label with baseline divider -->
+                        <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
+                            <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-white/70">
+                                {{ $slide['label'] }}
+                            </p>
+                            <span class="hidden sm:block w-16 lg:w-24 h-[1px] bg-white/20"></span>
+                        </div>
+
+                        <!-- CTA Button (White Pill with Right Arrow) -->
+                        <div>
+                            <a href="{{ $slide['cta_primary']['url'] }}" 
+                               class="inline-flex items-center gap-2 font-semibold text-xs sm:text-sm uppercase tracking-wider px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-white text-[#1C1C1C] hover:bg-neutral-100 transition-all duration-200 active:scale-95 shadow-lg group/btn cursor-pointer">
+                                <span>{{ $slide['cta_primary']['text'] }}</span>
+                                <span class="material-symbols-outlined text-base transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
             @else
                 <!-- -----------------------------------------------------------------
                      SLIDE 2: DAILY SIGNATURE DRINK - FRESH BREW (ADAPTIVE EDITORIAL POSTER)
@@ -803,6 +952,7 @@
             <button type="button" onclick="goToHeroSlide(1)" class="hero-dot-btn w-2 h-1.5 rounded-full bg-white/35 hover:bg-white/70 transition-all duration-300" aria-label="Slide 2"></button>
             <button type="button" onclick="goToHeroSlide(2)" class="hero-dot-btn w-2 h-1.5 rounded-full bg-white/35 hover:bg-white/70 transition-all duration-300" aria-label="Slide 3"></button>
             <button type="button" onclick="goToHeroSlide(3)" class="hero-dot-btn w-2 h-1.5 rounded-full bg-white/35 hover:bg-white/70 transition-all duration-300" aria-label="Slide 4"></button>
+            <button type="button" onclick="goToHeroSlide(4)" class="hero-dot-btn w-2 h-1.5 rounded-full bg-white/35 hover:bg-white/70 transition-all duration-300" aria-label="Slide 5"></button>
         </div>
     @else
         @if($totalSlides > 1)
