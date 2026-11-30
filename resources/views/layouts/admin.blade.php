@@ -368,6 +368,11 @@
         <!-- Scrollable Navigation Items Container (Scroll mandiri di bawah logo, Dashboard tidak terpotong) -->
         <div class="flex-1 overflow-y-auto admin-sidebar-scroll p-2.5 pb-8 space-y-[2px] min-h-0 relative z-0">
             <nav class="space-y-[2px]">
+                {{-- Group 1: OPERASIONAL --}}
+                <div class="admin-sidebar-group-label">
+                    OPERASIONAL
+                </div>
+
                 {{-- Dashboard --}}
                 @php $isActive = request()->routeIs('admin.dashboard'); @endphp
                 <a href="{{ route('admin.dashboard') }}" 
@@ -383,12 +388,83 @@
                     </div>
                 </a>
 
-                {{-- Label Menu Utama --}}
-                <div class="admin-sidebar-group-label">
-                    Menu Utama
+                {{-- Transaksi --}}
+                @php $isActive = request()->routeIs('admin.orders.*', 'admin.zendo.*'); @endphp
+                <a href="{{ route('admin.orders.index') }}" 
+                   class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
+                    <div class="flex items-center gap-[10px] min-w-0">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
+                            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/>
+                            <path d="M16 8h-8"/>
+                            <path d="M16 12h-8"/>
+                            <path d="M11 16H8"/>
+                        </svg>
+                        <span class="truncate">Transaksi</span>
+                    </div>
+                    @if($pendingOrderCount > 0)
+                        <span class="admin-sidebar-badge"
+                              title="{{ $pendingOrderCount }} pesanan belum selesai">
+                            {{ $pendingOrderCount > 9 ? '9+' : $pendingOrderCount }}
+                        </span>
+                    @endif
+                </a>
+
+                {{-- POS Kasir --}}
+                <a href="{{ route('kasir.index') }}" target="_blank"
+                   class="admin-sidebar-nav-item"
+                   title="Buka POS Kasir (/kasir)">
+                    <div class="flex items-center gap-[10px] min-w-0">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
+                            <rect width="20" height="14" x="2" y="5" rx="2"/>
+                            <line x1="2" x2="22" y1="10" y2="10"/>
+                        </svg>
+                        <span class="truncate">POS Kasir</span>
+                    </div>
+                    <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#E6E8E4] text-[#1B1F1D]">↗</span>
+                </a>
+
+                {{-- Reservasi --}}
+                @php $isActive = request()->routeIs('admin.reservations.*'); @endphp
+                <a href="{{ route('admin.reservations.index') }}" 
+                   class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
+                    <div class="flex items-center gap-[10px] min-w-0">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
+                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                            <line x1="16" x2="16" y1="2" y2="6"/>
+                            <line x1="8" x2="8" y1="2" y2="6"/>
+                            <line x1="3" x2="21" y1="10" y2="10"/>
+                            <path d="m9 16 2 2 4-4"/>
+                        </svg>
+                        <span class="truncate">Reservasi</span>
+                    </div>
+                    @if($pendingReservationCount > 0)
+                        <span class="admin-sidebar-badge"
+                              title="{{ $pendingReservationCount }} reservasi menunggu konfirmasi">
+                            {{ $pendingReservationCount > 9 ? '9+' : $pendingReservationCount }}
+                        </span>
+                    @endif
+                </a>
+
+                {{-- Menu --}}
+                @php $isActive = request()->routeIs('admin.menus.*', 'admin.categories.*'); @endphp
+                <a href="{{ route('admin.menus.index') }}" 
+                   class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
+                    <div class="flex items-center gap-[10px] min-w-0">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
+                            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+                            <path d="M7 2v20"/>
+                            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                        </svg>
+                        <span class="truncate">Menu</span>
+                    </div>
+                </a>
+
+                {{-- Group 2: KONTEN WEBSITE --}}
+                <div class="admin-sidebar-group-label" style="border-top: 1px solid var(--admin-border-sidebar); margin-top: 10px;">
+                    KONTEN WEBSITE
                 </div>
 
-                {{-- 1. Banner --}}
+                {{-- Banner --}}
                 @php
                     $isActive = request()->routeIs('admin.banners.*');
                     try {
@@ -415,7 +491,7 @@
                     @endif
                 </a>
 
-                {{-- 2. Tentang Cafe --}}
+                {{-- Tentang Cafe --}}
                 @php $isActive = request()->routeIs('admin.about.*'); @endphp
                 <a href="{{ route('admin.about.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
@@ -428,7 +504,7 @@
                     </div>
                 </a>
 
-                {{-- 3. Fasilitas --}}
+                {{-- Fasilitas --}}
                 @php $isActive = request()->routeIs('admin.facilities.*'); @endphp
                 <a href="{{ route('admin.facilities.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
@@ -443,21 +519,7 @@
                     </div>
                 </a>
 
-                {{-- 4. Menu --}}
-                @php $isActive = request()->routeIs('admin.menus.*', 'admin.categories.*'); @endphp
-                <a href="{{ route('admin.menus.index') }}" 
-                   class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
-                    <div class="flex items-center gap-[10px] min-w-0">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
-                            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
-                            <path d="M7 2v20"/>
-                            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
-                        </svg>
-                        <span class="truncate">Menu</span>
-                    </div>
-                </a>
-
-                {{-- 5. Gallery --}}
+                {{-- Gallery --}}
                 @php $isActive = request()->routeIs('admin.gallery.*'); @endphp
                 <a href="{{ route('admin.gallery.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
@@ -471,7 +533,7 @@
                     </div>
                 </a>
 
-                {{-- 6. Ulasan --}}
+                {{-- Ulasan --}}
                 @php $isActive = request()->routeIs('admin.testimonials.*'); @endphp
                 <a href="{{ route('admin.testimonials.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
@@ -483,64 +545,7 @@
                     </div>
                 </a>
 
-                {{-- 7. Reservasi --}}
-                @php $isActive = request()->routeIs('admin.reservations.*'); @endphp
-                <a href="{{ route('admin.reservations.index') }}" 
-                   class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
-                    <div class="flex items-center gap-[10px] min-w-0">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
-                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
-                            <line x1="16" x2="16" y1="2" y2="6"/>
-                            <line x1="8" x2="8" y1="2" y2="6"/>
-                            <line x1="3" x2="21" y1="10" y2="10"/>
-                            <path d="m9 16 2 2 4-4"/>
-                        </svg>
-                        <span class="truncate">Reservasi</span>
-                    </div>
-                    @if($pendingReservationCount > 0)
-                        <span class="admin-sidebar-badge"
-                              title="{{ $pendingReservationCount }} reservasi menunggu konfirmasi">
-                            {{ $pendingReservationCount > 9 ? '9+' : $pendingReservationCount }}
-                        </span>
-                    @endif
-                </a>
-
-                {{-- 8. Transaksi --}}
-                @php $isActive = request()->routeIs('admin.orders.*', 'admin.zendo.*'); @endphp
-                <a href="{{ route('admin.orders.index') }}" 
-                   class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
-                    <div class="flex items-center gap-[10px] min-w-0">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
-                            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/>
-                            <path d="M16 8h-8"/>
-                            <path d="M16 12h-8"/>
-                            <path d="M11 16H8"/>
-                        </svg>
-                        <span class="truncate">Transaksi</span>
-                    </div>
-                    @if($pendingOrderCount > 0)
-                        <span class="admin-sidebar-badge"
-                              title="{{ $pendingOrderCount }} pesanan menunggu">
-                            {{ $pendingOrderCount > 9 ? '9+' : $pendingOrderCount }}
-                        </span>
-                    @endif
-                </a>
-
-                {{-- Shortcut Eksternal: POS Kasir --}}
-                <a href="{{ route('kasir.index') }}" target="_blank"
-                   class="admin-sidebar-nav-item"
-                   title="Buka POS Kasir (/kasir)">
-                    <div class="flex items-center gap-[10px] min-w-0">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
-                            <rect width="20" height="14" x="2" y="5" rx="2"/>
-                            <line x1="2" x2="22" y1="10" y2="10"/>
-                        </svg>
-                        <span class="truncate">POS Kasir</span>
-                    </div>
-                    <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#E6E8E4] text-[#1B1F1D]">↗</span>
-                </a>
-
-                {{-- 9. Kontak --}}
+                {{-- Kontak --}}
                 @php $isActive = request()->routeIs('admin.contact.*'); @endphp
                 <a href="{{ route('admin.contact.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
@@ -555,15 +560,13 @@
                         <span class="truncate">Kontak</span>
                     </div>
                 </a>
-            </nav>
 
-            {{-- Kelompok Terpisah: Akun & Sistem --}}
-            <div class="admin-sidebar-group-label" style="border-top: 1px solid var(--admin-border-sidebar); margin-top: 8px;">
-                Akun & Sistem
-            </div>
+                {{-- Group 3: AKUN & SISTEM --}}
+                <div class="admin-sidebar-group-label" style="border-top: 1px solid var(--admin-border-sidebar); margin-top: 10px;">
+                    AKUN & SISTEM
+                </div>
 
-            <nav class="space-y-[2px]">
-                {{-- Profile --}}
+                {{-- Profil Admin --}}
                 @php $isActive = request()->routeIs('admin.profile.*'); @endphp
                 <a href="{{ route('admin.profile.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
@@ -576,7 +579,7 @@
                     </div>
                 </a>
 
-                {{-- Notifikasi --}}
+                {{-- Pusat Notifikasi (tanpa duplicate badge di sidebar karena ada di lonceng topbar) --}}
                 @php $isActive = request()->routeIs('admin.notifications.*'); @endphp
                 <a href="{{ route('admin.notifications.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
@@ -587,15 +590,9 @@
                         </svg>
                         <span class="truncate">Pusat Notifikasi</span>
                     </div>
-                    @if(($unreadNotificationCount ?? 0) > 0)
-                        <span class="admin-sidebar-badge"
-                              title="{{ $unreadNotificationCount }} notifikasi belum dibaca">
-                            {{ $unreadNotificationCount > 9 ? '9+' : $unreadNotificationCount }}
-                        </span>
-                    @endif
                 </a>
 
-                {{-- Bantuan --}}
+                {{-- Bantuan & Panduan --}}
                 @php $isActive = request()->routeIs('admin.help.*'); @endphp
                 <a href="{{ route('admin.help.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
@@ -609,7 +606,7 @@
                     </div>
                 </a>
 
-                {{-- Setting --}}
+                {{-- Pengaturan Kafe --}}
                 @php $isActive = request()->routeIs('admin.settings.*'); @endphp
                 <a href="{{ route('admin.settings.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
@@ -889,8 +886,8 @@
             </div>
         </header>
 
-        <!-- Main Content Flow Area (Padding Konten + Ruang Bottom Nav di Mobile) -->
-        <main class="flex-1 p-3.5 sm:p-6 lg:p-7 pb-24 md:pb-7 w-full max-w-7xl mx-auto" id="admin-main">
+        <!-- Main Content Flow Area (Padding Konten 24px/32px + Max-W 1360px) -->
+        <main class="flex-1 p-4 sm:p-6 xl:p-8 pb-24 md:pb-8 w-full max-w-[1360px] mx-auto" id="admin-main">
             @yield('content')
         </main>
 

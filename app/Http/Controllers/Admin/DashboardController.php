@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Menu;
+use App\Models\OperatingHour;
 use App\Models\Order;
 use App\Models\Reservation;
 use App\Models\Setting;
@@ -99,6 +100,7 @@ class DashboardController extends Controller
         // ── 9. Greeting ──
         $greeting = $this->buildGreeting($nowWib);
         $adminName = Auth::user()?->name ?? 'Admin';
+        $currentDateFormatted = $this->formatIndonesianDate($nowWib, true);
 
         // ── 10. Backward compatibility variables for existing tests & views ──
         $todayWib = $nowWib->copy()->startOfDay();
@@ -142,6 +144,7 @@ class DashboardController extends Controller
             'channelSettings',
             'greeting',
             'adminName',
+            'currentDateFormatted',
             // backward-compatibility:
             'todayOrders',
             'todayRevenue',
@@ -505,19 +508,51 @@ class DashboardController extends Controller
             ->get()
             ->keyBy('hour_bucket');
 
-        // Jam operasional kafe: 08.00 s/d 22.00
-        $startHour = 8;
-        $endHour = 22;
+        // Jam operasional kafe dari Pengaturan Kafe (OperatingHour) bila ada
+        $opStart = 8;
+        $opEnd = 22;
+        try {
+            $opHour = OperatingHour::where('day_of_week', $nowWib->dayOfWeek)->first();
+            if ($opHour && ! $opHour->is_closed && $opHour->open_time && $opHour->close_time) {
+                $opStart = (int) substr($opHour->open_time, 0, 2);
+                $opEnd = (int) substr($opHour->close_time, 0, 2);
+            }
+        } catch (\Throwable) {
+            // fallback to 8-22
+        }
 
-        // Jika ada transaksi di luar 08-22, sesuaikan rentang
+        // Cari jam transaksi pertama dan terakhir
+        $saleHours = [];
+        $totalOrdersToday = 0;
         foreach ($rows as $h => $r) {
-            $hInt = (int) $h;
-            if ($hInt < $startHour) {
-                $startHour = max(0, $hInt);
+            if ((int) $r->revenue > 0) {
+                $saleHours[] = (int) $h;
+                $totalOrdersToday += (int) $r->cnt;
             }
-            if ($hInt > $endHour) {
-                $endHour = min(23, $hInt);
+        }
+
+        if (! empty($saleHours)) {
+            $minSale = min($saleHours);
+            $maxSale = max($saleHours);
+            // 1 jam sebelum jam pertama dan 1 jam setelah jam terakhir
+            $startHour = max($opStart, $minSale - 1);
+            $endHour = min($opEnd, $maxSale + 1);
+
+            // Minimal 6 jam ditampilkan
+            while (($endHour - $startHour + 1) < 6) {
+                if ($startHour > $opStart) {
+                    $startHour--;
+                } elseif ($endHour < $opEnd) {
+                    $endHour++;
+                } else {
+                    break;
+                }
             }
+        } else {
+            // Jika belum ada penjualan, tampilkan rentang awal operasional (minimal 6 jam)
+            $currH = (int) $nowWib->format('H');
+            $startHour = max($opStart, min($currH - 2, $opEnd - 5));
+            $endHour = min($opEnd, $startHour + 5);
         }
 
         $peakValue = 0;
@@ -525,7 +560,11 @@ class DashboardController extends Controller
         $peakHourLabel = '-';
         $activeDaysCount = 0;
 
+        $totalBarsCount = ($endHour - $startHour + 1);
+        $sparseLabel = ($totalBarsCount > 8);
+
         $rawBars = [];
+        $idx = 0;
         for ($h = $startHour; $h <= $endHour; $h++) {
             $label = sprintf('%02d.00', $h);
             $val = (int) ($rows[$h]->revenue ?? 0);
@@ -540,14 +579,19 @@ class DashboardController extends Controller
                 $peakHourLabel = $label;
             }
 
+            // Label setiap jam jika <= 8 batang, selain itu setiap 2 jam
+            $hasLabel = $sparseLabel ? ($idx % 2 === 0) : true;
+
             $rawBars[] = [
                 'hour' => $h,
                 'label' => $label,
+                'has_label' => $hasLabel,
                 'full_label' => "Pukul {$label} WIB",
                 'value' => $val,
                 'count' => $cnt,
                 'value_short' => $this->formatShortRupiah($val),
             ];
+            $idx++;
         }
 
         $scale = $this->calculateNiceScale($peakValue);
@@ -565,8 +609,13 @@ class DashboardController extends Controller
             ]);
         }
 
+        $singleNotice = null;
+        if ($totalOrdersToday >= 1 && $totalOrdersToday <= 2) {
+            $singleNotice = "Baru ada {$totalOrdersToday} pesanan hari ini.";
+        }
+
         $summaryCaption = $peakValue > 0
-            ? "Paling ramai: Pukul {$peakHourLabel}, uang masuk Rp ".number_format($peakValue, 0, ',', '.')." dari {$peakCount} pesanan."
+            ? "Pukul {$peakHourLabel}"
             : 'Belum ada pesanan pada periode ini.';
 
         return [
@@ -578,9 +627,9 @@ class DashboardController extends Controller
             'peak_label' => "Pukul {$peakHourLabel}",
             'peak_value' => $peakValue,
             'peak_count' => $peakCount,
-            'single_day_notice' => null,
-            'summary_caption' => $summaryCaption,
-            'show_values_above' => false,
+            'single_day_notice' => $singleNotice,
+            'summary_caption' => null, // Jangan ulang "Paling ramai" di bawah grafik
+            'show_values_above' => ($totalBarsCount <= 8),
             // legacy compatibility keys:
             'labels' => array_column($bars, 'label'),
             'values' => array_column($bars, 'value'),

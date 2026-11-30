@@ -2,38 +2,46 @@
 @section('title', 'Dashboard — Nucomu Cafe')
 
 @section('content')
-<div class="max-w-[1280px] mx-auto px-4 sm:px-6 pb-8 space-y-6">
+<div class="w-full max-w-[1360px] mx-auto space-y-6 pb-8">
 
     {{-- =========================================================================
-         1. HEADER HALAMAN: Sapaan, Periode Aktif, Ringkasan Satu Kalimat
+         1. HEADER HALAMAN (Tidak Sticky, Ringkas, Bersih)
          ========================================================================= --}}
-    <header class="sticky top-[56px] z-20 bg-[#F5F7F6] py-3.5 -mx-4 sm:-mx-6 px-4 sm:px-6 border-b border-[#E5ECE8] transition-all">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <header class="py-1 border-b border-[#E5ECE8] transition-all">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3">
             <div>
-                <h1 class="text-2xl sm:text-[24px] font-extrabold text-[#1B1F1D] tracking-tight flex items-center gap-2">
-                    <span>{{ $greeting }}, {{ $adminName }}</span>
-                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#1F6B4A]" title="Sistem Aktif"></span>
+                <h1 class="text-2xl sm:text-[24px] font-extrabold text-[#1B1F1D] tracking-tight">
+                    Ringkasan
                 </h1>
-                <p class="text-sm font-normal text-[#4A5F54] mt-0.5">
-                    Menampilkan: <span class="font-semibold text-[#1B1F1D]">{{ $periodLabel }}</span>
-                </p>
+                <div class="flex flex-wrap items-center gap-2 text-sm text-[#5C7266] mt-1 font-normal">
+                    <span>{{ $currentDateFormatted ?? now()->translatedFormat('l, d M Y') }}</span>
+                    <span>·</span>
+                    <span>Diperbarui <strong id="dashUpdatedTime" class="font-semibold text-[#1B1F1D]">{{ now()->timezone('Asia/Jakarta')->format('H.i') }}</strong></span>
+                    <button type="button"
+                            onclick="location.reload()"
+                            class="text-[#1F6B4A] hover:underline font-bold text-xs inline-flex items-center gap-1 cursor-pointer ml-1 p-1 rounded focus:outline-none focus:ring-2 focus:ring-[#1F6B4A]"
+                            aria-label="Segarkan halaman">
+                        <i class="fa-solid fa-arrows-rotate text-[11px]"></i>
+                        <span>Segarkan</span>
+                    </button>
+                </div>
             </div>
 
-            {{-- Filter Periode (Segmented Control 44px) --}}
-            <div class="relative flex items-center">
-                <nav class="inline-flex p-1 bg-white border border-[#E5ECE8] rounded-xl shadow-xs" aria-label="Filter Periode">
+            {{-- Filter Periode (Segmented Control 44px min-height) --}}
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 relative">
+                <nav class="inline-flex p-1 bg-white border border-[#E5ECE8] rounded-xl shadow-xs w-full sm:w-auto" aria-label="Filter Periode">
                     <a href="{{ route('admin.dashboard', ['period' => 'today']) }}"
-                       class="min-h-[44px] px-3.5 sm:px-4 rounded-lg text-sm font-bold inline-flex items-center justify-center transition-all cursor-pointer {{ $period === 'today' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}"
+                       class="flex-1 sm:flex-none min-h-[44px] px-3.5 sm:px-4 rounded-lg text-sm font-bold inline-flex items-center justify-center transition-all cursor-pointer {{ $period === 'today' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}"
                        aria-current="{{ $period === 'today' ? 'page' : 'false' }}">
                         Hari Ini
                     </a>
                     <a href="{{ route('admin.dashboard', ['period' => '7d']) }}"
-                       class="min-h-[44px] px-3.5 sm:px-4 rounded-lg text-sm font-bold inline-flex items-center justify-center transition-all cursor-pointer {{ $period === '7d' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}"
+                       class="flex-1 sm:flex-none min-h-[44px] px-3.5 sm:px-4 rounded-lg text-sm font-bold inline-flex items-center justify-center transition-all cursor-pointer {{ $period === '7d' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}"
                        aria-current="{{ $period === '7d' ? 'page' : 'false' }}">
                         7 Hari
                     </a>
                     <a href="{{ route('admin.dashboard', ['period' => '30d']) }}"
-                       class="min-h-[44px] px-3.5 sm:px-4 rounded-lg text-sm font-bold inline-flex items-center justify-center transition-all cursor-pointer {{ $period === '30d' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}"
+                       class="flex-1 sm:flex-none min-h-[44px] px-3.5 sm:px-4 rounded-lg text-sm font-bold inline-flex items-center justify-center transition-all cursor-pointer {{ $period === '30d' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}"
                        aria-current="{{ $period === '30d' ? 'page' : 'false' }}">
                         30 Hari
                     </a>
@@ -42,7 +50,7 @@
                             onclick="toggleDatePopover(event)"
                             aria-expanded="false"
                             aria-controls="datePickerPopover"
-                            class="min-h-[44px] px-3.5 sm:px-4 rounded-lg text-sm font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer {{ $period === 'custom' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}">
+                            class="flex-1 sm:flex-none min-h-[44px] px-3.5 sm:px-4 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer {{ $period === 'custom' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}">
                         <i class="fa-regular fa-calendar text-xs"></i>
                         <span>Pilih Tanggal</span>
                     </button>
@@ -50,32 +58,34 @@
 
                 {{-- Popover Pilih Tanggal --}}
                 <div id="datePickerPopover"
-                     class="hidden absolute right-0 top-full mt-2 w-80 bg-white border border-[#E5ECE8] rounded-2xl shadow-xl p-4 z-40 transition-all anim-fade-up"
+                     class="hidden absolute right-0 top-full mt-2 w-80 p-4 bg-white border border-[#E5ECE8] rounded-2xl shadow-xl z-30 space-y-3"
                      role="dialog"
                      aria-label="Pilih Rentang Tanggal">
-                    <form action="{{ route('admin.dashboard') }}" method="GET" class="space-y-3.5">
+                    <div class="flex items-center justify-between pb-2 border-b border-[#F0F3F1]">
+                        <span class="text-sm font-bold text-[#1B1F1D]">Rentang Tanggal</span>
+                        <button type="button" onclick="closeDatePopover()" class="text-[#7A847E] hover:text-[#1B1F1D] p-1 rounded-lg" aria-label="Tutup">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                    <form action="{{ route('admin.dashboard') }}" method="GET" class="space-y-3">
                         <input type="hidden" name="period" value="custom">
-                        <div class="flex items-center justify-between pb-2 border-b border-[#E5ECE8]">
-                            <span class="text-sm font-bold text-[#1B1F1D]">Rentang Tanggal</span>
-                            <button type="button" onclick="closeDatePopover()" class="text-xs text-[#7A847E] hover:text-[#1B1F1D] p-1" aria-label="Tutup Kalender">
-                                <i class="fa-solid fa-xmark text-sm"></i>
-                            </button>
-                        </div>
                         <div>
-                            <label for="custom_from" class="block text-xs font-semibold text-[#4A5F54] mb-1">Mulai Tanggal</label>
+                            <label for="inputStartDate" class="block text-xs font-semibold text-[#4A5F54] mb-1">Dari Tanggal</label>
                             <input type="date"
-                                   id="custom_from"
+                                   id="inputStartDate"
                                    name="from"
-                                   value="{{ $dateFrom->format('Y-m-d') }}"
+                                   value="{{ $dateFrom->toDateString() }}"
+                                   max="{{ now('Asia/Jakarta')->toDateString() }}"
                                    required
                                    class="w-full h-11 min-h-[44px] px-3 rounded-xl border border-[#E5ECE8] text-base text-[#1B1F1D] bg-[#F5F7F6] focus:bg-white focus:outline-none focus:border-[#1F6B4A]">
                         </div>
                         <div>
-                            <label for="custom_to" class="block text-xs font-semibold text-[#4A5F54] mb-1">Sampai Tanggal</label>
+                            <label for="inputEndDate" class="block text-xs font-semibold text-[#4A5F54] mb-1">Sampai Tanggal</label>
                             <input type="date"
-                                   id="custom_to"
+                                   id="inputEndDate"
                                    name="to"
-                                   value="{{ $dateTo->format('Y-m-d') }}"
+                                   value="{{ $dateTo->toDateString() }}"
+                                   max="{{ now('Asia/Jakarta')->toDateString() }}"
                                    required
                                    class="w-full h-11 min-h-[44px] px-3 rounded-xl border border-[#E5ECE8] text-base text-[#1B1F1D] bg-[#F5F7F6] focus:bg-white focus:outline-none focus:border-[#1F6B4A]">
                         </div>
@@ -94,21 +104,21 @@
                 </div>
             </div>
         </div>
+
+        {{-- Periode aktif yang sedang ditampilkan --}}
+        <div class="text-xs text-[#5C7266] font-medium pt-0.5">
+            Menampilkan: <span class="font-semibold text-[#1B1F1D]">{{ $periodLabel }}</span>
+        </div>
     </header>
 
-    {{-- Ringkasan Satu Kalimat --}}
-    <div class="text-[15px] text-[#4A5F54] font-medium -mt-1">
-        {{ $summarySentence }}
-    </div>
-
     {{-- =========================================================================
-         2. TIGA KARTU ANGKA BESAR
+         2. EMPAT KARTU ANGKA BESAR (Tinggi Seragam, 4 Kolom di Desktop, 2x2 di HP/Tablet)
          ========================================================================= --}}
     <section aria-label="Ringkasan Utama">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
             {{-- Kartu 1: Uang masuk --}}
-            <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md">
+            <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md min-h-[128px]">
                 <div>
                     <div class="flex items-center justify-between text-[#4A5F54]">
                         <div class="inline-flex items-center gap-1.5">
@@ -120,17 +130,17 @@
                                 </span>
                             </span>
                         </div>
-                        <div class="w-9 h-9 rounded-xl bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center">
-                            <i class="fa-solid fa-rupiah-sign text-sm"></i>
+                        <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
+                            <i class="fa-regular fa-money-bill-1"></i>
                         </div>
                     </div>
-                    <div class="mt-2 text-[32px] font-extrabold text-[#1B1F1D] tabular-nums tracking-tight leading-tight">
+                    <div class="mt-2 text-[28px] sm:text-[32px] font-extrabold text-[#1B1F1D] tabular-nums tracking-tight leading-tight">
                         Rp {{ number_format($summaryCards['revenue'], 0, ',', '.') }}
                     </div>
                     <div class="text-xs text-[#7A847E] mt-0.5 font-medium">{{ $periodSmallLabel }}</div>
                 </div>
                 @if($summaryCards['revenue_change']['has_comparison'])
-                <div class="mt-3 pt-3 border-t border-[#F0F3F1] flex items-start gap-1.5 text-xs font-semibold">
+                <div class="mt-3 pt-2.5 border-t border-[#F0F3F1] flex items-start gap-1.5 text-xs font-semibold">
                     @if($summaryCards['revenue_change']['direction'] === 'up')
                         <span class="inline-flex items-center gap-1 text-[#1F6B4A] bg-[#E3F4EA] px-2 py-0.5 rounded-full font-bold shrink-0">
                             <i class="fa-solid fa-arrow-up text-[10px]"></i>
@@ -149,7 +159,7 @@
             </div>
 
             {{-- Kartu 2: Jumlah pesanan --}}
-            <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md">
+            <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md min-h-[128px]">
                 <div>
                     <div class="flex items-center justify-between text-[#4A5F54]">
                         <div class="inline-flex items-center gap-1.5">
@@ -161,18 +171,18 @@
                                 </span>
                             </span>
                         </div>
-                        <div class="w-9 h-9 rounded-xl bg-[#E8F1F5] text-[#2B5B75] flex items-center justify-center">
-                            <i class="fa-solid fa-receipt text-sm"></i>
+                        <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
+                            <i class="fa-regular fa-clipboard-list"></i>
                         </div>
                     </div>
-                    <div class="mt-2 text-[32px] font-extrabold text-[#1B1F1D] tabular-nums tracking-tight leading-tight">
+                    <div class="mt-2 text-[28px] sm:text-[32px] font-extrabold text-[#1B1F1D] tabular-nums tracking-tight leading-tight">
                         {{ number_format($summaryCards['count'], 0, ',', '.') }}
                         <span class="text-sm font-semibold text-[#7A847E]">pesanan</span>
                     </div>
                     <div class="text-xs text-[#7A847E] mt-0.5 font-medium">{{ $periodSmallLabel }}</div>
                 </div>
                 @if($summaryCards['count_change']['has_comparison'])
-                <div class="mt-3 pt-3 border-t border-[#F0F3F1] flex items-start gap-1.5 text-xs font-semibold">
+                <div class="mt-3 pt-2.5 border-t border-[#F0F3F1] flex items-start gap-1.5 text-xs font-semibold">
                     @if($summaryCards['count_change']['direction'] === 'up')
                         <span class="inline-flex items-center gap-1 text-[#1F6B4A] bg-[#E3F4EA] px-2 py-0.5 rounded-full font-bold shrink-0">
                             <i class="fa-solid fa-arrow-up text-[10px]"></i>
@@ -191,7 +201,7 @@
             </div>
 
             {{-- Kartu 3: Rata-rata per pesanan --}}
-            <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md">
+            <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md min-h-[128px]">
                 <div>
                     <div class="flex items-center justify-between text-[#4A5F54]">
                         <div class="inline-flex items-center gap-1.5">
@@ -199,21 +209,21 @@
                             <span class="group relative cursor-pointer text-[#7A847E] hover:text-[#1B1F1D]" tabindex="0" aria-label="Penjelasan rata-rata">
                                 <i class="fa-solid fa-circle-info text-xs"></i>
                                 <span class="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 hidden group-hover:block group-focus:block w-52 p-2 rounded-lg bg-[#1B1F1D] text-white text-[11px] font-normal leading-snug text-center z-30 shadow-lg">
-                                    Rata-rata per pesanan: uang masuk dibagi jumlah pesanan.
+                                    Uang masuk dibagi jumlah pesanan {{ $periodSmallLabel }}.
                                 </span>
                             </span>
                         </div>
-                        <div class="w-9 h-9 rounded-xl bg-[#F4EFEA] text-[#7A5B35] flex items-center justify-center">
-                            <i class="fa-solid fa-scale-balanced text-sm"></i>
+                        <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-scale-balanced"></i>
                         </div>
                     </div>
-                    <div class="mt-2 text-[32px] font-extrabold text-[#1B1F1D] tabular-nums tracking-tight leading-tight">
+                    <div class="mt-2 text-[28px] sm:text-[32px] font-extrabold text-[#1B1F1D] tabular-nums tracking-tight leading-tight">
                         Rp {{ number_format($summaryCards['avg'], 0, ',', '.') }}
                     </div>
                     <div class="text-xs text-[#7A847E] mt-0.5 font-medium">{{ $periodSmallLabel }}</div>
                 </div>
                 @if($summaryCards['avg_change']['has_comparison'])
-                <div class="mt-3 pt-3 border-t border-[#F0F3F1] flex items-start gap-1.5 text-xs font-semibold">
+                <div class="mt-3 pt-2.5 border-t border-[#F0F3F1] flex items-start gap-1.5 text-xs font-semibold">
                     @if($summaryCards['avg_change']['direction'] === 'up')
                         <span class="inline-flex items-center gap-1 text-[#1F6B4A] bg-[#E3F4EA] px-2 py-0.5 rounded-full font-bold shrink-0">
                             <i class="fa-solid fa-arrow-up text-[10px]"></i>
@@ -231,11 +241,77 @@
                 @endif
             </div>
 
+            {{-- Kartu 4: Tunai vs QRIS --}}
+            @php
+                $cashRev = $paymentBreakdown['cash']['revenue'] ?? 0;
+                $qrisRev = $paymentBreakdown['qris']['revenue'] ?? 0;
+                $cashPct = $paymentBreakdown['cash']['percentage'] ?? 0;
+                $qrisPct = $paymentBreakdown['qris']['percentage'] ?? 0;
+                $cashCnt = $paymentBreakdown['cash']['count'] ?? 0;
+                $qrisCnt = $paymentBreakdown['qris']['count'] ?? 0;
+            @endphp
+            <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md min-h-[128px]">
+                <div>
+                    <div class="flex items-center justify-between text-[#4A5F54]">
+                        <div class="inline-flex items-center gap-1.5">
+                            <span class="text-sm font-semibold">Tunai vs QRIS</span>
+                            <span class="group relative cursor-pointer text-[#7A847E] hover:text-[#1B1F1D]" tabindex="0" aria-label="Penjelasan Tunai vs QRIS">
+                                <i class="fa-solid fa-circle-info text-xs"></i>
+                                <span class="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 hidden group-hover:block group-focus:block w-52 p-2 rounded-lg bg-[#1B1F1D] text-white text-[11px] font-normal leading-snug text-center z-30 shadow-lg">
+                                    Perbandingan uang masuk dari pembayaran Tunai dan QRIS {{ $periodSmallLabel }}.
+                                </span>
+                            </span>
+                        </div>
+                        <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
+                            <i class="fa-regular fa-credit-card"></i>
+                        </div>
+                    </div>
+
+                    {{-- Dua Angka Berdampingan --}}
+                    <div class="mt-2.5 grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="text-[11px] font-semibold text-[#5C7266] uppercase tracking-wider">Tunai</div>
+                            <div class="text-[17px] font-extrabold text-[#1B1F1D] tabular-nums leading-tight">
+                                Rp {{ number_format($cashRev, 0, ',', '.') }}
+                            </div>
+                        </div>
+                        <div class="border-l border-[#F0F3F1] pl-2.5">
+                            <div class="text-[11px] font-semibold text-[#5C7266] uppercase tracking-wider">QRIS</div>
+                            <div class="text-[17px] font-extrabold text-[#1B1F1D] tabular-nums leading-tight">
+                                Rp {{ number_format($qrisRev, 0, ',', '.') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Bar Bertumpuk Tipis + Legenda --}}
+                <div class="mt-3 pt-2.5 border-t border-[#F0F3F1] space-y-1.5">
+                    <div class="w-full h-2 rounded-full bg-[#F0F3F1] overflow-hidden flex">
+                        @if(($cashRev + $qrisRev) > 0)
+                            <div class="h-full bg-[#1F6B4A] transition-all duration-300" style="width: {{ $cashPct }}%;" title="Tunai {{ $cashPct }}%"></div>
+                            <div class="h-full bg-[#2B5B75] transition-all duration-300" style="width: {{ $qrisPct }}%;" title="QRIS {{ $qrisPct }}%"></div>
+                        @else
+                            <div class="h-full w-full bg-[#E5ECE8]"></div>
+                        @endif
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-medium text-[#5C7266]">
+                        <span class="inline-flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-[#1F6B4A]"></span>
+                            <span>Tunai {{ $cashPct }}% ({{ $cashCnt }})</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-[#2B5B75]"></span>
+                            <span>QRIS {{ $qrisPct }}% ({{ $qrisCnt }})</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </section>
 
     {{-- =========================================================================
-         3. GRAFIK UANG MASUK (SVG bar chart dengan sumbu Y, label jelas, tooltip)
+         3. ROW GRAFIK UANG MASUK (2/3) + PESANAN TERBARU (1/3)
          ========================================================================= --}}
     @php
         $cType = $chartData['chart_type'] ?? ($chartData['is_hourly'] ? 'hourly' : 'daily_7d');
@@ -245,195 +321,285 @@
         $cScale = $chartData['scale'] ?? ['max' => 100000, 'ticks' => []];
         $cShowVals = $chartData['show_values_above'] ?? false;
         $cSingleNotice = $chartData['single_day_notice'] ?? null;
-        $cSummary = $chartData['summary_caption'] ?? '';
         $cPeakVal = $chartData['peak_value'] ?? 0;
-        // For 30d, default view is weekly; daily behind toggle
         $hasWeeklyDaily = ($cType === 'multi_30d');
         $weeklyBars = $chartData['weekly']['bars'] ?? [];
         $weeklyScale = $chartData['weekly']['scale'] ?? $cScale;
         $dailyBars = $chartData['daily']['bars'] ?? [];
         $dailyScale = $chartData['daily']['scale'] ?? $cScale;
     @endphp
-    <section class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 shadow-xs space-y-4" aria-label="Grafik Uang Masuk">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F0F3F1]">
-            <div>
-                <h2 class="text-[18px] font-bold text-[#1B1F1D]" id="chartTitle">{{ $cTitle }}</h2>
-                <p class="text-xs text-[#4A5F54] mt-0.5" id="chartSubtitle">{{ $cSubtitle }}</p>
-            </div>
-            @if($cPeakVal > 0)
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#E3F4EA] text-[#1F6B4A] text-xs font-bold shrink-0">
-                    <i class="fa-solid fa-trophy text-[11px]"></i>
-                    <span>Paling ramai: {{ $chartData['peak_label'] }}</span>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+
+        {{-- Kolom Kiri 2/3: Grafik Uang Masuk (Tinggi Tetap ~260px) --}}
+        <section class="lg:col-span-2 bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 shadow-xs space-y-3.5" aria-label="Grafik Uang Masuk">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F0F3F1]">
+                <div>
+                    <h2 class="text-[18px] font-bold text-[#1B1F1D]" id="chartTitle">{{ $cTitle }}</h2>
+                    <p class="text-xs text-[#5C7266] mt-0.5" id="chartSubtitle">{{ $cSubtitle }}</p>
                 </div>
-            @endif
-        </div>
-
-        @if($cSingleNotice)
-            <div class="text-sm text-[#7A5B35] bg-[#FEF3E6] border border-[#F5D9B4] rounded-xl px-4 py-2.5 font-medium">
-                <i class="fa-solid fa-circle-info text-xs mr-1"></i> {{ $cSingleNotice }}
-            </div>
-        @endif
-
-        @if($cPeakVal > 0)
-            {{-- Toggle for 30d: Per Minggu / Per Hari --}}
-            @if($hasWeeklyDaily)
-                <div class="flex items-center gap-2">
-                    <button type="button" id="btnViewWeekly" onclick="toggleChartView('weekly')"
-                            class="min-h-[36px] px-3 rounded-lg text-sm font-bold transition-all bg-[#1F6B4A] text-white shadow-xs">
-                        Per minggu
-                    </button>
-                    <button type="button" id="btnViewDaily" onclick="toggleChartView('daily')"
-                            class="min-h-[36px] px-3 rounded-lg text-sm font-bold transition-all text-[#4A5F54] hover:bg-[#F5F7F6]">
-                        Lihat per hari
-                    </button>
-                </div>
-            @endif
-
-            {{-- CHART CONTAINER --}}
-            <div class="relative w-full overflow-x-auto pt-2 pb-2">
-                {{-- Weekly chart (default for 30d) --}}
-                @if($hasWeeklyDaily)
-                    <div id="chartWeekly" class="min-w-0">
-                        @include('admin._dashboard_chart_bars', ['bars' => $weeklyBars, 'scale' => $weeklyScale, 'showVals' => true, 'chartId' => 'weekly'])
-                    </div>
-                    <div id="chartDaily" class="min-w-[620px] sm:min-w-0 hidden">
-                        @include('admin._dashboard_chart_bars', ['bars' => $dailyBars, 'scale' => $dailyScale, 'showVals' => false, 'chartId' => 'daily'])
-                    </div>
-                @else
-                    <div class="{{ count($cBars) > 10 ? 'min-w-[620px] sm:min-w-0' : 'min-w-0' }}">
-                        @include('admin._dashboard_chart_bars', ['bars' => $cBars, 'scale' => $cScale, 'showVals' => $cShowVals, 'chartId' => 'main'])
+                @if($cPeakVal > 0)
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#E3F4EA] text-[#1F6B4A] text-xs font-bold shrink-0">
+                        <i class="fa-solid fa-trophy text-[11px]"></i>
+                        <span>Paling ramai: {{ $chartData['peak_label'] }}</span>
                     </div>
                 @endif
             </div>
 
-            {{-- Summary caption --}}
-            <div class="text-xs text-[#5C7266] pt-1">
-                <i class="fa-solid fa-circle-info text-[11px] mr-1"></i>
-                <span>{{ $cSummary }}</span>
-            </div>
-        @else
-            <div class="py-12 text-center space-y-2">
-                <div class="w-12 h-12 rounded-2xl bg-[#F5F7F6] text-[#7A847E] flex items-center justify-center mx-auto text-xl">
-                    <i class="fa-regular fa-chart-bar"></i>
-                </div>
-                <div class="text-sm font-bold text-[#1B1F1D]">Belum ada pesanan pada periode ini</div>
-                <p class="text-xs text-[#7A847E] max-w-sm mx-auto">
-                    Pesanan yang sudah dibayar akan otomatis membentuk grafik di sini.
-                </p>
-            </div>
-        @endif
+            @if($cPeakVal > 0)
+                {{-- Toggle for 30d: Per Minggu / Per Hari --}}
+                @if($hasWeeklyDaily)
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btnViewWeekly" onclick="toggleChartView('weekly')"
+                                class="min-h-[36px] px-3.5 rounded-lg text-sm font-bold transition-all bg-[#1F6B4A] text-white shadow-xs">
+                            Per minggu
+                        </button>
+                        <button type="button" id="btnViewDaily" onclick="toggleChartView('daily')"
+                                class="min-h-[36px] px-3.5 rounded-lg text-sm font-bold transition-all text-[#4A5F54] hover:bg-[#F5F7F6]">
+                            Lihat per hari
+                        </button>
+                    </div>
+                @endif
 
-        {{-- Hidden Backward Compatibility Block for Existing PHPUnit Tests --}}
-        @if(!empty($showDashboardChart) && !empty($financialChart))
-            <div id="dashboardFinancialChartSection" class="hidden sr-only" aria-hidden="true">
-                <h2>Grafik Keuangan Penjualan</h2>
-                <canvas id="financialSalesCanvas" width="1" height="1"></canvas>
+                {{-- CHART CONTAINER (Scroll internal hanya jika bar banyak di mobile) --}}
+                <div class="relative w-full overflow-x-auto pt-1 pb-1">
+                    @if($hasWeeklyDaily)
+                        <div id="chartWeekly" class="min-w-0">
+                            @include('admin._dashboard_chart_bars', ['bars' => $weeklyBars, 'scale' => $weeklyScale, 'showVals' => true, 'chartId' => 'weekly'])
+                        </div>
+                        <div id="chartDaily" class="min-w-[580px] sm:min-w-0 hidden">
+                            @include('admin._dashboard_chart_bars', ['bars' => $dailyBars, 'scale' => $dailyScale, 'showVals' => false, 'chartId' => 'daily'])
+                        </div>
+                    @else
+                        <div class="{{ count($cBars) > 10 ? 'min-w-[580px] sm:min-w-0' : 'min-w-0' }}">
+                            @include('admin._dashboard_chart_bars', ['bars' => $cBars, 'scale' => $cScale, 'showVals' => $cShowVals, 'chartId' => 'main'])
+                        </div>
+                    @endif
+                </div>
+
+                {{-- Notice bila pesanan sedikit (1-2 pesanan) --}}
+                @if(!empty($cSingleNotice))
+                    <div class="text-xs text-[#5C7266] pt-1 flex items-center gap-1.5 font-medium">
+                        <i class="fa-solid fa-circle-info text-[11px] text-[#1F6B4A]"></i>
+                        <span>{{ $cSingleNotice }}</span>
+                    </div>
+                @endif
+            @else
+                <div class="py-12 text-center space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-[#F5F7F6] text-[#7A847E] flex items-center justify-center mx-auto text-xl">
+                        <i class="fa-regular fa-chart-bar"></i>
+                    </div>
+                    <div class="text-sm font-bold text-[#1B1F1D]">Belum ada pesanan pada periode ini</div>
+                    <p class="text-xs text-[#7A847E] max-w-sm mx-auto">
+                        Pesanan yang sudah dibayar akan otomatis membentuk grafik di sini.
+                    </p>
+                </div>
+            @endif
+
+            {{-- Hidden Backward Compatibility Block for Existing PHPUnit Tests --}}
+            @if(!empty($showDashboardChart) && !empty($financialChart))
+                <div id="dashboardFinancialChartSection" class="hidden sr-only" aria-hidden="true">
+                    <h2>Grafik Keuangan Penjualan</h2>
+                    <canvas id="financialSalesCanvas" width="1" height="1"></canvas>
+                </div>
+                <script>
+                    window.switchDashboardChartPeriod = function(period) { return period; };
+                </script>
+            @endif
+        </section>
+
+        {{-- Kolom Kanan 1/3: Pesanan Terbaru (5 Pesanan Terakhir) --}}
+        <section class="lg:col-span-1 bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between" aria-label="Pesanan Terbaru">
+            <div>
+                <div class="flex items-center justify-between pb-3 border-b border-[#F0F3F1]">
+                    <div>
+                        <h2 class="text-[18px] font-bold text-[#1B1F1D]">Pesanan Terbaru</h2>
+                        <p class="text-xs text-[#5C7266] mt-0.5">5 pesanan terakhir yang masuk</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                </div>
+
+                @if(!empty($recentOrders) && $recentOrders->isNotEmpty())
+                    <div class="divide-y divide-[#F0F3F1] mt-2">
+                        @foreach($recentOrders->take(5) as $order)
+                            @php
+                                $shortCode = '#' . substr($order->code, -3);
+                                $channelText = $order->order_channel === 'zendo' 
+                                    ? 'Zendo' 
+                                    : ('Makan di Cafe · ' . ($order->service_type === 'takeaway' ? 'Bawa Pulang' : 'Di Tempat'));
+                                $timeStr = $order->created_at ? $order->created_at->timezone('Asia/Jakarta')->format('H.i') : '-';
+                                $statusBadgeClass = match($order->status) {
+                                    'completed' => 'bg-[#E3F4EA] text-[#1F6B4A]',
+                                    'ready' => 'bg-[#E3F4EA] text-[#1F6B4A]',
+                                    'processing' => 'bg-[#EBF3FA] text-[#1E4E79]',
+                                    'pending' => 'bg-[#FEF3E6] text-[#8A5219]',
+                                    default => 'bg-[#F0F3F1] text-[#5C7266]',
+                                };
+                                $statusLabel = match($order->status) {
+                                    'completed' => 'Selesai',
+                                    'ready' => 'Siap',
+                                    'processing' => 'Diproses',
+                                    'pending' => 'Baru',
+                                    'cancelled' => 'Batal',
+                                    default => ucfirst($order->status),
+                                };
+                            @endphp
+                            <a href="{{ route('admin.orders.index') }}" 
+                               class="py-3 flex items-center justify-between gap-2 hover:bg-[#F5F7F6] -mx-2 px-2 rounded-xl transition-colors group block">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-extrabold text-sm text-[#1B1F1D] tabular-nums group-hover:text-[#1F6B4A]">
+                                            {{ $shortCode }}
+                                        </span>
+                                        <span class="text-[11px] font-semibold text-[#7A847E]">· {{ $timeStr }}</span>
+                                    </div>
+                                    <div class="text-xs text-[#5C7266] truncate mt-0.5" title="{{ $channelText }}">
+                                        {{ $channelText }}
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="font-extrabold text-sm text-[#1B1F1D] tabular-nums">
+                                        Rp {{ number_format($order->total, 0, ',', '.') }}
+                                    </div>
+                                    <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold mt-0.5 {{ $statusBadgeClass }}">
+                                        {{ $statusLabel }}
+                                    </span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="py-10 text-center space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-[#F5F7F6] text-[#7A847E] flex items-center justify-center mx-auto text-base">
+                            <i class="fa-regular fa-clock"></i>
+                        </div>
+                        <div class="text-sm font-bold text-[#1B1F1D]">Belum ada pesanan terbaru</div>
+                    </div>
+                @endif
             </div>
-            <script>
-                window.switchDashboardChartPeriod = function(period) { return period; };
-            </script>
-        @endif
-    </section>
+
+            <div class="mt-4 pt-3 border-t border-[#F0F3F1]">
+                <a href="{{ route('admin.orders.index') }}" class="text-xs font-bold text-[#1F6B4A] hover:underline inline-flex items-center gap-1">
+                    <span>Lihat semua pesanan</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
+            </div>
+        </section>
+
+    </div>
 
     {{-- =========================================================================
-         4. DUA KARTU BERDAMPINGAN: CARA PEMBELIAN & CARA PEMBAYARAN
+         4. CARA PEMBELIAN & MENU PALING BANYAK DIBELI (Dua Kartu 1/2 : 1/2, items-start)
          ========================================================================= --}}
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4" aria-label="Rincian Pembelian dan Pembayaran">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start" aria-label="Rincian Pembelian dan Menu">
 
-        {{-- Kartu A: Cara pembelian --}}
+        {{-- Kartu Kiri: Cara pembelian --}}
+        @php
+            $activeChannels = [];
+            $zeroChannelLabels = [];
+            $totalChRevenue = 0;
+            foreach ($channelBreakdown as $k => $ch) {
+                $totalChRevenue += (int) $ch['revenue'];
+                if ($ch['count'] > 0 || $ch['revenue'] > 0) {
+                    $activeChannels[$k] = $ch;
+                } else {
+                    $zeroChannelLabels[] = $ch['label'];
+                }
+            }
+        @endphp
         <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between pb-3 border-b border-[#F0F3F1]">
                     <div>
                         <h2 class="text-[18px] font-bold text-[#1B1F1D]">Cara pembelian</h2>
-                        <p class="text-xs text-[#4A5F54] mt-0.5">Perbandingan makan di tempat, bawa pulang, dan Zendo</p>
+                        <p class="text-xs text-[#5C7266] mt-0.5">Perbandingan saluran pemesanan {{ $periodSmallLabel }}</p>
                     </div>
                     <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
                         <i class="fa-solid fa-bag-shopping"></i>
                     </div>
                 </div>
 
-                <div class="mt-4 space-y-4">
-                    @foreach($channelBreakdown as $k => $ch)
-                        <div>
-                            <div class="flex items-center justify-between text-sm">
+                {{-- Horizontal Stacked Bar --}}
+                <div class="mt-4">
+                    <div class="w-full h-2.5 rounded-full bg-[#F0F3F1] overflow-hidden flex">
+                        @if($totalChRevenue > 0)
+                            @foreach($channelBreakdown as $k => $ch)
+                                @php
+                                    $segColor = match($k) {
+                                        'dine_in' => 'bg-[#1F6B4A]',
+                                        'takeaway' => 'bg-[#D97706]',
+                                        'zendo' => 'bg-[#0D9488]',
+                                        default => 'bg-[#5C7266]',
+                                    };
+                                @endphp
+                                @if($ch['percentage'] > 0)
+                                    <div class="h-full {{ $segColor }} transition-all duration-300" 
+                                         style="width: {{ $ch['percentage'] }}%;" 
+                                         title="{{ $ch['label'] }} {{ $ch['percentage'] }}%"></div>
+                                @endif
+                            @endforeach
+                        @else
+                            <div class="h-full w-full bg-[#E5ECE8]"></div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Legenda Saluran yang Memiliki Pesanan --}}
+                <div class="mt-4 space-y-3">
+                    @forelse($channelBreakdown as $k => $ch)
+                        @if($ch['count'] > 0 || $ch['revenue'] > 0)
+                            @php
+                                $dotColor = match($k) {
+                                    'dine_in' => 'bg-[#1F6B4A]',
+                                    'takeaway' => 'bg-[#D97706]',
+                                    'zendo' => 'bg-[#0D9488]',
+                                    default => 'bg-[#5C7266]',
+                                };
+                            @endphp
+                            <div class="flex items-center justify-between text-sm py-1 border-b border-[#F5F7F6] last:border-0">
                                 <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full {{ $dotColor }} shrink-0"></span>
                                     <span class="font-bold text-[#1B1F1D]">{{ $ch['label'] }}</span>
                                     @if($ch['show_badge'])
-                                        <span class="text-[13px] font-bold px-2 py-0.5 rounded-full bg-[#EAECEB] text-[#555D58] border border-[#D5D8D6]">
+                                        <span class="text-[12px] font-bold px-2 py-0.5 rounded-full bg-[#EAECEB] text-[#555D58] border border-[#D5D8D6]">
                                             Nonaktif
                                         </span>
                                     @endif
                                 </div>
                                 <div class="text-right">
                                     <span class="font-extrabold text-[#1B1F1D] tabular-nums">Rp {{ number_format($ch['revenue'], 0, ',', '.') }}</span>
-                                    <span class="text-xs text-[#7A847E] ml-1">({{ $ch['count'] }} pesanan)</span>
+                                    <span class="text-xs text-[#7A847E] ml-1 font-medium">({{ $ch['count'] }} pesanan · {{ $ch['percentage'] }}%)</span>
                                 </div>
                             </div>
-                            <div class="w-full h-2.5 rounded-full bg-[#F0F3F1] mt-1.5 overflow-hidden">
-                                <div class="h-full rounded-full bg-[#1F6B4A] transition-all duration-500"
-                                     style="width: {{ $ch['percentage'] }}%;"></div>
-                            </div>
-                        </div>
-                    @endforeach
+                        @endif
+                    @empty
+                        <div class="text-xs text-[#7A847E] py-2">Belum ada data pemesanan.</div>
+                    @endforelse
                 </div>
+
+                {{-- Saluran Tanpa Pesanan (Digabung Jadi Satu Teks Abu Sederhana) --}}
+                @if(!empty($zeroChannelLabels))
+                    <div class="mt-3 pt-2 text-xs text-[#7A847E] font-medium flex items-center gap-1.5">
+                        <i class="fa-regular fa-circle text-[10px] text-[#A2ADA7]"></i>
+                        <span>Belum ada pesanan: {{ implode(', ', $zeroChannelLabels) }}.</span>
+                    </div>
+                @endif
             </div>
+
             <div class="mt-4 pt-3 border-t border-[#F0F3F1] text-xs text-[#7A847E]">
-                <span>Makan di Cafe dan Antar Zendo yang tercatat di sistem.</span>
+                <span>Makan di Cafe dan Antar Zendo yang tercatat {{ $periodSmallLabel }}.</span>
             </div>
         </div>
 
-        {{-- Kartu B: Cara pembayaran --}}
+        {{-- Kartu Kanan: Menu paling banyak dibeli (Judul Dinamis, Foto/Inisial Khusus) --}}
         <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between pb-3 border-b border-[#F0F3F1]">
                     <div>
-                        <h2 class="text-[18px] font-bold text-[#1B1F1D]">Cara pembayaran</h2>
-                        <p class="text-xs text-[#4A5F54] mt-0.5">Perbandingan pembayaran Tunai (Cash) dan QRIS</p>
-                    </div>
-                    <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
-                        <i class="fa-solid fa-credit-card"></i>
-                    </div>
-                </div>
-
-                <div class="mt-4 space-y-4">
-                    @foreach($paymentBreakdown as $k => $pm)
-                        <div>
-                            <div class="flex items-center justify-between text-sm">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-[#1B1F1D]">{{ $pm['label'] }}</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="font-extrabold text-[#1B1F1D] tabular-nums">Rp {{ number_format($pm['revenue'], 0, ',', '.') }}</span>
-                                    <span class="text-xs text-[#7A847E] ml-1">({{ $pm['count'] }} pesanan)</span>
-                                </div>
-                            </div>
-                            <div class="w-full h-2.5 rounded-full bg-[#F0F3F1] mt-1.5 overflow-hidden">
-                                <div class="h-full rounded-full {{ $k === 'cash' ? 'bg-[#1F6B4A]' : 'bg-[#2B5B75]' }} transition-all duration-500"
-                                     style="width: {{ $pm['percentage'] }}%;"></div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-            <div class="mt-4 pt-3 border-t border-[#F0F3F1] text-xs text-[#7A847E] flex items-center gap-3">
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#1F6B4A]"></span> Tunai (Cash)</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#2B5B75]"></span> QRIS</span>
-            </div>
-        </div>
-
-    </section>
-
-    {{-- =========================================================================
-         5. 5 MENU PALING BANYAK DIBELI
-         ========================================================================= --}}
-    <section aria-label="Menu Paling Banyak Dibeli">
-        <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between pb-3 border-b border-[#F0F3F1]">
-                    <div>
-                        <h2 class="text-[18px] font-bold text-[#1B1F1D]">5 menu paling banyak dibeli</h2>
-                        <p class="text-xs text-[#4A5F54] mt-0.5">Menu yang paling sering dipesan {{ $periodSmallLabel }}</p>
+                        <h2 class="text-[18px] font-bold text-[#1B1F1D]">Menu paling banyak dibeli</h2>
+                        <p class="text-xs text-[#5C7266] mt-0.5">Paling sering dipesan {{ $periodSmallLabel }}</p>
                     </div>
                     <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
                         <i class="fa-solid fa-fire"></i>
@@ -441,25 +607,35 @@
                 </div>
 
                 @if($topMenus->isNotEmpty())
-                    <div class="mt-4 divide-y divide-[#F0F3F1]">
-                        @foreach($topMenus as $idx => $m)
-                            <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                    <div class="mt-2 divide-y divide-[#F0F3F1]">
+                        @foreach($topMenus->take(5) as $idx => $m)
+                            @php
+                                // Buat inisial 2 huruf untuk placeholder foto halus bila tidak ada gambar
+                                $words = explode(' ', trim($m->menu_name));
+                                $initials = '';
+                                if (count($words) >= 2) {
+                                    $initials = strtoupper(substr($words[0], 0, 1) . substr($words[1], 0, 1));
+                                } else {
+                                    $initials = strtoupper(substr($m->menu_name, 0, 2));
+                                }
+                            @endphp
+                            <div class="py-2.5 first:pt-2 last:pb-1 flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3 min-w-0">
                                     <div class="w-6 text-sm font-extrabold text-[#7A847E] tabular-nums text-center">
                                         #{{ $idx + 1 }}
                                     </div>
-                                    <div class="w-10 h-10 rounded-xl bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center shrink-0 overflow-hidden border border-[#D5E6DC]">
+                                    <div class="w-12 h-12 rounded-xl bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center shrink-0 overflow-hidden border border-[#D5E6DC]">
                                         @if(!empty($m->menu_image) && file_exists(public_path($m->menu_image)))
                                             <img src="{{ asset($m->menu_image) }}" alt="{{ $m->menu_name }}" class="w-full h-full object-cover">
                                         @else
-                                            <i class="fa-solid fa-mug-hot text-sm"></i>
+                                            <span class="font-extrabold text-sm tracking-tight text-[#1F6B4A]">{{ $initials }}</span>
                                         @endif
                                     </div>
                                     <div class="min-w-0">
                                         <div class="text-sm font-bold text-[#1B1F1D] truncate" title="{{ $m->menu_name }}">
                                             {{ $m->menu_name }}
                                         </div>
-                                        <div class="text-xs text-[#4A5F54] tabular-nums">
+                                        <div class="text-xs text-[#5C7266] tabular-nums font-medium mt-0.5">
                                             terjual {{ $m->total_qty }} porsi
                                         </div>
                                     </div>
@@ -478,18 +654,20 @@
                             <i class="fa-solid fa-utensils"></i>
                         </div>
                         <div class="text-sm font-bold text-[#1B1F1D]">Belum ada pesanan pada periode ini</div>
+                        <p class="text-xs text-[#7A847E]">Menu yang terjual akan otomatis tampil di sini.</p>
                     </div>
                 @endif
             </div>
 
             <div class="mt-4 pt-3 border-t border-[#F0F3F1]">
                 <a href="{{ route('admin.menus.index') }}" class="text-xs font-bold text-[#1F6B4A] hover:underline inline-flex items-center gap-1">
-                    <span>Lihat seluruh menu kafe</span>
+                    <span>Lihat semua menu</span>
                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                 </a>
             </div>
         </div>
-    </section>
+
+    </div>
 
     {{-- Hidden Backward Compatibility Block for DatabaseWiringAuditTest --}}
     <div class="hidden sr-only" aria-hidden="true">
@@ -531,15 +709,9 @@
         const popover = document.getElementById('datePickerPopover');
         const btn = document.getElementById('btnToggleDatePicker');
         if (popover && !popover.classList.contains('hidden')) {
-            if (!popover.contains(e.target) && (!btn || !btn.contains(e.target))) {
+            if (!popover.contains(e.target) && !btn.contains(e.target)) {
                 closeDatePopover();
             }
-        }
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            closeDatePopover();
         }
     });
 

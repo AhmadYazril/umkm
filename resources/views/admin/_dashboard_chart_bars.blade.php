@@ -9,7 +9,7 @@
 
 <div class="flex gap-0" id="chartBars_{{ $chartId }}">
     {{-- Y-axis labels --}}
-    <div class="shrink-0 flex flex-col justify-between h-56 pr-2 pt-0 pb-0" style="min-width: 56px;">
+    <div class="shrink-0 flex flex-col justify-between h-48 pr-2 pt-0 pb-0" style="min-width: 56px;">
         @foreach($scale['ticks'] as $tick)
             <div class="text-[13px] text-[#7A847E] tabular-nums text-right font-medium leading-none" style="line-height: 1;">
                 {{ $tick['label'] }}
@@ -20,14 +20,14 @@
     {{-- Bars area --}}
     <div class="flex-1 relative">
         {{-- Grid lines --}}
-        <div class="absolute inset-0 flex flex-col justify-between pointer-events-none" style="height: 224px;">
+        <div class="absolute inset-0 flex flex-col justify-between pointer-events-none" style="height: 192px;">
             @foreach($scale['ticks'] as $tick)
                 <div class="border-b border-dashed border-[#E5ECE8]" style="height: 0;"></div>
             @endforeach
         </div>
 
         {{-- Bar columns --}}
-        <div class="h-56 flex items-end {{ $barCount <= 8 ? 'gap-3' : ($barCount <= 15 ? 'gap-1.5' : 'gap-0.5') }} relative z-10">
+        <div class="h-48 flex items-end {{ $barCount <= 8 ? 'gap-3' : ($barCount <= 15 ? 'gap-1.5' : 'gap-0.5') }} relative z-10">
             @foreach($bars as $idx => $bar)
                 @php
                     $isPeak = $bar['is_peak'] ?? false;

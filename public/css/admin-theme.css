@@ -396,20 +396,24 @@ html[data-admin-theme="b"] {
     color: var(--admin-icon-sidebar-active) !important;
 }
 .admin-sidebar-nav-item.is-active {
-    background-color: var(--admin-bg-sidebar-active);
-    color: var(--admin-text-sidebar-active);
-    font-weight: 600;
+    background-color: #E3F4EA;
+    color: #1F6B4A;
+    font-weight: 700;
+    border-left: 3px solid #1F6B4A;
+    border-radius: 0 8px 8px 0;
 }
 .admin-sidebar-nav-item.is-active svg,
 .admin-sidebar-nav-item.is-active i {
-    color: var(--admin-icon-sidebar-active) !important;
+    color: #1F6B4A !important;
 }
 
 .admin-sidebar-group-label {
-    padding: 14px 10px 4px 10px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--admin-group-sidebar);
+    padding: 16px 10px 6px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5C7266;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     user-select: none;
 }
 
