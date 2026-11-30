@@ -104,114 +104,169 @@ class OrderController extends Controller
             $activeChannels[] = Order::CHANNEL_GRAB;
         }
 
-        $query = Order::with(['table', 'items', 'zendoDelivery']);
+        // Active filters resolution
+        $currentChannel = null;
+        if ($request->filled('channel')) {
+            $reqCh = strtolower(trim((string) $request->channel));
+            if (in_array($reqCh, [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO], true)) {
+                $currentChannel = $reqCh;
+            }
+        } elseif ($request->filled('kind')) {
+            $reqKind = (string) $request->kind;
+            if (in_array($reqKind, ['dine_in', Order::CHANNEL_DIRECT], true)) {
+                $currentChannel = Order::CHANNEL_DIRECT;
+            } elseif ($reqKind === Order::CHANNEL_ZENDO) {
+                $currentChannel = Order::CHANNEL_ZENDO;
+            }
+        }
+
+        $currentType = null;
+        if ($currentChannel === Order::CHANNEL_DIRECT && $request->filled('type')) {
+            $reqType = (string) $request->type;
+            if (in_array($reqType, ['dine_in', 'take_away'], true)) {
+                $currentType = $reqType;
+            }
+        }
+
+        $currentPayment = null;
+        if ($request->filled('payment')) {
+            $reqPay = strtolower(trim((string) $request->payment));
+            if (in_array($reqPay, ['cash', 'qris'], true)) {
+                $currentPayment = $reqPay;
+            }
+        }
+
+        $currentDate = $request->filled('date') ? $request->date : null;
+        $currentSearch = $request->filled('search') ? trim((string) $request->search) : '';
+
+        // Query Utama untuk Tabel Riwayat — HANYA pesanan yang sudah lunas dan tidak dibatalkan
+        $query = Order::with(['table', 'items', 'zendoDelivery'])
+            ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid');
 
         $activeChannel = null;
         $channelIsDisabled = false;
 
-        // Allowed channels for Riwayat tab: 'direct' and 'zendo' only (no grab, no zendo_chat)
-        if ($request->filled('channel')) {
-            $requestedChannel = strtolower(trim((string) $request->channel));
-            if ($requestedChannel === Order::CHANNEL_DIRECT) {
-                $activeChannel = Order::CHANNEL_DIRECT;
-                if (! $orderModeDineIn) {
-                    $channelIsDisabled = true;
-                    $query->whereRaw('1 = 0');
-                } else {
-                    $query->forChannel(Order::CHANNEL_DIRECT);
-                }
-            } elseif ($requestedChannel === Order::CHANNEL_ZENDO) {
-                $activeChannel = Order::CHANNEL_ZENDO;
-                if (! $orderModeZendo) {
-                    $channelIsDisabled = true;
-                    $query->whereRaw('1 = 0');
-                } else {
-                    $query->forChannel(Order::CHANNEL_ZENDO);
-                    $this->filterOnlyActiveZendoOrders($query);
-                }
+        if ($currentChannel === Order::CHANNEL_DIRECT) {
+            $activeChannel = Order::CHANNEL_DIRECT;
+            if (! $orderModeDineIn) {
+                $channelIsDisabled = true;
+                $query->whereRaw('1 = 0');
             } else {
-                // Tautan lama (?channel=grab) atau parameter tidak dikenal -> perlakukan sebagai "Semua"
-                $this->applyDefaultRiwayatScope($query, $orderModeDineIn, $orderModeZendo);
+                $query->forChannel(Order::CHANNEL_DIRECT);
+                if ($currentType) {
+                    $query->where('order_type', $currentType);
+                }
+            }
+        } elseif ($currentChannel === Order::CHANNEL_ZENDO) {
+            $activeChannel = Order::CHANNEL_ZENDO;
+            if (! $orderModeZendo) {
+                $channelIsDisabled = true;
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->forChannel(Order::CHANNEL_ZENDO);
+                $this->filterOnlyActiveZendoOrders($query);
             }
         } else {
             $this->applyDefaultRiwayatScope($query, $orderModeDineIn, $orderModeZendo);
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        if ($currentPayment) {
+            $query->where('payment_method', $currentPayment);
         }
-        if ($request->filled('kind')) {
-            $requestedKind = (string) $request->kind;
-            if (in_array($requestedKind, ['dine_in', Order::CHANNEL_DIRECT], true)) {
-                if (! $orderModeDineIn) {
-                    $channelIsDisabled = true;
-                    $query->whereRaw('1 = 0');
-                } else {
-                    $query->forChannel(Order::CHANNEL_DIRECT);
-                }
-            } elseif ($requestedKind === Order::CHANNEL_ZENDO) {
-                if (! $orderModeZendo) {
-                    $channelIsDisabled = true;
-                    $query->whereRaw('1 = 0');
-                } else {
-                    $query->forChannel(Order::CHANNEL_ZENDO);
-                    $this->filterOnlyActiveZendoOrders($query);
-                }
-            }
-            // Tautan lama (?kind=zendo_chat, ?kind=zendo_tracking, dll) -> perlakukan sebagai "Semua"
+
+        if ($currentDate) {
+            $query->whereDate('created_at', $currentDate);
         }
-        if ($request->filled('type')) {
-            $query->where('order_type', $request->type);
-        }
-        if ($request->filled('date')) {
-            $query->whereDate('created_at', $request->date);
-        }
-        if ($request->filled('search')) {
-            $search = trim((string) $request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', '%'.$search.'%')
-                    ->orWhere('customer_name', 'like', '%'.$search.'%')
-                    ->orWhere('customer_phone', 'like', '%'.$search.'%');
+
+        if ($currentSearch !== '') {
+            $query->where(function ($q) use ($currentSearch) {
+                $q->where('code', 'like', '%'.$currentSearch.'%')
+                    ->orWhere('customer_name', 'like', '%'.$currentSearch.'%')
+                    ->orWhere('customer_phone', 'like', '%'.$currentSearch.'%');
             });
         }
 
         $orders = $query->latest()->paginate(20)->withQueryString();
 
-        // Transaction Summary Metrics — hanya dari pesanan yang tampil di riwayat (direct + active zendo)
-        $visibleBaseQuery = Order::query();
+        // Base Context Query untuk perhitungan hitungan filter dinamis (AND)
+        $baseContextQuery = Order::query()
+            ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid');
+        $this->applyDefaultRiwayatScope($baseContextQuery, $orderModeDineIn, $orderModeZendo);
+
+        if ($currentDate) {
+            $baseContextQuery->whereDate('created_at', $currentDate);
+        }
+        if ($currentSearch !== '') {
+            $baseContextQuery->where(function ($q) use ($currentSearch) {
+                $q->where('code', 'like', '%'.$currentSearch.'%')
+                    ->orWhere('customer_name', 'like', '%'.$currentSearch.'%')
+                    ->orWhere('customer_phone', 'like', '%'.$currentSearch.'%');
+            });
+        }
+
+        // Hitungan Opsi Saluran (Cara Pembelian) dipengaruhi oleh filter pembayaran (AND)
+        $channelCountQuery = clone $baseContextQuery;
+        if ($currentPayment) {
+            $channelCountQuery->where('payment_method', $currentPayment);
+        }
+
+        $totalOrdersCount = (clone $channelCountQuery)->count();
+        $totalChannelDirect = $orderModeDineIn ? (clone $channelCountQuery)->forChannel(Order::CHANNEL_DIRECT)->count() : 0;
+        $totalChannelZendo = 0;
+        if ($orderModeZendo) {
+            $czQuery = (clone $channelCountQuery)->forChannel(Order::CHANNEL_ZENDO);
+            $this->filterOnlyActiveZendoOrders($czQuery);
+            $totalChannelZendo = $czQuery->count();
+        }
+
+        // Hitungan Opsi Layanan (hanya ketika Makan di Cafe aktif)
+        $totalServiceAll = $totalChannelDirect;
+        $totalServiceDineIn = $orderModeDineIn ? (clone $channelCountQuery)->forChannel(Order::CHANNEL_DIRECT)->where('order_type', 'dine_in')->count() : 0;
+        $totalServiceTakeAway = $orderModeDineIn ? (clone $channelCountQuery)->forChannel(Order::CHANNEL_DIRECT)->where('order_type', 'take_away')->count() : 0;
+
+        // Hitungan Opsi Pembayaran dipengaruhi oleh filter saluran & layanan (AND)
+        $paymentCountQuery = clone $baseContextQuery;
+        if ($currentChannel === Order::CHANNEL_DIRECT) {
+            $paymentCountQuery->forChannel(Order::CHANNEL_DIRECT);
+            if ($currentType) {
+                $paymentCountQuery->where('order_type', $currentType);
+            }
+        } elseif ($currentChannel === Order::CHANNEL_ZENDO) {
+            $paymentCountQuery->forChannel(Order::CHANNEL_ZENDO);
+            $this->filterOnlyActiveZendoOrders($paymentCountQuery);
+        }
+
+        $totalPaymentAll = (clone $paymentCountQuery)->count();
+        $totalPaymentCash = (clone $paymentCountQuery)->where('payment_method', 'cash')->count();
+        $totalPaymentQris = (clone $paymentCountQuery)->where('payment_method', 'qris')->count();
+
+        // Transaction Summary Metrics — hanya dari pesanan yang lunas dan TIDAK dibatalkan
+        $visibleBaseQuery = Order::query()
+            ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid');
         $this->applyDefaultRiwayatScope($visibleBaseQuery, $orderModeDineIn, $orderModeZendo);
 
         $totalOrders = (clone $visibleBaseQuery)->count();
-        $pendingOrders = (clone $visibleBaseQuery)->where('status', 'pending')->count();
-        $processingOrders = (clone $visibleBaseQuery)->where('status', 'processing')->count();
-        $readyOrders = (clone $visibleBaseQuery)->where('status', 'ready')->count();
-        $completedOrders = (clone $visibleBaseQuery)->where('status', 'completed')->count();
-        $cancelledOrders = (clone $visibleBaseQuery)->where('status', 'cancelled')->count();
-        $totalRevenue = (int) (clone $visibleBaseQuery)->where('status', 'completed')->sum('total');
+        $totalRevenue = (int) (clone $visibleBaseQuery)->sum('total');
 
-        // Separated Channel Counts & Revenues
-        $totalChannelDirect = $orderModeDineIn ? Order::forChannel(Order::CHANNEL_DIRECT)->count() : 0;
-        $totalChannelZendo = 0;
-        if ($orderModeZendo) {
-            $zQuery = Order::forChannel(Order::CHANNEL_ZENDO);
-            $this->filterOnlyActiveZendoOrders($zQuery);
-            $totalChannelZendo = $zQuery->count();
-        }
+        $pendingOrders = 0;
+        $processingOrders = 0;
+        $readyOrders = 0;
+        $completedOrders = $totalOrders;
+        $cancelledOrders = 0;
 
         $revenueChannelDirect = $orderModeDineIn ? (int) Order::forChannel(Order::CHANNEL_DIRECT)
             ->where('status', '!=', 'cancelled')
-            ->where(function ($q): void {
-                $q->where('status', 'completed')->orWhere('payment_status', 'paid');
-            })
+            ->where('payment_status', 'paid')
             ->sum('total') : 0;
 
         $revenueChannelZendo = 0;
         if ($orderModeZendo) {
             $rzQuery = Order::forChannel(Order::CHANNEL_ZENDO)
                 ->where('status', '!=', 'cancelled')
-                ->where(function ($q): void {
-                    $q->where('status', 'completed')->orWhere('payment_status', 'paid');
-                });
+                ->where('payment_status', 'paid');
             $this->filterOnlyActiveZendoOrders($rzQuery);
             $revenueChannelZendo = (int) $rzQuery->sum('total');
         }
@@ -280,6 +335,18 @@ class OrderController extends Controller
         return view('admin.orders.index', compact(
             'orders',
             'totalOrders',
+            'totalOrdersCount',
+            'totalServiceAll',
+            'totalServiceDineIn',
+            'totalServiceTakeAway',
+            'totalPaymentAll',
+            'totalPaymentCash',
+            'totalPaymentQris',
+            'currentChannel',
+            'currentType',
+            'currentPayment',
+            'currentDate',
+            'currentSearch',
             'pendingOrders',
             'processingOrders',
             'readyOrders',
@@ -622,15 +689,11 @@ class OrderController extends Controller
         $activeChannels = Order::getActiveChannels();
 
         $query = Order::with(['table', 'items', 'zendoDelivery'])
-            ->whereBetween('created_at', [$startDate, $endDate]);
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid');
 
         $filterParts = [];
-
-        if ($request->filled('status') && $request->query('status') !== 'all') {
-            $statusFilter = (string) $request->query('status');
-            $query->where('status', $statusFilter);
-            $filterParts[] = 'Status: '.ucfirst($statusFilter);
-        }
 
         if ($request->filled('channel') && $request->query('channel') !== 'all') {
             $channelFilter = strtolower(trim((string) $request->query('channel')));
@@ -664,27 +727,24 @@ class OrderController extends Controller
 
         $orders = $query->orderBy('created_at', 'desc')->get();
 
-        // Calculate Summary Metrics
-        $nonCancelled = $orders->where('status', '!=', 'cancelled');
-        $paidOrCompleted = $nonCancelled->filter(fn (Order $o) => $o->payment_status === 'paid' || $o->status === 'completed');
-
+        // Calculate Summary Metrics — HANYA dari pesanan yang sudah lunas dan tidak dibatalkan
         $summary = [
             'total_orders' => $orders->count(),
             'completed_orders' => $orders->where('status', 'completed')->count(),
             'pending_orders' => $orders->whereIn('status', ['pending', 'processing', 'ready'])->count(),
-            'cancelled_orders' => $orders->where('status', 'cancelled')->count(),
-            'paid_or_completed_count' => $paidOrCompleted->count(),
-            'paid_revenue' => (int) $paidOrCompleted->sum('total'),
-            'gross_revenue' => (int) $nonCancelled->sum('total'),
-            'subtotal_menu' => (int) $nonCancelled->sum('subtotal'),
-            'delivery_fee_total' => (int) $nonCancelled->sum('delivery_fee'),
-            'cash_count' => $nonCancelled->filter(fn (Order $o) => strtolower((string) $o->payment_method) !== 'qris')->count(),
-            'qris_count' => $nonCancelled->filter(fn (Order $o) => strtolower((string) $o->payment_method) === 'qris')->count(),
-            'dine_in_count' => $nonCancelled->filter(fn (Order $o) => $o->channel === Order::CHANNEL_DIRECT)->count(),
-            'zendo_tracking_count' => $nonCancelled->filter(fn (Order $o) => $o->kind === 'zendo_tracking')->count(),
-            'zendo_chat_count' => $nonCancelled->filter(fn (Order $o) => in_array($o->kind, ['zendo_chat', 'zendo_kasir'], true))->count(),
-            'zendo_count' => $nonCancelled->filter(fn (Order $o) => $o->channel === Order::CHANNEL_ZENDO)->count(),
-            'grab_count' => $nonCancelled->filter(fn (Order $o) => $o->channel === Order::CHANNEL_GRAB)->count(),
+            'cancelled_orders' => 0,
+            'paid_or_completed_count' => $orders->count(),
+            'paid_revenue' => (int) $orders->sum('total'),
+            'gross_revenue' => (int) $orders->sum('total'),
+            'subtotal_menu' => (int) $orders->sum('subtotal'),
+            'delivery_fee_total' => (int) $orders->sum('delivery_fee'),
+            'cash_count' => $orders->filter(fn (Order $o) => strtolower((string) $o->payment_method) !== 'qris')->count(),
+            'qris_count' => $orders->filter(fn (Order $o) => strtolower((string) $o->payment_method) === 'qris')->count(),
+            'dine_in_count' => $orders->filter(fn (Order $o) => $o->channel === Order::CHANNEL_DIRECT)->count(),
+            'zendo_tracking_count' => $orders->filter(fn (Order $o) => $o->kind === 'zendo_tracking')->count(),
+            'zendo_chat_count' => $orders->filter(fn (Order $o) => in_array($o->kind, ['zendo_chat', 'zendo_kasir'], true))->count(),
+            'zendo_count' => $orders->filter(fn (Order $o) => $o->channel === Order::CHANNEL_ZENDO)->count(),
+            'grab_count' => $orders->filter(fn (Order $o) => $o->channel === Order::CHANNEL_GRAB)->count(),
         ];
 
         // Build Daily Breakdown for Weekly & Monthly recaps
@@ -692,8 +752,6 @@ class OrderController extends Controller
         if ($period !== 'daily') {
             $groupedByDate = $orders->groupBy(fn (Order $o) => $o->created_at ? $o->created_at->format('Y-m-d') : 'unknown');
             foreach ($groupedByDate as $dateKey => $dayOrders) {
-                $dayNonCancelled = $dayOrders->where('status', '!=', 'cancelled');
-                $dayPaid = $dayNonCancelled->filter(fn (Order $o) => $o->payment_status === 'paid' || $o->status === 'completed');
                 try {
                     $dCarbon = Carbon::parse($dateKey);
                     $dLabel = $dCarbon->format('d/m/Y');
@@ -704,9 +762,9 @@ class OrderController extends Controller
                     'date_key' => $dateKey,
                     'date_label' => $dLabel,
                     'orders_count' => $dayOrders->count(),
-                    'paid_count' => $dayPaid->count(),
-                    'paid_revenue' => (int) $dayPaid->sum('total'),
-                    'gross_revenue' => (int) $dayNonCancelled->sum('total'),
+                    'paid_count' => $dayOrders->count(),
+                    'paid_revenue' => (int) $dayOrders->sum('total'),
+                    'gross_revenue' => (int) $dayOrders->sum('total'),
                 ];
             }
         }
@@ -734,9 +792,9 @@ class OrderController extends Controller
                 fwrite($out, "\xEF\xBB\xBF");
                 fputcsv($out, [$meta['cafe_name'].' - LAPORAN REKAP TRANSAKSI']);
                 fputcsv($out, ['Periode', $meta['period_label'], 'Rentang', $meta['date_range_label']]);
-                fputcsv($out, ['Total Pesanan', $summary['total_orders'], 'Omzet Lunas/Selesai (Rp)', $summary['paid_revenue'], 'Total Non-Batal (Rp)', $summary['gross_revenue']]);
+                fputcsv($out, ['Total Pesanan', $summary['total_orders'], 'Uang Masuk (Rp)', $summary['paid_revenue']]);
                 fputcsv($out, []);
-                fputcsv($out, ['No', 'Kode Pesanan', 'Tanggal & Waktu', 'Nama Pelanggan', 'No. WhatsApp', 'Jenis Layanan', 'Metode Bayar', 'Status Bayar', 'Status Pesanan', 'Subtotal Menu (Rp)', 'Ongkir (Rp)', 'Total Akhir (Rp)']);
+                fputcsv($out, ['No', 'Kode Pesanan', 'Tanggal & Waktu', 'Nama Pelanggan', 'No. WhatsApp', 'Jenis Layanan', 'Metode Bayar', 'Status Pesanan', 'Subtotal Menu (Rp)', 'Ongkir (Rp)', 'Total Akhir (Rp)']);
 
                 foreach ($orders->values() as $idx => $order) {
                     fputcsv($out, [
@@ -747,7 +805,6 @@ class OrderController extends Controller
                         $order->customer_phone ?: '-',
                         $order->kind_label,
                         $order->payment_method_label,
-                        $order->payment_status_label,
                         $order->status_label,
                         $order->subtotal,
                         $order->delivery_fee,

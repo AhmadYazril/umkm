@@ -463,7 +463,7 @@ class OrderTahap8aTest extends TestCase
     {
         $admin = $this->getAdminUser();
 
-        // 1. Cafe Dine In Order
+        // 1. Cafe Dine In Order – payment_status=paid so it appears in history
         Order::create([
             'code' => 'NCM-TEST-CAFE',
             'customer_name' => 'Pelanggan Cafe',
@@ -472,10 +472,11 @@ class OrderTahap8aTest extends TestCase
             'subtotal' => 20000,
             'total' => 20000,
             'status' => 'pending',
+            'payment_status' => 'paid',
             'notes' => '[Nomor Meja: 03]',
         ]);
 
-        // 2. Zendo Tracking Order
+        // 2. Zendo Tracking Order – payment_status=paid so it appears in history
         Order::create([
             'code' => 'NCM-TEST-TRACK',
             'customer_name' => 'Pelanggan Tracking',
@@ -486,10 +487,13 @@ class OrderTahap8aTest extends TestCase
             'subtotal' => 30000,
             'total' => 40000,
             'status' => 'processing',
+            'payment_status' => 'paid',
             'notes' => '[KURIR ZENDO] Kurir: Kurir Zendo 1 | Tahap_Zendo: delivering | Pin: -8.07,111.92',
         ]);
 
-        // 3. Zendo Chat WA Order
+        // 3. Zendo Chat WA Order – payment_status=unpaid (default); excluded from history
+        // per the paid-only history rule. Counts in legacy-param assertions below are
+        // adjusted accordingly (only the 2 paid orders above are visible).
         Order::create([
             'code' => 'NCM-TEST-CHAT',
             'customer_name' => 'Pelanggan Chat WA',
@@ -500,6 +504,7 @@ class OrderTahap8aTest extends TestCase
             'subtotal' => 25000,
             'total' => 35000,
             'status' => 'ready',
+            'payment_status' => 'unpaid',
             'notes' => '[KURIR ZENDO] Alamat: Jl. Diponegoro Tulungagung',
         ]);
 
@@ -525,7 +530,8 @@ class OrderTahap8aTest extends TestCase
         $resChat->assertStatus(200);
         $this->assertCount(2, $resChat->viewData('orders'));
 
-        // Test filter status=ready pada pesanan yang tampil
+        // Parameter status lama (?status=ready) diabaikan tanpa error sesuai spesifikasi redesain (menampilkan seluruh pesanan lunas non-batal)
+        // NCM-TEST-CHAT (unpaid) tidak ikut dihitung; total paid = CAFE + TRACK + READY = 3.
         Order::create([
             'code' => 'NCM-TEST-READY',
             'customer_name' => 'Pelanggan Siap Saji',
@@ -534,11 +540,12 @@ class OrderTahap8aTest extends TestCase
             'subtotal' => 25000,
             'total' => 25000,
             'status' => 'ready',
+            'payment_status' => 'paid',
         ]);
         $resReady = $this->actingAs($admin)->get(route('admin.orders.index', ['status' => 'ready']));
         $resReady->assertStatus(200);
-        $this->assertCount(1, $resReady->viewData('orders'));
-        $this->assertEquals('NCM-TEST-READY', $resReady->viewData('orders')->first()->code);
+        $this->assertCount(3, $resReady->viewData('orders'));
+        $this->assertTrue($resReady->viewData('orders')->contains('code', 'NCM-TEST-READY'));
     }
 
     public function test_admin_can_update_order_status_from_table_dropdown(): void

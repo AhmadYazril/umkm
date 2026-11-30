@@ -200,12 +200,11 @@ class NotificationController extends Controller
         } catch (\Throwable $e) {
         }
 
-        // 3. New Orders (Pending Status or Unpaid)
+        // 3. New Orders (Pending Status)
         try {
-            $orders = Order::where(function ($q) {
-                $q->where('status', 'pending')
-                    ->orWhere('payment_status', 'unpaid');
-            })->latest()->take(20)->get();
+            $orders = Order::where('status', '!=', 'cancelled')
+                ->where('status', 'pending')
+                ->latest()->take(20)->get();
 
             foreach ($orders as $o) {
                 $key = 'order_'.$o->id;
