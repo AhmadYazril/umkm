@@ -484,7 +484,7 @@ class NucomuController extends Controller
     {
         $brand = config('nucomu.brand', []);
         $brand['about_media_type'] = 'video';
-        $brand['about_media_url'] = asset('videos/room-tour.mp4');
+        $brand['about_media_url'] = asset('videos/preview_v2.mp4');
         $brand['logo_url'] = asset('images/nucomu/nucomu_logo_brand.png');
         $brand['has_custom_logo'] = false;
         $brand['favicon_url'] = null;

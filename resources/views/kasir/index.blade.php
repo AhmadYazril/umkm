@@ -34,6 +34,27 @@
     $receiptAddress = $receiptContact['address'] ?? config('nucomu.contact.address', '');
     $receiptPhone = $receiptContact['whatsapp_display'] ?? ($settings['phone'] ?? '');
     $cashierName = Auth::user()?->name ?? 'Kasir Nucomu';
+
+    $cafeOperatingStatus = $cafeOperatingStatus ?? [
+        'phase' => 'open',
+        'is_open' => true,
+        'is_grace_period' => false,
+        'is_fully_closed' => false,
+        'can_transact' => true,
+        'can_update_order_status' => true,
+        'grace_minutes' => 10,
+        'close_time' => '21:00',
+        'grace_end_time' => '21:10',
+        'next_open_label' => 'buka besok 11:00 WIB',
+        'status_message' => 'Kafe sedang buka',
+        'current_time_wib' => '--:--:--',
+    ];
+    $cafeInitPhase = (string) ($cafeOperatingStatus['phase'] ?? 'open');
+    $cafeInitIsOpen = (bool) ($cafeOperatingStatus['is_open'] ?? true);
+    $cafeInitIsGrace = (bool) ($cafeOperatingStatus['is_grace_period'] ?? false);
+    $cafeInitCanTransact = (bool) ($cafeOperatingStatus['can_transact'] ?? true);
+    $cafeInitCanUpdateOrder = (bool) ($cafeOperatingStatus['can_update_order_status'] ?? true);
+    $cafeInitShowBanner = ! $cafeInitIsOpen || (($cafeOperatingStatus['seconds_until_close'] ?? 9999) <= 900);
 @endphp
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -301,9 +322,15 @@
                 transition: color 400ms ease !important;
             }
         }
+
+        @media (min-width: 768px) {
+            .kasir-transaksi-layout {
+                height: calc(100dvh - 64px - var(--kasir-operating-banner-h, 0px));
+            }
+        }
     </style>
 </head>
-<body class="min-h-dvh bg-canvas text-ink antialiased">
+<body class="min-h-dvh bg-canvas text-ink antialiased flex flex-col">
     {{-- Elemen Struk Tersembunyi untuk Pencetakan (window.print) --}}
     <div id="receiptPrintArea" aria-hidden="true"></div>
 
@@ -385,6 +412,26 @@
 
             {{-- Tombol Utilitas Seragam 40x40px, Jarak 8px (gap-2), Radius 12px (rounded-xl) --}}
             <div class="flex items-center gap-2 shrink-0">
+                {{-- Pill Jam Operasional Real-Time WIB (Desktop >=1024px) --}}
+                <div
+                    id="kasirHeaderHoursPill"
+                    class="hidden lg:inline-flex items-center gap-2 h-10 px-3 rounded-xl border text-xs font-bold shrink-0 tabular-nums transition-colors {{ $cafeInitIsOpen ? 'border-line bg-canvas text-ink' : ($cafeInitIsGrace ? 'border-warning/40 bg-warning-soft text-amber-950' : 'border-danger/30 bg-danger-soft text-danger') }}"
+                    title="{{ $cafeOperatingStatus['status_message'] ?? 'Status operasional kafe real-time (WIB)' }}"
+                >
+                    <span id="kasirHeaderHoursDot" class="w-2 h-2 rounded-full shrink-0 {{ $cafeInitIsOpen ? 'bg-forest animate-pulse' : ($cafeInitIsGrace ? 'bg-warning animate-pulse' : 'bg-danger') }}"></span>
+                    <span id="kasirHeaderClockText" class="tabular-nums">{{ $cafeOperatingStatus['current_time_wib'] ?? '--:--:--' }} WIB</span>
+                    <span class="opacity-40">•</span>
+                    <span id="kasirHeaderPhaseText" class="whitespace-nowrap">
+                        @if($cafeInitIsOpen)
+                            Tutup {{ $cafeOperatingStatus['close_time'] ?? '21:00' }}
+                        @elseif($cafeInitIsGrace)
+                            Toleransi s.d. {{ $cafeOperatingStatus['grace_end_time'] ?? '' }}
+                        @else
+                            Kafe Tutup
+                        @endif
+                    </span>
+                </div>
+
                 {{-- Bantuan 40x40px --}}
                 <button
                     type="button"
@@ -453,14 +500,49 @@
     {{-- =========================================================================
          KONTEN UTAMA
          ========================================================================= --}}
-    <main class="w-full flex-1">
+    <main class="w-full flex-1 flex flex-col min-h-0">
+
+        {{-- =====================================================================
+             BANNER REAL-TIME JAM OPERASIONAL & MASA TOLERANSI 10 MENIT
+             ===================================================================== --}}
+        <div
+            id="kasirOperatingBanner"
+            role="status"
+            aria-live="polite"
+            class="{{ $cafeInitShowBanner ? 'flex' : 'hidden' }} w-full px-3 sm:px-6 py-2.5 border-b items-center justify-between gap-3 text-xs sm:text-sm font-bold shrink-0 {{ $cafeInitIsGrace ? 'bg-warning-soft border-warning/30 text-amber-950' : ($cafeInitIsOpen ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-danger text-white border-danger') }}"
+        >
+            <div class="flex items-center gap-2.5 min-w-0">
+                <i id="kasirOperatingBannerIcon" class="fa-solid {{ $cafeInitIsGrace ? 'fa-hourglass-half text-warning' : ($cafeInitIsOpen ? 'fa-clock text-amber-600' : 'fa-store-slash text-white') }} text-sm sm:text-base shrink-0"></i>
+                <div class="min-w-0">
+                    <span id="kasirOperatingBannerText" class="leading-snug block">{{ $cafeOperatingStatus['status_message'] ?? '' }}</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span
+                    id="kasirOperatingCountdownBadge"
+                    class="{{ ($cafeInitIsGrace || ($cafeInitIsOpen && ($cafeOperatingStatus['seconds_until_close'] ?? 9999) <= 900)) ? 'inline-flex' : 'hidden' }} items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums {{ $cafeInitIsGrace ? 'bg-amber-950/10 text-amber-950' : 'bg-amber-900/10 text-amber-900' }}"
+                >
+                    <i class="fa-regular fa-clock text-[11px]"></i>
+                    <span id="kasirOperatingCountdownText">--:--</span>
+                </span>
+                <button
+                    type="button"
+                    id="btnBannerGoToPesanan"
+                    onclick="switchKasirTab('pesanan')"
+                    class="{{ ($cafeInitIsGrace && $activeTab !== 'pesanan') ? 'inline-flex' : 'hidden' }} h-8 px-3 rounded-lg bg-amber-950 hover:bg-black text-white text-xs font-extrabold items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                >
+                    <span>Selesaikan Pesanan</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </button>
+            </div>
+        </div>
 
         {{-- =====================================================================
              TAB 1: MENU TRANSAKSI (POS Profesional setara Moka/Square/Toast)
              - Desktop: 2 kolom setinggi layar (h-[calc(100dvh-64px)]), independen scroll
              - HP: 1 kolom kompak dengan bottom bar & bottom sheet
              ===================================================================== --}}
-        <section id="kasirPanel-transaksi" class="{{ $activeTab === 'transaksi' ? '' : 'hidden' }} w-full md:h-[calc(100dvh-56px)] md:sm:h-[calc(100dvh-64px)] md:overflow-hidden flex flex-col md:flex-row pb-28 md:pb-0">
+        <section id="kasirPanel-transaksi" class="{{ $activeTab === 'transaksi' ? '' : 'hidden' }} w-full kasir-transaksi-layout md:overflow-hidden flex flex-col md:flex-row pb-28 md:pb-0">
 
             {{-- KOLOM KIRI (sekitar 64% di Desktop): Toolbar + Grid Menu --}}
             <div class="flex-1 min-w-0 flex flex-col h-full md:overflow-hidden bg-canvas">
@@ -770,6 +852,18 @@
 
                 {{-- Footer Keranjang Sticky Bawah: Total + Bayar 56px Selalu Terlihat --}}
                 <div class="p-4 border-t border-line bg-white shrink-0 space-y-3 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+                    <div
+                        id="desktopTransaksiLockNotice"
+                        class="{{ ! $cafeInitCanTransact ? 'flex' : 'hidden' }} rounded-xl border border-danger/25 bg-danger-soft px-3 py-2.5 text-xs font-bold text-danger items-start gap-2"
+                    >
+                        <i class="fa-solid fa-lock text-xs mt-0.5 shrink-0"></i>
+                        <span id="desktopTransaksiLockText">
+                            {{ $cafeInitIsGrace
+                                ? 'Kafe sudah tutup. Transaksi baru dikunci; selesaikan pesanan aktif di Tab Pesanan.'
+                                : ($cafeOperatingStatus['status_message'] ?? 'Kafe sedang tutup. Transaksi dikunci.') }}
+                        </span>
+                    </div>
+
                     <div class="flex items-baseline justify-between gap-2">
                         <span class="text-xs sm:text-sm font-semibold text-sub uppercase tracking-wider">Total</span>
                         <span id="desktopCartTotalText" class="text-2xl lg:text-3xl font-extrabold text-ink tabular-nums text-right">
@@ -1084,7 +1178,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white border border-line rounded-xl px-4 py-3 text-xs sm:text-sm shadow-2xs">
                     <div class="flex items-center gap-2.5 text-ink min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full bg-forest shrink-0 animate-pulse"></span>
-                        <span class="truncate">Menampilkan pesanan aktif <strong>Hari Ini ({{ \Carbon\Carbon::now()->translatedFormat('d F Y') }})</strong></span>
+                        <span class="truncate">Menampilkan pesanan aktif <strong>Hari Ini ({{ \Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('d F Y') }})</strong></span>
                     </div>
                     <button
                         type="button"
@@ -1094,6 +1188,26 @@
                         <span>Buka Riwayat & Rekap Pesanan</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     </button>
+                </div>
+
+                {{-- Banner Status Masa Toleransi / Kunci Pesanan di Tab Pesanan --}}
+                <div
+                    id="pesananOperatingNotice"
+                    class="{{ (! $cafeInitCanUpdateOrder || $cafeInitIsGrace) ? 'flex' : 'hidden' }} flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl px-4 py-3 text-xs sm:text-sm font-bold border shadow-2xs {{ $cafeInitIsGrace ? 'bg-warning-soft border-warning/35 text-amber-950' : 'bg-danger-soft border-danger/30 text-danger' }}"
+                >
+                    <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+                        <i id="pesananOperatingNoticeIcon" class="fa-solid {{ $cafeInitIsGrace ? 'fa-hourglass-half text-warning' : 'fa-lock text-danger' }} text-base shrink-0 mt-0.5 sm:mt-0"></i>
+                        <span id="pesananOperatingNoticeText" class="leading-snug">
+                            {{ $cafeOperatingStatus['status_message'] ?? '' }}
+                        </span>
+                    </div>
+                    <span
+                        id="pesananGraceCountdownPill"
+                        class="{{ $cafeInitIsGrace ? 'inline-flex' : 'hidden' }} items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-950 text-white text-xs font-extrabold tabular-nums shrink-0 self-start sm:self-auto"
+                    >
+                        <i class="fa-regular fa-clock text-[11px]"></i>
+                        <span>Sisa Toleransi: <span id="pesananGraceCountdownText">--:--</span></span>
+                    </span>
                 </div>
 
                 {{-- Toolbar Filter Tab Sticky: Menempel di bawah header, latar #F5F7F6, padding vertikal 12px --}}
@@ -1499,6 +1613,18 @@
 
             {{-- Footer Menempel Bawah Bottom Sheet --}}
             <div class="p-4 kasir-sheet-safe-bottom border-t border-line bg-white shrink-0 space-y-3">
+                <div
+                    id="mobileTransaksiLockNotice"
+                    class="{{ ! $cafeInitCanTransact ? 'flex' : 'hidden' }} rounded-xl border border-danger/25 bg-danger-soft px-3 py-2 text-xs font-bold text-danger items-start gap-2"
+                >
+                    <i class="fa-solid fa-lock text-xs mt-0.5 shrink-0"></i>
+                    <span id="mobileTransaksiLockText">
+                        {{ $cafeInitIsGrace
+                            ? 'Kafe sudah tutup. Transaksi baru dikunci; selesaikan pesanan aktif di Tab Pesanan.'
+                            : ($cafeOperatingStatus['status_message'] ?? 'Kafe sedang tutup. Transaksi dikunci.') }}
+                    </span>
+                </div>
+
                 <div class="flex items-center justify-between gap-2">
                     <button
                         type="button"
@@ -2243,6 +2369,11 @@
             const STORAGE_KEY = 'nucomu_kasir_draft_v1';
             const INITIAL_TAB = @json($activeTab);
             const INITIAL_SCANNED_ORDER = @json($scannedOrderPayload);
+            let cafeOperatingStatus = @json($cafeOperatingStatus);
+            let cafeClockOffsetMs = (cafeOperatingStatus && cafeOperatingStatus.server_timestamp)
+                ? (Number(cafeOperatingStatus.server_timestamp) * 1000) - Date.now()
+                : 0;
+            let lastBoundarySyncPhase = null;
 
             // State global kasir
             const catalogMap = @json($catalogJsMap);
@@ -2316,6 +2447,353 @@
                     .replace(/>/g, '&gt;')
                     .replace(/"/g, '&quot;')
                     .replace(/'/g, '&#39;');
+            }
+
+            // -----------------------------------------------------------------
+            // Real-Time Jam Operasional Kafe (WIB) & Kunci Toleransi 10 Menit
+            // -----------------------------------------------------------------
+            function pad2(num) {
+                return String(Math.max(0, Math.floor(num))).padStart(2, '0');
+            }
+
+            function getServerNowSec() {
+                return Math.floor((Date.now() + cafeClockOffsetMs) / 1000);
+            }
+
+            function formatWibClockFromEpochSec(epochSec) {
+                const wib = new Date((epochSec + (7 * 3600)) * 1000);
+                return `${pad2(wib.getUTCHours())}:${pad2(wib.getUTCMinutes())}:${pad2(wib.getUTCSeconds())}`;
+            }
+
+            function formatCountdownMmSs(totalSeconds) {
+                const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+                const mins = Math.floor(s / 60);
+                const secs = s % 60;
+                return `${pad2(mins)}:${pad2(secs)}`;
+            }
+
+            function isCafeOpenForTransaction() {
+                if (!cafeOperatingStatus || typeof cafeOperatingStatus !== 'object') return true;
+                return Boolean(cafeOperatingStatus.can_transact);
+            }
+
+            function canUpdateOrderStatusNow() {
+                if (!cafeOperatingStatus || typeof cafeOperatingStatus !== 'object') return true;
+                return Boolean(cafeOperatingStatus.can_update_order_status);
+            }
+
+            function getCafeTransactionClosedMessage() {
+                if (!cafeOperatingStatus) return 'Kafe sedang tutup. Transaksi baru dikunci.';
+                if (cafeOperatingStatus.is_grace_period) {
+                    const closeStr = cafeOperatingStatus.close_time || '22:00';
+                    const graceEndStr = cafeOperatingStatus.grace_end_time || '';
+                    const graceMins = cafeOperatingStatus.grace_minutes || 10;
+                    return `Kafe sudah tutup pukul ${closeStr} WIB. Transaksi baru dikunci; masa toleransi ${graceMins} menit hanya untuk menyelesaikan pesanan aktif hingga ${graceEndStr} WIB.`;
+                }
+                return cafeOperatingStatus.status_message || 'Kafe sedang tutup. Transaksi dikunci.';
+            }
+
+            function getCafeOrderLockMessage() {
+                if (!cafeOperatingStatus) return 'Kafe sudah tutup. Perubahan status pesanan dikunci.';
+                if (cafeOperatingStatus.phase === 'closed_after_grace') {
+                    const closeStr = cafeOperatingStatus.close_time || '22:00';
+                    const graceEndStr = cafeOperatingStatus.grace_end_time || '';
+                    const graceMins = cafeOperatingStatus.grace_minutes || 10;
+                    const nextOpen = cafeOperatingStatus.next_open_label || 'jam buka berikutnya';
+                    return `Waktu toleransi ${graceMins} menit setelah tutup (${closeStr} WIB) berakhir pukul ${graceEndStr} WIB. Status pesanan dikunci hingga ${nextOpen}.`;
+                }
+                return cafeOperatingStatus.status_message || 'Kafe sedang tutup. Status pesanan dikunci.';
+            }
+
+            function renderOperatingHoursUI() {
+                const st = cafeOperatingStatus || {};
+                const phase = st.phase || 'open';
+                const isOpen = Boolean(st.is_open);
+                const isGrace = Boolean(st.is_grace_period);
+                const canTransact = Boolean(st.can_transact);
+                const canUpdateOrders = Boolean(st.can_update_order_status);
+                const secsToClose = st.seconds_until_close !== null && st.seconds_until_close !== undefined
+                    ? Number(st.seconds_until_close)
+                    : null;
+                const secsToGraceEnd = st.seconds_until_grace_end !== null && st.seconds_until_grace_end !== undefined
+                    ? Number(st.seconds_until_grace_end)
+                    : null;
+                const isClosingSoon = isOpen && secsToClose !== null && secsToClose <= 900;
+
+                // 1. Header live clock pill
+                const pill = document.getElementById('kasirHeaderHoursPill');
+                const dot = document.getElementById('kasirHeaderHoursDot');
+                const clockText = document.getElementById('kasirHeaderClockText');
+                const phaseText = document.getElementById('kasirHeaderPhaseText');
+
+                if (clockText) {
+                    clockText.textContent = `${formatWibClockFromEpochSec(getServerNowSec())} WIB`;
+                }
+                if (pill && dot && phaseText) {
+                    pill.title = st.status_message || 'Status operasional kafe real-time (WIB)';
+                    if (isOpen) {
+                        pill.className = isClosingSoon
+                            ? 'hidden lg:inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-warning/40 bg-warning-soft text-amber-950 text-xs font-bold shrink-0 tabular-nums transition-colors'
+                            : 'hidden lg:inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-line bg-canvas text-ink text-xs font-bold shrink-0 tabular-nums transition-colors';
+                        dot.className = isClosingSoon
+                            ? 'w-2 h-2 rounded-full bg-warning animate-pulse shrink-0'
+                            : 'w-2 h-2 rounded-full bg-forest animate-pulse shrink-0';
+                        phaseText.textContent = isClosingSoon
+                            ? `Tutup dlm ${formatCountdownMmSs(secsToClose)}`
+                            : `Tutup ${st.close_time || '21:00'}`;
+                    } else if (isGrace) {
+                        pill.className = 'hidden lg:inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-warning/40 bg-warning-soft text-amber-950 text-xs font-bold shrink-0 tabular-nums transition-colors';
+                        dot.className = 'w-2 h-2 rounded-full bg-warning animate-pulse shrink-0';
+                        phaseText.textContent = `Toleransi ${formatCountdownMmSs(secsToGraceEnd || 0)}`;
+                    } else {
+                        pill.className = 'hidden lg:inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-danger/30 bg-danger-soft text-danger text-xs font-bold shrink-0 tabular-nums transition-colors';
+                        dot.className = 'w-2 h-2 rounded-full bg-danger shrink-0';
+                        phaseText.textContent = 'Kafe Tutup';
+                    }
+                }
+
+                // 2. Global operating banner
+                const banner = document.getElementById('kasirOperatingBanner');
+                const bannerIcon = document.getElementById('kasirOperatingBannerIcon');
+                const bannerText = document.getElementById('kasirOperatingBannerText');
+                const countdownBadge = document.getElementById('kasirOperatingCountdownBadge');
+                const countdownText = document.getElementById('kasirOperatingCountdownText');
+                const goToPesananBtn = document.getElementById('btnBannerGoToPesanan');
+
+                if (banner) {
+                    const showBanner = !isOpen || isClosingSoon;
+                    banner.classList.toggle('hidden', !showBanner);
+                    banner.classList.toggle('flex', showBanner);
+
+                    if (showBanner) {
+                        if (isGrace) {
+                            banner.className = 'flex w-full px-3 sm:px-6 py-2.5 border-b items-center justify-between gap-3 text-xs sm:text-sm font-bold shrink-0 bg-warning-soft border-warning/30 text-amber-950';
+                            if (bannerIcon) bannerIcon.className = 'fa-solid fa-hourglass-half text-warning text-sm sm:text-base shrink-0';
+                            if (bannerText) {
+                                bannerText.textContent = `Kafe sudah tutup pukul ${st.close_time || '22:00'} WIB. Transaksi baru dikunci; toleransi ${st.grace_minutes || 10} menit s.d. ${st.grace_end_time || ''} WIB untuk menyelesaikan pesanan aktif.`;
+                            }
+                            if (countdownBadge && countdownText) {
+                                countdownBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums bg-amber-950/10 text-amber-950';
+                                countdownText.textContent = `Tersisa ${formatCountdownMmSs(secsToGraceEnd || 0)}`;
+                            }
+                            if (goToPesananBtn) {
+                                const showBtn = activeTab !== 'pesanan';
+                                goToPesananBtn.classList.toggle('hidden', !showBtn);
+                                goToPesananBtn.classList.toggle('inline-flex', showBtn);
+                            }
+                        } else if (isClosingSoon) {
+                            banner.className = 'flex w-full px-3 sm:px-6 py-2.5 border-b items-center justify-between gap-3 text-xs sm:text-sm font-bold shrink-0 bg-amber-50 border-amber-200 text-amber-900';
+                            if (bannerIcon) bannerIcon.className = 'fa-solid fa-clock text-amber-600 text-sm sm:text-base shrink-0';
+                            if (bannerText) {
+                                bannerText.textContent = `Perhatian: Kafe akan tutup pukul ${st.close_time || '22:00'} WIB (otomatis kunci transaksi tepat jam tutup, toleransi ${st.grace_minutes || 10} menit untuk pesanan aktif).`;
+                            }
+                            if (countdownBadge && countdownText) {
+                                countdownBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums bg-amber-900/10 text-amber-900';
+                                countdownText.textContent = formatCountdownMmSs(secsToClose || 0);
+                            }
+                            if (goToPesananBtn) {
+                                goToPesananBtn.classList.add('hidden');
+                                goToPesananBtn.classList.remove('inline-flex');
+                            }
+                        } else {
+                            banner.className = 'flex w-full px-3 sm:px-6 py-2.5 border-b items-center justify-between gap-3 text-xs sm:text-sm font-bold shrink-0 bg-danger text-white border-danger';
+                            if (bannerIcon) bannerIcon.className = 'fa-solid fa-store-slash text-white text-sm sm:text-base shrink-0';
+                            if (bannerText) {
+                                bannerText.textContent = getCafeOrderLockMessage();
+                            }
+                            if (countdownBadge) {
+                                countdownBadge.classList.add('hidden');
+                                countdownBadge.classList.remove('inline-flex');
+                            }
+                            if (goToPesananBtn) {
+                                goToPesananBtn.classList.add('hidden');
+                                goToPesananBtn.classList.remove('inline-flex');
+                            }
+                        }
+                    }
+
+                    const bannerHeight = showBanner ? banner.offsetHeight : 0;
+                    document.documentElement.style.setProperty('--kasir-operating-banner-h', `${bannerHeight}px`);
+                }
+
+                // 3. Transaksi Cart Lock Notices (Desktop & Mobile) & Menu Grid Dimming
+                const lockMsg = getCafeTransactionClosedMessage();
+                const dLock = document.getElementById('desktopTransaksiLockNotice');
+                const dLockTxt = document.getElementById('desktopTransaksiLockText');
+                const mLock = document.getElementById('mobileTransaksiLockNotice');
+                const mLockTxt = document.getElementById('mobileTransaksiLockText');
+                const menuGrid = document.getElementById('kasirMenuGrid');
+
+                if (dLock) {
+                    dLock.classList.toggle('hidden', canTransact);
+                    dLock.classList.toggle('flex', !canTransact);
+                }
+                if (dLockTxt && !canTransact) dLockTxt.textContent = lockMsg;
+
+                if (mLock) {
+                    mLock.classList.toggle('hidden', canTransact);
+                    mLock.classList.toggle('flex', !canTransact);
+                }
+                if (mLockTxt && !canTransact) mLockTxt.textContent = lockMsg;
+
+                if (menuGrid) {
+                    menuGrid.classList.toggle('opacity-60', !canTransact);
+                }
+
+                // 4. Pesanan Tab Notice (Grace Period Countdown / Full Lock)
+                const pesananNotice = document.getElementById('pesananOperatingNotice');
+                const pesananNoticeIcon = document.getElementById('pesananOperatingNoticeIcon');
+                const pesananNoticeText = document.getElementById('pesananOperatingNoticeText');
+                const pesananCountdownPill = document.getElementById('pesananGraceCountdownPill');
+                const pesananCountdownText = document.getElementById('pesananGraceCountdownText');
+
+                if (pesananNotice) {
+                    const showPesananNotice = isGrace || !canUpdateOrders;
+                    pesananNotice.classList.toggle('hidden', !showPesananNotice);
+                    pesananNotice.classList.toggle('flex', showPesananNotice);
+
+                    if (showPesananNotice) {
+                        if (isGrace) {
+                            pesananNotice.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl px-4 py-3 text-xs sm:text-sm font-bold border shadow-2xs bg-warning-soft border-warning/35 text-amber-950';
+                            if (pesananNoticeIcon) pesananNoticeIcon.className = 'fa-solid fa-hourglass-half text-warning text-base shrink-0 mt-0.5 sm:mt-0';
+                            if (pesananNoticeText) {
+                                pesananNoticeText.textContent = `Kafe sudah tutup (${st.close_time || '22:00'} WIB). Gunakan waktu toleransi ${st.grace_minutes || 10} menit (s.d. ${st.grace_end_time || ''} WIB) untuk menyelesaikan pesanan yang belum terselesaikan.`;
+                            }
+                            if (pesananCountdownPill && pesananCountdownText) {
+                                pesananCountdownPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-950 text-white text-xs font-extrabold tabular-nums shrink-0 self-start sm:self-auto';
+                                pesananCountdownText.textContent = formatCountdownMmSs(secsToGraceEnd || 0);
+                            }
+                        } else {
+                            pesananNotice.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl px-4 py-3 text-xs sm:text-sm font-bold border shadow-2xs bg-danger-soft border-danger/30 text-danger';
+                            if (pesananNoticeIcon) pesananNoticeIcon.className = 'fa-solid fa-lock text-danger text-base shrink-0 mt-0.5 sm:mt-0';
+                            if (pesananNoticeText) {
+                                pesananNoticeText.textContent = getCafeOrderLockMessage();
+                            }
+                            if (pesananCountdownPill) {
+                                pesananCountdownPill.classList.add('hidden');
+                                pesananCountdownPill.classList.remove('inline-flex');
+                            }
+                        }
+                    }
+                }
+            }
+
+            function applyCafeOperatingStatus(newStatus) {
+                if (!newStatus || typeof newStatus !== 'object') return;
+                const prevPhase = cafeOperatingStatus ? cafeOperatingStatus.phase : null;
+                const prevCanTransact = cafeOperatingStatus ? Boolean(cafeOperatingStatus.can_transact) : null;
+                const prevCanUpdate = cafeOperatingStatus ? Boolean(cafeOperatingStatus.can_update_order_status) : null;
+
+                cafeOperatingStatus = { ...newStatus };
+                if (newStatus.server_timestamp) {
+                    cafeClockOffsetMs = (Number(newStatus.server_timestamp) * 1000) - Date.now();
+                }
+
+                renderOperatingHoursUI();
+
+                if (
+                    prevPhase !== cafeOperatingStatus.phase
+                    || prevCanTransact !== Boolean(cafeOperatingStatus.can_transact)
+                    || prevCanUpdate !== Boolean(cafeOperatingStatus.can_update_order_status)
+                ) {
+                    updateCartUI();
+                    updatePaymentPrimaryButton();
+                    renderOrdersTab();
+                }
+            }
+
+            function tickCafeOperatingStatus() {
+                if (!cafeOperatingStatus || typeof cafeOperatingStatus !== 'object') return;
+
+                const nowSec = getServerNowSec();
+                const openTs = cafeOperatingStatus.open_at_timestamp ? Number(cafeOperatingStatus.open_at_timestamp) : null;
+                const closeTs = cafeOperatingStatus.close_at_timestamp ? Number(cafeOperatingStatus.close_at_timestamp) : null;
+                const graceEndTs = cafeOperatingStatus.grace_end_at_timestamp ? Number(cafeOperatingStatus.grace_end_at_timestamp) : null;
+                const prevPhase = cafeOperatingStatus.phase || 'open';
+
+                if (cafeOperatingStatus.phase === 'open' && closeTs !== null) {
+                    const diffClose = closeTs - nowSec;
+                    if (diffClose <= 0) {
+                        if (graceEndTs !== null && nowSec < graceEndTs) {
+                            cafeOperatingStatus.phase = 'grace_period';
+                            cafeOperatingStatus.is_open = false;
+                            cafeOperatingStatus.is_grace_period = true;
+                            cafeOperatingStatus.is_fully_closed = false;
+                            cafeOperatingStatus.can_transact = false;
+                            cafeOperatingStatus.can_update_order_status = true;
+                            cafeOperatingStatus.seconds_until_close = null;
+                            cafeOperatingStatus.minutes_until_close = null;
+                            cafeOperatingStatus.seconds_until_grace_end = graceEndTs - nowSec;
+                            cafeOperatingStatus.minutes_until_grace_end = Math.ceil((graceEndTs - nowSec) / 60);
+                        } else {
+                            cafeOperatingStatus.phase = 'closed_after_grace';
+                            cafeOperatingStatus.is_open = false;
+                            cafeOperatingStatus.is_grace_period = false;
+                            cafeOperatingStatus.is_fully_closed = true;
+                            cafeOperatingStatus.can_transact = false;
+                            cafeOperatingStatus.can_update_order_status = false;
+                            cafeOperatingStatus.seconds_until_close = null;
+                            cafeOperatingStatus.seconds_until_grace_end = 0;
+                        }
+                    } else {
+                        cafeOperatingStatus.seconds_until_close = diffClose;
+                        cafeOperatingStatus.minutes_until_close = Math.ceil(diffClose / 60);
+                    }
+                } else if (cafeOperatingStatus.phase === 'grace_period' && graceEndTs !== null) {
+                    const diffGrace = graceEndTs - nowSec;
+                    if (diffGrace <= 0) {
+                        cafeOperatingStatus.phase = 'closed_after_grace';
+                        cafeOperatingStatus.is_open = false;
+                        cafeOperatingStatus.is_grace_period = false;
+                        cafeOperatingStatus.is_fully_closed = true;
+                        cafeOperatingStatus.can_transact = false;
+                        cafeOperatingStatus.can_update_order_status = false;
+                        cafeOperatingStatus.seconds_until_grace_end = 0;
+                        cafeOperatingStatus.minutes_until_grace_end = 0;
+                    } else {
+                        cafeOperatingStatus.seconds_until_grace_end = diffGrace;
+                        cafeOperatingStatus.minutes_until_grace_end = Math.ceil(diffGrace / 60);
+                    }
+                } else if (cafeOperatingStatus.phase === 'closed_before_open' && openTs !== null && nowSec >= openTs && (closeTs === null || nowSec < closeTs)) {
+                    cafeOperatingStatus.phase = 'open';
+                    cafeOperatingStatus.is_open = true;
+                    cafeOperatingStatus.is_grace_period = false;
+                    cafeOperatingStatus.is_fully_closed = false;
+                    cafeOperatingStatus.can_transact = true;
+                    cafeOperatingStatus.can_update_order_status = true;
+                    if (closeTs !== null) {
+                        cafeOperatingStatus.seconds_until_close = closeTs - nowSec;
+                        cafeOperatingStatus.minutes_until_close = Math.ceil((closeTs - nowSec) / 60);
+                    }
+                }
+
+                renderOperatingHoursUI();
+
+                if (prevPhase !== cafeOperatingStatus.phase) {
+                    if (cafeOperatingStatus.phase === 'grace_period') {
+                        showToast(
+                            `Kafe tutup pukul ${cafeOperatingStatus.close_time || '22:00'} WIB. Transaksi baru dikunci; masa toleransi 10 menit untuk menyelesaikan pesanan aktif.`,
+                            'warning'
+                        );
+                        playNewOrderSound();
+                    } else if (cafeOperatingStatus.phase === 'closed_after_grace') {
+                        showToast(
+                            'Masa toleransi 10 menit berakhir. Semua transaksi dan perubahan status pesanan kini dikunci.',
+                            'error'
+                        );
+                    } else if (cafeOperatingStatus.phase === 'open') {
+                        showToast('Kafe sudah buka! Kasir siap menerima transaksi.', 'success');
+                    }
+
+                    updateCartUI();
+                    updatePaymentPrimaryButton();
+                    renderOrdersTab();
+
+                    if (lastBoundarySyncPhase !== cafeOperatingStatus.phase) {
+                        lastBoundarySyncPhase = cafeOperatingStatus.phase;
+                        pollOrdersUpdate(false);
+                    }
+                }
             }
 
             let activeToastTimer = null;
@@ -2931,6 +3409,7 @@
                     renderRiwayatTab();
                 }
 
+                renderOperatingHoursUI();
                 updateToastContainerPosition();
 
                 try {
@@ -3111,6 +3590,11 @@
             };
 
             window.handleTapMenuCard = function (menuId) {
+                if (!isCafeOpenForTransaction()) {
+                    showToast(getCafeTransactionClosedMessage(), 'error');
+                    return;
+                }
+
                 const menu = catalogMap[String(menuId)];
                 if (!menu) return;
 
@@ -3297,6 +3781,11 @@
             }
 
             window.confirmAddVariantItem = function () {
+                if (!isCafeOpenForTransaction()) {
+                    closeVariantModal();
+                    showToast(getCafeTransactionClosedMessage(), 'error');
+                    return;
+                }
                 const menu = catalogMap[String(activeVariantMenuId)];
                 if (!menu) return;
                 if (addItemToCart(menu, activeVariantQty, activeVariantSelected)) {
@@ -3321,6 +3810,11 @@
             window.adjustCartItemQty = function (index, delta) {
                 const item = cart[index];
                 if (!item) return;
+
+                if (delta > 0 && !isCafeOpenForTransaction()) {
+                    showToast(getCafeTransactionClosedMessage(), 'error');
+                    return;
+                }
 
                 if (delta > 0 && item.menu_id) {
                     const maxStock = getMenuAvailableStock(item.menu_id);
@@ -3545,12 +4039,24 @@
                 }
                 if (dTotal) dTotal.textContent = formatRupiah(total);
                 if (dClear) dClear.classList.toggle('hidden', !hasItems);
+                const cafeLocked = !isCafeOpenForTransaction();
+                const cafeLockTitle = cafeLocked ? getCafeTransactionClosedMessage() : '';
+                const payLockedLabel = cafeOperatingStatus && cafeOperatingStatus.is_grace_period
+                    ? 'Tutup (Toleransi Pesanan)'
+                    : 'Kafe Tutup (Dikunci)';
+
                 if (dPay) {
-                    dPay.disabled = !hasItems || isOffline;
-                    dPay.title = isOffline ? 'Koneksi terputus. Transaksi belum bisa disimpan' : '';
+                    dPay.disabled = !hasItems || isOffline || cafeLocked;
+                    dPay.title = isOffline
+                        ? 'Koneksi terputus. Transaksi belum bisa disimpan'
+                        : cafeLockTitle;
                     const dPayText = document.getElementById('btnPayDesktopText');
                     if (dPayText) {
-                        dPayText.textContent = hasItems ? `Bayar ${formatRupiah(total)}` : 'Pilih menu dulu';
+                        if (cafeLocked) {
+                            dPayText.textContent = payLockedLabel;
+                        } else {
+                            dPayText.textContent = hasItems ? `Bayar ${formatRupiah(total)}` : 'Pilih menu dulu';
+                        }
                     }
                 }
 
@@ -3577,11 +4083,17 @@
                 if (mTotal) mTotal.textContent = formatRupiah(total);
                 if (mClear) mClear.classList.toggle('hidden', !hasItems);
                 if (mPay) {
-                    mPay.disabled = !hasItems || isOffline;
-                    mPay.title = isOffline ? 'Koneksi terputus. Transaksi belum bisa disimpan' : '';
+                    mPay.disabled = !hasItems || isOffline || cafeLocked;
+                    mPay.title = isOffline
+                        ? 'Koneksi terputus. Transaksi belum bisa disimpan'
+                        : cafeLockTitle;
                     const mPayText = document.getElementById('btnPayMobileText');
                     if (mPayText) {
-                        mPayText.textContent = hasItems ? `Bayar ${formatRupiah(total)}` : 'Pilih menu dulu';
+                        if (cafeLocked) {
+                            mPayText.textContent = payLockedLabel;
+                        } else {
+                            mPayText.textContent = hasItems ? `Bayar ${formatRupiah(total)}` : 'Pilih menu dulu';
+                        }
                     }
                 }
 
@@ -3671,6 +4183,10 @@
             // -----------------------------------------------------------------
             window.openBarcodeScanner = function (mode) {
                 barcodeScannerMode = mode === 'qris_slip' ? 'qris_slip' : 'order';
+                if (barcodeScannerMode === 'order' && !isCafeOpenForTransaction()) {
+                    showToast(getCafeTransactionClosedMessage(), 'error');
+                    return;
+                }
                 if (barcodeScannerMode === 'order' && transactionChannel !== 'direct') {
                     return;
                 }
@@ -3878,6 +4394,11 @@
             function applyScannedOrderToCart(orderData) {
                 if (!orderData) return;
 
+                if (!isCafeOpenForTransaction()) {
+                    showToast(getCafeTransactionClosedMessage(), 'error');
+                    return;
+                }
+
                 if (orderData.status === 'cancelled') {
                     showToast(`Pesanan #${orderData.code} sudah dibatalkan.`, 'error');
                     return;
@@ -3946,6 +4467,10 @@
             // Popup Pembayaran (Cash | QRIS)
             // -----------------------------------------------------------------
             window.openPaymentPopup = function () {
+                if (!isCafeOpenForTransaction()) {
+                    showToast(getCafeTransactionClosedMessage(), 'error');
+                    return;
+                }
                 syncAllPendingCartNotes();
                 if (cart.length === 0) {
                     showToast('Pilih minimal 1 menu terlebih dahulu.', 'warning');
@@ -4074,6 +4599,14 @@
                     return;
                 }
 
+                if (!isCafeOpenForTransaction()) {
+                    btn.disabled = true;
+                    btnText.textContent = cafeOperatingStatus && cafeOperatingStatus.is_grace_period
+                        ? 'Kafe Tutup (Toleransi Pesanan)'
+                        : 'Kafe Tutup (Transaksi Dikunci)';
+                    return;
+                }
+
                 if (selectedPaymentMethod === 'cash') {
                     const diff = cashReceivedAmount - total;
                     if (diff < 0) {
@@ -4152,6 +4685,18 @@
                 if (isSubmittingPayment) return;
                 if (cart.length === 0) return;
 
+                if (!isCafeOpenForTransaction()) {
+                    const closedMsg = getCafeTransactionClosedMessage();
+                    const errBoxEarly = document.getElementById('paymentErrorBox');
+                    if (errBoxEarly) {
+                        errBoxEarly.textContent = closedMsg;
+                        errBoxEarly.classList.remove('hidden');
+                    }
+                    showToast(closedMsg, 'error');
+                    updatePaymentPrimaryButton();
+                    return;
+                }
+
                 const total = getCartTotal();
 
                 // Peringatan konfirmasi cash berlebih (> 10x total tagihan)
@@ -4223,6 +4768,10 @@
                     });
 
                     const data = await res.json();
+
+                    if (data && data.cafe_status) {
+                        applyCafeOperatingStatus(data.cafe_status);
+                    }
 
                     if (!res.ok || !data.success) {
                         const msg = data.message
@@ -4968,6 +5517,10 @@
 
                     const data = await res.json();
 
+                    if (data && data.cafe_status) {
+                        applyCafeOperatingStatus(data.cafe_status);
+                    }
+
                     if (res.ok && data.success) {
                         const confirmedStock = Number(data.stock);
                         delete stockPendingRollback[idKey];
@@ -5205,29 +5758,58 @@
                 // Selesai -> tanpa tombol aksi
                 let actionBtnHtml = '';
                 const isSaving = Boolean(isAdvancingOrder[ord.id]);
+                const orderLockActive = !canUpdateOrderStatusNow();
 
                 if (statusKey === 'baru') {
-                    actionBtnHtml = `
-                        <button
-                            type="button"
-                            id="btnAdvanceOrder-${ord.id}"
-                            onclick="advanceOrderStatus(${ord.id}, 'baru', '${escapeHtml(ord.code)}')"
-                            ${isSaving ? 'disabled' : ''}
-                            class="w-full h-[60px] min-h-[60px] px-4 rounded-xl bg-forest hover:bg-forest-dark active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
-                        >
-                            ${isSaving ? '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Menyimpan...</span>' : '<span>Mulai Proses</span>'}
-                        </button>`;
+                    if (orderLockActive) {
+                        actionBtnHtml = `
+                            <button
+                                type="button"
+                                id="btnAdvanceOrder-${ord.id}"
+                                onclick="advanceOrderStatus(${ord.id}, 'baru', '${escapeHtml(ord.code)}')"
+                                title="${escapeHtml(getCafeOrderLockMessage())}"
+                                class="w-full h-[60px] min-h-[60px] px-4 rounded-xl bg-[#DCE2DE] text-muted font-bold text-base flex items-center justify-center gap-2 cursor-not-allowed transition-colors"
+                            >
+                                <i class="fa-solid fa-lock text-sm"></i>
+                                <span>Terkunci • Kafe Tutup</span>
+                            </button>`;
+                    } else {
+                        actionBtnHtml = `
+                            <button
+                                type="button"
+                                id="btnAdvanceOrder-${ord.id}"
+                                onclick="advanceOrderStatus(${ord.id}, 'baru', '${escapeHtml(ord.code)}')"
+                                ${isSaving ? 'disabled' : ''}
+                                class="w-full h-[60px] min-h-[60px] px-4 rounded-xl bg-forest hover:bg-forest-dark active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+                            >
+                                ${isSaving ? '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Menyimpan...</span>' : '<span>Mulai Proses</span>'}
+                            </button>`;
+                    }
                 } else if (statusKey === 'diproses') {
-                    actionBtnHtml = `
-                        <button
-                            type="button"
-                            id="btnAdvanceOrder-${ord.id}"
-                            onclick="advanceOrderStatus(${ord.id}, 'diproses', '${escapeHtml(ord.code)}')"
-                            ${isSaving ? 'disabled' : ''}
-                            class="w-full h-[60px] min-h-[60px] px-4 rounded-xl bg-[#1E60B5] hover:bg-[#17529c] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
-                        >
-                            ${isSaving ? '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Menyimpan...</span>' : '<span>Tandai Selesai</span>'}
-                        </button>`;
+                    if (orderLockActive) {
+                        actionBtnHtml = `
+                            <button
+                                type="button"
+                                id="btnAdvanceOrder-${ord.id}"
+                                onclick="advanceOrderStatus(${ord.id}, 'diproses', '${escapeHtml(ord.code)}')"
+                                title="${escapeHtml(getCafeOrderLockMessage())}"
+                                class="w-full h-[60px] min-h-[60px] px-4 rounded-xl bg-[#DCE2DE] text-muted font-bold text-base flex items-center justify-center gap-2 cursor-not-allowed transition-colors"
+                            >
+                                <i class="fa-solid fa-lock text-sm"></i>
+                                <span>Terkunci • Kafe Tutup</span>
+                            </button>`;
+                    } else {
+                        actionBtnHtml = `
+                            <button
+                                type="button"
+                                id="btnAdvanceOrder-${ord.id}"
+                                onclick="advanceOrderStatus(${ord.id}, 'diproses', '${escapeHtml(ord.code)}')"
+                                ${isSaving ? 'disabled' : ''}
+                                class="w-full h-[60px] min-h-[60px] px-4 rounded-xl bg-[#1E60B5] hover:bg-[#17529c] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+                            >
+                                ${isSaving ? '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Menyimpan...</span>' : '<span>Tandai Selesai</span>'}
+                            </button>`;
+                    }
                 }
 
                 // Selesai: kartu memudar (opacity-65) dan tidak ada tombol aksi
@@ -5841,6 +6423,11 @@
 
             // Transisi Status Pesanan Satu Arah (Baru -> Diproses -> Selesai) via AJAX
             window.advanceOrderStatus = async function (orderId, currentStatusKey, orderCode) {
+                if (!canUpdateOrderStatusNow()) {
+                    showToast(getCafeOrderLockMessage(), 'error');
+                    renderOrdersTab();
+                    return;
+                }
                 if (isAdvancingOrder[orderId]) return;
                 isAdvancingOrder[orderId] = true;
 
@@ -5869,6 +6456,10 @@
                     });
 
                     const data = await res.json();
+
+                    if (data && data.cafe_status) {
+                        applyCafeOperatingStatus(data.cafe_status);
+                    }
 
                     if (res.ok && data.success) {
                         delete isAdvancingOrder[orderId];
@@ -5929,6 +6520,10 @@
                     });
                     if (!res.ok) return;
                     const data = await res.json();
+
+                    if (data && data.cafe_status) {
+                        applyCafeOperatingStatus(data.cafe_status);
+                    }
 
                     const ordersList = data.recent_orders || data.recentOrders;
                     if (data.success && Array.isArray(ordersList)) {
@@ -6021,11 +6616,15 @@
                 updateNewOrdersBadge();
                 updateSoundToggleUI();
                 updateToastContainerPosition();
+                renderOperatingHoursUI();
 
                 // Cek status koneksi awal jika sedang offline saat dibuka
                 if (typeof navigator !== 'undefined' && !navigator.onLine) {
                     setNetworkStatus(true);
                 }
+
+                // Ticker real-time per detik untuk jam WIB, hitungan mundur toleransi 10 menit, dan kunci otomatis
+                setInterval(tickCafeOperatingStatus, 1000);
 
                 // Polling background berkala tiap 30 detik (memuat pesanan baru / barcode tanpa lompat scroll)
                 setInterval(() => pollOrdersUpdate(false), 30000);

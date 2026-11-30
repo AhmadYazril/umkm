@@ -455,7 +455,7 @@
 </style>
 
 <section id="gallery"
-         class="pt-10 sm:pt-12 lg:pt-14 pb-12 sm:pb-14 lg:pb-16 relative z-10 bg-[#FFFFFF] dark:bg-[var(--bg-section-alt)] text-[var(--text)] border-b border-[var(--border-soft)] overflow-hidden select-none">
+         class="{{ request()->routeIs('gallery') ? 'pt-24 sm:pt-28 lg:pt-32' : 'pt-10 sm:pt-12 lg:pt-14' }} pb-12 sm:pb-14 lg:pb-16 relative z-10 bg-[#FFFFFF] dark:bg-[var(--bg-section-alt)] text-[var(--text)] border-b border-[var(--border-soft)] overflow-hidden select-none">
 
     <div class="w-full max-w-[115rem] mx-auto px-3 sm:px-4 lg:px-5 relative z-10">
 
@@ -473,15 +473,28 @@
 
             <div class="nucomu-gallery-header-right">
                 <div class="nucomu-gallery-header-actions font-body">
-                    <a href="{{ route('gallery') }}"
-                       class="nucomu-gallery-btn-secondary"
-                       aria-label="Buka arsip galeri lengkap Nucomu Cafe">
-                        <span>Buka Arsip Galeri</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
-                            <path d="M7 17L17 7"/>
-                            <path d="M7 7h10v10"/>
-                        </svg>
-                    </a>
+                    @if(request()->routeIs('gallery'))
+                        <a href="{{ route('home') }}#gallery"
+                           onclick="if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) { event.preventDefault(); window.history.back(); }"
+                           class="nucomu-gallery-btn-secondary group"
+                           aria-label="Kembali ke Beranda Nucomu Cafe">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true">
+                                <path d="M19 12H5"/>
+                                <path d="M12 19l-7-7 7-7"/>
+                            </svg>
+                            <span>Kembali ke Beranda</span>
+                        </a>
+                    @else
+                        <a href="{{ route('gallery') }}"
+                           class="nucomu-gallery-btn-secondary group"
+                           aria-label="Buka arsip galeri lengkap Nucomu Cafe">
+                            <span>Buka Arsip Galeri</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                                <path d="M7 17L17 7"/>
+                                <path d="M7 7h10v10"/>
+                            </svg>
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>

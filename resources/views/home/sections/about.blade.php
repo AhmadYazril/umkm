@@ -105,7 +105,12 @@
 
             @php
                 $aboutMediaType = $brand['about_media_type'] ?? 'video';
-                $aboutMediaUrl = $brand['about_media_url'] ?? asset('videos/room-tour.mp4');
+                $aboutMediaUrl = $brand['about_media_url'] ?? asset('videos/nucomu_3d_map.mp4');
+                if (str_ends_with((string) $aboutMediaUrl, 'videos/nucomu_3d_map.mp4') && file_exists(public_path('videos/nucomu_3d_map.mp4'))) {
+                    $aboutMediaUrl .= '?v='.filemtime(public_path('videos/nucomu_3d_map.mp4'));
+                } elseif (str_ends_with((string) $aboutMediaUrl, 'videos/room-tour.mp4') && file_exists(public_path('videos/room-tour.mp4'))) {
+                    $aboutMediaUrl .= '?v='.filemtime(public_path('videos/room-tour.mp4'));
+                }
                 $aboutBrandName = $brand['name'] ?? 'Nucomu Cafe';
                 $aboutLabel = !empty($brand['about_label']) ? $brand['about_label'] : 'OUR STORY / TENTANG KAMI';
                 $aboutHeadline = !empty($brand['cafe_story_headline'])

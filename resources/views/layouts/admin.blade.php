@@ -390,7 +390,7 @@
 
                 {{-- Transaksi --}}
                 @php $isActive = request()->routeIs('admin.orders.*', 'admin.zendo.*'); @endphp
-                <a href="{{ route('admin.orders.index') }}" 
+                <a href="{{ route('admin.orders.index', ['tab' => 'riwayat']) }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
                     <div class="flex items-center gap-[10px] min-w-0">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
@@ -908,7 +908,7 @@
                 <span class="text-[10px] leading-tight">Beranda</span>
             </a>
 
-            <a href="{{ route('admin.orders.index') }}"
+            <a href="{{ route('admin.orders.index', ['tab' => 'riwayat']) }}"
                class="relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors {{ $isNavOrders ? 'font-bold' : 'font-medium opacity-70' }}"
                style="color: {{ $isNavOrders ? 'var(--admin-btn-primary-bg)' : 'var(--admin-text-sub)' }};">
                 <div class="relative">

@@ -3007,8 +3007,91 @@ html.nucomu-intro-play .intro-text {
         0 4px 14px rgba(0, 0, 0, 0.22),
         inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
+/* ==========================================================================
+   SLIDE 4: PISTACHIO PASTRY (3D DONUT & 3D PISTACHIO FLOATERS)
+   ========================================================================== */
+.hero-glow-pistachio {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 65vmin;
+    height: 65vmin;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(143, 179, 57, 0.26) 0%, rgba(143, 179, 57, 0.06) 45%, transparent 68%);
+    filter: blur(14px);
+    pointer-events: none;
+    z-index: 5;
+}
 
+.hero-donut-3d {
+    filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.75)) drop-shadow(0 10px 18px rgba(143, 179, 57, 0.25));
+    animation: heroDonutFloat3D 6s ease-in-out infinite alternate;
+    will-change: transform;
+    transform-origin: 50% 50%;
+}
 
+@keyframes heroDonutFloat3D {
+    0% {
+        transform: perspective(800px) rotateX(12deg) rotateY(-6deg) rotate(-4deg) translateY(0);
+    }
+    50% {
+        transform: perspective(800px) rotateX(6deg) rotateY(-2deg) rotate(-1deg) translateY(-12px);
+    }
+    100% {
+        transform: perspective(800px) rotateX(15deg) rotateY(-8deg) rotate(-5deg) translateY(4px);
+    }
+}
 
+@media (prefers-reduced-motion: reduce) {
+    .hero-donut-3d {
+        animation: none !important;
+        transform: perspective(800px) rotateX(10deg) rotate(-3deg) !important;
+    }
+}
 
+/* ==========================================================================
+   SLIDE 4: PISTACHIO — Floating bob animations for scattered pistachio nuts
+   Each .hero-floater inside the absolute inset-0 scatter container uses
+   animation-delay (inline) to stagger; nth-child gives different rhythms.
+   We override the base transition approach for the pistachio scatter container
+   using a wrapper class so we don't conflict with other slides' floaters.
+   ========================================================================== */
+@keyframes heroPistaBob1 {
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-11px); }
+    100% { transform: translateY(4px); }
+}
+@keyframes heroPistaBob2 {
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-15px); }
+    100% { transform: translateY(6px); }
+}
+@keyframes heroPistaBob3 {
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-8px); }
+    100% { transform: translateY(3px); }
+}
+@keyframes heroPistaBob4 {
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-13px); }
+    100% { transform: translateY(5px); }
+}
+
+/* Applied to the inset-0 scatter wrapper for pistachio */
+.hero-pista-scatter .hero-floater {
+    animation: heroPistaBob1 5.2s ease-in-out infinite alternate;
+    will-change: transform;
+}
+.hero-pista-scatter .hero-floater:nth-child(2n) { animation-name: heroPistaBob2; animation-duration: 6.1s; }
+.hero-pista-scatter .hero-floater:nth-child(3n) { animation-name: heroPistaBob3; animation-duration: 4.8s; }
+.hero-pista-scatter .hero-floater:nth-child(4n) { animation-name: heroPistaBob4; animation-duration: 5.7s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-pista-scatter .hero-floater,
+    .hero-pista-scatter .hero-floater:nth-child(2n),
+    .hero-pista-scatter .hero-floater:nth-child(3n),
+    .hero-pista-scatter .hero-floater:nth-child(4n) {
+        animation: none !important;
+    }
+}
 

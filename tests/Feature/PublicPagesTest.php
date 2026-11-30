@@ -17,6 +17,7 @@ class PublicPagesTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('NUCOMU');
+        $response->assertSee('Buka Arsip Galeri');
     }
 
     public function test_gallery_page_returns_successful_response_without_errors(): void
@@ -24,6 +25,8 @@ class PublicPagesTest extends TestCase
         $response = $this->get('/galeri');
         $response->assertStatus(200);
         $response->assertSee('Galeri');
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertDontSee('Buka Arsip Galeri');
     }
 
     public function test_menu_page_returns_successful_response(): void
@@ -244,5 +247,16 @@ class PublicPagesTest extends TestCase
         $kasirLoginResponse->assertStatus(200);
         $kasirLoginResponse->assertDontSee('font-size:80%', false);
         $kasirLoginResponse->assertDontSee('nucomu.css', false);
+    }
+
+    public function test_public_pages_render_midnight_team_watermark_in_footer(): void
+    {
+        foreach ([route('home'), route('menu.all'), route('nucomu.index')] as $url) {
+            $response = $this->get($url);
+            $response->assertStatus(200);
+            $response->assertSee('aria-label="Watermark Midnight Team"', false);
+            $response->assertSee('aria-label="Logo Midnight Team"', false);
+            $response->assertSee('Midnight Team');
+        }
     }
 }

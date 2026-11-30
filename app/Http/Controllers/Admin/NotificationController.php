@@ -219,7 +219,7 @@ class NotificationController extends Controller
                     'time' => $o->created_at ?: $now,
                     'time_ago' => $o->created_at ? $o->created_at->diffForHumans() : 'Baru saja',
                     'status_color' => 'blue',
-                    'action_url' => route('admin.orders.index'),
+                    'action_url' => route('admin.orders.index', ['tab' => 'riwayat']),
                     'action_label' => 'Buka Pesanan',
                     'is_read' => in_array($key, $readKeys),
                 ];

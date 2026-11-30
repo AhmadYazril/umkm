@@ -503,29 +503,42 @@ class OrderTahap8aTest extends TestCase
             'notes' => '[KURIR ZENDO] Alamat: Jl. Diponegoro Tulungagung',
         ]);
 
-        // Test filter kind=dine_in
+        // Test filter kind=dine_in (Makan di Cafe)
         $resDineIn = $this->actingAs($admin)->get(route('admin.orders.index', ['kind' => 'dine_in']));
         $resDineIn->assertStatus(200);
         $this->assertCount(1, $resDineIn->viewData('orders'));
         $this->assertEquals('NCM-TEST-CAFE', $resDineIn->viewData('orders')->first()->code);
 
-        // Test filter kind=zendo_tracking
+        // Test filter channel=zendo (Zendo)
+        $resZendo = $this->actingAs($admin)->get(route('admin.orders.index', ['channel' => 'zendo']));
+        $resZendo->assertStatus(200);
+        $this->assertCount(1, $resZendo->viewData('orders'));
+        $this->assertEquals('NCM-TEST-TRACK', $resZendo->viewData('orders')->first()->code);
+
+        // Test legacy parameter kind=zendo_tracking & kind=zendo_chat diperlakukan sebagai "Semua" tanpa error
         $resTrack = $this->actingAs($admin)->get(route('admin.orders.index', ['kind' => 'zendo_tracking']));
         $resTrack->assertStatus(200);
-        $this->assertCount(1, $resTrack->viewData('orders'));
-        $this->assertEquals('NCM-TEST-TRACK', $resTrack->viewData('orders')->first()->code);
+        // Menampilkan pesanan aktif (Cafe & Track), pesanan lama chat tidak ditampilkan
+        $this->assertCount(2, $resTrack->viewData('orders'));
 
-        // Test filter kind=zendo_chat
         $resChat = $this->actingAs($admin)->get(route('admin.orders.index', ['kind' => 'zendo_chat']));
         $resChat->assertStatus(200);
-        $this->assertCount(1, $resChat->viewData('orders'));
-        $this->assertEquals('NCM-TEST-CHAT', $resChat->viewData('orders')->first()->code);
+        $this->assertCount(2, $resChat->viewData('orders'));
 
-        // Test filter status=ready
+        // Test filter status=ready pada pesanan yang tampil
+        Order::create([
+            'code' => 'NCM-TEST-READY',
+            'customer_name' => 'Pelanggan Siap Saji',
+            'customer_phone' => '081234567899',
+            'order_type' => 'dine_in',
+            'subtotal' => 25000,
+            'total' => 25000,
+            'status' => 'ready',
+        ]);
         $resReady = $this->actingAs($admin)->get(route('admin.orders.index', ['status' => 'ready']));
         $resReady->assertStatus(200);
         $this->assertCount(1, $resReady->viewData('orders'));
-        $this->assertEquals('NCM-TEST-CHAT', $resReady->viewData('orders')->first()->code);
+        $this->assertEquals('NCM-TEST-READY', $resReady->viewData('orders')->first()->code);
     }
 
     public function test_admin_can_update_order_status_from_table_dropdown(): void
