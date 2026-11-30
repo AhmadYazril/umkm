@@ -248,4 +248,15 @@ class PublicPagesTest extends TestCase
         $kasirLoginResponse->assertDontSee('font-size:90%', false);
         $kasirLoginResponse->assertDontSee('nucomu.css', false);
     }
+
+    public function test_public_pages_render_midnight_team_watermark_in_footer(): void
+    {
+        foreach ([route('home'), route('menu.all'), route('nucomu.index')] as $url) {
+            $response = $this->get($url);
+            $response->assertStatus(200);
+            $response->assertSee('aria-label="Watermark Midnight Team"', false);
+            $response->assertSee('aria-label="Logo Midnight Team"', false);
+            $response->assertSee('Midnight Team');
+        }
+    }
 }

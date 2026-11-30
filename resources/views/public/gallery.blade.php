@@ -9,20 +9,6 @@
 <section id="arsip-lengkap" class="py-16 sm:py-20 relative bg-[var(--bg-page)] border-t border-[var(--border-soft)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
-        <!-- Breadcrumbs & Back Link -->
-        <div class="mb-6">
-            <a href="{{ route('home') }}#gallery"
-               onclick="if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) { event.preventDefault(); window.history.back(); }"
-               class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] transition-colors group"
-               aria-label="Kembali ke Beranda">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform duration-200 group-hover:-translate-x-1" aria-hidden="true">
-                    <path d="M19 12H5"/>
-                    <path d="M12 19l-7-7 7-7"/>
-                </svg>
-                <span>Kembali ke Beranda</span>
-            </a>
-        </div>
-
         <div class="mb-10 pb-6 border-b border-[var(--border-soft)]">
             <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
                 <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--text-muted)] block mb-3 pl-[0.2em]">Koleksi Visual Lengkap</span>
