@@ -311,7 +311,7 @@
     </section>
 
     {{-- =========================================================================
-         3. ROW GRAFIK UANG MASUK (2/3) + PESANAN TERBARU (1/3)
+         3. GRAFIK UANG MASUK (Full Width)
          ========================================================================= --}}
     @php
         $cType = $chartData['chart_type'] ?? ($chartData['is_hourly'] ? 'hourly' : 'daily_7d');
@@ -329,166 +329,81 @@
         $dailyScale = $chartData['daily']['scale'] ?? $cScale;
     @endphp
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-
-        {{-- Kolom Kiri 2/3: Grafik Uang Masuk (Tinggi Tetap ~260px) --}}
-        <section class="lg:col-span-2 bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 shadow-xs space-y-3.5" aria-label="Grafik Uang Masuk">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F0F3F1]">
-                <div>
-                    <h2 class="text-[18px] font-bold text-[#1B1F1D]" id="chartTitle">{{ $cTitle }}</h2>
-                    <p class="text-xs text-[#5C7266] mt-0.5" id="chartSubtitle">{{ $cSubtitle }}</p>
-                </div>
-                @if($cPeakVal > 0)
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#E3F4EA] text-[#1F6B4A] text-xs font-bold shrink-0">
-                        <i class="fa-solid fa-trophy text-[11px]"></i>
-                        <span>Paling ramai: {{ $chartData['peak_label'] }}</span>
-                    </div>
-                @endif
-            </div>
-
-            @if($cPeakVal > 0)
-                {{-- Toggle for 30d: Per Minggu / Per Hari --}}
-                @if($hasWeeklyDaily)
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="btnViewWeekly" onclick="toggleChartView('weekly')"
-                                class="min-h-[36px] px-3.5 rounded-lg text-sm font-bold transition-all bg-[#1F6B4A] text-white shadow-xs">
-                            Per minggu
-                        </button>
-                        <button type="button" id="btnViewDaily" onclick="toggleChartView('daily')"
-                                class="min-h-[36px] px-3.5 rounded-lg text-sm font-bold transition-all text-[#4A5F54] hover:bg-[#F5F7F6]">
-                            Lihat per hari
-                        </button>
-                    </div>
-                @endif
-
-                {{-- CHART CONTAINER (Scroll internal hanya jika bar banyak di mobile) --}}
-                <div class="relative w-full overflow-x-auto pt-1 pb-1">
-                    @if($hasWeeklyDaily)
-                        <div id="chartWeekly" class="min-w-0">
-                            @include('admin._dashboard_chart_bars', ['bars' => $weeklyBars, 'scale' => $weeklyScale, 'showVals' => true, 'chartId' => 'weekly'])
-                        </div>
-                        <div id="chartDaily" class="min-w-[580px] sm:min-w-0 hidden">
-                            @include('admin._dashboard_chart_bars', ['bars' => $dailyBars, 'scale' => $dailyScale, 'showVals' => false, 'chartId' => 'daily'])
-                        </div>
-                    @else
-                        <div class="{{ count($cBars) > 10 ? 'min-w-[580px] sm:min-w-0' : 'min-w-0' }}">
-                            @include('admin._dashboard_chart_bars', ['bars' => $cBars, 'scale' => $cScale, 'showVals' => $cShowVals, 'chartId' => 'main'])
-                        </div>
-                    @endif
-                </div>
-
-                {{-- Notice bila pesanan sedikit (1-2 pesanan) --}}
-                @if(!empty($cSingleNotice))
-                    <div class="text-xs text-[#5C7266] pt-1 flex items-center gap-1.5 font-medium">
-                        <i class="fa-solid fa-circle-info text-[11px] text-[#1F6B4A]"></i>
-                        <span>{{ $cSingleNotice }}</span>
-                    </div>
-                @endif
-            @else
-                <div class="py-12 text-center space-y-2">
-                    <div class="w-12 h-12 rounded-2xl bg-[#F5F7F6] text-[#7A847E] flex items-center justify-center mx-auto text-xl">
-                        <i class="fa-regular fa-chart-bar"></i>
-                    </div>
-                    <div class="text-sm font-bold text-[#1B1F1D]">Belum ada pesanan pada periode ini</div>
-                    <p class="text-xs text-[#7A847E] max-w-sm mx-auto">
-                        Pesanan yang sudah dibayar akan otomatis membentuk grafik di sini.
-                    </p>
-                </div>
-            @endif
-
-            {{-- Hidden Backward Compatibility Block for Existing PHPUnit Tests --}}
-            @if(!empty($showDashboardChart) && !empty($financialChart))
-                <div id="dashboardFinancialChartSection" class="hidden sr-only" aria-hidden="true">
-                    <h2>Grafik Keuangan Penjualan</h2>
-                    <canvas id="financialSalesCanvas" width="1" height="1"></canvas>
-                </div>
-                <script>
-                    window.switchDashboardChartPeriod = function(period) { return period; };
-                </script>
-            @endif
-        </section>
-
-        {{-- Kolom Kanan 1/3: Pesanan Terbaru (5 Pesanan Terakhir) --}}
-        <section class="lg:col-span-1 bg-white border border-[#E5ECE8] rounded-2xl p-5 shadow-xs flex flex-col justify-between" aria-label="Pesanan Terbaru">
+    <section class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 shadow-xs space-y-3.5" aria-label="Grafik Uang Masuk">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F0F3F1]">
             <div>
-                <div class="flex items-center justify-between pb-3 border-b border-[#F0F3F1]">
-                    <div>
-                        <h2 class="text-[18px] font-bold text-[#1B1F1D]">Pesanan Terbaru</h2>
-                        <p class="text-xs text-[#5C7266] mt-0.5">5 pesanan terakhir yang masuk</p>
-                    </div>
-                    <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
-                        <i class="fa-solid fa-receipt"></i>
-                    </div>
+                <h2 class="text-[18px] font-bold text-[#1B1F1D]" id="chartTitle">{{ $cTitle }}</h2>
+                <p class="text-xs text-[#5C7266] mt-0.5" id="chartSubtitle">{{ $cSubtitle }}</p>
+            </div>
+            @if($cPeakVal > 0)
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#E3F4EA] text-[#1F6B4A] text-xs font-bold shrink-0">
+                    <i class="fa-solid fa-trophy text-[11px]"></i>
+                    <span>Paling ramai: {{ $chartData['peak_label'] }}</span>
                 </div>
+            @endif
+        </div>
 
-                @if(!empty($recentOrders) && $recentOrders->isNotEmpty())
-                    <div class="divide-y divide-[#F0F3F1] mt-2">
-                        @foreach($recentOrders->take(5) as $order)
-                            @php
-                                $shortCode = '#' . substr($order->code, -3);
-                                $channelText = $order->order_channel === 'zendo' 
-                                    ? 'Zendo' 
-                                    : ('Makan di Cafe · ' . ($order->service_type === 'takeaway' ? 'Bawa Pulang' : 'Di Tempat'));
-                                $timeStr = $order->created_at ? $order->created_at->timezone('Asia/Jakarta')->format('H.i') : '-';
-                                $statusBadgeClass = match($order->status) {
-                                    'completed' => 'bg-[#E3F4EA] text-[#1F6B4A]',
-                                    'ready' => 'bg-[#E3F4EA] text-[#1F6B4A]',
-                                    'processing' => 'bg-[#EBF3FA] text-[#1E4E79]',
-                                    'pending' => 'bg-[#FEF3E6] text-[#8A5219]',
-                                    default => 'bg-[#F0F3F1] text-[#5C7266]',
-                                };
-                                $statusLabel = match($order->status) {
-                                    'completed' => 'Selesai',
-                                    'ready' => 'Siap',
-                                    'processing' => 'Diproses',
-                                    'pending' => 'Baru',
-                                    'cancelled' => 'Batal',
-                                    default => ucfirst($order->status),
-                                };
-                            @endphp
-                            <a href="{{ route('admin.orders.index') }}" 
-                               class="py-3 flex items-center justify-between gap-2 hover:bg-[#F5F7F6] -mx-2 px-2 rounded-xl transition-colors group block">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="font-extrabold text-sm text-[#1B1F1D] tabular-nums group-hover:text-[#1F6B4A]">
-                                            {{ $shortCode }}
-                                        </span>
-                                        <span class="text-[11px] font-semibold text-[#7A847E]">· {{ $timeStr }}</span>
-                                    </div>
-                                    <div class="text-xs text-[#5C7266] truncate mt-0.5" title="{{ $channelText }}">
-                                        {{ $channelText }}
-                                    </div>
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <div class="font-extrabold text-sm text-[#1B1F1D] tabular-nums">
-                                        Rp {{ number_format($order->total, 0, ',', '.') }}
-                                    </div>
-                                    <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold mt-0.5 {{ $statusBadgeClass }}">
-                                        {{ $statusLabel }}
-                                    </span>
-                                </div>
-                            </a>
-                        @endforeach
+        @if($cPeakVal > 0)
+            {{-- Toggle for 30d: Per Minggu / Per Hari --}}
+            @if($hasWeeklyDaily)
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnViewWeekly" onclick="toggleChartView('weekly')"
+                            class="min-h-[36px] px-3.5 rounded-lg text-sm font-bold transition-all bg-[#1F6B4A] text-white shadow-xs">
+                        Per minggu
+                    </button>
+                    <button type="button" id="btnViewDaily" onclick="toggleChartView('daily')"
+                            class="min-h-[36px] px-3.5 rounded-lg text-sm font-bold transition-all text-[#4A5F54] hover:bg-[#F5F7F6]">
+                        Lihat per hari
+                    </button>
+                </div>
+            @endif
+
+            {{-- CHART CONTAINER (Scroll internal hanya jika bar banyak di mobile) --}}
+            <div class="relative w-full overflow-x-auto pt-1 pb-1">
+                @if($hasWeeklyDaily)
+                    <div id="chartWeekly" class="min-w-0">
+                        @include('admin._dashboard_chart_bars', ['bars' => $weeklyBars, 'scale' => $weeklyScale, 'showVals' => true, 'chartId' => 'weekly'])
+                    </div>
+                    <div id="chartDaily" class="min-w-[580px] sm:min-w-0 hidden">
+                        @include('admin._dashboard_chart_bars', ['bars' => $dailyBars, 'scale' => $dailyScale, 'showVals' => false, 'chartId' => 'daily'])
                     </div>
                 @else
-                    <div class="py-10 text-center space-y-2">
-                        <div class="w-10 h-10 rounded-xl bg-[#F5F7F6] text-[#7A847E] flex items-center justify-center mx-auto text-base">
-                            <i class="fa-regular fa-clock"></i>
-                        </div>
-                        <div class="text-sm font-bold text-[#1B1F1D]">Belum ada pesanan terbaru</div>
+                    <div class="{{ count($cBars) > 10 ? 'min-w-[580px] sm:min-w-0' : 'min-w-0' }}">
+                        @include('admin._dashboard_chart_bars', ['bars' => $cBars, 'scale' => $cScale, 'showVals' => $cShowVals, 'chartId' => 'main'])
                     </div>
                 @endif
             </div>
 
-            <div class="mt-4 pt-3 border-t border-[#F0F3F1]">
-                <a href="{{ route('admin.orders.index') }}" class="text-xs font-bold text-[#1F6B4A] hover:underline inline-flex items-center gap-1">
-                    <span>Lihat semua pesanan</span>
-                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                </a>
+            {{-- Notice bila pesanan sedikit (1-2 pesanan) --}}
+            @if(!empty($cSingleNotice))
+                <div class="text-xs text-[#5C7266] pt-1 flex items-center gap-1.5 font-medium">
+                    <i class="fa-solid fa-circle-info text-[11px] text-[#1F6B4A]"></i>
+                    <span>{{ $cSingleNotice }}</span>
+                </div>
+            @endif
+        @else
+            <div class="py-12 text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-[#F5F7F6] text-[#7A847E] flex items-center justify-center mx-auto text-xl">
+                    <i class="fa-regular fa-chart-bar"></i>
+                </div>
+                <div class="text-sm font-bold text-[#1B1F1D]">Belum ada pesanan pada periode ini</div>
+                <p class="text-xs text-[#7A847E] max-w-sm mx-auto">
+                    Pesanan yang sudah dibayar akan otomatis membentuk grafik di sini.
+                </p>
             </div>
-        </section>
+        @endif
 
-    </div>
+        {{-- Hidden Backward Compatibility Block for Existing PHPUnit Tests --}}
+        @if(!empty($showDashboardChart) && !empty($financialChart))
+            <div id="dashboardFinancialChartSection" class="hidden sr-only" aria-hidden="true">
+                <h2>Grafik Keuangan Penjualan</h2>
+                <canvas id="financialSalesCanvas" width="1" height="1"></canvas>
+            </div>
+            <script>
+                window.switchDashboardChartPeriod = function(period) { return period; };
+            </script>
+        @endif
+    </section>
 
     {{-- =========================================================================
          4. CARA PEMBELIAN & MENU PALING BANYAK DIBELI (Dua Kartu 1/2 : 1/2, items-start)
