@@ -188,6 +188,12 @@
                         <div class="flex items-center justify-between text-sm">
                             <div class="flex-1">
                                 <p class="font-semibold text-[var(--text)]">{{ $item->menu_name }}</p>
+                                @php
+                                    $itemOpts = \App\Http\Controllers\NucomuController::formatItemOptionsText($item);
+                                @endphp
+                                @if(!empty($itemOpts))
+                                    <p class="text-[11px] text-[var(--text-muted)] italic">- {{ $itemOpts }}</p>
+                                @endif
                                 <p class="text-xs text-[var(--text-muted)] font-mono">Rp {{ number_format($item->unit_price, 0, ',', '.') }} × {{ $item->qty }}</p>
                             </div>
                             <span class="font-mono font-bold text-[var(--text)] ml-4">

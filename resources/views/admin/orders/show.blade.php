@@ -46,13 +46,19 @@
                                 <div class="text-xs text-muted-text mt-0.5 font-mono">
                                     Rp {{ number_format($item->unit_price, 0, ',', '.') }} × {{ $item->qty }} pcs
                                 </div>
-                                @if($item->options && is_array($item->options))
+                                @if($item->options && is_array($item->options) && count($item->options) > 0)
                                     <div class="mt-1 flex flex-wrap gap-1">
                                         @foreach($item->options as $opt)
                                             <span class="text-[10px] bg-warm-stone text-charcoal border border-hairline px-2 py-0.5 rounded">
                                                 + {{ is_array($opt) ? $opt['name'] : $opt }}
                                             </span>
                                         @endforeach
+                                    </div>
+                                @elseif(!empty($item->notes))
+                                    <div class="mt-1">
+                                        <span class="text-[10px] bg-warm-stone text-charcoal border border-hairline px-2 py-0.5 rounded italic">
+                                            - {{ $item->notes }}
+                                        </span>
                                     </div>
                                 @endif
                             </div>

@@ -38,60 +38,7 @@ class KasirBatchBTest extends TestCase
         ]);
     }
 
-    public function test_popular_items_hidden_when_fewer_than_four_menus_sold(): void
-    {
-        $cookie = $this->loginAsKasirAndGetCookie();
-        $cat = $this->createCategory();
-
-        $menus = [];
-        for ($i = 1; $i <= 3; $i++) {
-            $menus[] = Menu::create([
-                'category_id' => $cat->id,
-                'name' => 'Menu Terjual '.$i,
-                'slug' => 'menu-terjual-'.$i,
-                'price' => 20000,
-                'stock' => 10,
-                'is_available' => true,
-            ]);
-        }
-
-        $order = Order::create([
-            'code' => 'NCM-POP-001',
-            'customer_name' => 'Test Customer',
-            'customer_phone' => '081234567890',
-            'order_type' => 'dine_in',
-            'channel' => 'direct',
-            'status' => 'processing',
-            'payment_status' => 'paid',
-            'payment_method' => 'cash',
-            'subtotal' => 60000,
-            'total' => 60000,
-            'created_at' => now()->subDays(5),
-        ]);
-
-        foreach ($menus as $m) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'menu_id' => $m->id,
-                'menu_name' => $m->name,
-                'qty' => 5,
-                'unit_price' => 20000,
-                'line_total' => 100000,
-            ]);
-        }
-
-        $response = $this->withCredentials()
-            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
-            ->get(route('kasir.index'));
-
-        $response->assertOk();
-        $response->assertViewHas('popularItems', function ($items) {
-            return $items->count() < 4;
-        });
-        $response->assertDontSee('id="kasirPopularSection"', false);
-    }
-
-    public function test_popular_items_visible_when_at_least_four_menus_sold_in_last_30_days(): void
+    public function test_popular_items_section_is_not_displayed_on_kasir_page(): void
     {
         $cookie = $this->loginAsKasirAndGetCookie();
         $cat = $this->createCategory();
@@ -122,7 +69,6 @@ class KasirBatchBTest extends TestCase
             'created_at' => now()->subDays(3),
         ]);
 
-        // Sold counts: Menu 1 = 15, Menu 2 = 12, Menu 3 = 10, Menu 4 = 8, Menu 5 = 2
         $soldMap = [1 => 15, 2 => 12, 3 => 10, 4 => 8, 5 => 2];
         foreach ($soldMap as $idx => $qty) {
             OrderItem::create([
@@ -140,73 +86,8 @@ class KasirBatchBTest extends TestCase
             ->get(route('kasir.index'));
 
         $response->assertOk();
-        $response->assertViewHas('popularItems', function ($items) use ($menus) {
-            return $items->count() === 4
-                && $items[0]['id'] === $menus[1]->id
-                && $items[1]['id'] === $menus[2]->id
-                && $items[2]['id'] === $menus[3]->id
-                && $items[3]['id'] === $menus[4]->id;
-        });
-        $response->assertSee('id="kasirPopularSection"', false);
-        $response->assertSee('Paling sering dipesan');
-    }
-
-    public function test_popular_items_excludes_out_of_stock_menus(): void
-    {
-        $cookie = $this->loginAsKasirAndGetCookie();
-        $cat = $this->createCategory();
-
-        $menus = [];
-        for ($i = 1; $i <= 5; $i++) {
-            $menus[$i] = Menu::create([
-                'category_id' => $cat->id,
-                'name' => 'Menu Populer '.$i,
-                'slug' => 'menu-populer-'.$i,
-                'price' => 20000,
-                'stock' => $i === 1 ? 0 : 20, // Menu 1 habis
-                'is_available' => $i !== 1,
-            ]);
-        }
-
-        $order = Order::create([
-            'code' => 'NCM-POP-003',
-            'customer_name' => 'Test Customer',
-            'customer_phone' => '081234567890',
-            'order_type' => 'dine_in',
-            'channel' => 'direct',
-            'status' => 'processing',
-            'payment_status' => 'paid',
-            'payment_method' => 'cash',
-            'subtotal' => 200000,
-            'total' => 200000,
-            'created_at' => now()->subDays(2),
-        ]);
-
-        $soldMap = [1 => 20, 2 => 15, 3 => 10, 4 => 8, 5 => 5];
-        foreach ($soldMap as $idx => $qty) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'menu_id' => $menus[$idx]->id,
-                'menu_name' => $menus[$idx]->name,
-                'qty' => $qty,
-                'unit_price' => 20000,
-                'line_total' => 20000 * $qty,
-            ]);
-        }
-
-        $response = $this->withCredentials()
-            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
-            ->get(route('kasir.index'));
-
-        $response->assertOk();
-        $response->assertViewHas('popularItems', function ($items) use ($menus) {
-            // Menu 1 (habis) harus dikecualikan, sehingga yang masuk adalah 2, 3, 4, 5
-            return $items->count() === 4
-                && $items[0]['id'] === $menus[2]->id
-                && $items[1]['id'] === $menus[3]->id
-                && $items[2]['id'] === $menus[4]->id
-                && $items[3]['id'] === $menus[5]->id;
-        });
+        $response->assertDontSee('id="kasirPopularSection"', false);
+        $response->assertDontSee('Paling sering dipesan');
     }
 
     public function test_order_item_notes_validated_sanitized_and_stored(): void

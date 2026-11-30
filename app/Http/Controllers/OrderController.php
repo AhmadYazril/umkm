@@ -87,6 +87,7 @@ class OrderController extends Controller
                         'unit_price' => $item['unit_price'],
                         'qty' => $item['qty'],
                         'options' => $item['options'],
+                        'notes' => $item['notes'] ?? NucomuController::formatItemOptionsText($item),
                         'line_total' => $item['line_total'],
                     ]);
                 }
@@ -127,7 +128,12 @@ class OrderController extends Controller
                 ];
                 foreach ($order->items as $idx => $it) {
                     $num = $idx + 1;
-                    $lines[] = $num.'. '.$it->menu_name.' ('.$it->qty.'x @ Rp '.number_format($it->unit_price, 0, ',', '.').') = Rp '.number_format($it->line_total, 0, ',', '.');
+                    $optText = NucomuController::formatItemOptionsText($it);
+                    $line = $num.'. '.$it->menu_name.' ('.$it->qty.'x @ Rp '.number_format($it->unit_price, 0, ',', '.').') = Rp '.number_format($it->line_total, 0, ',', '.');
+                    if ($optText) {
+                        $line .= "\n   - ".$optText;
+                    }
+                    $lines[] = $line;
                 }
                 $lines[] = '--------------------------------';
                 $lines[] = '*TOTAL PEMBAYARAN: Rp '.number_format($order->total, 0, ',', '.').'*';

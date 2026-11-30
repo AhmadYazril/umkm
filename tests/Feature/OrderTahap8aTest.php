@@ -230,6 +230,118 @@ class OrderTahap8aTest extends TestCase
         ]);
     }
 
+    public function test_zendo_chat_message_and_order_store_include_item_options_and_notes(): void
+    {
+        Setting::set('order_mode_zendo_chat', '1');
+        Setting::set('order_mode_zendo_tracking', '0');
+        Setting::set('zendo_whatsapp', '6285707300240');
+        Setting::forget('zendo_chat_template');
+
+        $category = Category::create([
+            'name' => 'Coffee',
+            'slug' => 'coffee',
+            'is_active' => true,
+        ]);
+
+        $menu = Menu::create([
+            'category_id' => $category->id,
+            'name' => 'Cappuccino',
+            'slug' => 'cappuccino',
+            'price' => 22000,
+            'is_available' => true,
+        ]);
+
+        // 1. Direct call to formatZendoChatMessage with variants/options
+        $chatMsg = (new NucomuController)->formatZendoChatMessage(
+            'NCM-20261129-005',
+            'liza',
+            '089728792820',
+            'bandung',
+            [
+                [
+                    'menu_name' => 'Cappuccino',
+                    'unit_price' => 22000,
+                    'qty' => 1,
+                    'line_total' => 22000,
+                    'options' => ['Hot', '25% (Sedikit Manis)'],
+                ],
+            ],
+            22000,
+            10000,
+            32000,
+            '-',
+            null,
+            true
+        );
+
+        $this->assertStringContainsString('1. Cappuccino (1x @ Rp 22.000) = Rp 22.000', $chatMsg);
+        $this->assertStringContainsString('- Hot, 25% (Sedikit Manis)', $chatMsg);
+
+        // 2. Submit order through API and verify OrderItem notes and options in database and WhatsApp URL
+        $payload = [
+            'customer_name' => 'liza',
+            'customer_phone' => '089728792820',
+            'process_method' => 'zendo',
+            'delivery_address' => 'bandung',
+            'notes' => '-',
+            'items' => [
+                [
+                    'menu_id' => $menu->id,
+                    'menu_name' => 'Cappuccino',
+                    'unit_price' => 22000,
+                    'qty' => 1,
+                    'line_total' => 22000,
+                    'options' => ['Hot', '25% (Sedikit Manis)'],
+                    'notes' => 'Hot, 25% (Sedikit Manis)',
+                ],
+            ],
+            'total' => 22000,
+        ];
+
+        $res = $this->postJson(route('nucomu.order.store'), $payload);
+        $res->assertOk();
+        $json = $res->json();
+
+        $decodedUrl = urldecode($json['whatsapp_url']);
+        $this->assertStringContainsString('1. Cappuccino (1x @ Rp 22.000) = Rp 22.000', $decodedUrl);
+        $this->assertStringContainsString('- Hot, 25% (Sedikit Manis)', $decodedUrl);
+
+        $order = Order::where('customer_name', 'liza')->firstOrFail();
+        $firstItem = $order->items->first();
+        $this->assertNotNull($firstItem);
+        $this->assertEquals('Cappuccino', $firstItem->menu_name);
+        $this->assertEquals('Hot, 25% (Sedikit Manis)', $firstItem->notes);
+        $this->assertEquals(['Hot', '25% (Sedikit Manis)'], $firstItem->options);
+
+        // 3. Test when only options array is supplied without notes field
+        $payloadNoNotes = [
+            'customer_name' => 'liza-no-notes',
+            'customer_phone' => '089728792820',
+            'process_method' => 'zendo',
+            'delivery_address' => 'bandung',
+            'notes' => '-',
+            'items' => [
+                [
+                    'menu_id' => $menu->id,
+                    'menu_name' => 'Cappuccino',
+                    'unit_price' => 22000,
+                    'qty' => 1,
+                    'line_total' => 22000,
+                    'options' => ['Hot', '25% (Sedikit Manis)'],
+                ],
+            ],
+            'total' => 22000,
+        ];
+
+        $res2 = $this->postJson(route('nucomu.order.store'), $payloadNoNotes);
+        $res2->assertOk();
+        $order2 = Order::where('customer_name', 'liza-no-notes')->firstOrFail();
+        $item2 = $order2->items->first();
+        $this->assertNotNull($item2);
+        $this->assertEquals('Hot, 25% (Sedikit Manis)', $item2->notes);
+        $this->assertEquals(['Hot', '25% (Sedikit Manis)'], $item2->options);
+    }
+
     public function test_zendo_order_is_blocked_when_zendo_mode_is_off(): void
     {
         Setting::set('order_mode_zendo_tracking', '0');

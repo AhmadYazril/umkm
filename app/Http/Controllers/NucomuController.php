@@ -1566,6 +1566,71 @@ class NucomuController extends Controller
     }
 
     /**
+     * Format options/variants and per-item notes into a clean string for WhatsApp text and receipts.
+     *
+     * @param  array|OrderItem  $item
+     */
+    public static function formatItemOptionsText(mixed $item): ?string
+    {
+        $optionsList = [];
+
+        // Support both array and Eloquent OrderItem model
+        $rawOptions = is_array($item) ? ($item['options'] ?? null) : ($item->options ?? null);
+        $rawNotes = is_array($item) ? ($item['notes'] ?? null) : ($item->notes ?? null);
+        $rawOptionsStr = is_array($item) ? ($item['optionsStr'] ?? null) : null;
+
+        if (is_string($rawOptions)) {
+            $decoded = json_decode($rawOptions, true);
+            if (is_array($decoded)) {
+                $rawOptions = $decoded;
+            }
+        }
+
+        if (is_array($rawOptions)) {
+            foreach ($rawOptions as $opt) {
+                if (is_array($opt) && ! empty($opt['name'])) {
+                    $optName = trim((string) $opt['name']);
+                    if ($optName !== '') {
+                        $optionsList[] = $optName;
+                    }
+                } elseif (is_string($opt) && trim($opt) !== '') {
+                    $optStr = trim($opt);
+                    if (str_starts_with($optStr, 'Catatan: ')) {
+                        $optStr = trim(substr($optStr, 9));
+                    }
+                    if ($optStr !== '') {
+                        $optionsList[] = $optStr;
+                    }
+                }
+            }
+        }
+
+        $cleanNotes = trim((string) $rawNotes);
+        if ($cleanNotes !== '') {
+            if (empty($optionsList)) {
+                $optionsList[] = $cleanNotes;
+            } elseif (! in_array($cleanNotes, $optionsList, true)) {
+                $imploded = implode(', ', $optionsList);
+                if ($cleanNotes !== $imploded && ! str_contains($imploded, $cleanNotes)) {
+                    $optionsList[] = $cleanNotes;
+                }
+            }
+        }
+
+        $cleanOptionsStr = trim((string) $rawOptionsStr);
+        if ($cleanOptionsStr !== '' && empty($optionsList)) {
+            $optionsList[] = $cleanOptionsStr;
+        }
+
+        $unique = array_unique(array_filter(array_map('trim', $optionsList)));
+        if (empty($unique)) {
+            return null;
+        }
+
+        return implode(', ', $unique);
+    }
+
+    /**
      * Compile and format Zendo WhatsApp message from admin chat template or default template.
      */
     public function formatZendoChatMessage(
@@ -1590,7 +1655,12 @@ class NucomuController extends Controller
             $name = (string) ($item['menu_name'] ?? ($item['name'] ?? 'Menu'));
             $unitFormatted = 'Rp '.number_format($unitPrice, 0, ',', '.');
             $lineFormatted = 'Rp '.number_format($lineTotal, 0, ',', '.');
-            $orderList[] = "{$num}. {$name} ({$qty}x @ {$unitFormatted}) = {$lineFormatted}";
+            $itemLine = "{$num}. {$name} ({$qty}x @ {$unitFormatted}) = {$lineFormatted}";
+            $optionsText = self::formatItemOptionsText($item);
+            if (! empty($optionsText)) {
+                $itemLine .= "\n   - {$optionsText}";
+            }
+            $orderList[] = $itemLine;
         }
         $daftarPesanan = count($orderList) > 0 ? implode("\n", $orderList) : '-';
 
@@ -2220,6 +2290,7 @@ class NucomuController extends Controller
                         'unit_price' => $item['unit_price'],
                         'qty' => $item['qty'],
                         'options' => $item['options'] ?? null,
+                        'notes' => $item['notes'] ?? self::formatItemOptionsText($item),
                         'line_total' => $item['line_total'],
                     ]);
                 }
@@ -2426,6 +2497,8 @@ class NucomuController extends Controller
             'qty' => $i->qty,
             'unit_price' => $i->unit_price,
             'line_total' => $i->line_total,
+            'options' => $i->options,
+            'notes' => $i->notes,
         ])->all();
 
         $zendoWhatsappUrl = $this->buildZendoWhatsappUrl(

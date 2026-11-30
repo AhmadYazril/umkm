@@ -296,10 +296,10 @@ html {
     scroll-padding-top: 5rem;
 }
 
-/* Desktop 90% Visual Scale (1rem = 14.4px) for Public Pages; Mobile & Tablet (< 1024px) Stay 100% (16px) */
+/* Desktop 80% Visual Scale (1rem = 12.8px) for Public Pages; Mobile & Tablet (< 1024px) Stay 100% (16px) */
 @media (min-width: 1024px) {
     html {
-        font-size: 90%;
+        font-size: 80%;
         scroll-padding-top: 80px;
     }
 

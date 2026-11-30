@@ -2204,7 +2204,40 @@
 
         } catch (err) {
             if (errorEl) {
-                errorEl.innerText = err.message || 'Terjadi kesalahan sistem saat memproses pesanan.';
+                const msg = err.message || 'Terjadi kesalahan sistem saat memproses pesanan.';
+                const notFoundMatch = msg.match(/Menu '(.*?)' tidak ditemukan/i);
+                if (notFoundMatch && notFoundMatch[1]) {
+                    const missingName = notFoundMatch[1].trim();
+                    errorEl.innerHTML = '';
+                    const p = document.createElement('p');
+                    p.innerText = msg;
+                    errorEl.appendChild(p);
+
+                    const actionRow = document.createElement('div');
+                    actionRow.className = 'mt-2 pt-2 border-t border-[var(--error-border)]/50 flex flex-wrap gap-2';
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-700 active:scale-95 transition-all shadow-sm';
+                    removeBtn.innerHTML = `<span>Hapus "${missingName}" dari Keranjang</span>`;
+                    removeBtn.onclick = function() {
+                        const lower = missingName.toLowerCase();
+                        Object.keys(window.nucomuCart || {}).forEach(k => {
+                            const itm = window.nucomuCart[k];
+                            if (itm && itm.name && itm.name.toLowerCase().trim() === lower) {
+                                delete window.nucomuCart[k];
+                            }
+                        });
+                        try { localStorage.setItem('nucomu_cart', JSON.stringify(window.nucomuCart)); } catch (e) {}
+                        renderCartDrawer();
+                        errorEl.classList.add('hidden');
+                        switchCartView('cart');
+                    };
+                    actionRow.appendChild(removeBtn);
+                    errorEl.appendChild(actionRow);
+                } else {
+                    errorEl.innerText = msg;
+                }
                 errorEl.classList.remove('hidden');
             }
         } finally {

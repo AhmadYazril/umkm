@@ -56,11 +56,15 @@
                                 <div>
                                     <span>{{ $item->menu_name }}</span>
                                     <span class="text-zinc-500"> × {{ $item->qty }}</span>
-                                    @if($item->options && is_array($item->options))
+                                    @if($item->options && is_array($item->options) && count($item->options) > 0)
                                         <div class="text-[11px] text-zinc-400">
                                             @foreach($item->options as $opt)
                                                 + {{ is_array($opt) ? $opt['name'] : $opt }}
                                             @endforeach
+                                        </div>
+                                    @elseif(!empty($item->notes))
+                                        <div class="text-[11px] text-zinc-400 italic">
+                                            - {{ $item->notes }}
                                         </div>
                                     @endif
                                 </div>

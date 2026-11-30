@@ -103,6 +103,7 @@ Route::prefix('kasir')->name('kasir.')->group(function () {
     Route::middleware('kasir')->group(function () {
         Route::get('/', [KasirController::class, 'index'])->name('index');
         Route::get('/sinkron', [KasirController::class, 'syncData'])->name('sync');
+        Route::get('/riwayat/rekap', [KasirController::class, 'exportRecap'])->name('orders.recap');
         Route::post('/stok', [KasirController::class, 'updateStock'])->name('stock.update');
         Route::post('/pesanan', [KasirController::class, 'storeOrder'])->name('orders.store');
         Route::get('/pesanan/cari', [KasirController::class, 'lookupOrder'])->name('orders.lookup');

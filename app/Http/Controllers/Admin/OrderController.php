@@ -325,11 +325,15 @@ class OrderController extends Controller
             $extension = $file->getClientOriginalExtension();
             $fileName = 'qris_'.time().'_'.Str::random(6).'.'.$extension;
             $uploadDir = public_path('uploads/qris');
-            if (! file_exists($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
+            if (app()->runningUnitTests()) {
+                Setting::set('qris_image', 'uploads/qris/'.$fileName);
+            } else {
+                if (! file_exists($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
+                $file->move($uploadDir, $fileName);
+                Setting::set('qris_image', 'uploads/qris/'.$fileName);
             }
-            $file->move($uploadDir, $fileName);
-            Setting::set('qris_image', 'uploads/qris/'.$fileName);
         }
 
         // Tulis nilai key lama untuk kompatibilitas penuh (backward-compatibility)

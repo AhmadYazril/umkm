@@ -23,7 +23,7 @@
         ])
     )->values();
 
-    $newOrdersCount = $newOrdersCount ?? $recentOrders->where('status', 'pending')->count();
+    $newOrdersCount = $newOrdersCount ?? $recentOrders->filter(fn ($o) => $o->status === 'pending' && ($o->created_at?->isToday() ?? false))->count();
     $stockAmanCount = $catalogItems->filter(fn ($i) => (bool) $i['is_available'] && (int) $i['stock'] > 5)->count();
     $stockHampirCount = $catalogItems->filter(fn ($i) => (bool) $i['is_available'] && (int) $i['stock'] > 0 && (int) $i['stock'] <= 5)->count();
     $stockHabisCount = $catalogItems->filter(fn ($i) => ! (bool) $i['is_available'] || (int) $i['stock'] <= 0)->count();
@@ -335,8 +335,8 @@
                 </span>
             </div>
 
-            {{-- Segmented Tab Navigation: Transaksi | Stok Makanan | Pesanan --}}
-            <nav aria-label="Menu Utama Kasir" class="inline-flex p-0.5 sm:p-1 bg-canvas rounded-xl border border-line shrink-0">
+            {{-- Segmented Tab Navigation: Transaksi | Stok Makanan | Pesanan | Riwayat & Rekap --}}
+            <nav aria-label="Menu Utama Kasir" class="inline-flex p-0.5 sm:p-1 bg-canvas rounded-xl border border-line max-w-full overflow-x-auto no-scrollbar">
                 <button
                     type="button"
                     id="kasirTabBtn-transaksi"
@@ -369,6 +369,17 @@
                         id="headerNewOrdersBadge"
                         class="{{ $newOrdersCount > 0 ? 'inline-flex' : 'hidden' }} min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold items-center justify-center tabular-nums {{ $activeTab === 'pesanan' ? 'bg-white/25 text-white' : 'bg-forest text-white' }}"
                     >{{ $newOrdersCount }}</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="kasirTabBtn-riwayat"
+                    onclick="switchKasirTab('riwayat')"
+                    aria-current="{{ $activeTab === 'riwayat' ? 'page' : 'false' }}"
+                    class="kasir-nav-tab h-8 sm:h-9 px-2 sm:px-3.5 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all whitespace-nowrap {{ $activeTab === 'riwayat' ? 'bg-forest text-white shadow-xs' : 'text-sub hover:text-ink' }}"
+                >
+                    <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+                    <span>Riwayat<span class="hidden sm:inline"> & Rekap</span></span>
                 </button>
             </nav>
 
@@ -614,54 +625,6 @@
                 {{-- Area Menu Utama: Scrollable --}}
                 <div class="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-5 space-y-4">
                     <span class="sr-only">Ketuk menu untuk menambah</span>
-
-                    {{-- Menu Paling Sering Dipesan (Kompak Horizontal, tanpa foto besar) --}}
-                    @if(isset($popularItems) && $popularItems->count() >= 4)
-                        <div id="kasirPopularSection" class="space-y-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-5 h-5 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-[10px]">
-                                    <i class="fa-solid fa-fire"></i>
-                                </span>
-                                <h3 class="text-xs sm:text-sm font-extrabold text-ink">Paling sering dipesan</h3>
-                            </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                                @foreach($popularItems as $pop)
-                                    <button
-                                        type="button"
-                                        onclick="handleTapMenuCard({{ (int) $pop['id'] }})"
-                                        class="kasir-popular-card group relative rounded-xl border border-line bg-white hover:border-forest hover:shadow-xs active:scale-[0.98] p-2 text-left flex items-center gap-2.5 transition-all cursor-pointer min-w-0"
-                                    >
-                                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden bg-[#E3F4EA] shrink-0 relative flex items-center justify-center border border-line">
-                                            @if(!empty($pop['image']))
-                                                <img
-                                                    src="{{ $pop['image'] }}"
-                                                    alt="{{ $pop['name'] }}"
-                                                    loading="lazy"
-                                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                                                    onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
-                                                >
-                                                <div class="hidden w-full h-full bg-[#E3F4EA] text-[#1F6B4A] font-extrabold text-sm flex items-center justify-center select-none">
-                                                    {{ mb_strtoupper(mb_substr($pop['name'], 0, 1)) }}
-                                                </div>
-                                            @else
-                                                <div class="w-full h-full bg-[#E3F4EA] text-[#1F6B4A] font-extrabold text-sm flex items-center justify-center select-none">
-                                                    {{ mb_strtoupper(mb_substr($pop['name'], 0, 1)) }}
-                                                </div>
-                                            @endif
-                                        </div>
-                                        <div class="space-y-0.5 min-w-0 flex-1">
-                                            <h4 class="text-xs font-bold text-ink leading-tight truncate">
-                                                {{ $pop['name'] }}
-                                            </h4>
-                                            <div class="text-xs font-extrabold text-forest tabular-nums">
-                                                {{ $pop['price_formatted'] }}
-                                            </div>
-                                        </div>
-                                    </button>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
 
                     {{-- Skeleton Loading Grid Menu --}}
                     <div id="kasirMenuSkeleton" class="hidden grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3" aria-hidden="true">
@@ -1117,6 +1080,22 @@
                     <p>Ketuk tombol di tiap pesanan untuk mengubah statusnya.</p>
                 </div>
 
+                {{-- Banner Penjelasan Pesanan Hari Ini + Tautan ke Riwayat --}}
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white border border-line rounded-xl px-4 py-3 text-xs sm:text-sm shadow-2xs">
+                    <div class="flex items-center gap-2.5 text-ink min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full bg-forest shrink-0 animate-pulse"></span>
+                        <span class="truncate">Menampilkan pesanan aktif <strong>Hari Ini ({{ \Carbon\Carbon::now()->translatedFormat('d F Y') }})</strong></span>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="switchKasirTab('riwayat')"
+                        class="inline-flex items-center gap-1.5 font-bold text-forest hover:text-forest-dark hover:underline cursor-pointer self-start sm:self-auto shrink-0"
+                    >
+                        <span>Buka Riwayat & Rekap Pesanan</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+
                 {{-- Toolbar Filter Tab Sticky: Menempel di bawah header, latar #F5F7F6, padding vertikal 12px --}}
                 <div class="sticky top-[56px] sm:top-[64px] z-20 bg-[#F5F7F6]/95 backdrop-blur-md py-3 border-b border-line/60">
                     <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" aria-label="Filter status pesanan">
@@ -1185,6 +1164,257 @@
                     </div>
                     <p id="kasirOrdersEmptyStateText" class="text-base sm:text-lg font-bold text-ink">Belum ada pesanan.</p>
                     <p id="kasirOrdersEmptyStateSubtext" class="text-sm sm:text-base text-sub max-w-md mx-auto">Pesanan baru akan muncul di sini.</p>
+                </div>
+            </div>
+        </section>
+
+        {{-- =====================================================================
+             TAB 4: RIWAYAT & REKAP PESANAN (Slide Terpisah untuk Arsip & Rekapan)
+             ===================================================================== --}}
+        <section id="kasirPanel-riwayat" class="{{ $activeTab === 'riwayat' ? '' : 'hidden' }} w-full">
+            <div class="max-w-[1280px] mx-auto w-full px-4 sm:px-6 pt-5 pb-12 space-y-5">
+                {{-- Header Riwayat & Rekap --}}
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-forest-soft text-forest flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                            </span>
+                            <h1 class="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">Riwayat & Rekap Pesanan</h1>
+                        </div>
+                        <p class="text-xs sm:text-sm text-sub mt-1">Rekapitulasi omset penjualan, statistik pesanan, dan riwayat seluruh transaksi kasir.</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button
+                            type="button"
+                            id="btnRiwayatRefresh"
+                            onclick="pollOrdersUpdate(true)"
+                            class="h-10 px-3.5 rounded-xl border border-line bg-white hover:bg-forest-soft text-ink hover:text-forest text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
+                            title="Segarkan data riwayat"
+                        >
+                            <i id="riwayatRefreshIcon" class="fa-solid fa-arrows-rotate text-xs"></i>
+                            <span>Segarkan</span>
+                        </button>
+                        <a
+                            id="btnRiwayatExport"
+                            href="{{ route('kasir.orders.recap') }}"
+                            class="h-10 px-4 rounded-xl bg-forest hover:bg-forest-dark text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors shadow-2xs"
+                            title="Unduh laporan rekapitulasi pesanan ke file Excel (CSV)"
+                        >
+                            <i class="fa-solid fa-file-excel text-sm"></i>
+                            <span>Unduh Rekap Excel</span>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Rekapan Stat Cards (4 Kartu) --}}
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    {{-- Total Omset --}}
+                    <div class="bg-white border border-line rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-2xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-sub">Total Omset</span>
+                            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <span id="riwayatStatOmset" class="text-lg sm:text-2xl font-extrabold text-forest tabular-nums block leading-tight">Rp 0</span>
+                            <span id="riwayatStatMetode" class="text-[11px] text-muted font-medium block truncate mt-1">Cash Rp 0 • QRIS Rp 0</span>
+                        </div>
+                    </div>
+
+                    {{-- Total Transaksi --}}
+                    <div class="bg-white border border-line rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-2xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-sub">Total Pesanan</span>
+                            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-receipt"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <span id="riwayatStatTotalCount" class="text-lg sm:text-2xl font-extrabold text-ink tabular-nums block leading-tight">0</span>
+                            <span class="text-[11px] text-muted font-medium block truncate mt-1">Pesanan terfilter</span>
+                        </div>
+                    </div>
+
+                    {{-- Pesanan Selesai --}}
+                    <div class="bg-white border border-line rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-2xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-sub">Selesai</span>
+                            <span class="w-8 h-8 rounded-lg bg-forest-soft text-forest flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <span id="riwayatStatSelesaiCount" class="text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums block leading-tight">0</span>
+                            <span class="text-[11px] text-muted font-medium block truncate mt-1">Transaksi tuntas</span>
+                        </div>
+                    </div>
+
+                    {{-- Pesanan Lainnya --}}
+                    <div class="bg-white border border-line rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-2xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-sub">Dalam Proses / Baru</span>
+                            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-clock"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <span id="riwayatStatPendingCount" class="text-lg sm:text-2xl font-extrabold text-blue-700 tabular-nums block leading-tight">0</span>
+                            <span id="riwayatStatBatalCount" class="text-[11px] text-muted font-medium block truncate mt-1">0 dibatalkan</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Filter & Search Toolbar --}}
+                <div class="bg-white border border-line rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+                    {{-- Baris Filter Periode Cepat --}}
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line/60 pb-3">
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                            <span class="text-xs font-bold text-sub shrink-0 mr-1 flex items-center gap-1">
+                                <i class="fa-solid fa-calendar-days text-forest"></i>
+                                <span>Periode:</span>
+                            </span>
+                            <button
+                                type="button"
+                                id="riwayatPeriodBtn-semua"
+                                onclick="setRiwayatPeriod('semua')"
+                                class="h-8 px-3 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors bg-forest text-white shadow-2xs"
+                            >Semua</button>
+                            <button
+                                type="button"
+                                id="riwayatPeriodBtn-hari_ini"
+                                onclick="setRiwayatPeriod('hari_ini')"
+                                class="h-8 px-3 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
+                            >Hari Ini</button>
+                            <button
+                                type="button"
+                                id="riwayatPeriodBtn-kemarin"
+                                onclick="setRiwayatPeriod('kemarin')"
+                                class="h-8 px-3 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
+                            >Kemarin</button>
+                            <button
+                                type="button"
+                                id="riwayatPeriodBtn-7_hari"
+                                onclick="setRiwayatPeriod('7_hari')"
+                                class="h-8 px-3 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
+                            >7 Hari</button>
+                            <button
+                                type="button"
+                                id="riwayatPeriodBtn-30_hari"
+                                onclick="setRiwayatPeriod('30_hari')"
+                                class="h-8 px-3 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
+                            >30 Hari</button>
+                        </div>
+
+                        {{-- Kotak Pencarian --}}
+                        <div class="relative w-full sm:w-72 shrink-0">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
+                            <input
+                                type="text"
+                                id="riwayatSearchInput"
+                                oninput="onRiwayatSearch(this.value)"
+                                placeholder="Cari kode, nama, meja..."
+                                class="w-full h-9 pl-9 pr-8 rounded-xl border border-line bg-canvas hover:border-forest/50 focus:border-forest focus:bg-white focus:outline-none text-xs font-medium transition-colors"
+                            >
+                            <button
+                                type="button"
+                                id="riwayatSearchClearBtn"
+                                onclick="clearRiwayatSearch()"
+                                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-xs p-1"
+                            >
+                                <i class="fa-solid fa-circle-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Baris Filter Status & Saluran --}}
+                    <div class="flex items-center gap-2 flex-wrap text-xs">
+                        <span class="text-sub font-bold mr-1">Status:</span>
+                        <button
+                            type="button"
+                            id="riwayatStatusBtn-semua"
+                            onclick="setRiwayatStatus('semua')"
+                            class="h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-forest text-white shadow-2xs"
+                        >Semua Status</button>
+                        <button
+                            type="button"
+                            id="riwayatStatusBtn-selesai"
+                            onclick="setRiwayatStatus('selesai')"
+                            class="h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
+                        >Selesai</button>
+                        <button
+                            type="button"
+                            id="riwayatStatusBtn-diproses"
+                            onclick="setRiwayatStatus('diproses')"
+                            class="h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
+                        >Diproses</button>
+                        <button
+                            type="button"
+                            id="riwayatStatusBtn-baru"
+                            onclick="setRiwayatStatus('baru')"
+                            class="h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
+                        >Baru</button>
+                        <button
+                            type="button"
+                            id="riwayatStatusBtn-batal"
+                            onclick="setRiwayatStatus('batal')"
+                            class="h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
+                        >Batal</button>
+
+                        <div class="h-4 w-px bg-line/80 mx-1 hidden sm:block"></div>
+
+                        <span class="text-sub font-bold mr-1 hidden sm:inline">Layanan:</span>
+                        <select
+                            id="riwayatChannelSelect"
+                            onchange="setRiwayatChannel(this.value)"
+                            class="h-7 px-2 rounded-lg border border-line bg-canvas text-xs font-semibold text-ink focus:outline-none focus:border-forest"
+                        >
+                            <option value="semua">Semua Layanan</option>
+                            <option value="direct">Makan di Cafe</option>
+                            <option value="takeaway">Take Away</option>
+                            <option value="zendo">Zendo Delivery</option>
+                        </select>
+                    </div>
+                </div>
+
+                {{-- Tampilan Tabel Riwayat Desktop / Kartu Mobile --}}
+                <div class="bg-white border border-line rounded-2xl shadow-2xs overflow-hidden">
+                    {{-- Tampilan Desktop (>=768px): Tabel Bersih --}}
+                    <div class="hidden md:block overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-canvas/70 border-b border-line text-sub text-[11px] font-extrabold uppercase tracking-wider">
+                                    <th class="py-3 px-4">No / Kode</th>
+                                    <th class="py-3 px-4">Waktu</th>
+                                    <th class="py-3 px-4">Pelanggan & Layanan</th>
+                                    <th class="py-3 px-4">Item Menu</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4">Metode Bayar</th>
+                                    <th class="py-3 px-4 text-right">Total</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="riwayatTableBody" class="divide-y divide-line/60">
+                                {{-- Dirender oleh Vanilla JS --}}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {{-- Tampilan Mobile (<768px): Daftar Kartu Kompak --}}
+                    <div id="riwayatMobileCards" class="md:hidden divide-y divide-line/60 p-3 space-y-3">
+                        {{-- Dirender oleh Vanilla JS --}}
+                    </div>
+
+                    {{-- Empty State Riwayat --}}
+                    <div id="riwayatEmptyState" class="hidden py-14 px-6 text-center space-y-2">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-forest-soft text-forest flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-clock-rotate-left text-2xl"></i>
+                        </div>
+                        <h4 class="text-base sm:text-lg font-bold text-ink">Tidak ada riwayat pesanan</h4>
+                        <p id="riwayatEmptySubtext" class="text-xs sm:text-sm text-sub max-w-sm mx-auto">Tidak ditemukan pesanan pada filter periode atau kata kunci yang dipilih.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -2007,6 +2237,7 @@
                 updateStock: @json(route('kasir.stock.update')),
                 sync: @json(route('kasir.sync')),
                 syncData: @json(route('kasir.sync')),
+                recap: @json(route('kasir.orders.recap')),
             };
 
             const STORAGE_KEY = 'nucomu_kasir_draft_v1';
@@ -2616,13 +2847,13 @@
             };
 
             // -----------------------------------------------------------------
-            // Navigasi 3 Tab Utama: Transaksi | Stok Makanan | Pesanan
+            // Navigasi 4 Tab Utama: Transaksi | Stok Makanan | Pesanan | Riwayat & Rekap
             // Ditambah Konfirmasi Pindah Tab saat Keranjang Masih Berisi
             // -----------------------------------------------------------------
             window.switchKasirTab = function (tabName) {
-                const targetTab = ['transaksi', 'stok', 'pesanan'].includes(tabName) ? tabName : 'transaksi';
+                const targetTab = ['transaksi', 'stok', 'pesanan', 'riwayat'].includes(tabName) ? tabName : 'transaksi';
 
-                // Jika keranjang masih terisi dan kasir ingin pindah dari Transaksi ke Stok/Pesanan
+                // Jika keranjang masih terisi dan kasir ingin pindah dari Transaksi ke Stok/Pesanan/Riwayat
                 if (activeTab === 'transaksi' && targetTab !== 'transaksi' && cart.length > 0) {
                     pendingTabSwitchTarget = targetTab;
                     openTabSwitchConfirmModal();
@@ -2659,9 +2890,9 @@
             };
 
             function doSwitchKasirTab(targetTab) {
-                activeTab = ['transaksi', 'stok', 'pesanan'].includes(targetTab) ? targetTab : 'transaksi';
+                activeTab = ['transaksi', 'stok', 'pesanan', 'riwayat'].includes(targetTab) ? targetTab : 'transaksi';
 
-                ['transaksi', 'stok', 'pesanan'].forEach((key) => {
+                ['transaksi', 'stok', 'pesanan', 'riwayat'].forEach((key) => {
                     const panel = document.getElementById(`kasirPanel-${key}`);
                     const btn = document.getElementById(`kasirTabBtn-${key}`);
                     const isActive = key === activeTab;
@@ -2675,14 +2906,17 @@
                         btn.classList.toggle('text-white', isActive);
                         btn.classList.toggle('shadow-xs', isActive);
                         btn.classList.toggle('bg-canvas', !isActive);
-                        btn.classList.toggle('text-ink', !isActive);
+                        btn.classList.toggle('text-sub', !isActive);
+                        btn.classList.toggle('hover:text-ink', !isActive);
+                        btn.classList.remove('text-ink');
                     }
                 });
 
                 const badge = document.getElementById('headerNewOrdersBadge');
                 if (badge) {
                     const isOrdersActive = activeTab === 'pesanan';
-                    badge.classList.toggle('bg-white/20', isOrdersActive);
+                    badge.classList.toggle('bg-white/25', isOrdersActive);
+                    badge.classList.remove('bg-white/20');
                     badge.classList.toggle('bg-forest', !isOrdersActive);
                 }
 
@@ -2693,6 +2927,8 @@
 
                 if (activeTab === 'pesanan') {
                     renderOrdersTab();
+                } else if (activeTab === 'riwayat') {
+                    renderRiwayatTab();
                 }
 
                 updateToastContainerPosition();
@@ -4017,7 +4253,7 @@
                         applyStockUpdates(data.stocks);
                     }
 
-                    // Masukkan pesanan baru ke daftar menu Pesanan secara langsung
+                    // Masukkan pesanan baru ke daftar menu Pesanan & Riwayat secara langsung
                     if (data.order) {
                         const existingIdx = recentOrders.findIndex((o) => Number(o.id) === Number(data.order.id));
                         if (existingIdx >= 0) {
@@ -4025,6 +4261,8 @@
                         } else {
                             recentOrders.unshift(data.order);
                         }
+                        renderOrdersTab();
+                        renderRiwayatTab();
                         updateNewOrdersBadge(data.stats?.new_orders_count);
                     }
 
@@ -4899,7 +5137,7 @@
             function updateNewOrdersBadge(countVal) {
                 const count = typeof countVal === 'number'
                     ? countVal
-                    : recentOrders.filter((o) => getOrderStatusKey(o) === 'baru').length;
+                    : recentOrders.filter((o) => isOrderToday(o) && getOrderStatusKey(o) === 'baru').length;
                 const badge = document.getElementById('headerNewOrdersBadge');
                 if (!badge) return;
                 badge.textContent = String(count);
@@ -5058,12 +5296,33 @@
                 </article>`;
             }
 
+            // Cek apakah pesanan dibuat HARI INI
+            window.isOrderToday = function (ord) {
+                if (!ord) return false;
+                if (typeof ord.is_today === 'boolean') return ord.is_today;
+                if (ord.created_date) {
+                    const now = new Date();
+                    const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                    if (ord.created_date === localToday) return true;
+                }
+                if (ord.created_at_timestamp) {
+                    const d = new Date(Number(ord.created_at_timestamp) * 1000);
+                    const now = new Date();
+                    return d.getFullYear() === now.getFullYear() &&
+                           d.getMonth() === now.getMonth() &&
+                           d.getDate() === now.getDate();
+                }
+                return false;
+            };
+
             function renderOrdersTab() {
                 const grid = document.getElementById('kasirOrdersGrid');
                 const emptyState = document.getElementById('kasirOrdersEmptyState');
                 if (!grid) return;
 
-                const allOrders = Array.isArray(recentOrders) ? recentOrders : [];
+                // Tab Pesanan hanya menampilkan pesanan aktif HARI INI
+                const rawOrders = Array.isArray(recentOrders) ? recentOrders : [];
+                const allOrders = rawOrders.filter(isOrderToday);
 
                 // Hitung jumlah tiap filter tab
                 let countBaru = 0;
@@ -5173,10 +5432,10 @@
                         const emptySubtextEl = document.getElementById('kasirOrdersEmptyStateSubtext');
                         if (emptyTextEl) {
                             if (currentOrderFilter === 'semua') {
-                                emptyTextEl.textContent = 'Belum ada pesanan.';
-                                if (emptySubtextEl) emptySubtextEl.textContent = 'Pesanan baru akan muncul di sini.';
+                                emptyTextEl.textContent = 'Belum ada pesanan hari ini.';
+                                if (emptySubtextEl) emptySubtextEl.textContent = 'Pesanan baru hari ini akan muncul di sini.';
                             } else {
-                                emptyTextEl.textContent = `Belum ada pesanan${statusLabelMap[currentOrderFilter] || ''}.`;
+                                emptyTextEl.textContent = `Belum ada pesanan${statusLabelMap[currentOrderFilter] || ''} hari ini.`;
                                 if (emptySubtextEl) emptySubtextEl.textContent = '';
                             }
                         }
@@ -5189,6 +5448,396 @@
                 grid.classList.remove('hidden');
                 grid.innerHTML = cardsHtml;
             }
+
+            // -----------------------------------------------------------------
+            // TAHAP 4: RIWAYAT & REKAP PESANAN (Filter Periode, Status, Saluran, Search, Stats, Table/Cards)
+            // -----------------------------------------------------------------
+            let riwayatPeriodFilter = 'semua';
+            let riwayatStatusFilter = 'semua';
+            let riwayatChannelFilter = 'semua';
+            let riwayatSearchQuery = '';
+
+            window.setRiwayatPeriod = function (period) {
+                riwayatPeriodFilter = period;
+                ['semua', 'hari_ini', 'kemarin', '7_hari', '30_hari'].forEach((p) => {
+                    const btn = document.getElementById(`riwayatPeriodBtn-${p}`);
+                    if (!btn) return;
+                    if (p === period) {
+                        btn.className = 'h-8 px-3 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors bg-forest text-white shadow-2xs';
+                    } else {
+                        btn.className = 'h-8 px-3 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line';
+                    }
+                });
+                renderRiwayatTab();
+            };
+
+            window.setRiwayatStatus = function (st) {
+                riwayatStatusFilter = st;
+                ['semua', 'selesai', 'diproses', 'baru', 'batal'].forEach((s) => {
+                    const btn = document.getElementById(`riwayatStatusBtn-${s}`);
+                    if (!btn) return;
+                    if (s === st) {
+                        btn.className = 'h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-forest text-white shadow-2xs';
+                    } else {
+                        btn.className = 'h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line';
+                    }
+                });
+                renderRiwayatTab();
+            };
+
+            window.setRiwayatChannel = function (ch) {
+                riwayatChannelFilter = ch;
+                renderRiwayatTab();
+            };
+
+            window.onRiwayatSearch = function (q) {
+                riwayatSearchQuery = (q || '').trim().toLowerCase();
+                const clearBtn = document.getElementById('riwayatSearchClearBtn');
+                if (clearBtn) clearBtn.classList.toggle('hidden', riwayatSearchQuery === '');
+                renderRiwayatTab();
+            };
+
+            window.clearRiwayatSearch = function () {
+                const input = document.getElementById('riwayatSearchInput');
+                if (input) input.value = '';
+                riwayatSearchQuery = '';
+                const clearBtn = document.getElementById('riwayatSearchClearBtn');
+                if (clearBtn) clearBtn.classList.add('hidden');
+                renderRiwayatTab();
+            };
+
+            function filterRiwayatOrders(list) {
+                const now = new Date();
+                const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+                const startOf7Days = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+                const startOf30Days = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
+
+                return list.filter((ord) => {
+                    if (!ord) return false;
+
+                    // 1. Filter Periode
+                    if (riwayatPeriodFilter === 'hari_ini') {
+                        if (!isOrderToday(ord)) return false;
+                    } else if (riwayatPeriodFilter === 'kemarin') {
+                        const ordTs = Number(ord.created_at_timestamp) || 0;
+                        if (!ordTs) return false;
+                        const d = new Date(ordTs * 1000);
+                        const isYesterday = d.getFullYear() === yesterday.getFullYear() &&
+                                            d.getMonth() === yesterday.getMonth() &&
+                                            d.getDate() === yesterday.getDate();
+                        if (!isYesterday) return false;
+                    } else if (riwayatPeriodFilter === '7_hari') {
+                        const ordTs = Number(ord.created_at_timestamp) || 0;
+                        if (!ordTs) return false;
+                        const d = new Date(ordTs * 1000);
+                        if (d < startOf7Days) return false;
+                    } else if (riwayatPeriodFilter === '30_hari') {
+                        const ordTs = Number(ord.created_at_timestamp) || 0;
+                        if (!ordTs) return false;
+                        const d = new Date(ordTs * 1000);
+                        if (d < startOf30Days) return false;
+                    }
+
+                    // 2. Filter Status
+                    const stKey = getOrderStatusKey(ord);
+                    if (riwayatStatusFilter === 'selesai' && stKey !== 'selesai') return false;
+                    if (riwayatStatusFilter === 'diproses' && stKey !== 'diproses') return false;
+                    if (riwayatStatusFilter === 'baru' && stKey !== 'baru') return false;
+                    if (riwayatStatusFilter === 'batal' && ord.status !== 'cancelled' && stKey !== 'batal') return false;
+
+                    // 3. Filter Layanan/Saluran (konsisten dengan lencana baris & kartu)
+                    const isZ = Boolean(ord.is_zendo) || ord.order_channel === 'zendo' || ord.channel === 'zendo';
+                    const isTa = !isZ && (ord.service_type === 'takeaway' || ord.service_type_key === 'take_away' || ord.order_type === 'take_away');
+                    if (riwayatChannelFilter === 'direct') {
+                        if (isZ || isTa) return false;
+                    } else if (riwayatChannelFilter === 'takeaway') {
+                        if (!isTa) return false;
+                    } else if (riwayatChannelFilter === 'zendo') {
+                        if (!isZ) return false;
+                    }
+
+                    // 4. Filter Pencarian
+                    if (riwayatSearchQuery) {
+                        const codeStr = (ord.code || '').toLowerCase();
+                        const custStr = (ord.customer_name || '').toLowerCase();
+                        const tableStr = (ord.table_no || ord.table_number || '').toString().toLowerCase();
+                        const itemsStr = Array.isArray(ord.items)
+                            ? ord.items.map((i) => (i.menu_name || '').toLowerCase()).join(' ')
+                            : '';
+                        const matches = codeStr.includes(riwayatSearchQuery) ||
+                                        custStr.includes(riwayatSearchQuery) ||
+                                        tableStr.includes(riwayatSearchQuery) ||
+                                        itemsStr.includes(riwayatSearchQuery);
+                        if (!matches) return false;
+                    }
+
+                    return true;
+                });
+            }
+
+            function updateRiwayatStats(filteredOrders) {
+                let omset = 0;
+                let cashTotal = 0;
+                let qrisTotal = 0;
+                let transferTotal = 0;
+                let selesaiCount = 0;
+                let pendingCount = 0;
+                let batalCount = 0;
+
+                filteredOrders.forEach((o) => {
+                    const st = getOrderStatusKey(o);
+                    const totalVal = Number(o.total || o.payable_amount || 0);
+
+                    if (o.status === 'cancelled' || st === 'batal') {
+                        batalCount++;
+                        return;
+                    }
+
+                    if (st === 'selesai') {
+                        selesaiCount++;
+                    } else {
+                        pendingCount++;
+                    }
+
+                    if (st === 'selesai' || o.payment_status === 'paid') {
+                        omset += totalVal;
+                        const pm = (o.payment_method || '').toLowerCase();
+                        if (pm === 'cash') cashTotal += totalVal;
+                        else if (pm === 'qris') qrisTotal += totalVal;
+                        else if (pm === 'transfer') transferTotal += totalVal;
+                    }
+                });
+
+                const omsetEl = document.getElementById('riwayatStatOmset');
+                const metodeEl = document.getElementById('riwayatStatMetode');
+                const totalCountEl = document.getElementById('riwayatStatTotalCount');
+                const selesaiCountEl = document.getElementById('riwayatStatSelesaiCount');
+                const pendingCountEl = document.getElementById('riwayatStatPendingCount');
+                const batalCountEl = document.getElementById('riwayatStatBatalCount');
+
+                if (omsetEl) omsetEl.textContent = formatRupiah(omset);
+                if (metodeEl) {
+                    const breakdown = [`Cash ${formatRupiah(cashTotal)}`, `QRIS ${formatRupiah(qrisTotal)}`];
+                    if (transferTotal > 0) {
+                        breakdown.push(`Transfer ${formatRupiah(transferTotal)}`);
+                    }
+                    metodeEl.textContent = breakdown.join(' • ');
+                }
+                if (totalCountEl) totalCountEl.textContent = String(filteredOrders.length);
+                if (selesaiCountEl) selesaiCountEl.textContent = String(selesaiCount);
+                if (pendingCountEl) pendingCountEl.textContent = String(pendingCount);
+                if (batalCountEl) batalCountEl.textContent = `${batalCount} dibatalkan`;
+            }
+
+            function renderRiwayatTableRows(filteredOrders) {
+                const tbody = document.getElementById('riwayatTableBody');
+                const mobileCards = document.getElementById('riwayatMobileCards');
+                const emptyState = document.getElementById('riwayatEmptyState');
+
+                if (!tbody) return;
+
+                if (filteredOrders.length === 0) {
+                    tbody.innerHTML = '';
+                    if (mobileCards) mobileCards.innerHTML = '';
+                    if (emptyState) emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                if (emptyState) emptyState.classList.add('hidden');
+
+                // Urutkan riwayat: waktu terbaru di atas
+                const sorted = [...filteredOrders].sort((a, b) => {
+                    const tA = Number(a.created_at_timestamp) || 0;
+                    const tB = Number(b.created_at_timestamp) || 0;
+                    return tB - tA;
+                });
+
+                // Baris Tabel Desktop (>=768px)
+                tbody.innerHTML = sorted.map((ord) => {
+                    const shortCode = (ord.code || '').slice(-3) || '---';
+                    const stKey = getOrderStatusKey(ord);
+                    let pillClass = 'bg-gray-100 text-gray-700 border-gray-200';
+                    let stLabel = 'Baru';
+                    if (stKey === 'baru') {
+                        pillClass = 'bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]';
+                        stLabel = 'Baru';
+                    } else if (stKey === 'diproses') {
+                        pillClass = 'bg-[#DBEAFE] text-[#1E40AF] border-[#93C5FD]';
+                        stLabel = 'Diproses';
+                    } else if (stKey === 'selesai') {
+                        pillClass = 'bg-[#DCFCE7] text-[#166534] border-[#86EFAC]';
+                        stLabel = 'Selesai';
+                    } else if (ord.status === 'cancelled') {
+                        pillClass = 'bg-[#FEE2E2] text-[#991B1B] border-[#FCA5A5]';
+                        stLabel = 'Batal';
+                    }
+
+                    const isZendo = ord.order_channel === 'zendo' || ord.channel === 'zendo' || Boolean(ord.is_zendo);
+                    const isTakeaway = !isZendo && (ord.service_type === 'takeaway' || ord.service_type_key === 'take_away' || ord.order_type === 'take_away');
+                    let serviceBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-gray-100 text-sub">Cafe</span>';
+                    if (isZendo) {
+                        serviceBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800">Zendo</span>';
+                    } else if (isTakeaway) {
+                        serviceBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-100 text-indigo-800">Bungkus</span>';
+                    } else if (ord.table_no || ord.table_number) {
+                        serviceBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-forest-soft text-forest">Meja ${escapeHtml(ord.table_no || ord.table_number)}</span>`;
+                    }
+
+                    const itemsSummary = Array.isArray(ord.items) && ord.items.length > 0
+                        ? ord.items.map((i) => `${escapeHtml(i.menu_name)} <span class="font-bold text-forest">x${i.qty}</span>`).join(', ')
+                        : '-';
+
+                    const pm = (ord.payment_method || 'cash').toUpperCase();
+                    const isPaid = ord.payment_status === 'paid';
+                    const payBadge = isPaid
+                        ? `<span class="inline-flex items-center gap-1 font-bold text-forest text-xs"><i class="fa-solid fa-circle-check text-[10px]"></i> ${pm} (Lunas)</span>`
+                        : `<span class="inline-flex items-center gap-1 font-medium text-amber-700 text-xs"><i class="fa-solid fa-clock text-[10px]"></i> ${pm}</span>`;
+
+                    return `
+                    <tr class="hover:bg-canvas/50 transition-colors">
+                        <td class="py-3 px-4 font-extrabold text-ink tabular-nums">
+                            <span class="block">#${escapeHtml(shortCode)}</span>
+                            <span class="text-[11px] font-normal text-sub">${escapeHtml(ord.code || '')}</span>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-sub whitespace-nowrap tabular-nums">
+                            <span class="font-medium text-ink block">${escapeHtml(ord.created_date_formatted || ord.created_at_short || '-')}</span>
+                            <span class="text-[11px] text-muted">${escapeHtml(ord.created_at_time || '')}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-ink truncate max-w-[160px]">${escapeHtml(ord.customer_name || 'Pelanggan')}</div>
+                            <div class="mt-0.5">${serviceBadge}</div>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-ink max-w-[260px] truncate" title="${itemsSummary.replace(/<[^>]+>/g, '')}">
+                            ${itemsSummary}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${pillClass}">${escapeHtml(stLabel)}</span>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            ${payBadge}
+                        </td>
+                        <td class="py-3 px-4 text-right font-extrabold text-ink tabular-nums whitespace-nowrap">
+                            ${formatRupiah(ord.total || ord.payable_amount || 0)}
+                        </td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    onclick="showOrderDetailModal(${ord.id}, this)"
+                                    class="h-8 px-2.5 rounded-lg border border-line bg-white hover:bg-forest-soft hover:text-forest text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                                    title="Lihat Detail Pesanan"
+                                >
+                                    <i class="fa-regular fa-file-lines text-xs"></i>
+                                    <span>Detail</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="printOrderReceiptById(${Number(ord.id)})"
+                                    class="h-8 px-2.5 rounded-lg border border-line bg-white hover:bg-forest hover:text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                                    title="Cetak Ulang Struk"
+                                >
+                                    <i class="fa-solid fa-print text-xs"></i>
+                                    <span>Struk</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+
+                // Kartu Mobile (<768px)
+                if (mobileCards) {
+                    mobileCards.innerHTML = sorted.map((ord) => {
+                        const shortCode = (ord.code || '').slice(-3) || '---';
+                        const stKey = getOrderStatusKey(ord);
+                        let pillClass = 'bg-gray-100 text-gray-700 border-gray-200';
+                        let stLabel = 'Baru';
+                        if (stKey === 'baru') {
+                            pillClass = 'bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]';
+                            stLabel = 'Baru';
+                        } else if (stKey === 'diproses') {
+                            pillClass = 'bg-[#DBEAFE] text-[#1E40AF] border-[#93C5FD]';
+                            stLabel = 'Diproses';
+                        } else if (stKey === 'selesai') {
+                            pillClass = 'bg-[#DCFCE7] text-[#166534] border-[#86EFAC]';
+                            stLabel = 'Selesai';
+                        } else if (ord.status === 'cancelled') {
+                            pillClass = 'bg-[#FEE2E2] text-[#991B1B] border-[#FCA5A5]';
+                            stLabel = 'Batal';
+                        }
+
+                        const itemsCount = Array.isArray(ord.items) ? ord.items.reduce((acc, i) => acc + (Number(i.qty) || 1), 0) : 0;
+                        const pm = (ord.payment_method || 'cash').toUpperCase();
+
+                        return `
+                        <div class="bg-white rounded-xl border border-line p-3.5 space-y-2.5 shadow-2xs">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-base font-extrabold text-ink tabular-nums">#${escapeHtml(shortCode)}</span>
+                                    <span class="text-xs text-sub block">${escapeHtml(ord.customer_name || 'Pelanggan')} • ${escapeHtml(ord.code || '')}</span>
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${pillClass}">${escapeHtml(stLabel)}</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-sub border-t border-b border-line/60 py-2">
+                                <span>${escapeHtml(ord.created_date_formatted || ord.created_at_short || '-')} ${escapeHtml(ord.created_at_time || '')}</span>
+                                <span>${itemsCount} item • ${pm}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-0.5">
+                                <span class="text-base font-extrabold text-forest tabular-nums">${formatRupiah(ord.total || ord.payable_amount || 0)}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        onclick="showOrderDetailModal(${ord.id}, this)"
+                                        class="h-8 px-2.5 rounded-lg border border-line bg-canvas hover:bg-forest-soft text-ink hover:text-forest text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                                    >
+                                        <i class="fa-regular fa-file-lines text-xs"></i>
+                                        <span>Detail</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onclick="printOrderReceiptById(${Number(ord.id)})"
+                                        class="h-8 px-2.5 rounded-lg border border-line bg-canvas hover:bg-forest hover:text-white text-ink text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                                    >
+                                        <i class="fa-solid fa-print text-xs"></i>
+                                        <span>Struk</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            window.printOrderReceiptById = function (orderId) {
+                const ord = (recentOrders || []).find((o) => Number(o.id) === Number(orderId));
+                if (!ord) {
+                    showToast('Data pesanan tidak ditemukan.', 'error');
+                    return;
+                }
+                printReceipt(ord);
+            };
+
+            function updateRiwayatExportUrl() {
+                const exportBtn = document.getElementById('btnRiwayatExport');
+                if (!exportBtn || !ROUTES.recap) return;
+                try {
+                    const url = new URL(ROUTES.recap, window.location.origin);
+                    url.searchParams.set('period', riwayatPeriodFilter || 'semua');
+                    url.searchParams.set('status', riwayatStatusFilter || 'semua');
+                    url.searchParams.set('channel', riwayatChannelFilter || 'semua');
+                    if (riwayatSearchQuery) {
+                        url.searchParams.set('search', riwayatSearchQuery);
+                    }
+                    exportBtn.href = url.toString();
+                } catch (e) {}
+            }
+
+            window.renderRiwayatTab = function () {
+                const rawOrders = Array.isArray(recentOrders) ? recentOrders : [];
+                const filtered = filterRiwayatOrders(rawOrders);
+                updateRiwayatStats(filtered);
+                renderRiwayatTableRows(filtered);
+                updateRiwayatExportUrl();
+            };
 
             // Transisi Status Pesanan Satu Arah (Baru -> Diproses -> Selesai) via AJAX
             window.advanceOrderStatus = async function (orderId, currentStatusKey, orderCode) {
@@ -5241,6 +5890,7 @@
                         }
 
                         renderOrdersTab();
+                        renderRiwayatTab();
                     } else {
                         delete isAdvancingOrder[orderId];
                         if (originalOrder && idx >= 0) {
@@ -5261,9 +5911,14 @@
 
             // Polling Berkala 30 Detik (Memuat Pesanan Baru / Barcode Tanpa Mereset Posisi Scroll)
             // Ditambah Notifikasi Suara Web Audio API & Vibrasi untuk Pesanan Baru
-            async function pollOrdersUpdate() {
+            window.pollOrdersUpdate = async function (isManual = false) {
                 if (isPollingOrders) return;
                 isPollingOrders = true;
+
+                const refreshIcon = document.getElementById('riwayatRefreshIcon');
+                const refreshBtn = document.getElementById('btnRiwayatRefresh');
+                if (isManual && refreshIcon) refreshIcon.classList.add('animate-spin');
+                if (isManual && refreshBtn) refreshBtn.disabled = true;
 
                 try {
                     const res = await fetch(ROUTES.sync || ROUTES.syncData, {
@@ -5277,11 +5932,11 @@
 
                     const ordersList = data.recent_orders || data.recentOrders;
                     if (data.success && Array.isArray(ordersList)) {
-                        // Deteksi pesanan baru masuk dari pelanggan/online yang belum pernah diketahui
+                        // Deteksi pesanan baru masuk hari ini dari pelanggan/online yang belum pernah diketahui
                         // dan BUKAN pesanan yang baru saja dibuat oleh kasir ini
                         const newIncoming = ordersList.filter((o) => {
                             const id = Number(o.id);
-                            const isBaru = getOrderStatusKey(o) === 'baru';
+                            const isBaru = isOrderToday(o) && getOrderStatusKey(o) === 'baru';
                             return isBaru && !knownOrderIds.has(id) && !cashierCreatedOrderIds.has(id);
                         });
 
@@ -5299,13 +5954,14 @@
                         // Catat semua ID pesanan yang sudah diterima
                         ordersList.forEach((o) => knownOrderIds.add(Number(o.id)));
 
-                        const currentHash = recentOrders.map((o) => `${o.id}:${o.status}:${o.total}`).join('|');
-                        const newHash = ordersList.map((o) => `${o.id}:${o.status}:${o.total}`).join('|');
+                        const currentHash = recentOrders.map((o) => `${o.id}:${o.status}:${o.payment_status}:${o.payment_method}:${o.total}`).join('|');
+                        const newHash = ordersList.map((o) => `${o.id}:${o.status}:${o.payment_status}:${o.payment_method}:${o.total}`).join('|');
 
-                        if (currentHash !== newHash) {
+                        if (currentHash !== newHash || isManual) {
                             const prevScrollY = window.scrollY;
                             recentOrders = ordersList;
                             renderOrdersTab();
+                            renderRiwayatTab();
                             window.scrollTo(0, prevScrollY);
                         }
 
@@ -5315,13 +5971,21 @@
                         if (data.stats) {
                             updateNewOrdersBadge(data.stats.new_orders_count);
                         }
+
+                        if (isManual) {
+                            showToast('Data riwayat & pesanan diperbarui.', 'success');
+                        }
                     }
                 } catch (e) {
-                    // Polling silent jika terjadi hambatan jaringan sesaat
+                    if (isManual) {
+                        showToast('Gagal menyegarkan data. Periksa koneksi Anda.', 'error');
+                    }
                 } finally {
                     isPollingOrders = false;
+                    if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                    if (refreshBtn) refreshBtn.disabled = false;
                 }
-            }
+            };
 
             // -----------------------------------------------------------------
             // Inisialisasi Halaman
@@ -5353,6 +6017,7 @@
 
                 switchKasirTab(activeTab);
                 renderOrdersTab();
+                renderRiwayatTab();
                 updateNewOrdersBadge();
                 updateSoundToggleUI();
                 updateToastContainerPosition();
@@ -5363,7 +6028,7 @@
                 }
 
                 // Polling background berkala tiap 30 detik (memuat pesanan baru / barcode tanpa lompat scroll)
-                setInterval(pollOrdersUpdate, 30000);
+                setInterval(() => pollOrdersUpdate(false), 30000);
 
                 // Dukungan alat barcode scanner USB/Bluetooth (keyboard wedge) saat di tab Transaksi
                 if (window.NucomuBarcode && typeof window.NucomuBarcode.attachHardwareScanner === 'function') {

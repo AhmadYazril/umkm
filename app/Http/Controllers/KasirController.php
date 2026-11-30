@@ -21,12 +21,256 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class KasirController extends Controller
 {
     public const KASIR_COOKIE = 'nucomu_kasir_auth_v2';
 
     public const COOKIE_LIFETIME_MINUTES = 525600; // 365 days (1 year)
+
+    public const OPERATING_TIMEZONE = 'Asia/Jakarta';
+
+    public const CLOSING_GRACE_MINUTES = 10;
+
+    /**
+     * Resolve real-time cafe operating status in Asia/Jakarta (WIB) using the per-day `operating_hours` table
+     * (with default fallback schedule when empty) plus the 10-minute grace period after closing time.
+     *
+     * @return array{
+     *     phase: string,
+     *     is_open: bool,
+     *     is_grace_period: bool,
+     *     is_fully_closed: bool,
+     *     can_transact: bool,
+     *     can_update_order_status: bool,
+     *     grace_minutes: int,
+     *     timezone: string,
+     *     has_db_rows: bool,
+     *     day_of_week: int,
+     *     day_name: string,
+     *     is_closed_day: bool,
+     *     open_time: ?string,
+     *     close_time: ?string,
+     *     grace_end_time: ?string,
+     *     open_at_timestamp: ?int,
+     *     close_at_timestamp: ?int,
+     *     grace_end_at_timestamp: ?int,
+     *     seconds_until_close: ?int,
+     *     minutes_until_close: ?int,
+     *     seconds_until_grace_end: ?int,
+     *     minutes_until_grace_end: ?int,
+     *     next_open_label: string,
+     *     status_message: string,
+     *     server_timestamp: int,
+     *     current_time_wib: string,
+     *     days: array<int, array{day_of_week: int, day_name: string, open_time: ?string, close_time: ?string, is_closed: bool}>
+     * }
+     */
+    public static function getCafeOperatingStatus(?Carbon $nowWib = null): array
+    {
+        $schedule = NucomuController::getOperatingHoursSchedule();
+        /** @var array<int, array{day_of_week: int, day_name: string, open_time: ?string, close_time: ?string, is_closed: bool}> $days */
+        $days = $schedule['days'] ?? [];
+
+        $currentNow = $nowWib
+            ? $nowWib->copy()->setTimezone(self::OPERATING_TIMEZONE)
+            : Carbon::now(self::OPERATING_TIMEZONE);
+
+        $todayDow = (int) $currentNow->dayOfWeek;
+        $yesterdayDow = ($todayDow + 6) % 7;
+
+        $defaultCfgForDow = static function (int $dow): array {
+            $names = [
+                0 => 'Minggu',
+                1 => 'Senin',
+                2 => 'Selasa',
+                3 => 'Rabu',
+                4 => 'Kamis',
+                5 => 'Jumat',
+                6 => 'Sabtu',
+            ];
+
+            return [
+                'day_of_week' => $dow,
+                'day_name' => $names[$dow] ?? 'Hari ini',
+                'open_time' => '11:00',
+                'close_time' => $dow === 0 ? '22:00' : '21:00',
+                'is_closed' => false,
+            ];
+        };
+
+        $todayCfg = $days[$todayDow] ?? $defaultCfgForDow($todayDow);
+        $yesterdayCfg = $days[$yesterdayDow] ?? $defaultCfgForDow($yesterdayDow);
+
+        $parseHourMinute = static function (?string $timeStr, int $fallbackHour, int $fallbackMinute): array {
+            if (! $timeStr || ! str_contains($timeStr, ':')) {
+                return [$fallbackHour, $fallbackMinute];
+            }
+
+            $parts = explode(':', substr(trim($timeStr), 0, 5), 2);
+            $hour = max(0, min(23, (int) $parts[0]));
+            $minute = max(0, min(59, (int) ($parts[1] ?? 0)));
+
+            return [$hour, $minute];
+        };
+
+        $buildWindowForDate = static function (Carbon $dateStartWib, array $cfg) use ($parseHourMinute): ?array {
+            if (! empty($cfg['is_closed'])) {
+                return null;
+            }
+
+            $dow = (int) ($cfg['day_of_week'] ?? $dateStartWib->dayOfWeek);
+            [$openH, $openM] = $parseHourMinute($cfg['open_time'] ?? null, 11, 0);
+            [$closeH, $closeM] = $parseHourMinute($cfg['close_time'] ?? null, $dow === 0 ? 22 : 21, 0);
+
+            $openAt = $dateStartWib->copy()->setTime($openH, $openM, 0);
+            $closeAt = $dateStartWib->copy()->setTime($closeH, $closeM, 0);
+
+            if ($closeAt->lessThanOrEqualTo($openAt)) {
+                $closeAt->addDay();
+            }
+
+            $graceEndAt = $closeAt->copy()->addMinutes(self::CLOSING_GRACE_MINUTES);
+
+            return [
+                'dow' => $dow,
+                'day_name' => (string) ($cfg['day_name'] ?? 'Hari ini'),
+                'open_time' => sprintf('%02d:%02d', $openH, $openM),
+                'close_time' => sprintf('%02d:%02d', $closeH, $closeM),
+                'grace_end_time' => $graceEndAt->format('H:i'),
+                'open_at' => $openAt,
+                'close_at' => $closeAt,
+                'grace_end_at' => $graceEndAt,
+                'is_closed_day' => false,
+            ];
+        };
+
+        $todayStart = $currentNow->copy()->startOfDay();
+        $yesterdayStart = $todayStart->copy()->subDay();
+
+        $todayWindow = $buildWindowForDate($todayStart, $todayCfg);
+        $yesterdayWindow = $buildWindowForDate($yesterdayStart, $yesterdayCfg);
+
+        $phase = 'closed_after_grace';
+        $activeWindow = $todayWindow;
+
+        if ($todayWindow !== null && $currentNow->greaterThanOrEqualTo($todayWindow['open_at']) && $currentNow->lessThan($todayWindow['close_at'])) {
+            $phase = 'open';
+            $activeWindow = $todayWindow;
+        } elseif ($yesterdayWindow !== null && $currentNow->greaterThanOrEqualTo($yesterdayWindow['open_at']) && $currentNow->lessThan($yesterdayWindow['close_at'])) {
+            $phase = 'open';
+            $activeWindow = $yesterdayWindow;
+        } elseif ($todayWindow !== null && $currentNow->greaterThanOrEqualTo($todayWindow['close_at']) && $currentNow->lessThan($todayWindow['grace_end_at'])) {
+            $phase = 'grace_period';
+            $activeWindow = $todayWindow;
+        } elseif ($yesterdayWindow !== null && $currentNow->greaterThanOrEqualTo($yesterdayWindow['close_at']) && $currentNow->lessThan($yesterdayWindow['grace_end_at'])) {
+            $phase = 'grace_period';
+            $activeWindow = $yesterdayWindow;
+        } elseif (! empty($todayCfg['is_closed']) || $todayWindow === null) {
+            $phase = 'closed_holiday';
+            $activeWindow = null;
+        } elseif ($currentNow->lessThan($todayWindow['open_at'])) {
+            $phase = 'closed_before_open';
+            $activeWindow = $todayWindow;
+        } else {
+            $phase = 'closed_after_grace';
+            $activeWindow = $todayWindow;
+        }
+
+        $isOpen = $phase === 'open';
+        $isGracePeriod = $phase === 'grace_period';
+        $isFullyClosed = ! $isOpen && ! $isGracePeriod;
+        $canTransact = $isOpen;
+        $canUpdateOrderStatus = $isOpen || $isGracePeriod;
+
+        $activeDow = $activeWindow ? (int) $activeWindow['dow'] : $todayDow;
+        $activeDayName = $activeWindow ? (string) $activeWindow['day_name'] : (string) ($todayCfg['day_name'] ?? 'Hari ini');
+        $activeOpenTimeStr = $activeWindow ? (string) $activeWindow['open_time'] : null;
+        $activeCloseTimeStr = $activeWindow ? (string) $activeWindow['close_time'] : null;
+        $graceEndTimeStr = $activeWindow ? (string) $activeWindow['grace_end_time'] : null;
+
+        $secondsUntilClose = $isOpen && $activeWindow
+            ? max(0, $activeWindow['close_at']->timestamp - $currentNow->timestamp)
+            : null;
+        $minutesUntilClose = $secondsUntilClose !== null
+            ? (int) ceil($secondsUntilClose / 60)
+            : null;
+
+        $secondsUntilGraceEnd = $isGracePeriod && $activeWindow
+            ? max(0, $activeWindow['grace_end_at']->timestamp - $currentNow->timestamp)
+            : null;
+        $minutesUntilGraceEnd = $secondsUntilGraceEnd !== null
+            ? (int) ceil($secondsUntilGraceEnd / 60)
+            : null;
+
+        $nextOpenLabel = 'jadwal buka berikutnya';
+        if ($phase === 'closed_before_open' && $activeOpenTimeStr) {
+            $nextOpenLabel = "buka hari ini {$activeOpenTimeStr} WIB";
+        } else {
+            $nextOpen = null;
+            for ($offset = 1; $offset <= 7; $offset++) {
+                $nextDow = ($todayDow + $offset) % 7;
+                $nextCfg = $days[$nextDow] ?? $defaultCfgForDow($nextDow);
+                if (empty($nextCfg['is_closed'])) {
+                    $nextTime = $nextCfg['open_time'] ?? '11:00';
+                    $nextDayName = $nextCfg['day_name'] ?? '';
+                    $nextOpen = $offset === 1
+                        ? "buka besok {$nextTime} WIB"
+                        : "buka {$nextDayName} {$nextTime} WIB";
+                    break;
+                }
+            }
+            if ($nextOpen !== null) {
+                $nextOpenLabel = $nextOpen;
+            } elseif ($phase === 'closed_holiday') {
+                $nextOpenLabel = 'libur sementara';
+            }
+        }
+
+        $graceMinutes = self::CLOSING_GRACE_MINUTES;
+        if ($isOpen) {
+            $statusMessage = "Kafe sedang buka • Tutup pukul {$activeCloseTimeStr} WIB (toleransi {$graceMinutes} menit s.d. {$graceEndTimeStr} WIB)";
+        } elseif ($isGracePeriod) {
+            $statusMessage = "Kafe sudah tutup pukul {$activeCloseTimeStr} WIB. Transaksi baru dikunci. Masa toleransi {$graceMinutes} menit tersisa s.d. {$graceEndTimeStr} WIB untuk menyelesaikan pesanan aktif.";
+        } elseif ($phase === 'closed_before_open') {
+            $statusMessage = "Kafe belum buka ({$nextOpenLabel}). Transaksi dan perubahan status pesanan dikunci hingga jam buka.";
+        } elseif ($phase === 'closed_holiday') {
+            $statusMessage = "Kafe libur / tutup hari ini ({$activeDayName}). Semua transaksi dan perubahan status pesanan dikunci hingga {$nextOpenLabel}.";
+        } else {
+            $statusMessage = "Kafe sudah tutup (tutup {$activeCloseTimeStr} WIB, toleransi {$graceMinutes} menit habis {$graceEndTimeStr} WIB). Semua transaksi dan status pesanan dikunci hingga {$nextOpenLabel}.";
+        }
+
+        return [
+            'phase' => $phase,
+            'is_open' => $isOpen,
+            'is_grace_period' => $isGracePeriod,
+            'is_fully_closed' => $isFullyClosed,
+            'can_transact' => $canTransact,
+            'can_update_order_status' => $canUpdateOrderStatus,
+            'grace_minutes' => self::CLOSING_GRACE_MINUTES,
+            'timezone' => self::OPERATING_TIMEZONE,
+            'has_db_rows' => (bool) ($schedule['has_db_rows'] ?? false),
+            'day_of_week' => $activeDow,
+            'day_name' => $activeDayName,
+            'is_closed_day' => ! empty($todayCfg['is_closed']),
+            'open_time' => $activeOpenTimeStr,
+            'close_time' => $activeCloseTimeStr,
+            'grace_end_time' => $graceEndTimeStr,
+            'open_at_timestamp' => $activeWindow ? $activeWindow['open_at']->timestamp : null,
+            'close_at_timestamp' => $activeWindow ? $activeWindow['close_at']->timestamp : null,
+            'grace_end_at_timestamp' => $activeWindow ? $activeWindow['grace_end_at']->timestamp : null,
+            'seconds_until_close' => $secondsUntilClose,
+            'minutes_until_close' => $minutesUntilClose,
+            'seconds_until_grace_end' => $secondsUntilGraceEnd,
+            'minutes_until_grace_end' => $minutesUntilGraceEnd,
+            'next_open_label' => $nextOpenLabel,
+            'status_message' => $statusMessage,
+            'server_timestamp' => $currentNow->timestamp,
+            'current_time_wib' => $currentNow->format('H:i:s'),
+            'days' => $days,
+        ];
+    }
 
     /**
      * Ensure default Kasir account exists in the database so login works out of the box.
@@ -474,41 +718,8 @@ class KasirController extends Controller
             ->filter(fn (array $item): bool => (bool) ($item['is_best_seller'] ?? false))
             ->values();
 
-        // 4 Menu Paling Sering Dipesan: Dihitung dari transaksi nyata (jumlah terjual, 30 hari terakhir)
+        // Menu paling sering dipesan dihilangkan dari tampilan kasir sesuai permintaan
         $popularItems = collect();
-        try {
-            $thirtyDaysAgo = Carbon::now()->subDays(30);
-            $topSold = OrderItem::query()
-                ->join('orders', 'order_items.order_id', '=', 'orders.id')
-                ->where('orders.status', '!=', 'cancelled')
-                ->where('orders.created_at', '>=', $thirtyDaysAgo)
-                ->whereNotNull('order_items.menu_id')
-                ->select('order_items.menu_id', DB::raw('SUM(order_items.qty) as total_sold'))
-                ->groupBy('order_items.menu_id')
-                ->orderByDesc('total_sold')
-                ->get();
-
-            $catalogMapById = $catalogItems->keyBy(fn ($item) => (int) $item['id']);
-            $availablePopular = collect();
-            foreach ($topSold as $sold) {
-                $mid = (int) $sold->menu_id;
-                if (isset($catalogMapById[$mid])) {
-                    $catItem = $catalogMapById[$mid];
-                    // Menu yang habis tidak ditampilkan di sini
-                    if ((int) $catItem['stock'] > 0 && ! empty($catItem['is_available'])) {
-                        $catItem['total_sold_30d'] = (int) $sold->total_sold;
-                        $availablePopular->push($catItem);
-                    }
-                }
-            }
-
-            // Jika kurang dari 4 menu pernah terjual, sembunyikan bagian ini
-            if ($availablePopular->count() >= 4) {
-                $popularItems = $availablePopular->take(4)->values();
-            }
-        } catch (\Throwable $e) {
-            $popularItems = collect();
-        }
 
         $qrisImageUrl = null;
         try {
@@ -553,7 +764,7 @@ class KasirController extends Controller
             $recentOrders = Order::forChannels($kasirChannels)
                 ->with(['items', 'table', 'zendoDelivery'])
                 ->latest()
-                ->take(60)
+                ->take(200)
                 ->get();
             $recentOrdersPayload = $recentOrders->map(fn (Order $o): array => $this->formatOrderForKasir($o))->values()->all();
             $tables = Table::orderBy('number')->get();
@@ -568,6 +779,7 @@ class KasirController extends Controller
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
             $newOrdersCount = Order::forChannels($kasirChannels)
                 ->where('status', 'pending')
+                ->whereDate('created_at', today())
                 ->count();
         } catch (\Throwable $e) {
             // Fallback gracefully if tables are empty
@@ -591,8 +803,11 @@ class KasirController extends Controller
         $activeTab = match ($requestedTab) {
             'stok', 'stock' => 'stok',
             'pesanan', 'orders' => 'pesanan',
+            'riwayat', 'history', 'rekap' => 'riwayat',
             default => 'transaksi',
         };
+
+        $cafeOperatingStatus = self::getCafeOperatingStatus();
 
         return view('kasir.index', compact(
             'catalogItems',
@@ -616,7 +831,8 @@ class KasirController extends Controller
             'activeTab',
             'orderModeDineIn',
             'orderModeZendo',
-            'orderModeGrabfood'
+            'orderModeGrabfood',
+            'cafeOperatingStatus'
         ));
     }
 
@@ -626,6 +842,20 @@ class KasirController extends Controller
     public function storeOrder(Request $request): JsonResponse
     {
         self::ensureDatabaseSchemaAndSync();
+
+        $cafeStatus = self::getCafeOperatingStatus();
+        if (! $cafeStatus['can_transact']) {
+            $closedMessage = $cafeStatus['is_grace_period']
+                ? "Kafe sudah tutup pukul {$cafeStatus['close_time']} WIB. Transaksi baru dikunci; masa toleransi {$cafeStatus['grace_minutes']} menit hanya untuk menyelesaikan pesanan aktif di Tab Pesanan hingga {$cafeStatus['grace_end_time']} WIB."
+                : $cafeStatus['status_message'];
+
+            return response()->json([
+                'success' => false,
+                'code' => 'CAFE_CLOSED',
+                'message' => $closedMessage,
+                'cafe_status' => $cafeStatus,
+            ], 422);
+        }
 
         $validated = $request->validate([
             'source_order_id' => ['nullable', 'integer'],
@@ -1145,7 +1375,7 @@ class KasirController extends Controller
         $todayOrdersCount = Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
         $todayRevenue = (int) Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->sum('total');
         $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
-        $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->count();
+        $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
 
         $host = $request->getHost();
         $port = $request->getPort();
@@ -1178,6 +1408,7 @@ class KasirController extends Controller
                 : null,
             'receipt_url' => route('kasir.orders.receipt', $order->id),
             'stocks' => $updatedStocks,
+            'cafe_status' => $cafeStatus,
             'stats' => [
                 'today_orders_count' => $todayOrdersCount,
                 'today_revenue' => $todayRevenue,
@@ -1295,12 +1526,12 @@ class KasirController extends Controller
                 ->where('status', '!=', 'cancelled')
                 ->sum('total');
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
-            $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->count();
+            $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
 
             $recentOrders = Order::forChannels($kasirChannels)
                 ->with(['items', 'table', 'zendoDelivery'])
                 ->latest()
-                ->take(60)
+                ->take(200)
                 ->get()
                 ->map(fn (Order $o): array => $this->formatOrderForKasir($o))
                 ->values()
@@ -1318,6 +1549,7 @@ class KasirController extends Controller
             ],
             'stocks' => $stocks,
             'recent_orders' => $recentOrders,
+            'cafe_status' => self::getCafeOperatingStatus(),
             'channel_config' => [
                 'direct' => true,
                 'zendo' => true,
@@ -1383,6 +1615,17 @@ class KasirController extends Controller
     public function updateOrderItems(Request $request, Order $order): JsonResponse
     {
         self::ensureDatabaseSchemaAndSync();
+
+        $cafeStatus = self::getCafeOperatingStatus();
+        if (! $cafeStatus['can_update_order_status']) {
+            return response()->json([
+                'success' => false,
+                'code' => 'CAFE_FULLY_CLOSED',
+                'message' => $cafeStatus['status_message'],
+                'cafe_status' => $cafeStatus,
+            ], 422);
+        }
+
         $order->load(['items', 'table', 'zendoDelivery']);
 
         if (! $order->canBeEditedAtKasir()) {
@@ -1548,6 +1791,7 @@ class KasirController extends Controller
                 : "Pesanan #{$order->code} berhasil diperbarui.",
             'order' => $this->formatOrderForKasir($order),
             'stocks' => $updatedStocks,
+            'cafe_status' => $cafeStatus,
             'stats' => [
                 'today_orders_count' => $todayOrdersCount,
                 'today_revenue' => $todayRevenue,
@@ -1561,6 +1805,24 @@ class KasirController extends Controller
      */
     public function updateOrderStatus(Request $request, Order $order): JsonResponse|RedirectResponse
     {
+        $cafeStatus = self::getCafeOperatingStatus();
+        if (! $cafeStatus['can_update_order_status']) {
+            $closedMsg = $cafeStatus['phase'] === 'closed_after_grace'
+                ? "Waktu toleransi {$cafeStatus['grace_minutes']} menit setelah tutup ({$cafeStatus['close_time']} WIB) sudah berakhir pukul {$cafeStatus['grace_end_time']} WIB. Status pesanan dikunci hingga {$cafeStatus['next_open_label']}."
+                : $cafeStatus['status_message'];
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'code' => 'CAFE_FULLY_CLOSED',
+                    'message' => $closedMsg,
+                    'cafe_status' => $cafeStatus,
+                ], 422);
+            }
+
+            return back()->withErrors(['status' => $closedMsg]);
+        }
+
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:pending,processing,ready,completed,cancelled'],
             'payment_status' => ['nullable', 'string', 'in:unpaid,paid'],
@@ -1698,6 +1960,7 @@ class KasirController extends Controller
                 'change_amount' => $changeAmount,
                 'receipt_url' => route('kasir.orders.receipt', $order->id),
                 'stocks' => $updatedStocks,
+                'cafe_status' => $cafeStatus,
                 'stats' => [
                     'today_orders_count' => $todayOrdersCount,
                     'today_revenue' => $todayRevenue,
@@ -1717,6 +1980,146 @@ class KasirController extends Controller
         $order->load(['table', 'items', 'zendoDelivery']);
 
         return view('admin.orders.receipt', compact('order'));
+    }
+
+    /**
+     * Export filtered order history and recap report as Excel-compatible CSV for Kasir.
+     */
+    public function exportRecap(Request $request): StreamedResponse
+    {
+        self::ensureDatabaseSchemaAndSync();
+
+        $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
+        $query = Order::forChannels($kasirChannels)->with(['items', 'table', 'zendoDelivery']);
+
+        $period = strtolower(trim((string) $request->query('period', 'semua')));
+        if ($period === 'hari_ini') {
+            $query->whereDate('created_at', today());
+        } elseif ($period === 'kemarin') {
+            $query->whereDate('created_at', today()->subDay());
+        } elseif ($period === '7_hari') {
+            $query->where('created_at', '>=', now()->subDays(6)->startOfDay());
+        } elseif ($period === '30_hari') {
+            $query->where('created_at', '>=', now()->subDays(29)->startOfDay());
+        }
+
+        $statusFilter = strtolower(trim((string) $request->query('status', 'semua')));
+        if ($statusFilter === 'selesai') {
+            $query->where('status', 'completed');
+        } elseif ($statusFilter === 'diproses') {
+            $query->whereIn('status', ['processing', 'ready']);
+        } elseif ($statusFilter === 'baru') {
+            $query->where('status', 'pending');
+        } elseif ($statusFilter === 'batal') {
+            $query->where('status', 'cancelled');
+        }
+
+        $channelFilter = strtolower(trim((string) $request->query('channel', 'semua')));
+        if ($channelFilter === 'zendo') {
+            $query->forChannel(Order::CHANNEL_ZENDO);
+        } elseif ($channelFilter === 'takeaway') {
+            $query->forChannel(Order::CHANNEL_DIRECT)->where(function ($q): void {
+                $q->where('service_type', Order::SERVICE_TAKEAWAY)
+                    ->orWhere('order_type', 'take_away');
+            });
+        } elseif ($channelFilter === 'direct') {
+            $query->forChannel(Order::CHANNEL_DIRECT)
+                ->where(function ($q): void {
+                    $q->whereNull('service_type')
+                        ->orWhere('service_type', Order::SERVICE_DINE_IN);
+                })
+                ->where(function ($q): void {
+                    $q->whereNull('order_type')
+                        ->orWhere('order_type', '!=', 'take_away');
+                });
+        }
+
+        $search = trim((string) $request->query('search', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search): void {
+                $q->where('code', 'like', '%'.$search.'%')
+                    ->orWhere('customer_name', 'like', '%'.$search.'%')
+                    ->orWhere('notes', 'like', '%Nomor Meja: '.$search.'%')
+                    ->orWhereHas('table', function ($tq) use ($search): void {
+                        $tq->where('number', 'like', '%'.$search.'%');
+                    })
+                    ->orWhereHas('items', function ($iq) use ($search): void {
+                        $iq->where('menu_name', 'like', '%'.$search.'%');
+                    });
+            });
+        }
+
+        $orders = $query->latest()->get();
+
+        $paidOrCompleted = $orders->filter(function (Order $o): bool {
+            return $o->status !== 'cancelled' && ($o->status === 'completed' || $o->payment_status === 'paid');
+        });
+        $totalOmset = (int) $paidOrCompleted->sum('total');
+
+        $periodLabels = [
+            'semua' => 'Semua Periode',
+            'hari_ini' => 'Hari Ini',
+            'kemarin' => 'Kemarin',
+            '7_hari' => '7 Hari Terakhir',
+            '30_hari' => '30 Hari Terakhir',
+        ];
+        $periodLabel = $periodLabels[$period] ?? 'Semua Periode';
+        $filename = 'rekap-pesanan-kasir-'.now()->format('Y-m-d-His').'.csv';
+
+        return response()->streamDownload(function () use ($orders, $periodLabel, $totalOmset): void {
+            $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
+
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['NUCOMU CAFE - REKAP RIWAYAT PESANAN KASIR']);
+            fputcsv($out, ['Periode', $periodLabel, 'Total Pesanan', $orders->count(), 'Total Omset (Rp)', $totalOmset]);
+            fputcsv($out, ['Dicetak Pada', now()->format('d/m/Y H:i')]);
+            fputcsv($out, []);
+            fputcsv($out, [
+                'No',
+                'Kode Pesanan',
+                'Tanggal & Waktu',
+                'Nama Pelanggan',
+                'Layanan / Meja',
+                'Menu Dipesan',
+                'Status Pesanan',
+                'Metode Bayar',
+                'Status Bayar',
+                'Total (Rp)',
+            ]);
+
+            foreach ($orders->values() as $idx => $order) {
+                $formatted = $this->formatOrderForKasir($order);
+                $serviceText = $formatted['is_zendo']
+                    ? 'Zendo'
+                    : ($formatted['service_type'] === Order::SERVICE_TAKEAWAY
+                        ? 'Take Away / Bawa Pulang'
+                        : ('Makan di Cafe'.(! empty($formatted['table_number']) ? ' (Meja '.$formatted['table_number'].')' : '')));
+
+                $itemsSummary = collect($formatted['items'] ?? [])
+                    ->map(fn (array $item): string => $item['menu_name'].' x'.$item['qty'])
+                    ->implode('; ');
+
+                fputcsv($out, [
+                    $idx + 1,
+                    $order->code,
+                    $order->created_at ? $order->created_at->format('Y-m-d H:i:s') : '-',
+                    $formatted['customer_name'],
+                    $serviceText,
+                    $itemsSummary !== '' ? $itemsSummary : '-',
+                    $formatted['kasir_status_label'],
+                    strtoupper((string) ($formatted['payment_method'] ?? 'cash')),
+                    ($formatted['payment_status'] ?? 'unpaid') === 'paid' ? 'Lunas' : 'Belum Bayar',
+                    (int) $order->total,
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     /**
@@ -1805,6 +2208,9 @@ class KasirController extends Controller
             'payment_status' => $order->payment_status ?? 'unpaid',
             'can_edit' => $order->canBeEditedAtKasir(),
             'notes' => $order->notes,
+            'is_today' => $order->created_at?->isToday() ?? false,
+            'created_date' => $order->created_at?->toDateString(),
+            'created_date_formatted' => $order->created_at?->translatedFormat('d M Y'),
             'created_at' => $order->created_at?->format('d M Y, H:i'),
             'created_at_short' => $order->created_at?->format('d M H:i'),
             'created_at_display' => $order->created_at?->format('d M H:i'),
@@ -1837,14 +2243,23 @@ class KasirController extends Controller
             return (string) $i->notes;
         }
 
-        if (is_array($i->options)) {
+        if (is_array($i->options) && count($i->options) > 0) {
+            $notes = [];
             foreach ($i->options as $opt) {
-                if (is_string($opt) && str_starts_with($opt, 'Catatan: ')) {
-                    $note = trim(substr($opt, 9));
-                    if ($note !== '') {
-                        return $note;
+                if (is_string($opt) && trim($opt) !== '') {
+                    $optStr = trim($opt);
+                    if (str_starts_with($optStr, 'Catatan: ')) {
+                        $optStr = trim(substr($optStr, 9));
                     }
+                    if ($optStr !== '') {
+                        $notes[] = $optStr;
+                    }
+                } elseif (is_array($opt) && ! empty($opt['name'])) {
+                    $notes[] = trim((string) $opt['name']);
                 }
+            }
+            if (count($notes) > 0) {
+                return implode(', ', $notes);
             }
         }
 

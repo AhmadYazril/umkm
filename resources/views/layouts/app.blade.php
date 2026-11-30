@@ -16,7 +16,7 @@
         :root{color-scheme:light;}
         [data-theme="dark"],.dark{color-scheme:dark;}
         html,body{background-color:{{ $isDarkTheme ? '#0C0C0C' : '#F9F9F9' }};color:{{ $isDarkTheme ? '#F5F5F5' : '#191919' }};}
-        @media (min-width:1024px){html{font-size:90%;}}
+        @media (min-width:1024px){html{font-size:80%;}}
     </style>
     <title>@yield('title', $layoutBrandName . ' — Tempat Kembali, Rasa yang Dirindukan | Tulungagung')</title>
     <meta name="description" content="@yield('meta_description', $layoutBrandName . ' — Kafe bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan waktu yang tenang.')">

@@ -223,7 +223,7 @@ class PublicPagesTest extends TestCase
     {
         $homeResponse = $this->get('/');
         $homeResponse->assertStatus(200);
-        $homeResponse->assertSee('@media (min-width:1024px){html{font-size:90%;}}', false);
+        $homeResponse->assertSee('@media (min-width:1024px){html{font-size:80%;}}', false);
         $homeResponse->assertSee('nucomu.css?v=', false);
         $homeResponse->assertSee('lg:h-[30.625rem]', false);
         $homeResponse->assertSee('lg:min-h-[600px]', false);
@@ -233,16 +233,16 @@ class PublicPagesTest extends TestCase
 
         $menuResponse = $this->get('/menu');
         $menuResponse->assertStatus(200);
-        $menuResponse->assertSee('@media (min-width:1024px){html{font-size:90%;}}', false);
+        $menuResponse->assertSee('@media (min-width:1024px){html{font-size:80%;}}', false);
 
         $adminLoginResponse = $this->get('/admin/login');
         $adminLoginResponse->assertStatus(200);
-        $adminLoginResponse->assertDontSee('font-size:90%', false);
+        $adminLoginResponse->assertDontSee('font-size:80%', false);
         $adminLoginResponse->assertDontSee('nucomu.css', false);
 
         $kasirLoginResponse = $this->get('/kasir/login');
         $kasirLoginResponse->assertStatus(200);
-        $kasirLoginResponse->assertDontSee('font-size:90%', false);
+        $kasirLoginResponse->assertDontSee('font-size:80%', false);
         $kasirLoginResponse->assertDontSee('nucomu.css', false);
     }
 }

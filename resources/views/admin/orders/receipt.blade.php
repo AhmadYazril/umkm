@@ -181,11 +181,15 @@
                 <tr>
                     <td style="text-align: left;">
                         <span class="bold">{{ $item->menu_name }}</span>
-                        @if($item->options && is_array($item->options))
+                        @if($item->options && is_array($item->options) && count($item->options) > 0)
                             <div style="font-size: 8px; color: #333;">
                                 @foreach($item->options as $opt)
                                     + {{ is_array($opt) ? $opt['name'] : $opt }}
                                 @endforeach
+                            </div>
+                        @elseif(!empty($item->notes))
+                            <div style="font-size: 8px; color: #333; font-style: italic;">
+                                - {{ $item->notes }}
                             </div>
                         @endif
                     </td>
