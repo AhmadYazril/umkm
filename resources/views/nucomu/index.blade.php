@@ -255,6 +255,7 @@
             <a href="{{ route('home') }}" class="hover:text-[var(--text)] transition-colors">← Kembali ke Beranda</a>
             <a href="{{ route('nucomu.order') }}" class="hover:text-[var(--text)] transition-colors">Pesan Menu</a>
         </div>
+        <x-midnight-watermark variant="auto" />
     </footer>
 
     <script>

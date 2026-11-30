@@ -330,6 +330,9 @@
             </div>
         </div>
 
+        <!-- Bottom Aesthetic Watermark: Midnight Team -->
+        <x-midnight-watermark variant="dark" />
+
     </div>
 </footer>
 
