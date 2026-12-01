@@ -219,17 +219,17 @@
             'type' => 'product',
             'label' => '04 / ARTISANAL PASTRY',
             'giant_headline' => 'PISTACHIO',
-            'giant_headline_size' => 'text-[clamp(3.2rem,11.5vw,9.8rem)] tracking-tight',
+            'giant_headline_size' => 'text-[clamp(3.8rem,15.5vw,15.2rem)] tracking-[-0.02em]',
             'giant_headline_class' => 'hero-giant-headline-text',
             'subtext' => null,
             'cta_primary' => [
                 'text' => 'Lihat Menu',
                 'url' => route('home') . '#menu',
             ],
-            'product_image' => 'images/hero/pistachio-donut.png',
+            'product_image' => 'images/hero/pistachio-donut.webp',
             'product_name' => 'Pistachio Donut',
-            'img_width' => 800,
-            'img_height' => 800,
+            'img_width' => 585,
+            'img_height' => 510,
             'aspect_ratio' => 'auto',
             'bg_color' => '#121212',
             'theme' => 'dark',
@@ -738,7 +738,7 @@
                     </div>
 
                     <!-- 4. Left Product Information & CTA in Bottom Left (z-30) -->
-                    <div class="hero-product-info absolute max-sm:bottom-[80px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
+                    <div class="hero-product-info absolute max-md:bottom-[92px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
                         <!-- Label with baseline divider -->
                         <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
                             <p class="text-[10px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] {{ $isDarkTheme ? 'text-white/70' : 'text-[#4A4A4A]' }}">
@@ -764,62 +764,74 @@
                      SLIDE 4: PISTACHIO PASTRY - PISTACHIO (DARK EDITORIAL POSTER + 3D DONUT & PISTACHIOS)
                      ----------------------------------------------------------------- -->
                 <div class="relative w-full h-full flex items-center justify-center overflow-hidden select-none"
-                     style="background: linear-gradient(145deg, #151813 0%, #10120E 55%, #0B0D09 100%);">
+                     style="background: radial-gradient(circle at 50% 48%, #1F261A 0%, #131610 55%, #0A0C09 100%);">
 
-                    <!-- SVG 3D Definitions for Pistachio Nuts, Kernels & Drops -->
-                    <svg width="0" height="0" class="absolute pointer-events-none" style="display:none;" aria-hidden="true">
+                    <!-- SVG 3D Definitions for Pistachio Nuts, Kernels & Glaze Drops (kept rendered in DOM with 1x1 opacity-0 so gradients paint reliably) -->
+                    <svg width="1" height="1" class="absolute -left-[9999px] w-px h-px opacity-0 overflow-hidden pointer-events-none" aria-hidden="true">
                         <defs>
-                            <!-- 3D Pistachio Nut in Shell -->
-                            <radialGradient id="pistaShellGrad" cx="35%" cy="30%" r="65%">
-                                <stop offset="0%" stop-color="#FAF1E0"/>
-                                <stop offset="35%" stop-color="#E5CFAB"/>
-                                <stop offset="75%" stop-color="#B39364"/>
-                                <stop offset="100%" stop-color="#73542E"/>
+                            <!-- 3D Pistachio Nut in Split Shell -->
+                            <radialGradient id="pistaShellTopGrad" cx="38%" cy="28%" r="70%">
+                                <stop offset="0%" stop-color="#FDF5E6"/>
+                                <stop offset="42%" stop-color="#E6CEAA"/>
+                                <stop offset="78%" stop-color="#B08E5D"/>
+                                <stop offset="100%" stop-color="#6B4D27"/>
                             </radialGradient>
-                            <radialGradient id="pistaKernelGrad" cx="40%" cy="32%" r="60%">
-                                <stop offset="0%" stop-color="#E8F89A"/>
-                                <stop offset="40%" stop-color="#A2D138"/>
-                                <stop offset="80%" stop-color="#6E9519"/>
-                                <stop offset="100%" stop-color="#45610C"/>
+                            <radialGradient id="pistaShellBotGrad" cx="42%" cy="62%" r="68%">
+                                <stop offset="0%" stop-color="#F5E4C8"/>
+                                <stop offset="50%" stop-color="#CFAF7E"/>
+                                <stop offset="85%" stop-color="#8C6B3F"/>
+                                <stop offset="100%" stop-color="#533919"/>
+                            </radialGradient>
+                            <radialGradient id="pistaKernelGrad" cx="38%" cy="32%" r="64%">
+                                <stop offset="0%" stop-color="#ECFA9B"/>
+                                <stop offset="38%" stop-color="#9ECE38"/>
+                                <stop offset="76%" stop-color="#628A16"/>
+                                <stop offset="100%" stop-color="#37510A"/>
                             </radialGradient>
                             <linearGradient id="pistaInnerDark" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#38210D"/>
-                                <stop offset="100%" stop-color="#1A0D03"/>
+                                <stop offset="0%" stop-color="#2D1909"/>
+                                <stop offset="100%" stop-color="#120802"/>
                             </linearGradient>
                             <linearGradient id="pistaSkinAccent" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#9C4459" stop-opacity="0.85"/>
-                                <stop offset="100%" stop-color="#5E2230" stop-opacity="0.3"/>
+                                <stop offset="0%" stop-color="#8F3F52" stop-opacity="0.88"/>
+                                <stop offset="100%" stop-color="#4F1C28" stop-opacity="0.25"/>
                             </linearGradient>
 
-                            <symbol id="pista-nut-3d" viewBox="0 0 100 70">
-                                <ellipse cx="50" cy="35" rx="46" ry="30" fill="url(#pistaShellGrad)"/>
-                                <path d="M7 35 C 18 19, 82 19, 93 35 C 82 51, 18 51, 7 35 Z" fill="url(#pistaInnerDark)"/>
-                                <ellipse cx="50" cy="35" rx="33" ry="18" fill="url(#pistaKernelGrad)"/>
-                                <path d="M28 26 Q 44 21 56 25 Q 42 32 28 26 Z" fill="url(#pistaSkinAccent)"/>
-                                <ellipse cx="45" cy="30" rx="16" ry="7" fill="#F4FFC2" opacity="0.6"/>
-                                <path d="M50 5 L50 65" stroke="#7A5A30" stroke-width="2.2" opacity="0.65" stroke-linecap="round"/>
-                                <path d="M14 26 C 26 12, 70 10, 86 20" stroke="#FFF" stroke-width="2.5" opacity="0.45" stroke-linecap="round" fill="none"/>
+                            <symbol id="pista-nut-3d" viewBox="0 0 110 80">
+                                <!-- Upper shell half -->
+                                <path d="M12 40 C 16 14, 48 6, 78 13 C 94 17, 102 28, 98 38 C 76 30, 34 30, 12 40 Z" fill="url(#pistaShellTopGrad)"/>
+                                <!-- Lower shell half -->
+                                <path d="M12 40 C 32 48, 74 49, 98 38 C 96 58, 72 72, 42 70 C 20 68, 10 55, 12 40 Z" fill="url(#pistaShellBotGrad)"/>
+                                <!-- Inner cavity shadow -->
+                                <path d="M15 40 C 32 23, 76 22, 95 38 C 76 55, 32 56, 15 40 Z" fill="url(#pistaInnerDark)"/>
+                                <!-- Roasted pistachio kernel -->
+                                <path d="M23 40 C 32 25, 68 23, 86 35 C 88 38, 86 43, 81 46 C 65 53, 35 52, 23 40 Z" fill="url(#pistaKernelGrad)"/>
+                                <!-- Natural reddish-purple skin fleck -->
+                                <path d="M32 32 C 44 26, 62 27, 72 32 C 58 34, 43 35, 32 32 Z" fill="url(#pistaSkinAccent)"/>
+                                <!-- Specular highlight on kernel & shell -->
+                                <ellipse cx="52" cy="36" rx="15" ry="4.5" transform="rotate(-4 52 36)" fill="#F7FFD0" opacity="0.48"/>
+                                <path d="M22 25 C 38 14, 66 13, 84 19" stroke="#FFFDF8" stroke-width="1.8" opacity="0.42" stroke-linecap="round" fill="none"/>
+                                <path d="M22 57 C 40 66, 68 65, 84 54" stroke="#3B250D" stroke-width="1.4" opacity="0.35" stroke-linecap="round" fill="none"/>
                             </symbol>
 
-                            <!-- 3D Shelled Pistachio Kernel -->
-                            <symbol id="pista-ker-3d" viewBox="0 0 100 70">
-                                <ellipse cx="50" cy="35" rx="44" ry="28" fill="url(#pistaKernelGrad)"/>
-                                <path d="M10 33 C 20 16, 75 14, 90 27 C 82 20, 26 21, 10 33 Z" fill="url(#pistaSkinAccent)"/>
-                                <ellipse cx="42" cy="27" rx="24" ry="10" fill="#F6FED6" opacity="0.65"/>
-                                <ellipse cx="50" cy="35" rx="44" ry="28" fill="none" stroke="#48680E" stroke-width="2.5" opacity="0.55"/>
-                                <path d="M18 22 C 32 13, 68 13, 82 21" stroke="#FFF" stroke-width="2.2" opacity="0.5" stroke-linecap="round" fill="none"/>
+                            <!-- 3D Shelled Pistachio Kernel (organic almond-drop contour) -->
+                            <symbol id="pista-ker-3d" viewBox="0 0 100 68">
+                                <path d="M10 38 C 12 18, 38 9, 68 13 C 86 16, 94 28, 90 38 C 85 52, 58 60, 32 56 C 16 53, 9 47, 10 38 Z" fill="url(#pistaKernelGrad)"/>
+                                <path d="M20 26 C 36 16, 62 15, 76 21 C 62 24, 38 25, 20 26 Z" fill="url(#pistaSkinAccent)"/>
+                                <ellipse cx="47" cy="28" rx="19" ry="6.5" transform="rotate(-5 47 28)" fill="#F6FED6" opacity="0.52"/>
+                                <path d="M20 40 C 38 45, 64 44, 80 37" stroke="#2D4407" stroke-width="1.6" opacity="0.45" stroke-linecap="round" fill="none"/>
                             </symbol>
 
-                            <!-- 3D Cream Droplet -->
-                            <radialGradient id="pistaDropGrad" cx="35%" cy="30%" r="65%">
-                                <stop offset="0%" stop-color="#FFFFFF"/>
-                                <stop offset="45%" stop-color="#FAF5E8"/>
-                                <stop offset="85%" stop-color="#D8CFB5"/>
-                                <stop offset="100%" stop-color="#A1967B"/>
+                            <!-- 3D Pistachio Glaze Droplet -->
+                            <radialGradient id="pistaDropGrad" cx="36%" cy="32%" r="65%">
+                                <stop offset="0%" stop-color="#EEF7D4"/>
+                                <stop offset="45%" stop-color="#B9CE8B"/>
+                                <stop offset="85%" stop-color="#7B9652"/>
+                                <stop offset="100%" stop-color="#4A5F2D"/>
                             </radialGradient>
-                            <symbol id="pista-drop-3d" viewBox="0 0 40 60">
-                                <path d="M20 2 C30 22 38 32 38 42 A 18 18 0 0 1 2 42 C 2 32 10 22 20 2 Z" fill="url(#pistaDropGrad)"/>
-                                <ellipse cx="14" cy="38" rx="5" ry="9" fill="#FFFFFF" opacity="0.85"/>
+                            <symbol id="pista-drop-3d" viewBox="0 0 40 56">
+                                <path d="M20 3 C29 20 36 30 36 39 A 16 16 0 0 1 4 39 C 4 30 11 20 20 3 Z" fill="url(#pistaDropGrad)"/>
+                                <ellipse cx="14" cy="36" rx="4" ry="7.5" transform="rotate(-12 14 36)" fill="#FFFFFF" opacity="0.65"/>
                             </symbol>
                         </defs>
                     </svg>
@@ -829,26 +841,45 @@
 
                     <!-- 1. Giant Headline Behind Product: PISTACHIO (z-10) -->
                     <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 transition-transform duration-300">
-                        <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(3.2rem,11.5vw,9.8rem)]' }} leading-none tracking-tight text-center whitespace-nowrap hero-giant-headline-text select-none">
+                        <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(3.8rem,15.5vw,15.2rem)] tracking-[-0.02em]' }} leading-[0.88] text-center whitespace-nowrap hero-giant-headline-text select-none">
                             PISTACHIO
                         </span>
                     </div>
 
-                    <!-- 2. 13 Scattered 3D Pistachio Floaters across full slide (z-25) -->
-                    <div class="hero-pista-scatter absolute inset-0 pointer-events-none overflow-hidden z-25" aria-hidden="true">
-                        <div class="hero-floater" style="position:absolute;left:19%;top:12%;width:70px;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.5));" data-depth="24"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(-25deg)"><use href="#pista-nut-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:27%;top:30%;width:60px;animation-delay:-1s;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45));" data-depth="18"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(40deg)"><use href="#pista-ker-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:40%;top:7%;width:46px;animation-delay:-2s;filter:drop-shadow(0 5px 8px rgba(0,0,0,0.4));" data-depth="28"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-ker-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:58%;top:6%;width:78px;animation-delay:-3s;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.5));" data-depth="22"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(15deg)"><use href="#pista-nut-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:75%;top:28%;width:56px;animation-delay:-1.5s;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45));" data-depth="20"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-ker-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:73%;top:55%;width:64px;animation-delay:-4s;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.5));" data-depth="25"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(-30deg)"><use href="#pista-nut-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:22%;top:62%;width:62px;animation-delay:-2.5s;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.5));" data-depth="17"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(30deg)"><use href="#pista-nut-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:15%;top:80%;width:84px;animation-delay:-3.5s;filter:drop-shadow(0 12px 20px rgba(0,0,0,0.6));opacity:0.9" data-depth="32"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(-15deg)"><use href="#pista-nut-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:78%;top:78%;width:58px;animation-delay:-.5s;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45));" data-depth="19"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-ker-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:58%;top:86%;width:70px;animation-delay:-2s;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.5));" data-depth="14"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(20deg)"><use href="#pista-nut-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:36%;top:84%;width:46px;animation-delay:-1s;filter:drop-shadow(0 5px 8px rgba(0,0,0,0.4));" data-depth="26"><svg viewBox="0 0 100 70" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-ker-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:50%;top:76%;width:26px;animation-delay:-3s;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.35));" data-depth="15"><svg viewBox="0 0 40 60" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-drop-3d"/></svg></div>
-                        <div class="hero-floater" style="position:absolute;left:33%;top:50%;width:22px;animation-delay:-2s;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.35));" data-depth="21"><svg viewBox="0 0 40 60" style="width:100%;height:auto;transform:rotate(0deg)"><use href="#pista-drop-3d"/></svg></div>
+                    <!-- 2. Curated Depth-of-Field 3D Pistachio Floaters (z-[25]) -->
+                    <div class="hero-pista-scatter absolute inset-0 pointer-events-none overflow-hidden z-[25]" aria-hidden="true">
+                        <!-- Upper-left midground whole pistachio -->
+                        <div class="hero-floater max-sm:scale-75" style="position:absolute;left:16%;top:15%;width:64px;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.55));" data-depth="22">
+                            <svg viewBox="0 0 110 80" style="width:100%;height:auto;transform:rotate(-22deg)"><use href="#pista-nut-3d"/></svg>
+                        </div>
+                        <!-- Upper-center-left crisp kernel -->
+                        <div class="hero-floater max-sm:hidden" style="position:absolute;left:36%;top:10%;width:44px;animation-delay:-1.4s;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.45));" data-depth="26">
+                            <svg viewBox="0 0 100 68" style="width:100%;height:auto;transform:rotate(14deg)"><use href="#pista-ker-3d"/></svg>
+                        </div>
+                        <!-- Upper-right hero whole pistachio -->
+                        <div class="hero-floater max-sm:scale-75" style="position:absolute;left:64%;top:13%;width:72px;animation-delay:-2.6s;filter:drop-shadow(0 12px 18px rgba(0,0,0,0.55));" data-depth="24">
+                            <svg viewBox="0 0 110 80" style="width:100%;height:auto;transform:rotate(18deg)"><use href="#pista-nut-3d"/></svg>
+                        </div>
+                        <!-- Mid-right sharp kernel -->
+                        <div class="hero-floater max-sm:scale-75" style="position:absolute;left:77%;top:36%;width:52px;animation-delay:-0.9s;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.5));" data-depth="20">
+                            <svg viewBox="0 0 100 68" style="width:100%;height:auto;transform:rotate(-32deg)"><use href="#pista-ker-3d"/></svg>
+                        </div>
+                        <!-- Mid-left kernel -->
+                        <div class="hero-floater max-sm:hidden" style="position:absolute;left:22%;top:46%;width:48px;animation-delay:-3.1s;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.48));" data-depth="18">
+                            <svg viewBox="0 0 100 68" style="width:100%;height:auto;transform:rotate(28deg)"><use href="#pista-ker-3d"/></svg>
+                        </div>
+                        <!-- Lower-right foreground bokeh pistachio -->
+                        <div class="hero-floater max-md:hidden" style="position:absolute;left:76%;top:70%;width:84px;animation-delay:-1.8s;filter:blur(1.6px) drop-shadow(0 16px 24px rgba(0,0,0,0.65));opacity:0.92;" data-depth="34">
+                            <svg viewBox="0 0 110 80" style="width:100%;height:auto;transform:rotate(-16deg)"><use href="#pista-nut-3d"/></svg>
+                        </div>
+                        <!-- Lower-center-right crisp kernel -->
+                        <div class="hero-floater max-sm:scale-75" style="position:absolute;left:61%;top:76%;width:54px;animation-delay:-2.2s;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.5));" data-depth="20">
+                            <svg viewBox="0 0 100 68" style="width:100%;height:auto;transform:rotate(22deg)"><use href="#pista-ker-3d"/></svg>
+                        </div>
+                        <!-- Subtle pistachio glaze droplet near bottom-right of donut -->
+                        <div class="hero-floater max-sm:hidden" style="position:absolute;left:56%;top:72%;width:20px;animation-delay:-3.6s;filter:drop-shadow(0 5px 8px rgba(0,0,0,0.4));" data-depth="15">
+                            <svg viewBox="0 0 40 56" style="width:100%;height:auto;transform:rotate(8deg)"><use href="#pista-drop-3d"/></svg>
+                        </div>
                     </div>
 
                     <!-- 3. Central Donut with 3D Float Levitation (z-20) -->
@@ -856,23 +887,23 @@
                         <div class="relative flex items-center justify-center">
                             <img src="{{ asset($slide['product_image']) }}"
                                  alt="{{ $slide['product_name'] }}"
-                                 width="{{ $slide['img_width'] ?? 353 }}"
-                                 height="{{ $slide['img_height'] ?? 302 }}"
+                                 width="{{ $slide['img_width'] ?? 585 }}"
+                                 height="{{ $slide['img_height'] ?? 510 }}"
                                  loading="eager"
                                  decoding="async"
-                                 class="w-auto max-h-[220px] sm:max-h-[300px] lg:max-h-[360px] xl:max-h-[400px] object-contain hero-donut-3d select-none">
+                                 class="w-auto max-h-[210px] sm:max-h-[285px] lg:max-h-[340px] xl:max-h-[370px] object-contain hero-donut-3d select-none">
                             <div class="hero-cake-shadow-warm" aria-hidden="true"></div>
                         </div>
                     </div>
 
                     <!-- 4. Left Product Information & CTA in Bottom Left (z-30) -->
-                    <div class="hero-product-info absolute max-sm:bottom-[80px] bottom-10 lg:bottom-14 left-5 sm:left-8 lg:left-14 z-30 text-left max-w-xs sm:max-w-sm pointer-events-auto">
+                    <div class="hero-product-info absolute max-md:bottom-[92px] bottom-10 lg:bottom-14 left-5 sm:left-8 lg:left-14 z-30 text-left max-w-xs sm:max-w-sm pointer-events-auto">
                         <!-- Label with baseline divider -->
                         <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
-                            <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-white/70">
+                            <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-white/75">
                                 {{ $slide['label'] }}
                             </p>
-                            <span class="hidden sm:block w-16 lg:w-24 h-[1px] bg-white/20"></span>
+                            <span class="hidden sm:block w-16 lg:w-24 h-px bg-white/25"></span>
                         </div>
 
                         <!-- CTA Button (White Pill with Right Arrow) -->
@@ -939,7 +970,7 @@
                         </div>
 
                     <!-- 4. Informasi Produk & CTA di Kiri Bawah (z-30) -->
-                    <div class="hero-product-info absolute max-sm:bottom-[80px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
+                    <div class="hero-product-info absolute max-md:bottom-[92px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
                         <!-- Label with baseline divider -->
                         <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
                             <p class="text-[10px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] {{ $isDarkTheme ? 'text-white/70' : 'text-[#4A4A4A]' }}">

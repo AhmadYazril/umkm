@@ -2201,11 +2201,35 @@ function updateBestCarousel() {
 /* ==========================================================================
    4.5 BEST MENU HERO DISH SWITCHER (Matching Reference Layout)
    ========================================================================== */
+let bestHeroOrderTimer = null;
+
+function resetBestHeroOrderButtonState() {
+    if (bestHeroOrderTimer) {
+        clearTimeout(bestHeroOrderTimer);
+        bestHeroOrderTimer = null;
+    }
+    const orderBtn = document.getElementById('best-hero-order-btn');
+    const defaultLabel = document.getElementById('best-hero-order-default');
+    const addedLabel = document.getElementById('best-hero-order-added');
+
+    if (orderBtn) {
+        orderBtn.classList.remove('is-added');
+    }
+    if (defaultLabel) {
+        defaultLabel.classList.remove('hidden');
+    }
+    if (addedLabel) {
+        addedLabel.classList.add('hidden');
+    }
+}
+
 window.switchBestMenuItem = function(index) {
     const items = window.nucomuBestMenuItems;
     if (!items || !items[index]) return;
     
     const item = items[index];
+    window.currentBestMenuIndex = index;
+    resetBestHeroOrderButtonState();
     
     const titleEl = document.getElementById('best-hero-title');
     const catEl = document.getElementById('best-hero-category');
@@ -2235,7 +2259,7 @@ window.switchBestMenuItem = function(index) {
         if (priceEl) priceEl.textContent = item.price_formatted;
         window.currentBestMenuIndex = index;
         if (orderBtn) {
-            orderBtn.setAttribute('href', 'javascript:void(0)');
+            orderBtn.setAttribute('aria-label', `Pesan ${item.name} ke Keranjang`);
         }
 
         const videoEl = document.getElementById('best-hero-video');
@@ -2297,6 +2321,60 @@ window.switchBestMenuItem = function(index) {
             dot.className = 'best-menu-dot w-1.5 h-1.5 bg-[var(--border-strong)] hover:bg-[var(--text-muted)] rounded-full transition-all duration-300';
         }
     });
+};
+
+window.orderCurrentBestMenuItem = function() {
+    const items = Array.isArray(window.nucomuBestMenuItems) ? window.nucomuBestMenuItems : [];
+    const parsedIndex = parseInt(window.currentBestMenuIndex, 10);
+    const activeIndex = Number.isNaN(parsedIndex) ? 0 : parsedIndex;
+    const activeItem = items[activeIndex] || items[0] || null;
+
+    const titleEl = document.getElementById('best-hero-title');
+    const priceEl = document.getElementById('best-hero-price');
+    const imgEl = document.getElementById('best-hero-img');
+    const orderBtn = document.getElementById('best-hero-order-btn');
+    const defaultLabel = document.getElementById('best-hero-order-default');
+    const addedLabel = document.getElementById('best-hero-order-added');
+
+    const name = (activeItem && activeItem.name)
+        ? String(activeItem.name).trim()
+        : (titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : 'Menu Nucomu');
+
+    const priceText = (activeItem && activeItem.price_formatted)
+        ? String(activeItem.price_formatted)
+        : (priceEl ? priceEl.textContent.trim() : '0');
+
+    const numericPrice = (activeItem && typeof activeItem.price === 'number' && !Number.isNaN(activeItem.price))
+        ? activeItem.price
+        : (parseInt(String((activeItem && activeItem.price) ?? priceText).replace(/[^0-9]/g, ''), 10) || 0);
+
+    const itemId = (activeItem && (activeItem.id || activeItem.menu_id))
+        ? String(activeItem.id || activeItem.menu_id)
+        : (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'best-menu-item');
+
+    const imgSrc = (activeItem && activeItem.image)
+        ? activeItem.image
+        : (imgEl ? (imgEl.currentSrc || imgEl.getAttribute('src') || '') : '');
+
+    if (typeof window.addToCart !== 'function') {
+        return;
+    }
+
+    window.addToCart(itemId, name, numericPrice, [], imgSrc);
+
+    if (orderBtn) {
+        orderBtn.classList.add('is-added');
+        if (defaultLabel && addedLabel) {
+            defaultLabel.classList.add('hidden');
+            addedLabel.classList.remove('hidden');
+        }
+        if (bestHeroOrderTimer) {
+            clearTimeout(bestHeroOrderTimer);
+        }
+        bestHeroOrderTimer = setTimeout(() => {
+            resetBestHeroOrderButtonState();
+        }, 1500);
+    }
 };
 
 /* ==========================================================================
@@ -3438,11 +3516,30 @@ window.handleReservationSubmit = function(e) {
     let errors = [];
     let firstInvalidEl = null;
 
+    // Validate area selection & guest capacity first
+    if (window.__nucomuAreaValidators && window.__nucomuAreaValidators.modal) {
+        const capResult = window.__nucomuAreaValidators.modal.validate();
+        if (!capResult.valid) {
+            if (!firstInvalidEl && capResult.firstInvalid) {
+                firstInvalidEl = capResult.firstInvalid;
+            }
+        }
+    }
+
     // Check required fields
     const requiredInputs = form.querySelectorAll('[required]');
     requiredInputs.forEach(input => {
         const label = input.getAttribute('data-label') || input.name || 'Kolom';
-        if (input.type === 'file') {
+        if (input.type === 'radio') {
+            const name = input.name;
+            const anyChecked = form.querySelectorAll(`input[name="${name}"]:checked`).length > 0;
+            if (!anyChecked && !errors.includes(`${label} wajib dipilih.`)) {
+                errors.push(`${label} wajib dipilih.`);
+                if (!firstInvalidEl) {
+                    firstInvalidEl = document.getElementById('modal-area-radiogroup') || input;
+                }
+            }
+        } else if (input.type === 'file') {
             if (!input.files || input.files.length === 0) {
                 errors.push(`Foto ${label} wajib diunggah.`);
                 input.classList.add('res-field-error');
@@ -3470,16 +3567,36 @@ window.handleReservationSubmit = function(e) {
         }
     });
 
+    // Check inline capacity/guest error state
+    const modalGuestsError = document.getElementById('modal-guests-error');
+    const modalAreaError = document.getElementById('modal-area-error');
+    if (modalGuestsError && !modalGuestsError.classList.contains('hidden') && modalGuestsError.innerText.trim()) {
+        if (!errors.includes(modalGuestsError.innerText.trim())) {
+            errors.push(modalGuestsError.innerText.trim());
+        }
+    }
+    if (modalAreaError && !modalAreaError.classList.contains('hidden') && modalAreaError.innerText.trim()) {
+        if (!errors.includes(modalAreaError.innerText.trim())) {
+            errors.push(modalAreaError.innerText.trim());
+        }
+    }
+
     if (errors.length > 0) {
         if (errorContainer) {
             errorContainer.innerHTML = errors.map(err => `<div>• ${err}</div>`).join('');
             errorContainer.classList.remove('hidden');
-            errorContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else {
             alert(errors.join("\n"));
         }
-        if (firstInvalidEl && typeof firstInvalidEl.focus === 'function') {
-            firstInvalidEl.focus();
+        if (firstInvalidEl) {
+            try {
+                firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (scrollErr) {}
+            if (typeof firstInvalidEl.focus === 'function') {
+                firstInvalidEl.focus({ preventScroll: true });
+            }
+        } else if (errorContainer) {
+            errorContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         return false;
     }
@@ -3508,6 +3625,16 @@ window.handleReservationSubmit = function(e) {
     }).then(({ ok, data }) => {
         if (!ok || !data.success) {
             const serverErrors = data.errors || [data.message || 'Gagal memproses reservasi. Silakan periksa formulir.'];
+            if (data.field_errors) {
+                if (data.field_errors.guests && modalGuestsError) {
+                    modalGuestsError.innerText = data.field_errors.guests;
+                    modalGuestsError.classList.remove('hidden');
+                }
+                if (data.field_errors.area && modalAreaError) {
+                    modalAreaError.innerText = data.field_errors.area;
+                    modalAreaError.classList.remove('hidden');
+                }
+            }
             if (errorContainer) {
                 errorContainer.innerHTML = serverErrors.map(err => `<div>• ${err}</div>`).join('');
                 errorContainer.classList.remove('hidden');

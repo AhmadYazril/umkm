@@ -1,724 +1,1067 @@
 @extends('layouts.admin')
-@section('title', 'Manajemen Reservasi & Form Builder — Nucomu Cafe')
+@section('title', 'Reservasi — Nucomu Cafe')
 
 @section('content')
-<div class="space-y-6 max-w-7xl mx-auto pb-12 font-sans">
+<div class="space-y-6 max-w-[1360px] mx-auto pb-12 font-sans p-4 sm:p-6 xl:p-8">
     
-    {{-- Header Section --}}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-hairline anim-fade-up">
+    {{-- Header Section (Sederhana & Lega) --}}
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5ECE8]">
         <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-warm-stone border border-hairline text-[11px] font-semibold text-charcoal mb-2">
-                <i class="fa-solid fa-calendar-check text-[10px] text-accent-terracotta"></i>
-                <span>Modul 7 — Reservasi &amp; Form Builder</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-ink-black tracking-tight font-sans">
-                Reservasi Meja &amp; Formulir Web
+            <h1 class="text-2xl font-extrabold text-[#1B1F1D] tracking-tight font-sans">
+                Reservasi
             </h1>
-            <p class="text-xs text-muted-text mt-1">
-                Kelola daftar reservasi pelanggan masuk, atur kustomisasi kolom formulir (Form Builder), dan tentukan nomor WhatsApp tujuan.
+            <p class="text-sm text-[#5F6368] mt-1 font-normal">
+                Pelanggan mengisi formulir di website lalu dihubungi lewat WhatsApp.
             </p>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('reservation') }}" target="_blank" class="px-3.5 py-2 rounded-xl bg-pure-white hover:bg-warm-stone border border-hairline text-xs font-bold text-ink-black transition btn-press flex items-center gap-2 shadow-xs">
-                <span>Halaman Formulir Web</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+        <div class="flex items-center gap-3 shrink-0">
+            <a href="{{ route('reservation') }}" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="min-h-[44px] px-4 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-sm font-semibold text-[#1B1F1D] transition flex items-center gap-2 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]">
+                <span>Lihat formulir di website</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#5F6368]" aria-hidden="true">
+                    <path d="M15 3h6v6"/>
+                    <path d="M10 14 21 3"/>
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                </svg>
             </a>
-            <button type="button" onclick="openNewFieldModal()" class="px-4 py-2 rounded-xl bg-ink-black hover:bg-neutral-800 text-white text-xs font-bold transition btn-press flex items-center gap-2 shadow-sm">
-                <i class="fa-solid fa-plus text-xs"></i>
-                <span>Tambah Kolom Formulir</span>
-            </button>
         </div>
     </div>
 
     {{-- Feedback Alerts --}}
     @if(session('success'))
-        <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl text-xs flex items-center justify-between gap-3 shadow-xs">
+        <div id="flash-success" class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl text-sm flex items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2.5">
-                <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
-                <span class="font-semibold">{{ session('success') }}</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-emerald-600 shrink-0" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span class="font-medium">{{ session('success') }}</span>
             </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 text-xs">✕</button>
+            <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup pemberitahuan" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-emerald-700 hover:text-emerald-900 text-sm font-bold rounded-xl">✕</button>
         </div>
     @endif
 
     @if($errors->any())
-        <div class="p-4 bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl text-xs space-y-1 shadow-xs">
+        <div class="p-4 bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl text-sm space-y-1 shadow-xs" role="alert">
             <div class="flex items-center gap-2 font-bold mb-1">
-                <i class="fa-solid fa-triangle-exclamation text-rose-600 text-sm"></i>
-                <span>Terjadi kendala validasi:</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-rose-600 shrink-0" aria-hidden="true">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span>Terjadi kendala:</span>
             </div>
             @foreach($errors->all() as $err)
-                <div class="pl-6">• {{ $err }}</div>
+                <div class="pl-7">• {{ $err }}</div>
             @endforeach
         </div>
     @endif
 
-    {{-- Statistics Summary Cards --}}
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 anim-fade-up anim-delay-1">
-        <div class="bg-pure-white p-4 rounded-2xl border border-hairline shadow-xs">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-muted-text block mb-1">Total Reservasi</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-extrabold text-ink-black font-mono">{{ $totalCount }}</span>
-                <span class="w-8 h-8 rounded-xl bg-warm-stone flex items-center justify-center text-charcoal text-xs">
-                    <i class="fa-solid fa-calendar-days"></i>
-                </span>
-            </div>
-        </div>
-
-        <div class="bg-pure-white p-4 rounded-2xl border border-hairline shadow-xs">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 block mb-1">Menunggu Konfirmasi</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-extrabold text-amber-600 font-mono">{{ $pendingCount }}</span>
-                <span class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-clock"></i>
-                </span>
-            </div>
-        </div>
-
-        <div class="bg-pure-white p-4 rounded-2xl border border-hairline shadow-xs">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block mb-1">Disetujui</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-extrabold text-emerald-600 font-mono">{{ $confirmedCount }}</span>
-                <span class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-check"></i>
-                </span>
-            </div>
-        </div>
-
-        <div class="bg-pure-white p-4 rounded-2xl border border-hairline shadow-xs">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 block mb-1">Selesai</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-extrabold text-blue-600 font-mono">{{ $completedCount }}</span>
-                <span class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-circle-check"></i>
-                </span>
-            </div>
-        </div>
-
-        <div class="bg-pure-white p-4 rounded-2xl border border-hairline shadow-xs col-span-2 sm:col-span-1">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-700 block mb-1">Dibatalkan</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-extrabold text-rose-600 font-mono">{{ $cancelledCount }}</span>
-                <span class="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-xmark"></i>
-                </span>
-            </div>
-        </div>
-    </div>
-
-    {{-- Main Module Tabs (Reservasi Masuk vs Form Builder & WhatsApp) --}}
-    <div class="border-b border-hairline flex items-center gap-2 text-xs font-bold anim-fade-up">
+    {{-- Dua Tab: "Daftar Reservasi" dan "Pengaturan Formulir" --}}
+    <div class="border-b border-[#E5ECE8] flex items-center gap-6 text-base font-bold" role="tablist">
         <button type="button" 
-                id="tab-btn-reservations" 
-                onclick="switchTab('reservations')" 
-                class="px-5 py-3 border-b-2 border-ink-black text-ink-black flex items-center gap-2 transition-colors">
-            <i class="fa-solid fa-inbox text-xs"></i>
-            <span>Daftar Reservasi Masuk</span>
-            @if($pendingCount > 0)
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-100 text-amber-800 border border-amber-200">{{ $pendingCount }} pending</span>
-            @endif
+                id="tab-btn-daftar" 
+                role="tab"
+                aria-selected="{{ $tab === 'daftar' ? 'true' : 'false' }}"
+                onclick="switchTab('daftar')" 
+                class="min-h-[44px] pb-3 -mb-px flex items-center gap-2.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A] {{ $tab === 'daftar' ? 'border-[#1F6B4A] text-[#1F6B4A]' : 'border-transparent text-[#5F6368] hover:text-[#1B1F1D]' }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+                <path d="m9 16 2 2 4-4"/>
+            </svg>
+            <span class="text-base font-bold">Daftar Reservasi</span>
+            <span id="tab-badge-new" class="px-2.5 py-0.5 rounded-full text-[13px] font-mono font-bold transition-all {{ $newCount > 0 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'hidden' }}">
+                {{ $newCount }}
+            </span>
         </button>
 
         <button type="button" 
-                id="tab-btn-builder" 
-                onclick="switchTab('builder')" 
-                class="px-5 py-3 border-b-2 border-transparent text-muted-text hover:text-ink-black flex items-center gap-2 transition-colors">
-            <i class="fa-solid fa-sliders text-xs"></i>
-            <span>Form Builder &amp; Nomor WhatsApp</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-warm-stone text-charcoal border border-hairline">{{ $fields->count() }} kolom</span>
+                id="tab-btn-pengaturan" 
+                role="tab"
+                aria-selected="{{ $tab === 'pengaturan' ? 'true' : 'false' }}"
+                onclick="switchTab('pengaturan')" 
+                class="min-h-[44px] pb-3 -mb-px flex items-center gap-2.5 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A] {{ $tab === 'pengaturan' ? 'border-[#1F6B4A] text-[#1F6B4A]' : 'border-transparent text-[#5F6368] hover:text-[#1B1F1D]' }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span class="text-base font-bold">Pengaturan Formulir</span>
         </button>
     </div>
 
-    {{-- TAB 1: DAFTAR RESERVASI MASUK --}}
-    <div id="tab-pane-reservations" class="space-y-4">
+    {{-- TAB PANE 1: DAFTAR RESERVASI --}}
+    <div id="tab-pane-daftar" class="space-y-6 {{ $tab === 'pengaturan' ? 'hidden' : '' }}">
         
-        {{-- Search and Status Filters --}}
-        <div class="bg-pure-white border border-hairline p-4 rounded-2xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {{-- Satu Kartu Ringkasan (Strip Lebar) --}}
+        <div id="summary-strip-container">
+            @if($newCount > 0)
+                <div id="summary-strip-card" class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-baseline gap-3">
+                        <span id="strip-new-count" class="text-3xl sm:text-4xl font-extrabold text-[#1B1F1D] font-mono leading-none">
+                            {{ $newCount }}
+                        </span>
+                        <span class="text-sm sm:text-base font-semibold text-[#4A5568]">
+                            reservasi perlu dibalas
+                        </span>
+                    </div>
+                    <div class="text-sm text-[#5F6368] font-medium">
+                        Total reservasi: <span id="strip-total-count" class="font-bold text-[#1B1F1D] font-mono">{{ $totalCount }}</span>
+                    </div>
+                </div>
+            @else
+                <div id="summary-strip-card" class="bg-[#E6F4EA] border border-[#CEEAD6] text-[#137333] px-5 py-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                    <div class="flex items-center gap-2.5 text-sm sm:text-base font-bold">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-[#137333] shrink-0" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                        <span>Semua reservasi sudah dibalas.</span>
+                    </div>
+                    <div class="text-sm text-[#137333]/90 font-medium">
+                        Total reservasi: <span id="strip-total-count" class="font-bold font-mono">{{ $totalCount }}</span>
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        {{-- Filter (Satu Baris, Sederhana) --}}
+        <div class="bg-white border border-[#E5ECE8] p-3 sm:p-4 rounded-2xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             
-            {{-- Search Form --}}
-            <form action="{{ route('admin.reservations.index') }}" method="GET" class="flex-1 flex items-center gap-2 max-w-md">
-                <input type="hidden" name="status" value="{{ $status }}">
-                <input type="hidden" name="date_filter" value="{{ $dateFilter }}">
-                <div class="relative w-full">
-                    <input type="text" 
-                           name="q" 
-                           value="{{ $q }}" 
-                           placeholder="Cari nama pelanggan, nomor WA, catatan..." 
-                           class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-hairline bg-warm-stone/40 text-xs text-ink-black placeholder-muted-text focus:outline-none focus:border-ink-black focus:bg-white transition-colors">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-muted-text text-xs"></i>
-                </div>
-                <button type="submit" class="px-4 py-2.5 rounded-xl bg-ink-black hover:bg-neutral-800 text-white text-xs font-bold transition btn-press shrink-0">
-                    Cari
-                </button>
-                @if($q !== '' || $status !== 'all' || $dateFilter !== 'all')
-                    <a href="{{ route('admin.reservations.index') }}" class="px-3 py-2.5 rounded-xl bg-warm-stone hover:bg-soft-beige text-charcoal text-xs font-bold transition btn-press shrink-0" title="Reset Filter">
-                        <i class="fa-solid fa-rotate-left"></i>
-                    </a>
-                @endif
-            </form>
+            {{-- Segmented Control: Semua | Baru | Sudah dibalas --}}
+            @php
+                $isAllActive = $status === 'all' || ! in_array($status, ['baru', 'pending', 'sudah_dibalas', 'confirmed', 'completed'], true);
+                $isBaruActive = in_array($status, ['baru', 'pending'], true);
+                $isDibalasActive = in_array($status, ['sudah_dibalas', 'confirmed', 'completed'], true);
+            @endphp
+            <div class="inline-flex flex-wrap p-1 bg-[#F0F4F2] rounded-xl border border-[#E5ECE8] text-sm font-semibold shrink-0">
+                <a href="{{ route('admin.reservations.index', ['tab' => 'daftar', 'status' => 'all', 'q' => $q, 'date_filter' => $dateFilter]) }}" 
+                   role="button"
+                   aria-pressed="{{ $isAllActive ? 'true' : 'false' }}"
+                   class="min-h-[44px] px-4 py-2 rounded-lg flex items-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A] {{ $isAllActive ? 'bg-[#1F6B4A] text-white shadow-xs font-bold' : 'text-[#4A5568] hover:text-[#1B1F1D]' }}">
+                    <span>Semua</span>
+                    <span class="ml-1 text-[13px] opacity-95 font-mono font-bold">({{ $totalCount }})</span>
+                </a>
+                <a href="{{ route('admin.reservations.index', ['tab' => 'daftar', 'status' => 'baru', 'q' => $q, 'date_filter' => $dateFilter]) }}" 
+                   role="button"
+                   aria-pressed="{{ $isBaruActive ? 'true' : 'false' }}"
+                   class="min-h-[44px] px-4 py-2 rounded-lg flex items-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A] {{ $isBaruActive ? 'bg-[#1F6B4A] text-white shadow-xs font-bold' : 'text-[#4A5568] hover:text-[#1B1F1D]' }}">
+                    <span>Baru</span>
+                    <span id="filter-badge-baru" class="ml-1 text-[13px] opacity-95 font-mono font-bold">({{ $newCount }})</span>
+                </a>
+                <a href="{{ route('admin.reservations.index', ['tab' => 'daftar', 'status' => 'sudah_dibalas', 'q' => $q, 'date_filter' => $dateFilter]) }}" 
+                   role="button"
+                   aria-pressed="{{ $isDibalasActive ? 'true' : 'false' }}"
+                   class="min-h-[44px] px-4 py-2 rounded-lg flex items-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A] {{ $isDibalasActive ? 'bg-[#1F6B4A] text-white shadow-xs font-bold' : 'text-[#4A5568] hover:text-[#1B1F1D]' }}">
+                    <span>Sudah dibalas</span>
+                    <span id="filter-badge-dibalas" class="ml-1 text-[13px] opacity-95 font-mono font-bold">({{ $repliedCount }})</span>
+                </a>
+            </div>
 
-            {{-- Status & Date Quick Filters --}}
-            <div class="flex flex-wrap items-center gap-2">
-                {{-- Status Pills --}}
-                <div class="inline-flex p-1 bg-warm-stone rounded-xl border border-hairline text-xs font-semibold">
-                    <a href="{{ route('admin.reservations.index', ['q' => $q, 'status' => 'all', 'date_filter' => $dateFilter]) }}" 
-                       class="px-3 py-1.5 rounded-lg transition {{ $status === 'all' ? 'bg-pure-white text-ink-black shadow-2xs font-bold' : 'text-muted-text hover:text-ink-black' }}">
-                        Semua
-                    </a>
-                    <a href="{{ route('admin.reservations.index', ['q' => $q, 'status' => 'pending', 'date_filter' => $dateFilter]) }}" 
-                       class="px-3 py-1.5 rounded-lg transition {{ $status === 'pending' ? 'bg-amber-100 text-amber-900 shadow-2xs font-bold' : 'text-muted-text hover:text-ink-black' }}">
-                        Pending
-                    </a>
-                    <a href="{{ route('admin.reservations.index', ['q' => $q, 'status' => 'confirmed', 'date_filter' => $dateFilter]) }}" 
-                       class="px-3 py-1.5 rounded-lg transition {{ $status === 'confirmed' ? 'bg-emerald-100 text-emerald-900 shadow-2xs font-bold' : 'text-muted-text hover:text-ink-black' }}">
-                        Disetujui
-                    </a>
-                    <a href="{{ route('admin.reservations.index', ['q' => $q, 'status' => 'completed', 'date_filter' => $dateFilter]) }}" 
-                       class="px-3 py-1.5 rounded-lg transition {{ $status === 'completed' ? 'bg-blue-100 text-blue-900 shadow-2xs font-bold' : 'text-muted-text hover:text-ink-black' }}">
-                        Selesai
-                    </a>
-                    <a href="{{ route('admin.reservations.index', ['q' => $q, 'status' => 'cancelled', 'date_filter' => $dateFilter]) }}" 
-                       class="px-3 py-1.5 rounded-lg transition {{ $status === 'cancelled' ? 'bg-rose-100 text-rose-900 shadow-2xs font-bold' : 'text-muted-text hover:text-ink-black' }}">
-                        Batal
-                    </a>
-                </div>
-
-                {{-- Date Filter Dropdown --}}
-                <form action="{{ route('admin.reservations.index') }}" method="GET" class="inline-block">
-                    <input type="hidden" name="q" value="{{ $q }}">
+            {{-- Search & Date Dropdown & Reset Filter --}}
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 max-w-2xl justify-end">
+                
+                {{-- Search Box (Auto Submit on Enter & Debounce) --}}
+                <form id="search-filter-form" action="{{ route('admin.reservations.index') }}" method="GET" class="relative flex-1">
+                    <input type="hidden" name="tab" value="daftar">
                     <input type="hidden" name="status" value="{{ $status }}">
-                    <select name="date_filter" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-hairline bg-pure-white text-xs font-semibold text-charcoal focus:outline-none focus:border-ink-black cursor-pointer">
-                        <option value="all" {{ $dateFilter === 'all' ? 'selected' : '' }}>Semua Jadwal</option>
-                        <option value="today" {{ $dateFilter === 'today' ? 'selected' : '' }}>Jadwal Hari Ini</option>
-                        <option value="upcoming" {{ $dateFilter === 'upcoming' ? 'selected' : '' }}>Jadwal Mendatang</option>
-                        <option value="past" {{ $dateFilter === 'past' ? 'selected' : '' }}>Riwayat Lewat</option>
+                    <input type="hidden" name="date_filter" value="{{ $dateFilter }}">
+                    <div class="relative w-full">
+                        <input type="text" 
+                               name="q" 
+                               id="reservation-search-input"
+                               value="{{ $q }}" 
+                               aria-label="Cari reservasi"
+                               placeholder="Cari nama, WhatsApp, catatan..." 
+                               class="w-full min-h-[44px] h-11 pl-10 pr-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="absolute left-3 top-1/2 -translate-y-1/2 text-[#5F6368]" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.3-4.3"/>
+                        </svg>
+                    </div>
+                </form>
+
+                {{-- Dropdown Jadwal --}}
+                <form action="{{ route('admin.reservations.index') }}" method="GET" class="shrink-0">
+                    <input type="hidden" name="tab" value="daftar">
+                    <input type="hidden" name="status" value="{{ $status }}">
+                    <input type="hidden" name="q" value="{{ $q }}">
+                    <select name="date_filter" 
+                            aria-label="Filter jadwal reservasi"
+                            onchange="this.form.submit()" 
+                            class="w-full sm:w-auto min-h-[44px] h-11 px-3.5 py-2 leading-normal rounded-xl border border-[#E5ECE8] bg-white text-base font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] cursor-pointer shadow-2xs">
+                        <option value="all" {{ $dateFilter === 'all' ? 'selected' : '' }}>Semua jadwal</option>
+                        <option value="today" {{ $dateFilter === 'today' ? 'selected' : '' }}>Hari ini</option>
+                        <option value="upcoming" {{ $dateFilter === 'upcoming' ? 'selected' : '' }}>Akan datang</option>
+                        <option value="past" {{ $dateFilter === 'past' ? 'selected' : '' }}>Sudah lewat</option>
                     </select>
                 </form>
+
+                {{-- Tombol Hapus Filter (Hanya muncul saat filter aktif) --}}
+                @if($q !== '' || $status !== 'all' || $dateFilter !== 'all')
+                    <a href="{{ route('admin.reservations.index', ['tab' => 'daftar']) }}" 
+                       class="min-h-[44px] h-11 px-4 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition flex items-center justify-center gap-1.5 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]" 
+                       title="Hapus filter">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                        </svg>
+                        <span>Hapus filter</span>
+                    </a>
+                @endif
             </div>
         </div>
 
-        {{-- Desktop Table View --}}
-        <div class="hidden lg:block bg-pure-white border border-hairline rounded-3xl overflow-hidden shadow-xs">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-charcoal">
-                    <thead class="bg-warm-stone/60 text-muted-text uppercase text-[10px] font-mono tracking-widest border-b border-hairline">
-                        <tr>
-                            <th class="px-5 py-4">Tgl &amp; Waktu</th>
-                            <th class="px-5 py-4">Nama Pelanggan</th>
-                            <th class="px-5 py-4">WhatsApp Kontak</th>
-                            <th class="px-5 py-4 text-center">Tamu</th>
-                            <th class="px-5 py-4">Catatan / Detail</th>
-                            <th class="px-5 py-4 text-center">Status</th>
-                            <th class="px-5 py-4 text-right">Aksi &amp; Konfirmasi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-hairline">
-                        @forelse($reservations as $res)
-                            @php
-                                $cleanPhone = preg_replace('/[^0-9]/', '', (string)$res->phone);
-                                if (str_starts_with($cleanPhone, '08')) {
-                                    $cleanPhone = '628' . substr($cleanPhone, 2);
-                                } elseif (str_starts_with($cleanPhone, '8')) {
-                                    $cleanPhone = '628' . substr($cleanPhone, 1);
-                                }
-                                $dateStr = $res->date ? $res->date->format('d M Y') : '-';
-                                $timeStr = $res->time ? substr((string)$res->time, 0, 5) . ' WIB' : '-';
-                                $waGreet = "Halo Kak " . ($res->name ?: 'Pelanggan') . ", terima kasih telah melakukan reservasi di Nucomu Cafe Tulungagung untuk tanggal " . $dateStr . " jam " . $timeStr . " (" . $res->guests . " orang). Reservasi meja Anda telah kami terima!";
-                                $waDirectUrl = "https://wa.me/" . $cleanPhone . "?text=" . rawurlencode($waGreet);
-                                $hasCustomData = is_array($res->form_data) && count($res->form_data) > 0;
-                            @endphp
-                            <tr class="hover:bg-warm-stone/25 transition-colors">
-                                <td class="px-5 py-4 whitespace-nowrap">
-                                    <span class="font-bold text-ink-black font-mono block text-sm">{{ $dateStr }}</span>
-                                    <span class="text-[11px] text-muted-text font-mono">{{ $timeStr }}</span>
-                                </td>
-
-                                <td class="px-5 py-4">
-                                    <div class="font-bold text-ink-black text-sm">{{ $res->name }}</div>
-                                    <span class="text-[10px] text-muted-text font-mono">ID: #{{ $res->id }} • {{ $res->created_at ? $res->created_at->diffForHumans() : '' }}</span>
-                                </td>
-
-                                <td class="px-5 py-4 whitespace-nowrap">
-                                    <a href="{{ $waDirectUrl }}" target="_blank" 
-                                       class="font-mono text-emerald-800 font-bold hover:underline inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs">
-                                        <i class="fa-brands fa-whatsapp text-emerald-600"></i>
-                                        <span>{{ $res->phone }}</span>
-                                        <span class="text-[9px]">↗</span>
-                                    </a>
-                                </td>
-
-                                <td class="px-5 py-4 text-center whitespace-nowrap">
-                                    <span class="px-2.5 py-1 rounded-lg bg-warm-stone font-mono font-bold text-ink-black text-xs">
-                                        {{ $res->guests }} org
-                                    </span>
-                                </td>
-
-                                <td class="px-5 py-4 max-w-xs">
-                                    <p class="text-charcoal text-xs line-clamp-2">{{ $res->notes ?: '-' }}</p>
-                                    @if($hasCustomData)
-                                        <button type="button" 
-                                                onclick='showReservationDetailModal(@json($res))'
-                                                class="text-[11px] text-accent-terracotta font-bold hover:underline inline-flex items-center gap-1 mt-1">
-                                            <i class="fa-solid fa-list-check text-[10px]"></i>
-                                            <span>Lihat isian form ({{ count($res->form_data) }} item)</span>
-                                        </button>
-                                    @endif
-                                </td>
-
-                                <td class="px-5 py-4 text-center whitespace-nowrap">
-                                    @if($res->status === 'pending')
-                                        <span class="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">Menunggu</span>
-                                    @elseif($res->status === 'confirmed')
-                                        <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">Disetujui</span>
-                                    @elseif($res->status === 'completed')
-                                        <span class="bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">Selesai</span>
-                                    @else
-                                        <span class="bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">Dibatalkan</span>
-                                    @endif
-                                </td>
-
-                                <td class="px-5 py-4 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        {{-- Detail Button --}}
-                                        <button type="button" 
-                                                onclick='showReservationDetailModal(@json($res))' 
-                                                class="p-2 rounded-xl bg-warm-stone hover:bg-soft-beige text-charcoal border border-hairline transition btn-press" 
-                                                title="Lihat Detail Formulir">
-                                            <i class="fa-solid fa-eye text-xs"></i>
-                                        </button>
-
-                                        {{-- Update Status Dropdown --}}
-                                        <form action="{{ route('admin.reservations.updateStatus', $res->id) }}" method="POST" class="inline-block">
-                                            @csrf
-                                            <select name="status" onchange="this.form.submit()" class="px-2.5 py-1.5 rounded-xl border border-hairline bg-pure-white text-[11px] font-bold text-charcoal focus:outline-none focus:border-ink-black cursor-pointer">
-                                                <option value="pending" {{ $res->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                                <option value="confirmed" {{ $res->status === 'confirmed' ? 'selected' : '' }}>Disetujui</option>
-                                                <option value="completed" {{ $res->status === 'completed' ? 'selected' : '' }}>Selesai</option>
-                                                <option value="cancelled" {{ $res->status === 'cancelled' ? 'selected' : '' }}>Batal</option>
-                                            </select>
-                                        </form>
-
-                                        {{-- Delete Button with Confirm --}}
-                                        <button type="button" 
-                                                onclick="confirmDeleteReservation('{{ route('admin.reservations.destroy', $res->id) }}', '{{ addslashes($res->name) }}')"
-                                                class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition btn-press" 
-                                                title="Hapus Reservasi">
-                                            <i class="fa-solid fa-trash-can text-xs"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="px-6 py-12 text-center text-muted-text">
-                                    <div class="w-12 h-12 rounded-2xl bg-warm-stone flex items-center justify-center mx-auto mb-3 text-muted-text">
-                                        <i class="fa-solid fa-calendar-xmark text-lg"></i>
-                                    </div>
-                                    <p class="font-bold text-ink-black text-sm">Tidak ada data reservasi ditemukan.</p>
-                                    <p class="text-xs text-muted-text mt-1">Coba sesuaikan kata kunci pencarian atau filter status Anda.</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            @if($reservations->hasPages())
-                <div class="p-4 border-t border-hairline bg-warm-stone/20">
-                    {{ $reservations->links() }}
-                </div>
-            @endif
-        </div>
-
-        {{-- Mobile Cards View (Responsive untuk Layar HP) --}}
-        <div class="lg:hidden space-y-3.5">
+        {{-- DAFTAR KARTU RESERVASI --}}
+        <div id="reservations-list-container" class="space-y-3.5">
             @forelse($reservations as $res)
                 @php
-                    $cleanPhone = preg_replace('/[^0-9]/', '', (string)$res->phone);
-                    if (str_starts_with($cleanPhone, '08')) {
-                        $cleanPhone = '628' . substr($cleanPhone, 2);
-                    } elseif (str_starts_with($cleanPhone, '8')) {
-                        $cleanPhone = '628' . substr($cleanPhone, 1);
-                    }
-                    $dateStr = $res->date ? $res->date->format('d M Y') : '-';
-                    $timeStr = $res->time ? substr((string)$res->time, 0, 5) . ' WIB' : '-';
-                    $waGreet = "Halo Kak " . ($res->name ?: 'Pelanggan') . ", terima kasih telah melakukan reservasi di Nucomu Cafe Tulungagung untuk tanggal " . $dateStr . " jam " . $timeStr . " (" . $res->guests . " orang). Reservasi meja Anda telah kami terima!";
-                    $waDirectUrl = "https://wa.me/" . $cleanPhone . "?text=" . rawurlencode($waGreet);
-                    $hasCustomData = is_array($res->form_data) && count($res->form_data) > 0;
+                    $waData = $res->buildCustomerWhatsAppUrl($waGreetingTemplate);
+                    $isBaru = ($res->display_status === 'baru');
+                    $isDibalas = ($res->display_status === 'sudah_dibalas');
+                    $isDibatalkan = ($res->display_status === 'dibatalkan');
+                    $areaVal = $res->resolved_area_name;
+                    $serviceVal = $res->resolved_package_name;
+                    $drawerPayload = [
+                        'id' => $res->id,
+                        'name' => $res->name,
+                        'phone' => $res->phone,
+                        'date' => $res->date ? $res->date->toDateString() : null,
+                        'formatted_date' => $res->formatted_date,
+                        'time' => $res->time,
+                        'formatted_time' => $res->formatted_time,
+                        'guests' => $res->guests,
+                        'notes' => $res->notes,
+                        'status' => $res->status,
+                        'form_data' => $res->form_data,
+                        'area_name' => $areaVal,
+                        'package_name' => $serviceVal,
+                        'created_at' => $res->created_at ? $res->created_at->toIso8601String() : null,
+                    ];
                 @endphp
-                <div class="bg-pure-white border border-hairline rounded-2xl p-4 shadow-xs space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <h3 class="font-bold text-ink-black text-sm">{{ $res->name }}</h3>
-                            <span class="text-[11px] text-muted-text font-mono block">{{ $dateStr }} • {{ $timeStr }}</span>
+
+                {{-- Satu Kartu Per Reservasi (Responsif Desktop Baris & HP Kartu Bertumpuk) --}}
+                <div id="reservation-card-{{ $res->id }}" 
+                     class="bg-white border border-[#E5ECE8] rounded-2xl p-4 sm:p-5 shadow-sm transition-all relative overflow-hidden {{ $isBaru ? 'border-l-[4px] border-l-amber-400' : ($isDibalas ? 'border-l-[4px] border-l-emerald-500/80 bg-white/90 opacity-95' : 'border-l-[4px] border-l-gray-300 opacity-80') }}">
+                    
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        
+                        {{-- KIRI: Jadwal, Nama Pelanggan (18px/700), Jumlah Tamu & Area/Layanan --}}
+                        <div class="lg:w-[310px] shrink-0 space-y-1.5">
+                            <div class="text-sm font-semibold text-[#5F6368] flex items-center gap-1.5 font-mono">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#1F6B4A] shrink-0" aria-hidden="true">
+                                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                                <span>{{ $res->schedule_text }}</span>
+                            </div>
+
+                            <h3 class="text-[18px] font-bold text-[#1B1F1D] leading-tight">
+                                {{ $res->name ?: 'Pelanggan' }}
+                            </h3>
+
+                            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-[#F0F4F2] text-[13px] font-bold text-[#1B1F1D] font-mono">
+                                    {{ $res->guests }} orang
+                                </span>
+                                @if($areaVal)
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-stone-100 text-stone-800 text-[13px] font-bold">
+                                        {{ $areaVal }}
+                                    </span>
+                                @endif
+                                @if($serviceVal)
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 text-[13px] font-bold">
+                                        {{ $serviceVal }}
+                                    </span>
+                                @endif
+                            </div>
                         </div>
-                        <div>
-                            @if($res->status === 'pending')
-                                <span class="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Menunggu</span>
-                            @elseif($res->status === 'confirmed')
-                                <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Disetujui</span>
-                            @elseif($res->status === 'completed')
-                                <span class="bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Selesai</span>
-                            @else
-                                <span class="bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Batal</span>
-                            @endif
+
+                        {{-- TENGAH: Ringkasan isi formulir 2 baris & Waktu Masuk --}}
+                        <div class="flex-1 min-w-0 space-y-1.5 py-1 lg:py-0 border-t lg:border-t-0 border-[#E5ECE8] pt-3 lg:pt-0">
+                            <div class="text-[15px] text-[#4A5568] leading-relaxed line-clamp-2">
+                                @if($res->notes)
+                                    <span class="font-semibold text-[#1B1F1D]">Catatan:</span> {{ $res->notes }}
+                                @else
+                                    <span class="text-[#5F6368]">Tidak ada catatan tambahan</span>
+                                @endif
+                            </div>
+
+                            <div class="text-sm text-[#5F6368] flex items-center gap-1.5 pt-0.5">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                <span>{{ $res->created_time_human }}</span>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="flex items-center justify-between text-xs pt-1 border-t border-hairline">
-                        <span class="text-muted-text">Tamu: <strong class="text-ink-black font-mono">{{ $res->guests }} orang</strong></span>
-                        <a href="{{ $waDirectUrl }}" target="_blank" class="text-emerald-800 font-bold inline-flex items-center gap-1 font-mono text-[11px]">
-                            <i class="fa-brands fa-whatsapp text-emerald-600"></i>
-                            <span>{{ $res->phone }}</span>
-                        </a>
-                    </div>
+                        {{-- KANAN: Pill Status & Dua Tombol (Tinggi 48px) --}}
+                        <div class="lg:w-[340px] shrink-0 flex flex-col items-stretch lg:items-end justify-between gap-3 border-t lg:border-t-0 border-[#E5ECE8] pt-3 lg:pt-0">
+                            
+                            {{-- Status Pill --}}
+                            <div class="flex items-center justify-between lg:justify-end gap-3 w-full">
+                                <div id="card-status-badge-{{ $res->id }}">
+                                    @if($isBaru)
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                            <span>Baru</span>
+                                        </span>
+                                    @elseif($isDibalas)
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                            <span>Sudah dibalas</span>
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
+                                            <span>Dibatalkan</span>
+                                        </span>
+                                    @endif
+                                </div>
 
-                    @if($res->notes)
-                        <div class="text-xs text-charcoal bg-warm-stone/40 p-2.5 rounded-xl border border-hairline/60">
-                            {{ $res->notes }}
+                                {{-- Link Toggle Cepat Status (Batalkan tanda / Tandai belum dibalas) --}}
+                                <div id="card-toggle-wrap-{{ $res->id }}" class="text-right">
+                                    @if($isDibalas)
+                                        <button type="button" 
+                                                onclick="toggleReservationStatus({{ $res->id }}, 'pending')" 
+                                                class="text-sm text-[#5F6368] hover:text-amber-800 underline font-medium cursor-pointer py-1 focus-visible:outline-2 focus-visible:outline-[#1F6B4A]">
+                                            Batalkan tanda
+                                        </button>
+                                    @elseif($isBaru)
+                                        <button type="button" 
+                                                onclick="toggleReservationStatus({{ $res->id }}, 'confirmed')" 
+                                                class="text-sm text-[#5F6368] hover:text-[#1F6B4A] underline font-medium cursor-pointer py-1 focus-visible:outline-2 focus-visible:outline-[#1F6B4A]">
+                                            Tandai sudah dibalas
+                                        </button>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Tombol Aksi: Buka WhatsApp (48px) & Lihat Isi Formulir (48px) --}}
+                            <div class="flex flex-col sm:flex-row items-stretch gap-2.5 w-full">
+                                {{-- Tombol Buka WhatsApp --}}
+                                @if($waData['valid'])
+                                    <button type="button" 
+                                            onclick="openCustomerWhatsApp({{ $res->id }}, '{{ addslashes($waData['url']) }}')" 
+                                            class="w-full sm:flex-1 h-12 min-h-[48px] px-4 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition btn-press shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                                        </svg>
+                                        <span class="truncate">Buka WhatsApp</span>
+                                    </button>
+                                @else
+                                    <button type="button" 
+                                            disabled 
+                                            class="w-full sm:flex-1 h-12 min-h-[48px] px-3 rounded-xl bg-gray-100 text-gray-500 text-sm font-semibold flex flex-col items-center justify-center cursor-not-allowed shrink-0 border border-gray-200" 
+                                            title="Nomor WhatsApp tidak valid">
+                                        <span class="font-bold">Buka WhatsApp</span>
+                                        <span class="text-[13px] text-rose-700 font-semibold">Nomor WhatsApp tidak valid</span>
+                                    </button>
+                                @endif
+
+                                {{-- Tombol Lihat Isi Formulir --}}
+                                <button type="button" 
+                                        onclick='openReservationDetailDrawer(@json($drawerPayload))' 
+                                        class="w-full sm:flex-1 h-12 min-h-[48px] px-4 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] text-sm font-bold flex items-center justify-center gap-2 transition btn-press shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0" aria-hidden="true">
+                                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    <span class="truncate">Lihat Isi Formulir</span>
+                                </button>
+                            </div>
+
                         </div>
-                    @endif
 
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-hairline">
-                        <button type="button" 
-                                onclick='showReservationDetailModal(@json($res))'
-                                class="px-3 py-1.5 rounded-xl bg-warm-stone hover:bg-soft-beige text-charcoal font-bold text-xs flex items-center gap-1.5 transition">
-                            <i class="fa-solid fa-eye text-xs"></i>
-                            <span>Detail Isian</span>
-                        </button>
-
-                        <div class="flex items-center gap-1.5">
-                            <form action="{{ route('admin.reservations.updateStatus', $res->id) }}" method="POST" class="inline-block">
-                                @csrf
-                                <select name="status" onchange="this.form.submit()" class="px-2 py-1.5 rounded-xl border border-hairline bg-pure-white text-[11px] font-bold text-charcoal focus:outline-none focus:border-ink-black">
-                                    <option value="pending" {{ $res->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                    <option value="confirmed" {{ $res->status === 'confirmed' ? 'selected' : '' }}>Setujui</option>
-                                    <option value="completed" {{ $res->status === 'completed' ? 'selected' : '' }}>Selesai</option>
-                                    <option value="cancelled" {{ $res->status === 'cancelled' ? 'selected' : '' }}>Batal</option>
-                                </select>
-                            </form>
-
-                            <button type="button" 
-                                    onclick="confirmDeleteReservation('{{ route('admin.reservations.destroy', $res->id) }}', '{{ addslashes($res->name) }}')"
-                                    class="p-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
                     </div>
                 </div>
             @empty
-                <div class="bg-pure-white border border-hairline rounded-2xl p-8 text-center text-muted-text">
-                    <p class="font-bold text-ink-black text-sm">Tidak ada data reservasi ditemukan.</p>
-                </div>
+                @if($q !== '' || $status !== 'all' || $dateFilter !== 'all')
+                    <div class="bg-white border border-[#E5ECE8] rounded-2xl p-10 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-[#F0F4F2] flex items-center justify-center mx-auto text-[#5F6368]">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"/>
+                                <path d="m21 21-4.3-4.3"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-[#1B1F1D] text-base">Tidak ada reservasi yang cocok.</h4>
+                        <p class="text-sm text-[#5F6368]">Coba sesuaikan kata kunci pencarian atau filter status Anda.</p>
+                        <div class="pt-2">
+                            <a href="{{ route('admin.reservations.index', ['tab' => 'daftar']) }}" 
+                               class="inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1F6B4A] text-white text-sm font-bold transition btn-press">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                    <path d="M3 3v5h5"/>
+                                </svg>
+                                <span>Hapus filter</span>
+                            </a>
+                        </div>
+                    </div>
+                @else
+                    <div class="bg-white border border-[#E5ECE8] rounded-2xl p-12 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-[#F0F4F2] flex items-center justify-center mx-auto text-[#1F6B4A]">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-[#1B1F1D] text-lg">Belum ada reservasi.</h4>
+                        <p class="text-sm text-[#5F6368] max-w-md mx-auto">Reservasi dari website akan muncul di sini.</p>
+                    </div>
+                @endif
             @endforelse
-
-            @if($reservations->hasPages())
-                <div class="p-3 bg-pure-white border border-hairline rounded-2xl">
-                    {{ $reservations->links() }}
-                </div>
-            @endif
         </div>
+
+        {{-- Pagination --}}
+        @if($reservations->hasPages())
+            <div class="p-4 bg-white border border-[#E5ECE8] rounded-2xl">
+                {{ $reservations->links() }}
+            </div>
+        @endif
 
     </div>
 
-    {{-- TAB 2: FORM BUILDER & WHATSAPP SETTINGS --}}
-    <div id="tab-pane-builder" class="space-y-6 hidden">
+    {{-- TAB PANE 2: PENGATURAN FORMULIR --}}
+    <div id="tab-pane-pengaturan" class="space-y-6 {{ $tab === 'pengaturan' ? '' : 'hidden' }}">
         
-        {{-- Section 1: Pengaturan Nomor WhatsApp Tujuan --}}
-        <div class="bg-pure-white border border-hairline rounded-3xl p-5 sm:p-7 shadow-xs">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-hairline">
+        {{-- Bagian 1: Nomor WhatsApp Tujuan & Pesan Awal --}}
+        <div class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5ECE8]">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#1F6B4A] flex items-center justify-center shrink-0">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                        </svg>
                     </div>
                     <div>
-                        <h2 class="font-bold text-ink-black text-base sm:text-lg">Nomor WhatsApp Tujuan Reservasi</h2>
-                        <p class="text-xs text-muted-text mt-0.5">
-                            Pesan dari formulir reservasi web customer akan otomatis dialihkan ke nomor WhatsApp ini via wa.me.
+                        <h2 class="font-bold text-[#1B1F1D] text-lg">Nomor WhatsApp tujuan</h2>
+                        <p class="text-sm text-[#5F6368] mt-0.5">
+                            Pesan formulir reservasi pelanggan dari website akan diarahkan ke nomor WhatsApp ini.
                         </p>
                     </div>
                 </div>
-                <div class="text-xs font-mono bg-warm-stone px-3.5 py-1.5 rounded-full border border-hairline text-charcoal">
-                    Aktif: <strong class="text-emerald-800">+{{ $destinationWhatsapp }}</strong>
+                <div class="text-sm font-mono bg-[#F0F4F2] px-4 py-2 rounded-full border border-[#E5ECE8] text-[#1B1F1D] shrink-0">
+                    Aktif: <strong class="text-[#1F6B4A] font-bold">+{{ $destinationWhatsapp }}</strong>
                 </div>
             </div>
 
-            <form action="{{ route('admin.reservations.whatsapp.update') }}" method="POST" class="pt-5 space-y-4 max-w-xl">
+            <form action="{{ route('admin.reservations.whatsapp.update') }}" method="POST" onsubmit="return validateWhatsappSettingForm(event)" class="space-y-3 max-w-2xl" novalidate>
                 @csrf
                 <div>
-                    <label for="whatsapp_number" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">
-                        Nomor WhatsApp Cafe <span class="text-red-600">*</span>
+                    <label for="whatsapp_number" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                        Nomor WhatsApp Cafe <span class="text-rose-600">*</span>
                     </label>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         <input type="text" 
                                name="whatsapp_number" 
                                id="whatsapp_number" 
                                value="{{ old('whatsapp_number', $destinationWhatsapp) }}" 
                                required
                                placeholder="Contoh: 081234567890 atau 6281234567890" 
-                               class="flex-1 px-4 py-2.5 rounded-xl border border-hairline bg-warm-stone/30 text-xs font-mono text-ink-black focus:outline-none focus:border-ink-black focus:bg-white transition-colors">
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-ink-black hover:bg-neutral-800 text-white text-xs font-bold transition btn-press shrink-0">
-                            Simpan Nomor
+                               class="flex-1 min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-mono text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+                        <button type="submit" class="min-h-[44px] h-11 px-6 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold transition btn-press shrink-0">
+                            Simpan
                         </button>
                     </div>
-                    <p class="text-[11px] text-muted-text mt-1.5">
-                        💡 Nomor yang diawali <code>08...</code> atau <code>8...</code> akan otomatis dinormalisasi ke format internasional <code>628...</code> tanpa perlu edit kode program.
+                    <div id="whatsapp_number_error" role="alert" class="hidden mt-2 text-sm font-medium text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2"></div>
+                    <p class="text-sm text-[#5F6368] mt-1.5">
+                        Awalan 08 akan otomatis diubah menjadi 628 agar langsung terhubung ke WhatsApp.
                     </p>
                 </div>
             </form>
+
+            {{-- Pesan Awal WhatsApp Template --}}
+            <div class="pt-5 border-t border-[#E5ECE8] max-w-2xl space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label for="wa_template_input" class="block text-sm font-bold text-[#1B1F1D]">
+                        Pesan awal WhatsApp (saat admin membalas pelanggan)
+                    </label>
+                    <form action="{{ route('admin.reservations.whatsapp.update') }}" method="POST" class="inline">
+                        @csrf
+                        <input type="hidden" name="reset_template" value="1">
+                        <button type="submit" class="min-h-[44px] px-3 text-sm text-[#5F6368] hover:text-[#1F6B4A] underline font-semibold rounded-lg">
+                            Kembalikan ke bawaan
+                        </button>
+                    </form>
+                </div>
+                <form action="{{ route('admin.reservations.whatsapp.update') }}" method="POST" class="space-y-3">
+                    @csrf
+                    <textarea name="wa_template" 
+                              id="wa_template_input" 
+                              rows="3" 
+                              oninput="updateWaTemplatePreview(this.value)"
+                              placeholder="Kosongkan untuk memakai pesan bawaan..."
+                              class="w-full p-3.5 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">{{ $waGreetingTemplate }}</textarea>
+                    
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-sm text-[#5F6368] leading-relaxed">
+                            Variabel: <code class="font-bold text-[#1F6B4A]">{nama}</code>, <code class="font-bold text-[#1F6B4A]">{tanggal}</code>, <code class="font-bold text-[#1F6B4A]">{jam}</code>, <code class="font-bold text-[#1F6B4A]">{jumlah}</code>, <code class="font-bold text-[#1F6B4A]">{area}</code>, <code class="font-bold text-[#1F6B4A]">{paket}</code>
+                        </div>
+                        <button type="submit" class="min-h-[44px] h-11 px-5 rounded-xl bg-[#1F6B4A] text-white text-sm font-bold hover:bg-[#185339] transition shrink-0">
+                            Simpan Pesan
+                        </button>
+                    </div>
+
+                    {{-- Live Preview Pesan --}}
+                    <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl text-sm space-y-1.5">
+                        <span class="font-bold text-emerald-900 block text-sm">Pratinjau Hasil Pesan:</span>
+                        <p id="wa_template_preview" class="text-emerald-950 font-normal leading-relaxed whitespace-pre-line"></p>
+                    </div>
+                </form>
+            </div>
         </div>
 
-        {{-- Section 2: Form Builder Manager (Kustomisasi Kolom Formulir) --}}
-        <div class="bg-pure-white border border-hairline rounded-3xl p-5 sm:p-7 shadow-xs space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline">
+        {{-- Bagian 2: Area Tempat (Di atas Kolom Formulir) --}}
+        <div id="section-area-tempat" class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-7 shadow-sm space-y-5 scroll-mt-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5ECE8]">
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-terracotta/10 border border-accent-terracotta/20 text-accent-terracotta text-[10px] font-bold uppercase tracking-wider mb-1">
-                        <i class="fa-solid fa-shapes"></i>
-                        <span>Form Builder</span>
+                    <h2 class="font-bold text-[#1B1F1D] text-lg">Area tempat</h2>
+                    <p class="text-sm text-[#5F6368] mt-0.5">
+                        Atur pilihan area tempat duduk beserta batas maksimal tamu per reservasi.
+                    </p>
+                </div>
+                <button type="button" 
+                        onclick="openNewAreaModal()" 
+                        class="min-h-[48px] h-12 px-5 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold transition btn-press flex items-center justify-center gap-2 shadow-xs shrink-0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Tambah Area</span>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                @forelse($areas as $areaIdx => $area)
+                    @php
+                        $areaIsUsed = $area->isUsedInReservations();
+                    @endphp
+                    <div class="border border-[#E5ECE8] rounded-2xl p-4 sm:p-5 bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all {{ !$area->is_active ? 'opacity-70 bg-[#F5F7F6]' : '' }}">
+                        <div class="space-y-1.5 min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-[#F0F4F2] text-[13px] font-bold font-mono text-[#1B1F1D]">
+                                    #{{ $loop->iteration }}
+                                </span>
+                                <h3 class="text-base font-bold text-[#1B1F1D]">
+                                    {{ $area->name }}
+                                </h3>
+                                <span class="px-3 py-0.5 rounded-full text-[13px] font-bold border {{ $area->max_guests ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-stone-100 text-stone-700 border-stone-200' }}">
+                                    {{ $area->capacity_label }}
+                                </span>
+                            </div>
+                            @if($area->description)
+                                <p class="text-sm text-[#5F6368]">{{ $area->description }}</p>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            {{-- Urutan Naik / Turun --}}
+                            <form action="{{ route('admin.reservations.areas.move', $area->id) }}" method="POST" class="inline">
+                                @csrf
+                                <input type="hidden" name="direction" value="up">
+                                <button type="submit" 
+                                        @disabled($loop->first)
+                                        aria-label="Naikkan urutan {{ $area->name }}"
+                                        title="Naikkan urutan"
+                                        class="min-w-[44px] min-h-[44px] h-11 w-11 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="m18 15-6-6-6 6"/>
+                                    </svg>
+                                </button>
+                            </form>
+
+                            <form action="{{ route('admin.reservations.areas.move', $area->id) }}" method="POST" class="inline">
+                                @csrf
+                                <input type="hidden" name="direction" value="down">
+                                <button type="submit" 
+                                        @disabled($loop->last)
+                                        aria-label="Turunkan urutan {{ $area->name }}"
+                                        title="Turunkan urutan"
+                                        class="min-w-[44px] min-h-[44px] h-11 w-11 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="m6 9 6 6 6-6"/>
+                                    </svg>
+                                </button>
+                            </form>
+
+                            {{-- Toggle Aktif --}}
+                            <form action="{{ route('admin.reservations.areas.toggle', $area->id) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit" 
+                                        class="min-h-[44px] h-11 px-4 rounded-xl text-[13px] font-bold border transition {{ $area->is_active ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100' : 'bg-stone-100 text-[#5F6368] border-stone-200 hover:bg-stone-200' }}">
+                                    {{ $area->is_active ? '✓ Aktif' : 'Nonaktif' }}
+                                </button>
+                            </form>
+
+                            {{-- Ubah Area --}}
+                            <button type="button" 
+                                    onclick='openEditAreaModal(@json($area))' 
+                                    aria-label="Ubah area {{ $area->name }}"
+                                    class="min-h-[44px] h-11 px-4 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition flex items-center gap-1.5">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                    <path d="m15 5 4 4"/>
+                                </svg>
+                                <span>Ubah</span>
+                            </button>
+
+                            {{-- Hapus (hanya bila belum dipakai reservasi) --}}
+                            @if(! $areaIsUsed)
+                                <button type="button" 
+                                        onclick="confirmDeleteArea('{{ route('admin.reservations.areas.destroy', $area->id) }}', '{{ addslashes($area->name) }}')" 
+                                        aria-label="Hapus area {{ $area->name }}"
+                                        class="min-h-[44px] h-11 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold transition flex items-center gap-1.5">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M3 6h18"/>
+                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                    </svg>
+                                    <span>Hapus</span>
+                                </button>
+                            @else
+                                <span class="text-sm text-[#5F6368] px-2" title="Area yang sudah pernah dipakai reservasi hanya dapat dinonaktifkan.">Sudah dipakai</span>
+                            @endif
+                        </div>
                     </div>
-                    <h2 class="font-bold text-ink-black text-base sm:text-lg">Susunan Kolom Formulir Reservasi</h2>
-                    <p class="text-xs text-muted-text mt-0.5">
-                        Tambah, edit, urutkan, atau sembunyikan kolom formulir. Tampilan web customer akan otomatis menyesuaikan susunan di bawah ini.
+                @empty
+                    <div class="p-6 text-center text-sm text-[#5F6368] border border-dashed border-[#E5ECE8] rounded-2xl">
+                        Belum ada area tempat yang diatur. Klik "Tambah Area" untuk menambahkan.
+                    </div>
+                @endforelse
+            </div>
+        </div>
+
+        {{-- Bagian 3: Kolom Formulir (Daftar Kartu Kolom + Baris Info Area & Paket) --}}
+        <div id="section-kolom-formulir" class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-7 shadow-sm space-y-5 scroll-mt-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5ECE8]">
+                <div>
+                    <h2 class="font-bold text-[#1B1F1D] text-lg">Kolom formulir</h2>
+                    <p class="text-sm text-[#5F6368] mt-0.5">
+                        Susunan seluruh kolom formulir pelanggan di website sesuai urutan tampilannya.
                     </p>
                 </div>
                 <button type="button" 
                         onclick="openNewFieldModal()" 
-                        class="px-4 py-2.5 rounded-xl bg-ink-black hover:bg-neutral-800 text-white text-xs font-bold transition btn-press flex items-center gap-2 shadow-xs shrink-0">
-                    <i class="fa-solid fa-plus text-xs"></i>
-                    <span>+ Tambah Kolom Baru</span>
+                        class="min-h-[48px] h-12 px-5 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold transition btn-press flex items-center justify-center gap-2 shadow-xs shrink-0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Tambah Kolom Formulir</span>
                 </button>
             </div>
 
-            {{-- Fields Table --}}
-            <div class="overflow-x-auto border border-hairline rounded-2xl">
-                <table class="w-full text-left text-xs text-charcoal">
-                    <thead class="bg-warm-stone/60 text-muted-text uppercase text-[10px] font-mono tracking-widest border-b border-hairline">
-                        <tr>
-                            <th class="px-4 py-3 text-center w-16">Urutan</th>
-                            <th class="px-4 py-3">Judul Kolom (Label)</th>
-                            <th class="px-4 py-3">Tipe Input</th>
-                            <th class="px-4 py-3">Placeholder / Opsi</th>
-                            <th class="px-4 py-3 text-center">Wajib?</th>
-                            <th class="px-4 py-3 text-center">Tampil di Web?</th>
-                            <th class="px-4 py-3 text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-hairline">
-                        @forelse($fields as $f)
-                            <tr class="hover:bg-warm-stone/20 transition-colors {{ !$f->is_active ? 'opacity-60 bg-warm-stone/10' : '' }}">
-                                <td class="px-4 py-3 text-center font-mono font-bold text-ink-black">
-                                    {{ $f->sort_order }}
-                                </td>
+            @php
+                $areaRowInserted = false;
+                $typeLabelMap = [
+                    'text' => 'Teks singkat',
+                    'tel' => 'Nomor WhatsApp / Telepon',
+                    'number' => 'Angka',
+                    'date' => 'Tanggal',
+                    'time' => 'Jam',
+                    'textarea' => 'Teks panjang',
+                    'photo' => 'Unggah foto',
+                    'checkbox' => 'Pilihan centang',
+                ];
+                $rowOrderCounter = 1;
+            @endphp
 
-                                <td class="px-4 py-3">
-                                    <span class="font-bold text-ink-black text-xs block">{{ $f->label }}</span>
-                                    <span class="text-[10px] text-muted-text font-mono">key: {{ $f->field_key }}</span>
-                                </td>
-
-                                <td class="px-4 py-3">
-                                    @php
-                                        $typeBadge = match($f->type) {
-                                            'text' => 'bg-stone-100 text-stone-800 border-stone-200',
-                                            'tel' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
-                                            'date' => 'bg-blue-50 text-blue-800 border-blue-200',
-                                            'time' => 'bg-purple-50 text-purple-800 border-purple-200',
-                                            'number' => 'bg-amber-50 text-amber-800 border-amber-200',
-                                            'textarea' => 'bg-stone-100 text-stone-800 border-stone-200',
-                                            'photo' => 'bg-rose-50 text-rose-800 border-rose-200',
-                                            'checkbox' => 'bg-indigo-50 text-indigo-800 border-indigo-200',
-                                            default => 'bg-warm-stone text-charcoal border-hairline',
-                                        };
-                                        $typeIcon = match($f->type) {
-                                            'text' => 'fa-font',
-                                            'tel' => 'fa-phone',
-                                            'date' => 'fa-calendar',
-                                            'time' => 'fa-clock',
-                                            'number' => 'fa-hashtag',
-                                            'textarea' => 'fa-align-left',
-                                            'photo' => 'fa-image',
-                                            'checkbox' => 'fa-square-check',
-                                            default => 'fa-asterisk',
-                                        };
-                                    @endphp
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border {{ $typeBadge }}">
-                                        <i class="fa-solid {{ $typeIcon }} text-[9px]"></i>
-                                        <span>{{ ucfirst($f->type) }}</span>
+            <div class="space-y-3">
+                @foreach($fields as $f)
+                    @if(! $areaRowInserted && in_array($f->field_key, ['notes', 'catatan', 'catatan_tambahan', 'catatan_khusus'], true))
+                        {{-- Baris Informasi Read-Only: Area Tempat --}}
+                        <div class="border border-[#E5ECE8] rounded-2xl p-4 sm:p-5 bg-[#F5F7F6]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#E5ECE8] text-[13px] font-bold font-mono text-[#1B1F1D]">
+                                        #{{ $rowOrderCounter++ }}
                                     </span>
-                                </td>
+                                    <h3 class="text-base font-bold text-[#1B1F1D]">Area Tempat</h3>
+                                    <span class="px-3 py-0.5 rounded-full text-[13px] font-bold bg-stone-200 text-stone-800">
+                                        Pilihan kartu
+                                    </span>
+                                    <span class="px-3 py-0.5 rounded-full text-[13px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                        Wajib
+                                    </span>
+                                </div>
+                                <p class="text-sm text-[#5F6368]">Diatur di bagian Area tempat</p>
+                            </div>
+                            <a href="#section-area-tempat" 
+                               class="min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F0F4F2] text-sm font-bold text-[#1F6B4A] transition flex items-center justify-center gap-1.5 shrink-0">
+                                <span>Atur di Area tempat</span>
+                                <span aria-hidden="true">↑</span>
+                            </a>
+                        </div>
+                        @php $areaRowInserted = true; @endphp
+                    @endif
 
-                                <td class="px-4 py-3 max-w-xs">
-                                    @if($f->type === 'checkbox' && !empty($f->options))
-                                        <div class="flex flex-wrap gap-1">
-                                            @foreach($f->options as $opt)
-                                                <span class="text-[10px] px-2 py-0.5 rounded bg-warm-stone border border-hairline font-mono">{{ $opt }}</span>
-                                            @endforeach
-                                        </div>
-                                    @elseif($f->type === 'photo')
-                                        <span class="text-[11px] text-muted-text italic">Format JPG, PNG, WebP (Maks 2 MB)</span>
-                                    @else
-                                        <span class="text-xs text-charcoal font-mono">{{ $f->placeholder ?: '-' }}</span>
-                                    @endif
-                                </td>
+                    {{-- Regular Form Builder Field Card --}}
+                    <div class="border border-[#E5ECE8] rounded-2xl p-4 sm:p-5 bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all {{ !$f->is_active ? 'opacity-65 bg-[#F5F7F6]' : '' }}">
+                        <div class="space-y-1.5 min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-[#F0F4F2] text-[13px] font-bold font-mono text-[#1B1F1D]">
+                                    #{{ $rowOrderCounter++ }}
+                                </span>
+                                <h3 class="text-base font-bold text-[#1B1F1D]">{{ $f->label }}</h3>
+                                <span class="px-3 py-0.5 rounded-full text-[13px] font-bold bg-stone-100 text-stone-800 border border-stone-200">
+                                    {{ $typeLabelMap[$f->type] ?? ucfirst($f->type) }}
+                                </span>
+                                @if($f->is_required)
+                                    <span class="px-3 py-0.5 rounded-full text-[13px] font-bold text-rose-700 bg-rose-50 border border-rose-200">Wajib</span>
+                                @else
+                                    <span class="px-3 py-0.5 rounded-full text-[13px] font-bold text-[#5F6368] bg-stone-100 border border-stone-200">Opsional</span>
+                                @endif
+                            </div>
 
-                                <td class="px-4 py-3 text-center">
-                                    @if($f->is_required)
-                                        <span class="text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">Wajib</span>
-                                    @else
-                                        <span class="text-[10px] font-medium text-muted-text bg-warm-stone px-2 py-0.5 rounded-full border border-hairline">Opsional</span>
-                                    @endif
-                                </td>
+                            <div class="text-sm text-[#5F6368]">
+                                @if($f->type === 'checkbox' && !empty($f->options))
+                                    <span>Pilihan: {{ implode(', ', $f->options) }}</span>
+                                @elseif($f->type === 'photo')
+                                    <span>Format JPG, PNG, WebP (Maksimal 2 MB)</span>
+                                @elseif($f->placeholder)
+                                    <span>Contoh isian: {{ $f->placeholder }}</span>
+                                @else
+                                    <span>Tanpa teks contoh</span>
+                                @endif
+                            </div>
+                        </div>
 
-                                <td class="px-4 py-3 text-center">
-                                    <form action="{{ route('admin.reservations.fields.toggle', $f->id) }}" method="POST" class="inline-block">
-                                        @csrf
-                                        <button type="submit" 
-                                                class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition {{ $f->is_active ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' : 'bg-warm-stone text-muted-text border-hairline hover:bg-soft-beige' }}"
-                                                title="Klik untuk ubah visibilitas kolom">
-                                            {{ $f->is_active ? '✓ Aktif' : '✕ Tersembunyi' }}
-                                        </button>
-                                    </form>
-                                </td>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <form action="{{ route('admin.reservations.fields.toggle', $f->id) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit" 
+                                        class="min-h-[44px] h-11 px-4 rounded-xl text-[13px] font-bold border transition {{ $f->is_active ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100' : 'bg-stone-100 text-[#5F6368] border-stone-200 hover:bg-stone-200' }}">
+                                    {{ $f->is_active ? '✓ Tampil di web' : 'Disembunyikan' }}
+                                </button>
+                            </form>
 
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        <button type="button" 
-                                                onclick='openEditFieldModal(@json($f))' 
-                                                class="p-1.5 rounded-lg bg-warm-stone hover:bg-soft-beige text-charcoal border border-hairline transition btn-press" 
-                                                title="Edit Kolom">
-                                            <i class="fa-solid fa-pen-to-square text-xs"></i>
-                                        </button>
+                            <button type="button" 
+                                    onclick='openEditFieldModal(@json($f))' 
+                                    aria-label="Ubah kolom {{ $f->label }}"
+                                    class="min-h-[44px] h-11 px-4 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition flex items-center gap-1.5 btn-press">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                    <path d="m15 5 4 4"/>
+                                </svg>
+                                <span>Ubah</span>
+                            </button>
 
-                                        <button type="button" 
-                                                onclick="confirmDeleteField('{{ route('admin.reservations.fields.destroy', $f->id) }}', '{{ addslashes($f->label) }}')"
-                                                class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition btn-press" 
-                                                title="Hapus Kolom">
-                                            <i class="fa-solid fa-trash-can text-xs"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="px-4 py-8 text-center text-muted-text">
-                                    Belum ada kolom formulir yang terdaftar. Klik "+ Tambah Kolom Baru" untuk memulai.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                            <button type="button" 
+                                    onclick="confirmDeleteField('{{ route('admin.reservations.fields.destroy', $f->id) }}', '{{ addslashes($f->label) }}')"
+                                    aria-label="Hapus kolom {{ $f->label }}"
+                                    class="min-h-[44px] h-11 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold transition flex items-center gap-1.5 btn-press">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M3 6h18"/>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                </svg>
+                                <span>Hapus</span>
+                            </button>
+                        </div>
+                    </div>
 
-            <div class="p-3.5 bg-warm-stone/40 border border-hairline rounded-2xl text-xs text-charcoal flex items-start gap-2.5">
-                <i class="fa-solid fa-shield-halved text-emerald-700 mt-0.5 text-sm"></i>
-                <div class="leading-relaxed">
-                    <strong>Jaminan Integritas Data Lama:</strong> Mengubah nama, urutan, atau menghapus kolom tidak akan merusak data reservasi pelanggan lama yang sudah tersimpan di database.
+                    @if(! $areaRowInserted && in_array($f->field_key, ['guests', 'guestCount', 'jumlah_tamu', 'tamu'], true))
+                        {{-- Baris Informasi Read-Only: Area Tempat tepat setelah Jumlah Tamu --}}
+                        <div class="border border-[#E5ECE8] rounded-2xl p-4 sm:p-5 bg-[#F5F7F6]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#E5ECE8] text-[13px] font-bold font-mono text-[#1B1F1D]">
+                                        #{{ $rowOrderCounter++ }}
+                                    </span>
+                                    <h3 class="text-base font-bold text-[#1B1F1D]">Area Tempat</h3>
+                                    <span class="px-3 py-0.5 rounded-full text-[13px] font-bold bg-stone-200 text-stone-800">
+                                        Pilihan kartu
+                                    </span>
+                                    <span class="px-3 py-0.5 rounded-full text-[13px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                        Wajib
+                                    </span>
+                                </div>
+                                <p class="text-sm text-[#5F6368]">Diatur di bagian Area tempat</p>
+                            </div>
+                            <a href="#section-area-tempat" 
+                               class="min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F0F4F2] text-sm font-bold text-[#1F6B4A] transition flex items-center justify-center gap-1.5 shrink-0">
+                                <span>Atur di Area tempat</span>
+                                <span aria-hidden="true">↑</span>
+                            </a>
+                        </div>
+                        @php $areaRowInserted = true; @endphp
+                    @endif
+                @endforeach
+
+                @if(! $areaRowInserted)
+                    <div class="border border-[#E5ECE8] rounded-2xl p-4 sm:p-5 bg-[#F5F7F6]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#E5ECE8] text-[13px] font-bold font-mono text-[#1B1F1D]">
+                                    #{{ $rowOrderCounter++ }}
+                                </span>
+                                <h3 class="text-base font-bold text-[#1B1F1D]">Area Tempat</h3>
+                                <span class="px-3 py-0.5 rounded-full text-[13px] font-bold bg-stone-200 text-stone-800">
+                                    Pilihan kartu
+                                </span>
+                                <span class="px-3 py-0.5 rounded-full text-[13px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                    Wajib
+                                </span>
+                            </div>
+                            <p class="text-sm text-[#5F6368]">Diatur di bagian Area tempat</p>
+                        </div>
+                        <a href="#section-area-tempat" 
+                           class="min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F0F4F2] text-sm font-bold text-[#1F6B4A] transition flex items-center justify-center gap-1.5 shrink-0">
+                            <span>Atur di Area tempat</span>
+                            <span aria-hidden="true">↑</span>
+                        </a>
+                    </div>
+                @endif
+
+                {{-- Baris Informasi Read-Only: Paket Acara --}}
+                <div class="border border-[#E5ECE8] rounded-2xl p-4 sm:p-5 bg-[#F5F7F6]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#E5ECE8] text-[13px] font-bold font-mono text-[#1B1F1D]">
+                                #{{ $rowOrderCounter++ }}
+                            </span>
+                            <h3 class="text-base font-bold text-[#1B1F1D]">Paket Acara</h3>
+                            <span class="px-3 py-0.5 rounded-full text-[13px] font-bold bg-stone-200 text-stone-800">
+                                Kategori &amp; paket
+                            </span>
+                            <span class="px-3 py-0.5 rounded-full text-[13px] font-bold text-[#5F6368] bg-white border border-[#E5ECE8]">
+                                Opsional
+                            </span>
+                        </div>
+                        <p class="text-sm text-[#5F6368]">Diatur di bagian Paket acara</p>
+                    </div>
+                    <a href="#section-paket-acara" 
+                       class="min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F0F4F2] text-sm font-bold text-[#1F6B4A] transition flex items-center justify-center gap-1.5 shrink-0">
+                        <span>Diatur di bagian Paket acara</span>
+                    </a>
                 </div>
             </div>
         </div>
+
+        {{-- Anchor placeholder untuk Tahap 2: Bagian Paket Acara --}}
+        <div id="section-paket-acara" class="scroll-mt-6"></div>
 
     </div>
 
 </div>
 
-{{-- MODAL 1: LIHAT DETAIL FORMULIR RESERVASI LENGKAP --}}
-<div id="modal-reservation-detail" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden opacity-0 transition-opacity duration-200">
-    <div class="bg-pure-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-hairline relative max-h-[90vh] flex flex-col font-sans" onclick="event.stopPropagation()">
-        
-        <div class="flex items-center justify-between pb-4 border-b border-hairline shrink-0">
-            <div>
-                <span class="text-[10px] font-bold uppercase tracking-widest text-muted-text block mb-0.5">Rincian Formulir Reservasi</span>
-                <h3 id="detail-modal-name" class="text-xl font-bold text-ink-black font-sans">Detail Pelanggan</h3>
+{{-- DRAWER: LIHAT ISI FORMULIR RESERVASI (Slide-in Right on Desktop & Bottom Sheet on HP) --}}
+<div id="drawer-reservation-detail" 
+     class="fixed inset-0 z-50 overflow-hidden hidden" 
+     aria-labelledby="drawer-customer-name" 
+     role="dialog" 
+     aria-modal="true">
+    
+    {{-- Backdrop --}}
+    <div id="drawer-backdrop" 
+         onclick="closeReservationDetailDrawer()" 
+         class="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity opacity-0 duration-300"></div>
+
+    <div class="fixed inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 max-w-full flex items-end sm:items-stretch pl-0 sm:pl-10">
+        <div id="drawer-panel" 
+             class="w-full max-h-[90vh] rounded-t-3xl sm:rounded-none sm:max-h-none sm:h-full sm:w-screen sm:max-w-[480px] bg-white shadow-2xl flex flex-col transform translate-y-full sm:translate-y-0 sm:translate-x-full transition-transform duration-300 ease-in-out font-sans">
+            
+            {{-- Drawer Header --}}
+            <div class="px-5 py-4 border-b border-[#E5ECE8] flex items-center justify-between shrink-0 bg-[#F5F7F6]/50 rounded-t-3xl sm:rounded-none">
+                <div>
+                    <span class="text-sm font-semibold text-[#5F6368] block mb-0.5">Rincian Formulir Reservasi</span>
+                    <h3 id="drawer-customer-name" class="text-xl font-bold text-[#1B1F1D]">
+                        Detail Pelanggan
+                    </h3>
+                </div>
+                <button type="button" 
+                        id="drawer-close-btn"
+                        aria-label="Tutup panel rincian reservasi"
+                        onclick="closeReservationDetailDrawer()" 
+                        class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] flex items-center justify-center text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]">
+                    ✕
+                </button>
             </div>
-            <button type="button" onclick="closeReservationDetailModal()" class="w-8 h-8 rounded-full bg-warm-stone hover:bg-soft-beige text-charcoal flex items-center justify-center text-sm transition">
+
+            {{-- Drawer Body (Scrollable) --}}
+            <div class="overflow-y-auto flex-1 p-5 sm:p-6 space-y-5">
+                
+                {{-- Status & Waktu Masuk --}}
+                <div class="flex items-center justify-between gap-3 p-4 bg-[#F0F4F2] rounded-xl border border-[#E5ECE8]">
+                    <div class="space-y-1">
+                        <span class="text-sm text-[#5F6368] font-medium block">Status Reservasi</span>
+                        <div id="drawer-status-badge"></div>
+                    </div>
+                    <div class="text-right space-y-1">
+                        <span class="text-sm text-[#5F6368] font-medium block">Waktu Pengisian</span>
+                        <span id="drawer-created-at" class="text-sm font-bold text-[#1B1F1D] font-mono block">-</span>
+                    </div>
+                </div>
+
+                {{-- Nomor WhatsApp Customer dengan Tombol Salin --}}
+                <div class="space-y-1.5">
+                    <span class="text-sm font-bold text-[#1B1F1D]">Kontak WhatsApp Pelanggan</span>
+                    <div class="flex items-center justify-between p-3 bg-white border border-[#E5ECE8] rounded-xl shadow-2xs gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="text-[#1F6B4A] shrink-0" aria-hidden="true">
+                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                            </svg>
+                            <span id="drawer-phone-text" class="font-mono text-base font-bold text-[#1B1F1D] truncate">-</span>
+                        </div>
+                        <button type="button" 
+                                onclick="copyDrawerPhone()" 
+                                id="btn-copy-phone"
+                                class="min-h-[44px] h-11 px-3.5 rounded-lg bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition flex items-center gap-1.5 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#1F6B4A]">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                            </svg>
+                            <span id="copy-btn-text">Salin</span>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Rincian Jadwal & Tamu --}}
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="p-3.5 bg-[#F5F7F6] rounded-xl border border-[#E5ECE8]">
+                        <span class="text-sm text-[#5F6368] font-bold block mb-0.5">Jadwal Kedatangan</span>
+                        <span id="drawer-date-time" class="font-bold text-[#1B1F1D] text-sm font-mono">-</span>
+                    </div>
+                    <div class="p-3.5 bg-[#F5F7F6] rounded-xl border border-[#E5ECE8]">
+                        <span class="text-sm text-[#5F6368] font-bold block mb-0.5">Jumlah Tamu</span>
+                        <span id="drawer-guests" class="font-bold text-[#1B1F1D] text-sm font-mono">-</span>
+                    </div>
+                </div>
+
+                {{-- SEMUA Kolom Formulir Dinamis dari Form Builder --}}
+                <div class="space-y-2 pt-2 border-t border-[#E5ECE8]">
+                    <span class="text-sm font-bold text-[#1B1F1D] block">
+                        Isian Lengkap Formulir Website
+                    </span>
+                    <div class="border border-[#E5ECE8] rounded-2xl overflow-hidden divide-y divide-[#E5ECE8] bg-white">
+                        <div id="drawer-dynamic-fields-container" class="divide-y divide-[#E5ECE8]">
+                            {{-- Diinjeksi otomatis via JavaScript --}}
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Catatan Tambahan --}}
+                <div id="drawer-notes-box" class="p-4 bg-[#F5F7F6] border border-[#E5ECE8] rounded-xl space-y-1">
+                    <span class="font-bold text-[#1B1F1D] block text-sm">Catatan Khusus:</span>
+                    <p id="drawer-notes-text" class="text-base text-[#1B1F1D] leading-relaxed whitespace-pre-line font-normal">-</p>
+                </div>
+
+            </div>
+
+            {{-- Sticky Drawer Footer --}}
+            <div class="p-4 border-t border-[#E5ECE8] bg-white flex items-center justify-between gap-3 shrink-0">
+                <button type="button" 
+                        id="drawer-wa-btn" 
+                        class="h-12 min-h-[48px] flex-1 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition btn-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                    </svg>
+                    <span>Buka WhatsApp</span>
+                </button>
+
+                <button type="button" 
+                        id="drawer-delete-btn" 
+                        class="h-12 min-h-[48px] px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold flex items-center justify-center gap-1.5 transition btn-press shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                    </svg>
+                    <span>Hapus reservasi</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{{-- MODAL TAMBAH / EDIT AREA TEMPAT --}}
+<div id="modal-area-builder" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden opacity-0 transition-opacity duration-200 font-sans" role="dialog" aria-modal="true" aria-labelledby="area-modal-title">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-[#E5ECE8] relative max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+        
+        <div class="flex items-center justify-between pb-4 border-b border-[#E5ECE8] shrink-0">
+            <div>
+                <span class="text-sm font-semibold text-[#5F6368] block mb-0.5">Area Tempat</span>
+                <h3 id="area-modal-title" class="text-lg font-bold text-[#1B1F1D]">Tambah Area Baru</h3>
+            </div>
+            <button type="button" onclick="closeAreaModal()" aria-label="Tutup jendela area" class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] flex items-center justify-center text-base font-bold transition">
                 ✕
             </button>
         </div>
 
-        <div class="overflow-y-auto flex-1 py-4 space-y-4 pr-1">
-            {{-- Quick Summary Grid --}}
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                <div class="p-3 bg-warm-stone/50 rounded-xl border border-hairline">
-                    <span class="text-[10px] text-muted-text uppercase font-bold block mb-0.5">Status</span>
-                    <span id="detail-modal-status-badge" class="font-bold text-ink-black">-</span>
-                </div>
-                <div class="p-3 bg-warm-stone/50 rounded-xl border border-hairline">
-                    <span class="text-[10px] text-muted-text uppercase font-bold block mb-0.5">Tanggal Acara</span>
-                    <span id="detail-modal-date" class="font-bold text-ink-black font-mono">-</span>
-                </div>
-                <div class="p-3 bg-warm-stone/50 rounded-xl border border-hairline">
-                    <span class="text-[10px] text-muted-text uppercase font-bold block mb-0.5">Waktu</span>
-                    <span id="detail-modal-time" class="font-bold text-ink-black font-mono">-</span>
-                </div>
-                <div class="p-3 bg-warm-stone/50 rounded-xl border border-hairline">
-                    <span class="text-[10px] text-muted-text uppercase font-bold block mb-0.5">Jumlah Tamu</span>
-                    <span id="detail-modal-guests" class="font-bold text-ink-black font-mono">-</span>
-                </div>
-            </div>
+        <form id="area-modal-form" action="{{ route('admin.reservations.areas.store') }}" method="POST" class="overflow-y-auto flex-1 py-4 space-y-4 pr-1">
+            @csrf
 
-            {{-- Dynamic Form Data Table --}}
             <div>
-                <h4 class="text-xs font-bold uppercase tracking-wider text-charcoal mb-2 flex items-center gap-1.5">
-                    <i class="fa-solid fa-clipboard-list text-accent-terracotta"></i>
-                    <span>Isian Formulir Lengkap Customer</span>
-                </h4>
-                <div class="border border-hairline rounded-2xl overflow-hidden bg-white">
-                    <table class="w-full text-left text-xs text-charcoal">
-                        <thead class="bg-warm-stone/50 text-[10px] font-mono uppercase text-muted-text border-b border-hairline">
-                            <tr>
-                                <th class="px-4 py-2.5">Kolom Formulir</th>
-                                <th class="px-4 py-2.5">Jawaban / Berkas Terlampir</th>
-                            </tr>
-                        </thead>
-                        <tbody id="detail-modal-form-items" class="divide-y divide-hairline">
-                            {{-- Injected dynamically --}}
-                        </tbody>
-                    </table>
-                </div>
+                <label for="modal-area-name" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Nama Area <span class="text-rose-600">*</span>
+                </label>
+                <input type="text" 
+                       name="name" 
+                       id="modal-area-name" 
+                       required 
+                       placeholder="Contoh: Indoor (AC & Working Space)" 
+                       class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
             </div>
 
-            {{-- Notes Summary --}}
-            <div id="detail-modal-notes-box" class="p-3.5 bg-warm-stone/40 border border-hairline rounded-2xl text-xs space-y-1">
-                <span class="font-bold text-ink-black block text-[11px] uppercase tracking-wider">Catatan Tambahan Customer:</span>
-                <p id="detail-modal-notes-text" class="text-charcoal leading-relaxed whitespace-pre-line">-</p>
+            <div>
+                <label for="modal-area-description" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Keterangan Singkat (Opsional)
+                </label>
+                <input type="text" 
+                       name="description" 
+                       id="modal-area-description" 
+                       placeholder="Contoh: Area dalam ruangan ber-AC dengan stopkontak" 
+                       class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
             </div>
-        </div>
 
-        <div class="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3 shrink-0">
-            <a id="detail-modal-wa-btn" href="#" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-2">
-                <i class="fa-brands fa-whatsapp text-sm"></i>
-                <span>Hubungi via WhatsApp</span>
-            </a>
+            <div>
+                <label for="modal-area-max-guests" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Kapasitas Maksimal Tamu per Reservasi
+                </label>
+                <input type="number" 
+                       name="max_guests" 
+                       id="modal-area-max-guests" 
+                       min="1" 
+                       step="1"
+                       placeholder="Kosongkan jika tanpa batas" 
+                       class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-mono text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+                <p class="text-sm text-[#5F6368] mt-1.5">
+                    Isi angka (misal 12) untuk membatasi jumlah tamu per pemesanan, atau kosongkan bila tanpa batas.
+                </p>
+            </div>
 
-            <div class="flex items-center gap-2">
-                <form id="detail-modal-status-form" method="POST" class="inline-flex items-center gap-1.5">
-                    @csrf
-                    <span class="text-xs text-muted-text font-bold">Ubah Status:</span>
-                    <select name="status" id="detail-modal-status-select" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-hairline bg-pure-white text-xs font-bold text-charcoal focus:outline-none focus:border-ink-black">
-                        <option value="pending">Pending</option>
-                        <option value="confirmed">Disetujui</option>
-                        <option value="completed">Selesai</option>
-                        <option value="cancelled">Dibatalkan</option>
-                    </select>
-                </form>
-                <button type="button" onclick="closeReservationDetailModal()" class="px-4 py-2 rounded-xl bg-warm-stone hover:bg-soft-beige text-charcoal text-xs font-bold transition">
-                    Tutup
+            <div class="pt-4 border-t border-[#E5ECE8] flex items-center justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeAreaModal()" class="min-h-[44px] h-11 px-5 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition">
+                    Batal
+                </button>
+                <button type="submit" id="area-modal-submit-btn" class="min-h-[44px] h-11 px-6 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold transition btn-press">
+                    Simpan Area
                 </button>
             </div>
-        </div>
+        </form>
 
     </div>
 </div>
 
-{{-- MODAL 2: TAMBAH / EDIT KOLOM FORM BUILDER --}}
-<div id="modal-field-builder" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden opacity-0 transition-opacity duration-200">
-    <div class="bg-pure-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-hairline relative max-h-[90vh] flex flex-col font-sans" onclick="event.stopPropagation()">
+{{-- MODAL TAMBAH / EDIT KOLOM FORM BUILDER --}}
+<div id="modal-field-builder" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden opacity-0 transition-opacity duration-200 font-sans" role="dialog" aria-modal="true" aria-labelledby="builder-modal-title">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-[#E5ECE8] relative max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
         
-        <div class="flex items-center justify-between pb-4 border-b border-hairline shrink-0">
+        <div class="flex items-center justify-between pb-4 border-b border-[#E5ECE8] shrink-0">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-widest text-muted-text block mb-0.5">Form Builder</span>
-                <h3 id="builder-modal-title" class="text-lg font-bold text-ink-black font-sans">Tambah Kolom Baru</h3>
+                <span class="text-sm font-semibold text-[#5F6368] block mb-0.5">Kolom Formulir</span>
+                <h3 id="builder-modal-title" class="text-lg font-bold text-[#1B1F1D]">Tambah Kolom Formulir Baru</h3>
             </div>
-            <button type="button" onclick="closeFieldModal()" class="w-8 h-8 rounded-full bg-warm-stone hover:bg-soft-beige text-charcoal flex items-center justify-center text-sm transition">
+            <button type="button" onclick="closeFieldModal()" aria-label="Tutup jendela kolom formulir" class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] flex items-center justify-center text-base font-bold transition">
                 ✕
             </button>
         </div>
@@ -727,93 +1070,93 @@
             @csrf
 
             <div>
-                <label for="modal-field-label" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">
-                    Judul Kolom (Label) <span class="text-red-600">*</span>
+                <label for="modal-field-label" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Judul Kolom <span class="text-rose-600">*</span>
                 </label>
                 <input type="text" 
                        name="label" 
                        id="modal-field-label" 
                        required 
                        placeholder="Contoh: Pilihan Kursi Bayi, Foto Acuan Dekorasi" 
-                       class="w-full px-4 py-2.5 rounded-xl border border-hairline bg-warm-stone/30 text-xs text-ink-black focus:outline-none focus:border-ink-black focus:bg-white transition-colors">
+                       class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label for="modal-field-type" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">
-                        Tipe Kolom <span class="text-red-600">*</span>
+                    <label for="modal-field-type" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                        Jenis Isian <span class="text-rose-600">*</span>
                     </label>
                     <select name="type" 
                             id="modal-field-type" 
                             onchange="handleFieldTypeChange(this.value)"
                             required
-                            class="w-full px-3 py-2.5 rounded-xl border border-hairline bg-warm-stone/30 text-xs font-semibold text-charcoal focus:outline-none focus:border-ink-black cursor-pointer">
-                        <option value="text">Teks Singkat (text)</option>
-                        <option value="tel">Nomor Telepon / WA (tel)</option>
-                        <option value="number">Angka (number)</option>
-                        <option value="date">Tanggal (date)</option>
-                        <option value="time">Waktu / Jam (time)</option>
-                        <option value="textarea">Teks Panjang (textarea)</option>
-                        <option value="photo">Upload Foto (photo)</option>
-                        <option value="checkbox">Pilihan Checkbox (checkbox)</option>
+                            class="w-full min-h-[44px] h-11 px-3 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] cursor-pointer">
+                        <option value="text">Teks singkat</option>
+                        <option value="tel">Nomor telepon / WA</option>
+                        <option value="number">Angka</option>
+                        <option value="date">Tanggal</option>
+                        <option value="time">Waktu / Jam</option>
+                        <option value="textarea">Teks panjang</option>
+                        <option value="photo">Unggah foto</option>
+                        <option value="checkbox">Pilihan centang</option>
                     </select>
                 </div>
 
                 <div>
-                    <label for="modal-field-order" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">
+                    <label for="modal-field-order" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
                         Urutan Tampilan
                     </label>
                     <input type="number" 
                            name="sort_order" 
                            id="modal-field-order" 
                            placeholder="Otomatis" 
-                           class="w-full px-4 py-2.5 rounded-xl border border-hairline bg-warm-stone/30 text-xs font-mono text-ink-black focus:outline-none focus:border-ink-black focus:bg-white transition-colors">
+                           class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-mono text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
                 </div>
             </div>
 
             <div id="wrapper-field-placeholder">
-                <label for="modal-field-placeholder" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">
-                    Contoh Isi (Placeholder)
+                <label for="modal-field-placeholder" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Contoh Isian
                 </label>
                 <input type="text" 
                        name="placeholder" 
                        id="modal-field-placeholder" 
                        placeholder="Contoh: Khanzahamida" 
-                       class="w-full px-4 py-2.5 rounded-xl border border-hairline bg-warm-stone/30 text-xs text-ink-black focus:outline-none focus:border-ink-black focus:bg-white transition-colors">
+                       class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
             </div>
 
             <div id="wrapper-field-checkbox" class="hidden space-y-1.5">
-                <label for="modal-field-options" class="block text-xs font-bold uppercase tracking-wider text-charcoal">
-                    Daftar Pilihan Opsi Checkbox <span class="text-red-600">*</span>
+                <label for="modal-field-options" class="block text-sm font-bold text-[#1B1F1D]">
+                    Daftar Pilihan Centang <span class="text-rose-600">*</span>
                 </label>
-                <p class="text-[11px] text-muted-text">Tuliskan minimal 2 pilihan, satu opsi per baris:</p>
+                <p class="text-sm text-[#5F6368]">Tuliskan minimal 2 pilihan, satu opsi per baris:</p>
                 <textarea name="checkbox_options" 
                           id="modal-field-options" 
                           rows="4" 
                           placeholder="Pilihan 1&#10;Pilihan 2&#10;Pilihan 3" 
-                          class="w-full px-4 py-2.5 rounded-xl border border-hairline bg-warm-stone/30 text-xs font-mono text-ink-black focus:outline-none focus:border-ink-black focus:bg-white transition-colors"></textarea>
+                          class="w-full p-3 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-mono text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors"></textarea>
             </div>
 
-            <div id="wrapper-field-photo-info" class="hidden p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed">
-                📸 <strong>Ketentuan Foto:</strong> Format foto yang diterima customer adalah JPG, PNG, atau WebP dengan batas ukuran maksimal 2 MB. Foto disimpan di server dan tautan link disertakan di chat WhatsApp.
+            <div id="wrapper-field-photo-info" class="hidden p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl text-sm text-amber-900 leading-relaxed">
+                📸 Format foto diterima adalah JPG, PNG, atau WebP (Maksimal 2 MB).
             </div>
 
             <div class="pt-2">
-                <label class="flex items-center gap-2.5 cursor-pointer">
+                <label class="flex items-center gap-3 min-h-[44px] cursor-pointer">
                     <input type="checkbox" 
                            name="is_required" 
                            id="modal-field-required" 
                            value="1" 
-                           class="w-4 h-4 rounded text-ink-black border-stone-300 focus:ring-ink-black">
-                    <span class="text-xs font-bold text-ink-black">Kolom ini Wajib Diisi oleh Customer</span>
+                           class="w-5 h-5 rounded text-[#1F6B4A] border-stone-300 focus:ring-[#1F6B4A]">
+                    <span class="text-sm font-bold text-[#1B1F1D]">Kolom ini wajib diisi oleh pelanggan</span>
                 </label>
             </div>
 
-            <div class="pt-4 border-t border-hairline flex items-center justify-end gap-2 shrink-0">
-                <button type="button" onclick="closeFieldModal()" class="px-4 py-2.5 rounded-xl bg-warm-stone hover:bg-soft-beige text-charcoal text-xs font-bold transition">
+            <div class="pt-4 border-t border-[#E5ECE8] flex items-center justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeFieldModal()" class="min-h-[44px] h-11 px-5 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition">
                     Batal
                 </button>
-                <button type="submit" id="builder-modal-submit-btn" class="px-5 py-2.5 rounded-xl bg-ink-black hover:bg-neutral-800 text-white text-xs font-bold transition btn-press">
+                <button type="submit" id="builder-modal-submit-btn" class="min-h-[44px] h-11 px-6 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold transition btn-press">
                     Simpan Kolom
                 </button>
             </div>
@@ -822,156 +1165,401 @@
     </div>
 </div>
 
-{{-- MODAL 3: KONFIRMASI HAPUS --}}
-<div id="modal-delete-confirm" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden opacity-0 transition-opacity duration-200">
-    <div class="bg-pure-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-hairline text-center space-y-4 font-sans" onclick="event.stopPropagation()">
-        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto text-lg">
-            <i class="fa-solid fa-triangle-exclamation"></i>
+{{-- MODAL KONFIRMASI HAPUS --}}
+<div id="modal-delete-confirm" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden opacity-0 transition-opacity duration-200 font-sans" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-[#E5ECE8] text-center space-y-4 font-sans" onclick="event.stopPropagation()">
+        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
         </div>
         <div>
-            <h3 class="font-bold text-ink-black text-base" id="delete-confirm-title">Konfirmasi Hapus</h3>
-            <p class="text-xs text-muted-text mt-1 leading-relaxed" id="delete-confirm-message">
-                Apakah Anda yakin ingin menghapus data ini?
+            <h3 class="font-bold text-[#1B1F1D] text-lg" id="delete-confirm-title">Konfirmasi Hapus</h3>
+            <p class="text-sm text-[#5F6368] mt-1.5 leading-relaxed" id="delete-confirm-message">
+                Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak bisa dibatalkan.
             </p>
         </div>
-        <form id="delete-confirm-form" method="POST" class="flex items-center justify-center gap-2 pt-2">
+        <form id="delete-confirm-form" method="POST" class="flex items-center justify-center gap-2.5 pt-2">
             @csrf
             @method('DELETE')
-            <button type="button" onclick="closeDeleteConfirmModal()" class="px-4 py-2 rounded-xl bg-warm-stone hover:bg-soft-beige text-charcoal text-xs font-bold transition">
+            <button type="button" onclick="closeDeleteConfirmModal()" class="min-h-[44px] h-11 px-5 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition">
                 Batal
             </button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition btn-press">
-                Ya, Hapus
+            <button type="submit" class="min-h-[44px] h-11 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition btn-press">
+                Ya, hapus
             </button>
         </form>
     </div>
 </div>
 
-{{-- JavaScript Interactivity --}}
-<script>
-    // Tab Switching
-    function switchTab(tab) {
-        const paneRes = document.getElementById('tab-pane-reservations');
-        const paneBuilder = document.getElementById('tab-pane-builder');
-        const btnRes = document.getElementById('tab-btn-reservations');
-        const btnBuilder = document.getElementById('tab-btn-builder');
+{{-- TOAST NOTIFICATION CONTAINER --}}
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none space-y-2"></div>
 
-        if (tab === 'builder') {
-            paneRes.classList.add('hidden');
-            paneBuilder.classList.remove('hidden');
-            btnRes.className = 'px-5 py-3 border-b-2 border-transparent text-muted-text hover:text-ink-black flex items-center gap-2 transition-colors';
-            btnBuilder.className = 'px-5 py-3 border-b-2 border-ink-black text-ink-black flex items-center gap-2 transition-colors';
-            history.replaceState(null, null, '#builder');
+{{-- JAVASCRIPT LOGIC --}}
+<script>
+    const csrfToken = '{{ csrf_token() }}';
+    const waGreetingTemplate = @json($waGreetingTemplate);
+
+    // 1. Tab Switching & URL Sync
+    function switchTab(tab) {
+        const paneDaftar = document.getElementById('tab-pane-daftar');
+        const panePengaturan = document.getElementById('tab-pane-pengaturan');
+        const btnDaftar = document.getElementById('tab-btn-daftar');
+        const btnPengaturan = document.getElementById('tab-btn-pengaturan');
+
+        if (tab === 'pengaturan') {
+            paneDaftar.classList.add('hidden');
+            panePengaturan.classList.remove('hidden');
+            btnDaftar.setAttribute('aria-selected', 'false');
+            btnPengaturan.setAttribute('aria-selected', 'true');
+            btnDaftar.className = 'min-h-[44px] pb-3 -mb-px flex items-center gap-2.5 border-b-2 border-transparent text-[#5F6368] hover:text-[#1B1F1D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]';
+            btnPengaturan.className = 'min-h-[44px] pb-3 -mb-px flex items-center gap-2.5 border-b-2 border-[#1F6B4A] text-[#1F6B4A] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]';
+            const url = new URL(window.location);
+            url.searchParams.set('tab', 'pengaturan');
+            window.history.replaceState({}, '', url);
         } else {
-            paneBuilder.classList.add('hidden');
-            paneRes.classList.remove('hidden');
-            btnBuilder.className = 'px-5 py-3 border-b-2 border-transparent text-muted-text hover:text-ink-black flex items-center gap-2 transition-colors';
-            btnRes.className = 'px-5 py-3 border-b-2 border-ink-black text-ink-black flex items-center gap-2 transition-colors';
-            history.replaceState(null, null, '#reservations');
+            panePengaturan.classList.add('hidden');
+            paneDaftar.classList.remove('hidden');
+            btnPengaturan.setAttribute('aria-selected', 'false');
+            btnDaftar.setAttribute('aria-selected', 'true');
+            btnPengaturan.className = 'min-h-[44px] pb-3 -mb-px flex items-center gap-2.5 border-b-2 border-transparent text-[#5F6368] hover:text-[#1B1F1D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]';
+            btnDaftar.className = 'min-h-[44px] pb-3 -mb-px flex items-center gap-2.5 border-b-2 border-[#1F6B4A] text-[#1F6B4A] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]';
+            const url = new URL(window.location);
+            url.searchParams.set('tab', 'daftar');
+            window.history.replaceState({}, '', url);
         }
     }
 
-    // Auto open tab based on URL hash
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.location.hash === '#builder') {
-            switchTab('builder');
+    // 2. Debounced Search (300ms)
+    let searchDebounceTimer = null;
+    const searchInput = document.getElementById('reservation-search-input');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                document.getElementById('search-filter-form').submit();
+            }, 350);
+        });
+    }
+
+    // 3. Open WhatsApp & Mark as "Sudah dibalas" via AJAX
+    function openCustomerWhatsApp(id, waUrl) {
+        // Open WhatsApp in new tab immediately
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+        // Update status asynchronously to 'confirmed' (Sudah dibalas)
+        toggleReservationStatus(id, 'confirmed', true);
+    }
+
+    // 4. Toggle Status (Baru <-> Sudah dibalas) via AJAX
+    function toggleReservationStatus(id, targetStatus, fromWaClick = false) {
+        fetch(`/admin/reservasi/${id}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({ status: targetStatus })
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network error');
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Update Card UI
+                const card = document.getElementById(`reservation-card-${id}`);
+                const badgeEl = document.getElementById(`card-status-badge-${id}`);
+                const toggleWrap = document.getElementById(`card-toggle-wrap-${id}`);
+
+                if (targetStatus === 'confirmed') {
+                    if (card) {
+                        card.classList.remove('border-l-amber-400');
+                        card.classList.add('border-l-emerald-500/80', 'bg-white/95');
+                    }
+                    if (badgeEl) {
+                        badgeEl.innerHTML = `
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                <span>Sudah dibalas</span>
+                            </span>
+                        `;
+                    }
+                    if (toggleWrap) {
+                        toggleWrap.innerHTML = `
+                            <button type="button" 
+                                    onclick="toggleReservationStatus(${id}, 'pending')" 
+                                    class="text-sm text-[#5F6368] hover:text-amber-800 underline font-medium cursor-pointer py-1">
+                                Batalkan tanda
+                            </button>
+                        `;
+                    }
+                } else if (targetStatus === 'pending') {
+                    if (card) {
+                        card.classList.remove('border-l-emerald-500/80', 'bg-white/95');
+                        card.classList.add('border-l-amber-400');
+                    }
+                    if (badgeEl) {
+                        badgeEl.innerHTML = `
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                <span>Baru</span>
+                            </span>
+                        `;
+                    }
+                    if (toggleWrap) {
+                        toggleWrap.innerHTML = `
+                            <button type="button" 
+                                    onclick="toggleReservationStatus(${id}, 'confirmed')" 
+                                    class="text-sm text-[#5F6368] hover:text-[#1F6B4A] underline font-medium cursor-pointer py-1">
+                                Tandai sudah dibalas
+                            </button>
+                        `;
+                    }
+                }
+
+                // Update counts on top summary strip and filter pills
+                updateSummaryCounts(data.new_count, data.replied_count, data.total_count);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            if (fromWaClick) {
+                showToast('Status belum tersimpan, namun WhatsApp tetap terbuka.', 'warning');
+            } else {
+                showToast('Gagal mengubah status. Silakan coba lagi.', 'error');
+            }
+        });
+    }
+
+    function updateSummaryCounts(newCount, repliedCount, totalCount) {
+        // Tab badge
+        const tabBadge = document.getElementById('tab-badge-new');
+        if (tabBadge) {
+            tabBadge.innerText = newCount;
+            if (newCount > 0) {
+                tabBadge.classList.remove('hidden');
+            } else {
+                tabBadge.classList.add('hidden');
+            }
         }
-    });
 
-    // 1. Reservation Detail Modal Logic
-    function showReservationDetailModal(reservation) {
+        // Filter badges
+        const filterBaru = document.getElementById('filter-badge-baru');
+        if (filterBaru) filterBaru.innerText = `(${newCount})`;
+        const filterDibalas = document.getElementById('filter-badge-dibalas');
+        if (filterDibalas) filterDibalas.innerText = `(${repliedCount})`;
+
+        // Strip card
+        const stripContainer = document.getElementById('summary-strip-container');
+        if (stripContainer) {
+            if (newCount > 0) {
+                stripContainer.innerHTML = `
+                    <div id="summary-strip-card" class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-baseline gap-3">
+                            <span id="strip-new-count" class="text-3xl sm:text-4xl font-extrabold text-[#1B1F1D] font-mono leading-none">
+                                ${newCount}
+                            </span>
+                            <span class="text-sm sm:text-base font-semibold text-[#4A5568]">
+                                reservasi perlu dibalas
+                            </span>
+                        </div>
+                        <div class="text-sm text-[#5F6368] font-medium">
+                            Total reservasi: <span id="strip-total-count" class="font-bold text-[#1B1F1D] font-mono">${totalCount}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                stripContainer.innerHTML = `
+                    <div id="summary-strip-card" class="bg-[#E6F4EA] border border-[#CEEAD6] text-[#137333] px-5 py-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                        <div class="flex items-center gap-2.5 text-sm sm:text-base font-bold">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-[#137333] shrink-0">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                            <span>Semua reservasi sudah dibalas.</span>
+                        </div>
+                        <div class="text-xs sm:text-sm text-[#137333]/90 font-medium">
+                            Total reservasi: <span id="strip-total-count" class="font-bold font-mono">${totalCount}</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Update sidebar badge if exists in parent layout
+        const sidebarBadge = document.querySelector('.admin-sidebar-badge');
+        if (sidebarBadge) {
+            if (newCount > 0) {
+                sidebarBadge.innerText = newCount > 9 ? '9+' : newCount;
+                sidebarBadge.style.display = '';
+            } else {
+                sidebarBadge.style.display = 'none';
+            }
+        }
+    }
+
+    // Helper format WhatsApp greeting with safe cleanup when {area} or {paket} is empty
+    function buildFormattedWaMessage(tpl, vars) {
+        let msg = tpl || 'Halo Kak {nama}, kami dari Nucomu Cafe. Terima kasih sudah reservasi untuk {tanggal} pukul {jam} untuk {jumlah} orang. Kami ingin mengonfirmasi reservasinya ya.';
+        const areaText = (vars.area || '').trim();
+        const paketText = (vars.paket || '').trim();
+
+        if (areaText !== '') {
+            msg = msg.replaceAll('{area}', areaText);
+        } else {
+            msg = msg.replace(/\b(?:di\s+)?area\s*:\s*\{area\}/gi, '');
+            msg = msg.replace(/\b(?:di\s+)?area\s+\{area\}/gi, '');
+            msg = msg.replaceAll('{area}', '');
+        }
+
+        if (paketText !== '') {
+            msg = msg.replaceAll('{paket}', paketText);
+        } else {
+            msg = msg.replace(/\b(?:dengan\s+)?paket(?:\s+acara)?\s*:\s*\{paket\}/gi, '');
+            msg = msg.replace(/\b(?:dengan\s+)?paket(?:\s+acara)?\s+\{paket\}/gi, '');
+            msg = msg.replaceAll('{paket}', '');
+        }
+
+        msg = msg
+            .replaceAll('{nama}', vars.nama || 'Pelanggan')
+            .replaceAll('{hari, tanggal}', vars.tanggal || '-')
+            .replaceAll('{tanggal}', vars.tanggal || '-')
+            .replaceAll('{jam}', vars.jam || '-')
+            .replaceAll('{jumlah}', String(vars.jumlah || 1));
+
+        msg = msg
+            .replace(/\(\s*[,;\s]*\)/g, '')
+            .replace(/\(\s*,\s*/g, '(')
+            .replace(/\s*,\s*\)/g, ')')
+            .replace(/,\s*,+/g, ',')
+            .replace(/\s+([,.!?])/g, '$1')
+            .replace(/[ \t]{2,}/g, ' ')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+
+        return msg;
+    }
+
+    // 5. Drawer Detail Logic
+    let activeDrawerReservation = null;
+    let lastActiveTriggerElement = null;
+
+    function openReservationDetailDrawer(reservation) {
         if (!reservation) return;
+        activeDrawerReservation = reservation;
+        lastActiveTriggerElement = document.activeElement;
 
-        document.getElementById('detail-modal-name').innerText = reservation.name || 'Pelanggan';
-        document.getElementById('detail-modal-date').innerText = reservation.date ? reservation.date.split('T')[0] : '-';
-        document.getElementById('detail-modal-time').innerText = reservation.time ? reservation.time.substring(0, 5) + ' WIB' : '-';
-        document.getElementById('detail-modal-guests').innerText = (reservation.guests || 2) + ' Orang';
+        document.getElementById('drawer-customer-name').innerText = reservation.name || 'Pelanggan';
+        document.getElementById('drawer-phone-text').innerText = reservation.phone || '-';
+        
+        // Dates
+        const dateDisplay = reservation.formatted_date || (reservation.date ? reservation.date.split('T')[0] : '-');
+        const timeDisplay = reservation.formatted_time || (reservation.time ? reservation.time.substring(0, 5).replace(':', '.') + ' WIB' : '-');
+        document.getElementById('drawer-date-time').innerText = `${dateDisplay} · ${timeDisplay}`;
+        document.getElementById('drawer-guests').innerText = `${reservation.guests || 1} Orang`;
 
-        // Status Badge
-        const statusEl = document.getElementById('detail-modal-status-badge');
+        // Kapan Masuk
+        if (reservation.created_at) {
+            const cd = new Date(reservation.created_at);
+            document.getElementById('drawer-created-at').innerText = cd.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }) + ' WIB';
+        } else {
+            document.getElementById('drawer-created-at').innerText = '-';
+        }
+
+        // Status badge in drawer
+        const statusEl = document.getElementById('drawer-status-badge');
         const st = reservation.status;
         if (st === 'pending') {
-            statusEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 inline-block';
-            statusEl.innerText = 'Menunggu';
-        } else if (st === 'confirmed') {
-            statusEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 inline-block';
-            statusEl.innerText = 'Disetujui';
-        } else if (st === 'completed') {
-            statusEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200 inline-block';
-            statusEl.innerText = 'Selesai';
+            statusEl.innerHTML = `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    <span>Baru</span>
+                </span>
+            `;
+        } else if (st === 'confirmed' || st === 'completed') {
+            statusEl.innerHTML = `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    <span>Sudah dibalas</span>
+                </span>
+            `;
         } else {
-            statusEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-800 border border-rose-200 inline-block';
-            statusEl.innerText = 'Dibatalkan';
+            statusEl.innerHTML = `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
+                    <span>Dibatalkan</span>
+                </span>
+            `;
         }
 
-        // WhatsApp Button
-        const cleanPhone = (reservation.phone || '').replace(/[^0-9]/g, '');
-        let waNumber = cleanPhone;
-        if (waNumber.startsWith('08')) waNumber = '628' + waNumber.substring(2);
-        else if (waNumber.startsWith('8')) waNumber = '628' + waNumber.substring(1);
-        const waGreet = encodeURIComponent(`Halo Kak ${reservation.name || 'Pelanggan'}, kami dari Nucomu Cafe Tulungagung terkait reservasi meja Anda.`);
-        document.getElementById('detail-modal-wa-btn').href = `https://wa.me/${waNumber}?text=${waGreet}`;
-
-        // Status Form
-        document.getElementById('detail-modal-status-form').action = `/admin/reservations/${reservation.id}/status`;
-        document.getElementById('detail-modal-status-select').value = reservation.status || 'pending';
-
-        // Render Dynamic Form Data
-        const tbody = document.getElementById('detail-modal-form-items');
-        tbody.innerHTML = '';
+        // Dynamic Form Data Injections (16px answer text)
+        const container = document.getElementById('drawer-dynamic-fields-container');
+        container.innerHTML = '';
 
         if (Array.isArray(reservation.form_data) && reservation.form_data.length > 0) {
             reservation.form_data.forEach(item => {
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-warm-stone/20';
+                const row = document.createElement('div');
+                row.className = 'p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2 hover:bg-[#F5F7F6]/50';
 
-                const tdLabel = document.createElement('td');
-                tdLabel.className = 'px-4 py-3 font-bold text-ink-black text-xs align-top w-1/3';
-                tdLabel.innerText = item.label || item.key || '-';
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'text-sm font-bold text-[#1B1F1D] sm:w-2/5 shrink-0';
+                labelDiv.innerText = item.label || item.key || '-';
 
-                const tdVal = document.createElement('td');
-                tdVal.className = 'px-4 py-3 text-xs align-top';
+                const valDiv = document.createElement('div');
+                valDiv.className = 'text-base text-[#1B1F1D] sm:w-3/5 leading-relaxed break-words';
 
                 if (item.type === 'photo') {
                     if (item.url) {
-                        tdVal.innerHTML = `
-                            <div class="space-y-1.5">
-                                <a href="${item.url}" target="_blank" class="inline-block border border-hairline rounded-xl overflow-hidden shadow-2xs hover:opacity-90">
-                                    <img src="${item.url}" alt="${item.label}" class="w-32 h-24 object-cover">
+                        valDiv.innerHTML = `
+                            <div class="space-y-2">
+                                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-block border border-[#E5ECE8] rounded-xl overflow-hidden shadow-2xs hover:opacity-90">
+                                    <img src="${item.url}" alt="${item.label}" class="w-36 h-28 object-cover">
                                 </a>
-                                <a href="${item.url}" target="_blank" class="block text-[11px] text-accent-terracotta font-bold hover:underline">
-                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> Buka Foto Ukuran Penuh
+                                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="block text-sm text-[#1F6B4A] font-bold hover:underline">
+                                    ↗ Buka Foto Ukuran Penuh
                                 </a>
                             </div>
                         `;
                     } else {
-                        tdVal.innerHTML = '<span class="text-muted-text italic">Tidak melampirkan foto</span>';
+                        valDiv.innerHTML = '<span class="text-gray-400">-</span>';
                     }
                 } else if (item.type === 'checkbox') {
                     const vals = Array.isArray(item.value) ? item.value : (item.value ? [item.value] : []);
                     if (vals.length > 0) {
-                        tdVal.innerHTML = '<div class="flex flex-wrap gap-1">' + vals.map(v => `<span class="px-2 py-0.5 rounded bg-warm-stone border border-hairline font-mono text-[11px]">${v}</span>`).join('') + '</div>';
+                        valDiv.innerHTML = '<div class="flex flex-wrap gap-1.5">' + vals.map(v => `<span class="px-2.5 py-0.5 rounded-lg bg-stone-100 border border-stone-200 text-sm font-medium text-[#1B1F1D]">${v}</span>`).join('') + '</div>';
                     } else {
-                        tdVal.innerHTML = '<span class="text-muted-text italic">-</span>';
+                        valDiv.innerHTML = '<span class="text-gray-400">-</span>';
                     }
                 } else {
-                    const textVal = Array.isArray(item.value) ? item.value.join(', ') : (item.value || '-');
-                    tdVal.innerText = textVal;
+                    const textVal = Array.isArray(item.value) ? item.value.join(', ') : (item.value || '');
+                    if (String(textVal).trim() !== '') {
+                        valDiv.innerText = textVal;
+                        valDiv.classList.add('whitespace-pre-line');
+                    } else {
+                        valDiv.innerHTML = '<span class="text-gray-400 font-normal">-</span>';
+                    }
                 }
 
-                tr.appendChild(tdLabel);
-                tr.appendChild(tdVal);
-                tbody.appendChild(tr);
+                row.appendChild(labelDiv);
+                row.appendChild(valDiv);
+                container.appendChild(row);
             });
         } else {
-            const tr = document.createElement('tr');
-            tr.innerHTML = '<td colspan="2" class="px-4 py-4 text-center text-muted-text italic">Tidak ada rincian data formulir kustom.</td>';
-            tbody.appendChild(tr);
+            container.innerHTML = '<div class="p-4 text-center text-[#5F6368] text-sm">Tidak ada kolom data formulir khusus.</div>';
         }
 
         // Notes box
-        const notesBox = document.getElementById('detail-modal-notes-box');
-        const notesText = document.getElementById('detail-modal-notes-text');
+        const notesBox = document.getElementById('drawer-notes-box');
+        const notesText = document.getElementById('drawer-notes-text');
         if (reservation.notes && reservation.notes.trim()) {
             notesText.innerText = reservation.notes;
             notesBox.classList.remove('hidden');
@@ -979,23 +1567,268 @@
             notesBox.classList.add('hidden');
         }
 
-        // Open modal
-        const modal = document.getElementById('modal-reservation-detail');
+        // WhatsApp Button in Drawer
+        const rawPhone = (reservation.phone || '').replace(/[^0-9]/g, '');
+        let cleanPhone = rawPhone;
+        if (cleanPhone.startsWith('08')) cleanPhone = '628' + cleanPhone.substring(2);
+        else if (cleanPhone.startsWith('8')) cleanPhone = '628' + cleanPhone.substring(1);
+
+        const waBtn = document.getElementById('drawer-wa-btn');
+        if (cleanPhone.length >= 10 && cleanPhone.startsWith('62')) {
+            const msg = buildFormattedWaMessage(waGreetingTemplate, {
+                nama: reservation.name || 'Pelanggan',
+                tanggal: dateDisplay,
+                jam: timeDisplay,
+                jumlah: reservation.guests || 1,
+                area: reservation.area_name || '',
+                paket: reservation.package_name || ''
+            });
+
+            const waDirect = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+            waBtn.disabled = false;
+            waBtn.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                </svg>
+                <span>Buka WhatsApp</span>
+            `;
+            waBtn.className = 'h-12 min-h-[48px] flex-1 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition btn-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6B4A]';
+            waBtn.onclick = () => {
+                openCustomerWhatsApp(reservation.id, waDirect);
+            };
+        } else {
+            waBtn.disabled = true;
+            waBtn.className = 'h-12 min-h-[48px] flex-1 rounded-xl bg-gray-100 text-gray-500 text-sm font-semibold flex items-center justify-center cursor-not-allowed border border-gray-200';
+            waBtn.innerText = 'Nomor WhatsApp tidak valid';
+        }
+
+        // Delete Button in Drawer
+        const delBtn = document.getElementById('drawer-delete-btn');
+        delBtn.onclick = () => {
+            confirmDeleteReservation(`/admin/reservasi/${reservation.id}`, reservation.name || 'Pelanggan');
+        };
+
+        // Open Drawer Animation (Bottom Sheet on mobile, Slide-in Right on desktop)
+        const drawer = document.getElementById('drawer-reservation-detail');
+        const backdrop = document.getElementById('drawer-backdrop');
+        const panel = document.getElementById('drawer-panel');
+
+        drawer.classList.remove('hidden');
+        setTimeout(() => {
+            backdrop.classList.remove('opacity-0');
+            panel.classList.remove('translate-y-full', 'sm:translate-x-full');
+            panel.classList.add('translate-y-0', 'sm:translate-x-0');
+            const closeBtn = document.getElementById('drawer-close-btn');
+            if (closeBtn) closeBtn.focus();
+        }, 10);
+    }
+
+    function closeReservationDetailDrawer() {
+        const drawer = document.getElementById('drawer-reservation-detail');
+        const backdrop = document.getElementById('drawer-backdrop');
+        const panel = document.getElementById('drawer-panel');
+
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('translate-y-0', 'sm:translate-x-0');
+        panel.classList.add('translate-y-full', 'sm:translate-x-full');
+
+        setTimeout(() => {
+            drawer.classList.add('hidden');
+            if (lastActiveTriggerElement && typeof lastActiveTriggerElement.focus === 'function') {
+                lastActiveTriggerElement.focus();
+            }
+        }, 300);
+    }
+
+    // Keyboard support: Esc closes drawer/modals + Tab focus trap inside open Drawer
+    document.addEventListener('keydown', (e) => {
+        const drawer = document.getElementById('drawer-reservation-detail');
+        const drawerOpen = drawer && !drawer.classList.contains('hidden');
+
+        if (e.key === 'Tab' && drawerOpen) {
+            const focusables = drawer.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+            if (focusables.length > 0) {
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        }
+
+        if (e.key === 'Escape') {
+            if (drawerOpen) {
+                closeReservationDetailDrawer();
+            }
+            const modalArea = document.getElementById('modal-area-builder');
+            if (modalArea && !modalArea.classList.contains('hidden')) {
+                closeAreaModal();
+            }
+            const modalField = document.getElementById('modal-field-builder');
+            if (modalField && !modalField.classList.contains('hidden')) {
+                closeFieldModal();
+            }
+            const modalDelete = document.getElementById('modal-delete-confirm');
+            if (modalDelete && !modalDelete.classList.contains('hidden')) {
+                closeDeleteConfirmModal();
+            }
+        }
+    });
+
+    // 6. Copy WhatsApp phone number with Toast
+    function copyDrawerPhone() {
+        if (!activeDrawerReservation || !activeDrawerReservation.phone) return;
+        const phone = activeDrawerReservation.phone;
+        navigator.clipboard.writeText(phone).then(() => {
+            showToast(`Nomor WhatsApp ${phone} berhasil disalin`, 'success');
+            const btnText = document.getElementById('copy-btn-text');
+            if (btnText) {
+                btnText.innerText = 'Tersalin!';
+                setTimeout(() => btnText.innerText = 'Salin', 2000);
+            }
+        }).catch(() => {
+            showToast('Gagal menyalin nomor telepon.', 'error');
+        });
+    }
+
+    // 7. Toast notification helper
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        toast.className = `p-3.5 rounded-xl shadow-lg border text-xs font-bold transition-all transform duration-300 flex items-center gap-2.5 max-w-sm ${
+            type === 'success' ? 'bg-[#1F6B4A] text-white border-[#185339]' : (type === 'warning' ? 'bg-amber-600 text-white border-amber-700' : 'bg-rose-600 text-white border-rose-700')
+        }`;
+        toast.innerHTML = `
+            <span>${message}</span>
+        `;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-2');
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // 8. Delete Confirmation Modal
+    function confirmDeleteReservation(actionUrl, name) {
+        document.getElementById('delete-confirm-title').innerText = 'Hapus Reservasi';
+        document.getElementById('delete-confirm-message').innerText = `Hapus reservasi atas nama "${name}"? Tindakan ini tidak bisa dibatalkan.`;
+        document.getElementById('delete-confirm-form').action = actionUrl;
+
+        const modal = document.getElementById('modal-delete-confirm');
         modal.classList.remove('hidden');
         setTimeout(() => modal.classList.remove('opacity-0'), 10);
     }
 
-    function closeReservationDetailModal() {
-        const modal = document.getElementById('modal-reservation-detail');
+    function confirmDeleteField(actionUrl, label) {
+        document.getElementById('delete-confirm-title').innerText = 'Hapus Kolom Formulir';
+        document.getElementById('delete-confirm-message').innerText = `Hapus kolom formulir "${label}"? Kolom tidak akan tampil lagi di website, namun isian reservasi lama tetap tersimpan.`;
+        document.getElementById('delete-confirm-form').action = actionUrl;
+
+        const modal = document.getElementById('modal-delete-confirm');
+        modal.classList.remove('hidden');
+        setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
+    function confirmDeleteArea(actionUrl, name) {
+        document.getElementById('delete-confirm-title').innerText = 'Hapus Area';
+        document.getElementById('delete-confirm-message').innerText = `Hapus area "${name}"? Tindakan ini tidak bisa dibatalkan.`;
+        document.getElementById('delete-confirm-form').action = actionUrl;
+
+        const modal = document.getElementById('modal-delete-confirm');
+        modal.classList.remove('hidden');
+        setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
+    function closeDeleteConfirmModal() {
+        const modal = document.getElementById('modal-delete-confirm');
         modal.classList.add('opacity-0');
         setTimeout(() => modal.classList.add('hidden'), 200);
     }
 
-    // 2. Form Builder Modal Logic
+    // 8B. Area Tempat Modal & WhatsApp Validation
+    function openNewAreaModal() {
+        const form = document.getElementById('area-modal-form');
+        form.action = "{{ route('admin.reservations.areas.store') }}";
+        const methodPut = form.querySelector('input[name="_method"]');
+        if (methodPut) methodPut.remove();
+
+        document.getElementById('area-modal-title').innerText = 'Tambah Area Baru';
+        document.getElementById('area-modal-submit-btn').innerText = 'Simpan Area';
+        document.getElementById('modal-area-name').value = '';
+        document.getElementById('modal-area-description').value = '';
+        document.getElementById('modal-area-max-guests').value = '';
+
+        const modal = document.getElementById('modal-area-builder');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            document.getElementById('modal-area-name').focus();
+        }, 10);
+    }
+
+    function openEditAreaModal(area) {
+        if (!area) return;
+
+        const form = document.getElementById('area-modal-form');
+        form.action = `/admin/reservasi/areas/${area.id}`;
+
+        let methodPut = form.querySelector('input[name="_method"]');
+        if (!methodPut) {
+            methodPut = document.createElement('input');
+            methodPut.type = 'hidden';
+            methodPut.name = '_method';
+            methodPut.value = 'PUT';
+            form.appendChild(methodPut);
+        }
+
+        document.getElementById('area-modal-title').innerText = `Ubah Area: ${area.name}`;
+        document.getElementById('area-modal-submit-btn').innerText = 'Simpan Perubahan';
+        document.getElementById('modal-area-name').value = area.name || '';
+        document.getElementById('modal-area-description').value = area.description || '';
+        document.getElementById('modal-area-max-guests').value = area.max_guests !== null && area.max_guests !== undefined ? area.max_guests : '';
+
+        const modal = document.getElementById('modal-area-builder');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            document.getElementById('modal-area-name').focus();
+        }, 10);
+    }
+
+    function closeAreaModal() {
+        const modal = document.getElementById('modal-area-builder');
+        modal.classList.add('opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    function validateWhatsappSettingForm(e) {
+        const input = document.getElementById('whatsapp_number');
+        const errorBox = document.getElementById('whatsapp_number_error');
+        if (!input || !errorBox) return true;
+
+        const digits = (input.value || '').replace(/[^0-9]/g, '');
+        if (digits.length < 9) {
+            e.preventDefault();
+            errorBox.innerText = 'Nomor WhatsApp minimal 9 digit angka (contoh: 081234567890).';
+            errorBox.classList.remove('hidden');
+            input.focus();
+            return false;
+        }
+        errorBox.classList.add('hidden');
+        return true;
+    }
+
+    // 9. Form Builder Field Modal
     function openNewFieldModal() {
         const form = document.getElementById('builder-modal-form');
         form.action = "{{ route('admin.reservations.fields.store') }}";
-        // remove method put if any
         const methodPut = form.querySelector('input[name="_method"]');
         if (methodPut) methodPut.remove();
 
@@ -1020,7 +1853,7 @@
 
         const form = document.getElementById('builder-modal-form');
         form.action = `/admin/reservations/fields/${field.id}`;
-        // add method PUT
+        
         let methodPut = form.querySelector('input[name="_method"]');
         if (!methodPut) {
             methodPut = document.createElement('input');
@@ -1080,31 +1913,72 @@
         }
     }
 
-    // 3. Delete Confirmation Dialogs
-    function confirmDeleteReservation(actionUrl, name) {
-        document.getElementById('delete-confirm-title').innerText = 'Hapus Reservasi';
-        document.getElementById('delete-confirm-message').innerText = `Apakah Anda yakin ingin menghapus data reservasi dari "${name}"? Seluruh berkas atau foto yang pernah diunggah juga akan dibersihkan dari server.`;
-        document.getElementById('delete-confirm-form').action = actionUrl;
-
-        const modal = document.getElementById('modal-delete-confirm');
-        modal.classList.remove('hidden');
-        setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    // 10. WhatsApp Template Live Preview
+    function updateWaTemplatePreview(tpl) {
+        const previewEl = document.getElementById('wa_template_preview');
+        if (!previewEl) return;
+        previewEl.innerText = buildFormattedWaMessage(tpl, {
+            nama: 'Khanzahamida',
+            tanggal: 'Sabtu, 25 Okt 2026',
+            jam: '16.00 WIB',
+            jumlah: 4,
+            area: 'Indoor (AC & Working Space)',
+            paket: 'Birthday - Paket Dekorasi A'
+        });
     }
 
-    function confirmDeleteField(actionUrl, label) {
-        document.getElementById('delete-confirm-title').innerText = 'Hapus Kolom Formulir';
-        document.getElementById('delete-confirm-message').innerText = `Apakah Anda yakin ingin menghapus kolom formulir "${label}"? Kolom ini tidak akan lagi tampil di web customer, namun data isian dari reservasi lama tetap tersimpan aman di database.`;
-        document.getElementById('delete-confirm-form').action = actionUrl;
-
-        const modal = document.getElementById('modal-delete-confirm');
-        modal.classList.remove('hidden');
-        setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    const tplInput = document.getElementById('wa_template_input');
+    if (tplInput) {
+        updateWaTemplatePreview(tplInput.value);
     }
 
-    function closeDeleteConfirmModal() {
-        const modal = document.getElementById('modal-delete-confirm');
-        modal.classList.add('opacity-0');
-        setTimeout(() => modal.classList.add('hidden'), 200);
+    // 11. Background Auto-Update (Every 60s, pauses when document is hidden)
+    let autoUpdateInterval = null;
+
+    function startAutoUpdatePoll() {
+        if (autoUpdateInterval) clearInterval(autoUpdateInterval);
+        autoUpdateInterval = setInterval(() => {
+            if (document.hidden) return; // Pause when tab not visible!
+
+            fetch("{{ route('admin.reservations.index', ['poll' => 1]) }}", {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    updateSummaryCounts(data.new_count, data.replied_count, data.total_count);
+                }
+            })
+            .catch(() => {});
+        }, 60000);
     }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            // Immediate check upon returning to tab
+            fetch("{{ route('admin.reservations.index', ['poll' => 1]) }}", {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    updateSummaryCounts(data.new_count, data.replied_count, data.total_count);
+                }
+            })
+            .catch(() => {});
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        startAutoUpdatePoll();
+        // Check hash or query param for tab
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        if (tabParam === 'pengaturan') {
+            switchTab('pengaturan');
+        } else if (window.location.hash === '#builder' || window.location.hash === '#pengaturan') {
+            switchTab('pengaturan');
+        }
+    });
 </script>
 @endsection

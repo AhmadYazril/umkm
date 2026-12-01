@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             TestimonialSeeder::class,
             EventSeeder::class,
             AboutMediaSeeder::class,
+            ReservationAreaSeeder::class,
         ]);
     }
 }

@@ -91,38 +91,35 @@
         {{-- Right Column: Status & Customer Info (Col 5) --}}
         <div class="md:col-span-5 space-y-6">
             
-            {{-- Update Status Box --}}
+            {{-- Informasi Pembayaran (Read-only Ringkasan) --}}
             <div class="bg-pure-white border border-hairline rounded-2xl sm:rounded-3xl p-6 shadow-card reveal-on-scroll anim-fade-up">
                 <h2 class="text-xs font-bold uppercase tracking-wider text-ink-black mb-4 border-b border-hairline pb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-sliders text-charcoal"></i>
-                    <span>Perbarui Status Pesanan</span>
+                    <i class="fa-solid fa-receipt text-charcoal"></i>
+                    <span>Informasi Pembayaran</span>
                 </h2>
 
-                <form action="{{ route('admin.orders.updateStatus', $order->id) }}" method="POST" class="space-y-4">
-                    @csrf
-                    <div>
-                        <label for="status" class="block text-xs text-charcoal mb-1.5 font-bold">Status Pesanan</label>
-                        <select name="status" id="status" class="w-full bg-warm-ivory border border-hairline rounded-xl px-3.5 py-2.5 text-xs text-ink-black focus:outline-none focus:border-ink-black">
-                            <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending (Menunggu Kasir)</option>
-                            <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Diproses (Dapur / Barista)</option>
-                            <option value="ready" {{ $order->status === 'ready' ? 'selected' : '' }}>Siap Saji (Ready to Pick)</option>
-                            <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Selesai (Completed)</option>
-                            <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
-                        </select>
+                <div class="space-y-3 text-xs">
+                    <div class="flex justify-between items-center py-1 border-b border-hairline">
+                        <span class="text-muted-text">Metode Pembayaran</span>
+                        <span class="font-bold text-ink-black uppercase">{{ $order->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}</span>
                     </div>
-
-                    <div>
-                        <label for="payment_status" class="block text-xs text-charcoal mb-1.5 font-bold">Status Pembayaran</label>
-                        <select name="payment_status" id="payment_status" class="w-full bg-warm-ivory border border-hairline rounded-xl px-3.5 py-2.5 text-xs text-ink-black focus:outline-none focus:border-ink-black">
-                            <option value="unpaid" {{ $order->payment_status === 'unpaid' ? 'selected' : '' }}>Belum Lunas (Unpaid)</option>
-                            <option value="paid" {{ $order->payment_status === 'paid' ? 'selected' : '' }}>Lunas (Paid)</option>
-                        </select>
+                    @if($order->cash_received)
+                        <div class="flex justify-between items-center py-1 border-b border-hairline">
+                            <span class="text-muted-text">Uang Diterima</span>
+                            <span class="font-mono font-bold text-ink-black">Rp {{ number_format($order->cash_received, 0, ',', '.') }}</span>
+                        </div>
+                    @endif
+                    @if($order->cash_change)
+                        <div class="flex justify-between items-center py-1 border-b border-hairline">
+                            <span class="text-muted-text">Kembalian</span>
+                            <span class="font-mono font-bold text-ink-black">Rp {{ number_format($order->cash_change, 0, ',', '.') }}</span>
+                        </div>
+                    @endif
+                    <div class="flex justify-between items-center pt-2 text-sm font-bold text-ink-black">
+                        <span>Total Tagihan</span>
+                        <span class="font-mono text-base">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
                     </div>
-
-                    <button type="submit" class="w-full bg-ink-black hover:bg-charcoal text-white font-bold text-xs uppercase tracking-wider py-3 rounded-xl transition shadow-xs btn-press">
-                        Simpan Perubahan
-                    </button>
-                </form>
+                </div>
             </div>
 
             {{-- Customer Info Box --}}

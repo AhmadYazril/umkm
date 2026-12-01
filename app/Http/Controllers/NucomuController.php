@@ -14,6 +14,7 @@ use App\Models\OperatingHour;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Reservation;
+use App\Models\ReservationArea;
 use App\Models\ReservationField;
 use App\Models\Setting;
 use App\Models\Testimonial;
@@ -188,6 +189,12 @@ class NucomuController extends Controller
             // Graceful fallback
         }
 
+        try {
+            $reservationAreas = ReservationArea::active()->get();
+        } catch (\Throwable $e) {
+            $reservationAreas = collect();
+        }
+
         return view('home.index', compact(
             'aboutMedia',
             'activeBanners',
@@ -211,7 +218,8 @@ class NucomuController extends Controller
             'transactionMode',
             'zendoWhatsapp',
             'txSettings',
-            'reservationFields'
+            'reservationFields',
+            'reservationAreas'
         ));
     }
 
@@ -2707,7 +2715,9 @@ class NucomuController extends Controller
     {
         $activeFields = ReservationField::active()->get();
         $errors = [];
+        $fieldErrors = [];
         $formData = [];
+        $validatedGuestCount = null;
 
         $months = [
             1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni',
@@ -2811,22 +2821,42 @@ class NucomuController extends Controller
 
                     if ($isRequired && $stringVal === '') {
                         $errors[] = "{$label} wajib diisi.";
+                        $fieldErrors[$key] = "{$label} wajib diisi.";
                     } elseif ($stringVal !== '') {
-                        if ($type === 'number') {
+                        if (in_array($key, ['guests', 'guestCount', 'jumlah_tamu', 'tamu'], true)) {
+                            if (preg_match('/^-?\d+$/', $stringVal)) {
+                                $parsedG = (int) $stringVal;
+                            } elseif (preg_match('/^(\d+)\s*orang$/i', $stringVal, $m)) {
+                                $parsedG = (int) $m[1];
+                            } else {
+                                $parsedG = null;
+                            }
+
+                            if ($parsedG === null || $parsedG < 1) {
+                                $msg = 'Jumlah tamu minimal 1 dan harus berupa bilangan bulat.';
+                                $errors[] = $msg;
+                                $fieldErrors[$key] = $msg;
+                            } else {
+                                $validatedGuestCount = $parsedG;
+                            }
+                        } elseif ($type === 'number') {
                             $cleanNum = preg_replace('/[^0-9]/', '', $stringVal);
                             if ($cleanNum === '') {
                                 $errors[] = "{$label} harus berupa angka yang valid.";
+                                $fieldErrors[$key] = "{$label} harus berupa angka yang valid.";
                             }
                         } elseif ($type === 'tel') {
                             $cleanPhone = preg_replace('/[^0-9]/', '', $stringVal);
                             if (strlen($cleanPhone) < 8) {
                                 $errors[] = "{$label} tidak valid (minimal 8 digit).";
+                                $fieldErrors[$key] = "{$label} tidak valid (minimal 8 digit).";
                             }
                         } elseif ($type === 'date') {
                             try {
                                 Carbon::parse($stringVal);
                             } catch (\Throwable $e) {
                                 $errors[] = "{$label} harus berupa format tanggal yang valid.";
+                                $fieldErrors[$key] = "{$label} harus berupa format tanggal yang valid.";
                             }
                         }
                     }
@@ -2841,7 +2871,79 @@ class NucomuController extends Controller
             }
         }
 
-        // Preserve additional legacy event package inputs if submitted
+        // Validate Area selection & Guest Capacity against DB
+        $activeAreas = collect();
+        if (Schema::hasTable('reservation_areas')) {
+            $activeAreas = ReservationArea::active()->get();
+        }
+
+        $selectedArea = null;
+        $submittedAreaId = $request->input('reservation_area_id');
+        $submittedAreaName = trim((string) ($request->input('area', $request->input('fields.area', ''))));
+
+        if ($activeAreas->isNotEmpty()) {
+            if (filled($submittedAreaId)) {
+                $selectedArea = $activeAreas->firstWhere('id', (int) $submittedAreaId);
+                if (! $selectedArea) {
+                    $msg = 'Area tempat yang dipilih tidak tersedia atau sudah dinonaktifkan.';
+                    $errors[] = $msg;
+                    $fieldErrors['area'] = $msg;
+                }
+            } elseif ($submittedAreaName !== '') {
+                $selectedArea = $activeAreas->first(
+                    fn (ReservationArea $a) => strcasecmp($a->name, $submittedAreaName) === 0
+                );
+                if (! $selectedArea) {
+                    $msg = 'Area tempat yang dipilih tidak tersedia atau sudah dinonaktifkan.';
+                    $errors[] = $msg;
+                    $fieldErrors['area'] = $msg;
+                }
+            } else {
+                $msg = 'Pilihan area tempat wajib dipilih.';
+                $errors[] = $msg;
+                $fieldErrors['area'] = $msg;
+            }
+        }
+
+        if ($selectedArea && $selectedArea->max_guests !== null && $selectedArea->max_guests > 0 && $validatedGuestCount !== null && $validatedGuestCount >= 1) {
+            if ($validatedGuestCount > $selectedArea->max_guests) {
+                $capMsg = ReservationArea::buildCapacityExceededMessage($selectedArea, $validatedGuestCount);
+                $errors[] = $capMsg;
+                $fieldErrors['guests'] = $capMsg;
+                $fieldErrors['area'] = $capMsg;
+            }
+        }
+
+        // Preserve additional legacy event package inputs & selected area if submitted
+        if ($selectedArea) {
+            $areaEntry = [
+                'key' => 'area',
+                'label' => 'Pilihan Area',
+                'type' => 'text',
+                'value' => $selectedArea->name,
+            ];
+            $inserted = false;
+            $newFormData = [];
+            foreach ($formData as $item) {
+                $newFormData[] = $item;
+                if (! $inserted && in_array($item['key'], ['guests', 'guestCount', 'jumlah_tamu', 'tamu'], true)) {
+                    $newFormData[] = $areaEntry;
+                    $inserted = true;
+                }
+            }
+            if (! $inserted) {
+                $newFormData[] = $areaEntry;
+            }
+            $formData = $newFormData;
+        } elseif ($request->filled('area')) {
+            $formData[] = [
+                'key' => 'area',
+                'label' => 'Pilihan Area',
+                'type' => 'text',
+                'value' => $request->input('area'),
+            ];
+        }
+
         if ($request->filled('serviceType')) {
             $formData[] = [
                 'key' => 'serviceType',
@@ -2858,14 +2960,6 @@ class NucomuController extends Controller
                 'value' => $request->input('eventPackage'),
             ];
         }
-        if ($request->filled('area')) {
-            $formData[] = [
-                'key' => 'area',
-                'label' => 'Pilihan Area',
-                'type' => 'text',
-                'value' => $request->input('area'),
-            ];
-        }
 
         if (! empty($errors)) {
             if ($request->wantsJson() || $request->ajax() || $request->isJson()) {
@@ -2873,6 +2967,7 @@ class NucomuController extends Controller
                     'success' => false,
                     'message' => 'Validasi formulir belum terpenuhi.',
                     'errors' => $errors,
+                    'field_errors' => $fieldErrors,
                 ], 422);
             }
 
@@ -2884,7 +2979,7 @@ class NucomuController extends Controller
         $customerPhone = '-';
         $reservationDate = date('Y-m-d');
         $reservationTime = '15:00';
-        $guestCount = 2;
+        $guestCount = $validatedGuestCount ?? 2;
         $notesSummary = '';
 
         foreach ($formData as $item) {
@@ -2915,6 +3010,8 @@ class NucomuController extends Controller
                 'date' => $reservationDate,
                 'time' => $reservationTime,
                 'guests' => $guestCount,
+                'reservation_area_id' => $selectedArea?->id,
+                'area_name' => $selectedArea?->name ?: ($submittedAreaName !== '' ? $submittedAreaName : null),
                 'notes' => $notesSummary ?: null,
                 'form_data' => $formData,
                 'status' => 'pending',

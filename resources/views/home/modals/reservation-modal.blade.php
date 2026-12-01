@@ -48,15 +48,22 @@
             <form id="reservation-form" enctype="multipart/form-data" novalidate onsubmit="return handleReservationSubmit(event)" class="space-y-4">
                 @php
                     $modalFields = $reservationFields ?? $fields ?? \App\Models\ReservationField::active()->get();
+                    $modalAreas = $reservationAreas ?? $areas ?? (\Illuminate\Support\Facades\Schema::hasTable('reservation_areas') ? \App\Models\ReservationArea::active()->get() : collect());
+                    $modalAreaRendered = false;
                 @endphp
 
                 <!-- Dynamic Form Builder Fields -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     @forelse($modalFields as $field)
+                        @if(! $modalAreaRendered && in_array($field->field_key, ['notes', 'catatan', 'catatan_tambahan', 'catatan_khusus'], true))
+                            @include('partials.reservation-area-selector', ['areas' => $modalAreas, 'prefix' => 'modal'])
+                            @php $modalAreaRendered = true; @endphp
+                        @endif
+
                         @if($field->type === 'photo')
                             <div class="col-span-full">
-                                <label for="modal-field-{{ $field->field_key }}" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label for="modal-field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <div class="p-3.5 bg-[var(--surface)] border border-[var(--border)] rounded-xl space-y-2">
                                     <input type="file" 
@@ -65,30 +72,30 @@
                                            data-label="{{ $field->label }}"
                                            accept=".jpg,.jpeg,.png,.webp"
                                            {{ $field->is_required ? 'required' : '' }}
-                                           class="block w-full text-xs text-[var(--text)] file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--accent-solid)] file:text-[var(--accent-solid-text)] hover:file:bg-[var(--accent-solid-hover)] cursor-pointer">
-                                    <p class="text-[10px] text-[var(--text-muted)]">
+                                           class="block w-full text-sm text-[var(--text)] file:mr-3 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-[var(--accent-solid)] file:text-[var(--accent-solid-text)] hover:file:bg-[var(--accent-solid-hover)] cursor-pointer">
+                                    <p class="text-sm text-[var(--text-muted)]">
                                         <span class="font-semibold text-[var(--text)]">Panduan Ukuran:</span> Format JPG, PNG, atau WebP (Maksimal 2 MB).
                                     </p>
-                                    <p class="text-[10px] text-[var(--text-muted)] bg-[var(--badge-bg)] border border-[var(--border-soft)] rounded-lg p-2 leading-relaxed">
+                                    <p class="text-sm text-[var(--text-muted)] bg-[var(--badge-bg)] border border-[var(--border-soft)] rounded-lg p-2.5 leading-relaxed">
                                         💡 <strong>Catatan:</strong> Foto akan tersimpan di server kami &amp; link foto disertakan pada WhatsApp. Anda juga dapat melampirkan foto langsung di chat WhatsApp saat percakapan terbuka.
                                     </p>
                                 </div>
                             </div>
                         @elseif($field->type === 'checkbox')
                             <div class="col-span-full">
-                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 @if(!empty($field->options) && is_array($field->options))
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-[var(--surface)] border border-[var(--border)] rounded-xl">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 bg-[var(--surface)] border border-[var(--border)] rounded-xl">
                                         @foreach($field->options as $optVal)
-                                            <label class="flex items-center gap-2 p-2 bg-[var(--surface-strong-solid)] rounded-lg border border-[var(--border-soft)] hover:border-[var(--border-strong)] cursor-pointer text-xs text-[var(--text)]">
+                                            <label class="flex items-center gap-2.5 min-h-[48px] px-3 py-2 bg-[var(--surface-strong-solid)] rounded-lg border border-[var(--border-soft)] hover:border-[var(--border-strong)] cursor-pointer text-sm text-[var(--text)] font-medium">
                                                 <input type="checkbox" 
                                                        name="{{ $field->field_key }}[]" 
                                                        value="{{ $optVal }}" 
                                                        data-label="{{ $field->label }}"
                                                        {{ $field->is_required ? 'required' : '' }}
-                                                       class="w-4 h-4 rounded accent-[var(--accent-solid)] bg-[var(--field-bg)] border-[var(--field-border)] focus:ring-[var(--field-ring)]">
+                                                       class="w-5 h-5 rounded accent-[var(--accent-solid)] bg-[var(--field-bg)] border-[var(--field-border)] focus:ring-[var(--field-ring)]">
                                                 <span>{{ $optVal }}</span>
                                             </label>
                                         @endforeach
@@ -97,8 +104,8 @@
                             </div>
                         @elseif($field->type === 'textarea')
                             <div class="col-span-full">
-                                <label for="modal-field-{{ $field->field_key }}" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label for="modal-field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <textarea id="modal-field-{{ $field->field_key }}" 
                                           name="{{ $field->field_key }}" 
@@ -106,12 +113,12 @@
                                           rows="2"
                                           placeholder="{{ $field->placeholder ?: 'Tuliskan ' . strtolower($field->label) . '...' }}" 
                                           {{ $field->is_required ? 'required' : '' }}
-                                          class="w-full px-3.5 py-2 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-xs font-sans text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] transition-colors"></textarea>
+                                          class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-base font-sans text-[var(--text)] placeholder:text-[var(--text-faint)] placeholder:text-base focus:outline-none focus:border-[#1F6B4A] focus:ring-2 focus:ring-[#1F6B4A]/30 transition-colors"></textarea>
                             </div>
                         @elseif($field->type === 'date')
                             <div>
-                                <label for="modal-field-{{ $field->field_key }}" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label for="modal-field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <input type="date" 
                                        id="modal-field-{{ $field->field_key }}" 
@@ -120,12 +127,12 @@
                                        min="{{ date('Y-m-d') }}"
                                        value="{{ date('Y-m-d') }}"
                                        {{ $field->is_required ? 'required' : '' }}
-                                       class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-xs font-sans text-[var(--text)] focus:outline-none focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] transition-colors">
+                                       class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-base font-sans text-[var(--text)] focus:outline-none focus:border-[#1F6B4A] focus:ring-2 focus:ring-[#1F6B4A]/30 transition-colors">
                             </div>
                         @elseif($field->type === 'time')
                             <div>
-                                <label for="modal-field-{{ $field->field_key }}" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label for="modal-field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <input type="time" 
                                        id="modal-field-{{ $field->field_key }}" 
@@ -133,28 +140,47 @@
                                        data-label="{{ $field->label }}"
                                        value="15:00"
                                        {{ $field->is_required ? 'required' : '' }}
-                                       class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-xs font-sans text-[var(--text)] focus:outline-none focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] transition-colors">
+                                       class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-base font-sans text-[var(--text)] focus:outline-none focus:border-[#1F6B4A] focus:ring-2 focus:ring-[#1F6B4A]/30 transition-colors">
                             </div>
                         @else
                             {{-- text, tel, number --}}
-                            <div>
-                                <label for="modal-field-{{ $field->field_key }}" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                            @php
+                                $isGuestsField = in_array($field->field_key, ['guests', 'guestCount', 'jumlah_tamu', 'tamu'], true);
+                            @endphp
+                            <div class="{{ $isGuestsField ? 'col-span-full sm:col-span-1' : '' }}">
+                                <label for="modal-field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <input type="{{ $field->type === 'number' ? 'number' : ($field->type === 'tel' ? 'tel' : 'text') }}" 
                                        id="modal-field-{{ $field->field_key }}" 
                                        name="{{ $field->field_key }}" 
                                        data-label="{{ $field->label }}"
+                                       @if($isGuestsField) min="1" step="1" @endif
                                        placeholder="{{ $field->placeholder ?: ($field->type === 'number' ? 'Contoh: 4' : ($field->type === 'tel' ? '08xxxxxxxxxx' : 'Masukkan ' . strtolower($field->label))) }}" 
                                        {{ $field->is_required ? 'required' : '' }}
-                                       class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-xs font-sans text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] transition-colors">
+                                       class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-base font-sans text-[var(--text)] placeholder:text-[var(--text-faint)] placeholder:text-base focus:outline-none focus:border-[#1F6B4A] focus:ring-2 focus:ring-[#1F6B4A]/30 transition-colors">
+                                @if($isGuestsField)
+                                    <div id="modal-guests-error"
+                                         role="alert"
+                                         class="hidden mt-1.5 text-sm font-medium text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 leading-snug"></div>
+                                @endif
                             </div>
                         @endif
+
+                        @if(! $modalAreaRendered && in_array($field->field_key, ['guests', 'guestCount', 'jumlah_tamu', 'tamu'], true))
+                            @include('partials.reservation-area-selector', ['areas' => $modalAreas, 'prefix' => 'modal'])
+                            @php $modalAreaRendered = true; @endphp
+                        @endif
                     @empty
-                        <div class="col-span-full text-center py-4 text-xs text-[var(--text-muted)]">
+                        <div class="col-span-full text-center py-4 text-sm text-[var(--text-muted)]">
                             Belum ada kolom formulir yang diaktifkan oleh admin.
                         </div>
                     @endforelse
+
+                    @if(! $modalAreaRendered)
+                        @include('partials.reservation-area-selector', ['areas' => $modalAreas, 'prefix' => 'modal'])
+                        @php $modalAreaRendered = true; @endphp
+                    @endif
                 </div>
 
                 <!-- 7. SECTION PAKET ACARA: BRIDAL & BIRTHDAY -->
@@ -421,12 +447,12 @@
             <button type="submit" 
                     form="reservation-form"
                     id="res-submit-btn"
-                    class="w-full min-h-[46px] py-3.5 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] text-xs font-semibold uppercase tracking-widest rounded-xl hover:bg-[var(--accent-solid-hover)] active:bg-[var(--accent-solid-hover)] transition-colors flex items-center justify-center space-x-2 shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)]">
+                    class="w-full min-h-[48px] py-3 px-4 bg-[#1F6B4A] hover:bg-[#185339] active:bg-[#185339] text-white text-sm font-bold tracking-wide rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md focus:outline-none focus:ring-2 focus:ring-[#1F6B4A] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)]">
                 <span>Lanjutkan Kirim via WhatsApp</span>
-                <span class="material-symbols-outlined text-sm">send</span>
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>
             </button>
-            <p class="text-[10px] text-[var(--text-faint)] text-center mt-2 leading-relaxed">
-                *Pesan formulir beserta pilihan paket acara akan disusun otomatis dan dibuka di WhatsApp resmi Nucomu Cafe.
+            <p class="text-sm text-[var(--text-muted)] text-center mt-2 leading-relaxed">
+                *Pesan formulir beserta pilihan area &amp; paket acara akan disusun otomatis di WhatsApp.
             </p>
         </div>
 

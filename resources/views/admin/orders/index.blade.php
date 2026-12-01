@@ -68,9 +68,6 @@
                                ? 'border-[#1F6B4A] text-[#1F6B4A] bg-[#F0F7F4]'
                                : 'border-transparent text-[#5C7266] hover:text-[#1F6B4A] hover:bg-[#F5F7F6]' }}">
                 <i class="fa-solid fa-list-ul text-xs mr-2" aria-hidden="true"></i>Riwayat Pesanan
-                @if($activeTab === 'riwayat' && $pendingOrders > 0)
-                    <span class="ml-2 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">{{ $pendingOrders }}</span>
-                @endif
             </button>
 
             {{-- Tab Pengaturan Metode --}}
@@ -118,35 +115,44 @@
             @endif
 
             {{-- ============================================================
-                 4 KARTU RINGKASAN (Pesanan Masuk, Pending, Diproses, Uang Masuk)
+                 2 KARTU RINGKASAN (Jumlah Pesanan, Uang Masuk)
                  ============================================================ --}}
-            <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
-                {{-- Kartu: Total Pesanan --}}
-                <div class="bg-white border rounded-2xl p-5 shadow-xs flex flex-col gap-1" style="border-color: var(--admin-border-card, #E5ECE8);">
-                    <span class="text-[13px] font-semibold text-[#4A5F54]">Total Pesanan</span>
-                    <span class="text-[32px] font-extrabold tabular-nums leading-tight" style="color: var(--admin-text-main, #1B1F1D);">{{ number_format($totalOrders, 0, ',', '.') }}</span>
-                    <span class="text-sm text-[#5C7266]">{{ $completedOrders }} selesai · {{ $cancelledOrders }} batal</span>
-                </div>
-
-                {{-- Kartu: Pending --}}
-                <div class="bg-white border rounded-2xl p-5 shadow-xs flex flex-col gap-1 {{ $pendingOrders > 0 ? 'border-amber-300' : '' }}" style="{{ $pendingOrders > 0 ? '' : 'border-color: var(--admin-border-card, #E5ECE8);' }}">
-                    <span class="text-[13px] font-semibold {{ $pendingOrders > 0 ? 'text-amber-700' : 'text-[#4A5F54]' }}">Menunggu Proses</span>
-                    <span class="text-[32px] font-extrabold tabular-nums leading-tight {{ $pendingOrders > 0 ? 'text-amber-900' : '' }}" style="{{ $pendingOrders > 0 ? '' : 'color: var(--admin-text-main, #1B1F1D);' }}">{{ number_format($pendingOrders, 0, ',', '.') }}</span>
-                    <span class="text-sm text-[#5C7266]">{{ $processingOrders }} sedang diproses</span>
-                </div>
-
-                {{-- Kartu: Siap/Selesai --}}
-                <div class="bg-white border rounded-2xl p-5 shadow-xs flex flex-col gap-1" style="border-color: var(--admin-border-card, #E5ECE8);">
-                    <span class="text-[13px] font-semibold text-[#4A5F54]">Siap & Selesai</span>
-                    <span class="text-[32px] font-extrabold tabular-nums leading-tight text-[#1F6B4A]">{{ number_format($readyOrders + $completedOrders, 0, ',', '.') }}</span>
-                    <span class="text-sm text-[#5C7266]">{{ $readyOrders }} siap saji · {{ $completedOrders }} selesai</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {{-- Kartu: Jumlah Pesanan --}}
+                <div class="bg-white border rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between" style="border-color: var(--admin-border-card, #E5ECE8);">
+                    <div>
+                        <div class="flex items-center justify-between text-[#4A5F54]">
+                            <span class="text-sm font-semibold">Jumlah Pesanan</span>
+                            <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
+                                <i class="fa-regular fa-clipboard-list" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-[28px] sm:text-[32px] font-extrabold tabular-nums tracking-tight leading-tight" style="color: var(--admin-text-main, #1B1F1D);">
+                            {{ number_format($totalOrders, 0, ',', '.') }}
+                            <span class="text-sm font-semibold text-[#5C7266]">pesanan</span>
+                        </div>
+                    </div>
+                    <div class="text-xs text-[#5C7266] mt-2 font-medium">
+                        Total transaksi berhasil
+                    </div>
                 </div>
 
                 {{-- Kartu: Uang Masuk --}}
-                <div class="bg-white border rounded-2xl p-5 shadow-xs flex flex-col gap-1" style="border-color: var(--admin-border-card, #E5ECE8);">
-                    <span class="text-[13px] font-semibold text-[#4A5F54]">Uang Masuk</span>
-                    <span class="text-xl sm:text-2xl font-extrabold tabular-nums leading-tight text-[#1F6B4A] truncate">Rp&nbsp;{{ number_format($totalRevenue, 0, ',', '.') }}</span>
-                    <span class="text-sm text-[#5C7266]">dari pesanan selesai</span>
+                <div class="bg-white border rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between" style="border-color: var(--admin-border-card, #E5ECE8);">
+                    <div>
+                        <div class="flex items-center justify-between text-[#4A5F54]">
+                            <span class="text-sm font-semibold">Uang Masuk</span>
+                            <div class="w-8 h-8 rounded-lg bg-[#E3F4EA] text-[#1F6B4A] flex items-center justify-center text-sm">
+                                <i class="fa-regular fa-money-bill-1" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-[28px] sm:text-[32px] font-extrabold tabular-nums tracking-tight leading-tight text-[#1F6B4A]">
+                            Rp {{ number_format($totalRevenue, 0, ',', '.') }}
+                        </div>
+                    </div>
+                    <div class="text-xs text-[#5C7266] mt-2 font-medium">
+                        Total penerimaan uang
+                    </div>
                 </div>
             </div>
 
@@ -185,7 +191,7 @@
                 {{-- Form export kustom --}}
                 <form action="{{ route('admin.orders.export') }}" method="GET" id="recapExportForm" class="pt-4 border-t space-y-4" style="border-color: var(--admin-border-card, #E5ECE8);">
                     <input type="hidden" name="format" id="recapFormatInput" value="pdf">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         {{-- Periode --}}
                         <div>
                             <label for="recapPeriodSelect" class="block text-[13px] font-semibold mb-1.5 text-[#4A5F54]">Periode</label>
@@ -219,19 +225,6 @@
                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition">
                             </div>
                         </div>
-
-                        {{-- Filter Status --}}
-                        <div>
-                            <label for="recapStatusSelect" class="block text-[13px] font-semibold mb-1.5 text-[#4A5F54]">Status Pesanan</label>
-                            <select name="status" id="recapStatusSelect"
-                                    class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition cursor-pointer">
-                                <option value="all">Semua Status</option>
-                                <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
-                                <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Sedang Diproses</option>
-                                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu</option>
-                                <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Batal</option>
-                            </select>
-                        </div>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-end gap-2.5">
@@ -259,118 +252,144 @@
             {{-- ============================================================
                  FILTER BARIS TUNGGAL + PENCARIAN
                  ============================================================ --}}
+            @php
+                $hasActiveFilters = (bool) (request('channel') || request('kind') || request('type') || (request('payment') && in_array(request('payment'), ['cash', 'qris'], true)) || request('date') || request('search'));
+            @endphp
             <div id="transaction-history-section" class="space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
 
-                    {{-- Filter: Cara Pembelian + Status --}}
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        {{-- Semua --}}
-                        <a href="{{ route('admin.orders.index', array_merge(request()->except('channel', 'kind', 'status', 'page'), ['tab' => 'riwayat'])) }}"
-                           class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap flex items-center
-                                  {{ (! request('channel') && ! request('kind') && ! request('status')) ? 'bg-[#1B1F1D] text-white' : 'text-[#5C7266] hover:text-[#1B1F1D] hover:bg-[#F5F7F6] border border-[#E5ECE8]' }}">
-                            Semua ({{ $totalOrders }})
-                        </a>
+                    {{-- Kelompok Filter: Cara Pembelian, Layanan (bila direct), Pembayaran --}}
+                    <div class="flex flex-wrap items-center gap-2">
 
-                        {{-- Makan di Cafe --}}
-                        <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'direct', 'tab' => 'riwayat'])) }}"
-                           class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap flex items-center gap-2
-                                  {{ request('channel') === 'direct' ? 'bg-[#1F6B4A] text-white' : 'text-[#5C7266] hover:text-[#1B1F1D] hover:bg-[#F5F7F6] border border-[#E5ECE8]' }}
-                                  {{ ! $orderModeDineIn ? 'opacity-60' : '' }}">
-                            <i class="fa-solid fa-store text-xs" aria-hidden="true"></i>
-                            <span>Makan di Cafe ({{ $totalChannelDirect }})</span>
-                        </a>
+                        {{-- 1. Cara Pembelian (Semua | Makan di Cafe | Zendo) --}}
+                        <div class="inline-flex p-1 bg-white border border-[#E5ECE8] rounded-xl shadow-xs" aria-label="Cara Pembelian">
+                            {{-- Semua --}}
+                            <a href="{{ route('admin.orders.index', array_merge(request()->except('channel', 'kind', 'type', 'page', 'status'), ['tab' => 'riwayat'])) }}"
+                               class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition whitespace-nowrap
+                                      {{ (! request('channel') && ! request('kind')) ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}">
+                                <span>Semua</span>
+                                <span class="font-mono opacity-80">({{ $totalOrdersCount }})</span>
+                            </a>
 
-                        {{-- Zendo --}}
-                        <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page'), ['channel' => 'zendo', 'tab' => 'riwayat'])) }}"
-                           class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap flex items-center gap-2
-                                  {{ request('channel') === 'zendo' ? 'bg-[#1F6B4A] text-white' : 'text-[#5C7266] hover:text-[#1B1F1D] hover:bg-[#F5F7F6] border border-[#E5ECE8]' }}
-                                  {{ ! $orderModeZendo ? 'opacity-60' : '' }}">
-                            <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="" class="w-4 h-4 rounded-full object-cover {{ request('channel') === 'zendo' ? '' : ($orderModeZendo ? '' : 'grayscale') }}">
-                            <span>Zendo ({{ $totalChannelZendo }})</span>
-                        </a>
+                            {{-- Makan di Cafe --}}
+                            <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'page', 'status'), ['channel' => 'direct', 'tab' => 'riwayat'])) }}"
+                               class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition whitespace-nowrap
+                                      {{ request('channel') === 'direct' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}
+                                      {{ ! $orderModeDineIn ? 'opacity-60' : '' }}">
+                                <i class="fa-solid fa-store text-[11px]" aria-hidden="true"></i>
+                                <span>Makan di Cafe</span>
+                                <span class="font-mono opacity-80">({{ $totalChannelDirect }})</span>
+                            </a>
+
+                            {{-- Zendo --}}
+                            <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'type', 'page', 'status'), ['channel' => 'zendo', 'tab' => 'riwayat'])) }}"
+                               class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition whitespace-nowrap
+                                      {{ request('channel') === 'zendo' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}
+                                      {{ ! $orderModeZendo ? 'opacity-60' : '' }}">
+                                <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="" class="w-3.5 h-3.5 rounded-full object-cover {{ request('channel') === 'zendo' ? '' : ($orderModeZendo ? '' : 'grayscale') }}">
+                                <span>Zendo</span>
+                                <span class="font-mono opacity-80">({{ $totalChannelZendo }})</span>
+                            </a>
+                        </div>
+
+                        {{-- 2. Layanan (Hanya muncul saat Makan di Cafe aktif) --}}
+                        @if(request('channel') === 'direct')
+                            <div class="inline-flex p-1 bg-white border border-[#E5ECE8] rounded-xl shadow-xs" aria-label="Layanan">
+                                <a href="{{ route('admin.orders.index', array_merge(request()->except('type', 'page', 'status'), ['tab' => 'riwayat'])) }}"
+                                   class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition whitespace-nowrap
+                                          {{ ! request('type') ? 'bg-[#1B1F1D] text-white' : 'text-[#4A5F54] hover:bg-[#F5F7F6]' }}">
+                                    <span>Semua</span>
+                                    <span class="font-mono opacity-80">({{ $totalServiceAll }})</span>
+                                </a>
+                                <a href="{{ route('admin.orders.index', array_merge(request()->except('page', 'status'), ['type' => 'dine_in', 'tab' => 'riwayat'])) }}"
+                                   class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition whitespace-nowrap
+                                          {{ request('type') === 'dine_in' ? 'bg-[#1B1F1D] text-white' : 'text-[#4A5F54] hover:bg-[#F5F7F6]' }}">
+                                    <span>Di Tempat</span>
+                                    <span class="font-mono opacity-80">({{ $totalServiceDineIn }})</span>
+                                </a>
+                                <a href="{{ route('admin.orders.index', array_merge(request()->except('page', 'status'), ['type' => 'take_away', 'tab' => 'riwayat'])) }}"
+                                   class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition whitespace-nowrap
+                                          {{ request('type') === 'take_away' ? 'bg-[#1B1F1D] text-white' : 'text-[#4A5F54] hover:bg-[#F5F7F6]' }}">
+                                    <span>Bawa Pulang</span>
+                                    <span class="font-mono opacity-80">({{ $totalServiceTakeAway }})</span>
+                                </a>
+                            </div>
+                        @endif
+
+                        {{-- 3. Dropdown Pembayaran --}}
+                        <div class="relative">
+                            <select onchange="window.location.href=this.value"
+                                    aria-label="Filter Pembayaran"
+                                    class="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-xl border border-[#E5ECE8] bg-white text-xs font-bold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition cursor-pointer shadow-xs">
+                                <option value="{{ route('admin.orders.index', array_merge(request()->except('payment', 'page', 'status'), ['tab' => 'riwayat'])) }}"
+                                        {{ ! request('payment') ? 'selected' : '' }}>
+                                    Semua Pembayaran ({{ $totalPaymentAll }})
+                                </option>
+                                <option value="{{ route('admin.orders.index', array_merge(request()->except('page', 'status'), ['payment' => 'cash', 'tab' => 'riwayat'])) }}"
+                                        {{ request('payment') === 'cash' ? 'selected' : '' }}>
+                                    Tunai ({{ $totalPaymentCash }})
+                                </option>
+                                <option value="{{ route('admin.orders.index', array_merge(request()->except('page', 'status'), ['payment' => 'qris', 'tab' => 'riwayat'])) }}"
+                                        {{ request('payment') === 'qris' ? 'selected' : '' }}>
+                                    QRIS ({{ $totalPaymentQris }})
+                                </option>
+                            </select>
+                        </div>
+
                     </div>
 
-                    {{-- Filter: Status (tabs bergaris bawah) --}}
-                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar sm:ml-auto">
-                        @php
-                            $statusLinks = [
-                                null => ['label' => 'Semua Status', 'count' => $totalOrders],
-                                'pending' => ['label' => 'Pending', 'count' => $pendingOrders],
-                                'processing' => ['label' => 'Diproses', 'count' => $processingOrders],
-                                'ready' => ['label' => 'Siap', 'count' => $readyOrders],
-                                'completed' => ['label' => 'Selesai', 'count' => $completedOrders],
-                                'cancelled' => ['label' => 'Batal', 'count' => $cancelledOrders],
-                            ];
-                        @endphp
-                        @foreach($statusLinks as $sv => $sd)
-                            @php
-                                $isActive = $sv === null ? ! request('status') : request('status') === $sv;
-                                $params = $sv ? array_merge(request()->except('page'), ['status' => $sv, 'tab' => 'riwayat']) : array_merge(request()->except('status', 'page'), ['tab' => 'riwayat']);
-                                $colors = [
-                                    'pending' => 'text-amber-900 bg-amber-100 border-amber-300',
-                                    'processing' => 'text-blue-900 bg-blue-100 border-blue-300',
-                                    'ready' => 'text-purple-900 bg-purple-100 border-purple-300',
-                                    'completed' => 'text-emerald-900 bg-emerald-100 border-emerald-300',
-                                    'cancelled' => 'text-rose-900 bg-rose-100 border-rose-300',
-                                ];
-                                $activeClass = $isActive ? ($colors[$sv] ?? 'bg-[#1B1F1D] text-white border-transparent') : 'text-[#5C7266] hover:text-[#1B1F1D] hover:bg-[#F5F7F6] border border-[#E5ECE8]';
-                            @endphp
-                            <a href="{{ route('admin.orders.index', $params) }}"
-                               class="min-h-[44px] px-3.5 py-2 rounded-xl text-[13px] font-bold transition whitespace-nowrap flex items-center border {{ $activeClass }}">
-                                {{ $sd['label'] }}
-                                @if($sd['count'] > 0)
-                                    <span class="ml-1.5 text-xs font-mono">{{ $sd['count'] }}</span>
+                    {{-- Form Pencarian & Tanggal --}}
+                    <div class="flex flex-wrap items-center gap-2">
+                        <form action="{{ route('admin.orders.index') }}" method="GET" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto">
+                            <input type="hidden" name="tab" value="riwayat">
+                            @if(request('channel'))<input type="hidden" name="channel" value="{{ request('channel') }}">@endif
+                            @if(request('type'))<input type="hidden" name="type" value="{{ request('type') }}">@endif
+                            @if(request('payment'))<input type="hidden" name="payment" value="{{ request('payment') }}">@endif
+
+                            {{-- Search input --}}
+                            <div class="relative flex-1 sm:w-56">
+                                <input type="text" name="search" value="{{ request('search') }}"
+                                       placeholder="Cari kode / nama…"
+                                       class="w-full min-h-[44px] sm:min-h-[40px] pl-8 pr-7 py-1.5 rounded-xl border border-[#E5ECE8] bg-white text-xs text-[#1B1F1D] placeholder-[#9BA8A2] focus:outline-none focus:border-[#1F6B4A] transition shadow-xs">
+                                <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[#9BA8A2]">
+                                    <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+                                </span>
+                                @if(request('search'))
+                                    <a href="{{ route('admin.orders.index', array_merge(request()->except('search', 'page', 'status'), ['tab' => 'riwayat'])) }}"
+                                       class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#9BA8A2] hover:text-rose-500 transition"
+                                       title="Hapus pencarian">
+                                        <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+                                    </a>
                                 @endif
+                            </div>
+
+                            {{-- Date input --}}
+                            <input type="date" name="date" value="{{ request('date', '') }}"
+                                   aria-label="Pilih Tanggal"
+                                   class="min-h-[44px] sm:min-h-[40px] px-2.5 py-1.5 rounded-xl border border-[#E5ECE8] bg-white text-xs font-mono text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition shadow-xs">
+
+                            <button type="submit"
+                                    class="min-h-[44px] sm:min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#1F6B4A] hover:bg-[#165238] text-white text-xs font-bold transition shadow-xs btn-press">
+                                Cari
+                            </button>
+                        </form>
+
+                        {{-- Tombol Hapus Filter (Hanya muncul saat ada filter aktif) --}}
+                        @if($hasActiveFilters)
+                            <a href="{{ route('admin.orders.index', ['tab' => 'riwayat']) }}"
+                               class="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap btn-press"
+                               title="Hapus semua filter">
+                                <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+                                <span>Hapus filter</span>
                             </a>
-                        @endforeach
+                        @endif
                     </div>
-                </div>
 
-                {{-- Baris pencarian + filter tanggal --}}
-                <div class="flex flex-col sm:flex-row gap-3">
-                    {{-- Search --}}
-                    <form action="{{ route('admin.orders.index') }}" method="GET" class="relative flex-1">
-                        <input type="hidden" name="tab" value="riwayat">
-                        @if(request('channel'))<input type="hidden" name="channel" value="{{ request('channel') }}">@endif
-                        @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
-                        <input type="text" name="search" value="{{ request('search') }}"
-                               placeholder="Cari kode pesanan, nama, atau nomor HP…"
-                               class="w-full min-h-[44px] pl-10 pr-9 py-2.5 rounded-xl border border-[#E5ECE8] bg-white text-sm text-[#1B1F1D] placeholder-[#9BA8A2] focus:outline-none focus:border-[#1F6B4A] transition shadow-xs">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9BA8A2]">
-                            <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
-                        </span>
-                        @if(request('search'))
-                            <a href="{{ route('admin.orders.index', array_merge(request()->except('search', 'page'), ['tab' => 'riwayat'])) }}"
-                               class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#9BA8A2] hover:text-rose-500 transition"
-                               title="Hapus pencarian">
-                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                    </form>
-
-                    {{-- Filter Tanggal --}}
-                    <form action="{{ route('admin.orders.index') }}" method="GET" class="flex gap-2 items-center">
-                        <input type="hidden" name="tab" value="riwayat">
-                        @if(request('channel'))<input type="hidden" name="channel" value="{{ request('channel') }}">@endif
-                        @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
-                        <input type="date" name="date" value="{{ request('date', '') }}"
-                               class="min-h-[44px] px-3 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] transition">
-                        <button type="submit"
-                                class="min-h-[44px] px-4 py-2 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-sm font-semibold text-[#1B1F1D] transition btn-press">
-                            Cari
-                        </button>
-                        @if(request('date'))
-                            <a href="{{ route('admin.orders.index', array_merge(request()->except('date', 'page'), ['tab' => 'riwayat'])) }}"
-                               class="min-h-[44px] px-3 py-2 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-sm text-[#5C7266] transition btn-press flex items-center gap-1.5">
-                                <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>Hapus
-                            </a>
-                        @endif
-                    </form>
                 </div>
 
                 {{-- Note: pesanan deprecated tidak ditampilkan --}}
                 @if($deprecatedOrdersCount > 0)
-                    <p class="text-sm text-[#5C7266]">
+                    <p class="text-xs text-[#5C7266] m-0">
                         {{ $deprecatedOrdersCount }} pesanan lama dari metode yang sudah tidak dipakai tidak ditampilkan.
                     </p>
                 @endif
@@ -383,63 +402,55 @@
                     {{-- Mobile Card List (< 768px) --}}
                     <div class="md:hidden divide-y" style="border-color: var(--admin-border-card, #E5ECE8);">
                         @forelse($orders as $order)
+                            @php
+                                $shortNum = preg_match('/(\d{3})$/', $order->code, $m) ? '#' . $m[1] : ('#' . str_pad((string)($order->id % 1000), 3, '0', STR_PAD_LEFT));
+                            @endphp
                             <div class="p-4 space-y-3 hover:bg-[#F5F7F6] transition-colors">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="font-mono font-extrabold text-sm" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->code }}</span>
-                                            <span class="text-[13px] text-[#5C7266] font-mono">{{ $order->created_at->format('d/m H:i') }} WIB</span>
+                                            <span class="font-extrabold text-sm text-[#1B1F1D] tabular-nums">{{ $shortNum }}</span>
+                                            <span class="font-mono text-xs text-[#5C7266]">{{ $order->code }}</span>
+                                            <span class="text-xs text-[#5C7266] font-mono">{{ $order->created_at->format('d/m H:i') }} WIB</span>
                                         </div>
-                                        <p class="font-bold text-sm mt-0.5 truncate" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->customer_name }}</p>
-                                        <span class="text-[13px] text-[#5C7266] font-mono block">{{ $order->customer_phone && $order->customer_phone !== '-' ? $order->customer_phone : 'Kasir' }}</span>
+                                        <p class="font-bold text-sm mt-0.5 truncate text-[#1B1F1D]">{{ $order->customer_name }}</p>
+                                        <span class="text-xs text-[#5C7266] font-mono block">{{ $order->customer_phone && $order->customer_phone !== '-' ? $order->customer_phone : 'Kasir' }}</span>
                                         @if($order->delivery_address)
-                                            <span class="text-[13px] text-[#5C7266] line-clamp-1 mt-0.5 block">📍 {{ $order->delivery_address }}</span>
+                                            <span class="text-xs text-[#5C7266] line-clamp-1 mt-0.5 block">📍 {{ $order->delivery_address }}</span>
                                         @endif
                                     </div>
                                     <div class="shrink-0 text-right">
-                                        <span class="font-mono font-extrabold text-sm block" style="color: var(--admin-text-main, #1B1F1D);">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
-                                        <span class="text-[13px] font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700' }}">
-                                            {{ $order->payment_status === 'paid' ? '● Lunas' : '○ Belum Bayar' }}
-                                        </span>
+                                        <span class="font-extrabold text-sm block tabular-nums text-[#1B1F1D]">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                                        <div class="mt-1 flex items-center justify-end">
+                                            <span class="text-xs font-semibold uppercase text-[#5C7266]">
+                                                {{ $order->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--admin-border-card, #E5ECE8);">
                                     <div>
                                         @if($order->channel === 'zendo')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0F7F4] text-[#1F6B4A] border border-[#C5DCCE] text-[13px] font-bold">
-                                                <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-3.5 h-3.5 rounded-full object-cover">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0F7F4] text-[#1F6B4A] border border-[#C5DCCE] text-xs font-bold">
+                                                <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="" class="w-3.5 h-3.5 rounded-full object-cover">
                                                 Zendo
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#1B1F1D] border border-[#E5ECE8] text-[13px] font-bold">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#1B1F1D] border border-[#E5ECE8] text-xs font-bold">
                                                 <i class="fa-solid fa-store text-[#1F6B4A] text-xs" aria-hidden="true"></i>
-                                                {{ $order->order_type === 'take_away' ? 'Bawa Pulang' : 'Makan di Cafe' }}
+                                                {{ $order->order_type === 'take_away' ? 'Makan di Cafe · Bawa Pulang' : 'Makan di Cafe · Di Tempat' }}
                                             </span>
                                         @endif
                                     </div>
                                     <div class="flex items-center gap-1.5">
-                                        <form action="{{ route('admin.orders.updateStatus', $order->id) }}" method="POST" class="inline-block">
-                                            @csrf
-                                            <select name="status"
-                                                    data-prev="{{ $order->status }}"
-                                                    onchange="handleQuickStatusChange(this, '{{ $order->code }}')"
-                                                    class="text-[13px] font-bold rounded-lg border px-2 py-1 cursor-pointer transition shadow-xs focus:outline-none
-                                                           {{ $order->status === 'completed' ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : ($order->status === 'processing' ? 'bg-blue-50 text-blue-900 border-blue-300' : ($order->status === 'ready' ? 'bg-purple-50 text-purple-900 border-purple-300' : ($order->status === 'cancelled' ? 'bg-rose-50 text-rose-900 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-300'))) }}">
-                                                <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                                <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Diproses</option>
-                                                <option value="ready" {{ $order->status === 'ready' ? 'selected' : '' }}>Siap Saji</option>
-                                                <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Selesai</option>
-                                                <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Batal</option>
-                                            </select>
-                                        </form>
                                         <a href="{{ route('admin.orders.show', $order->id) }}"
-                                           class="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] text-[13px] font-bold transition btn-press">
+                                           class="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] text-xs font-bold transition btn-press">
                                             Detail
                                         </a>
                                         <a href="{{ route('admin.orders.receipt', $order->id) }}"
                                            target="_blank"
-                                           class="p-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#5C7266] transition btn-press"
+                                           class="p-2 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#5C7266] transition btn-press"
                                            title="Cetak Nota">
                                             <i class="fa-solid fa-print text-sm" aria-hidden="true"></i>
                                         </a>
@@ -462,100 +473,83 @@
                         <table class="w-full text-left text-sm text-[#1B1F1D]">
                             <thead class="bg-[#F5F7F6] text-[13px] font-semibold text-[#4A5F54] border-b" style="border-color: var(--admin-border-card, #E5ECE8);">
                                 <tr>
-                                    <th class="px-5 py-3.5 font-semibold">Kode & Waktu</th>
-                                    <th class="px-5 py-3.5 font-semibold">Pemesan</th>
+                                    <th class="px-5 py-3.5 font-semibold">Pesanan</th>
+                                    <th class="px-5 py-3.5 font-semibold">Pelanggan</th>
                                     <th class="px-5 py-3.5 font-semibold">Cara Pembelian</th>
-                                    <th class="px-5 py-3.5 font-semibold">Total</th>
+                                    <th class="px-5 py-3.5 font-semibold text-right">Total</th>
                                     <th class="px-5 py-3.5 font-semibold">Pembayaran</th>
-                                    <th class="px-5 py-3.5 font-semibold">Status</th>
                                     <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y" style="border-color: var(--admin-border-card, #E5ECE8);">
                                 @forelse($orders as $order)
+                                    @php
+                                        $shortNum = preg_match('/(\d{3})$/', $order->code, $m) ? '#' . $m[1] : ('#' . str_pad((string)($order->id % 1000), 3, '0', STR_PAD_LEFT));
+                                    @endphp
                                     <tr class="hover:bg-[#F5F7F6] transition-colors">
-                                        {{-- Kode & Waktu --}}
+                                        {{-- 1. Pesanan: nomor singkat 3 digit tebal + kode lengkap kecil + tanggal dan jam --}}
                                         <td class="px-5 py-4">
-                                            <span class="font-mono font-bold block text-[15px]" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->code }}</span>
-                                            <span class="text-[13px] text-[#5C7266] font-mono">{{ $order->created_at->format('d/m/Y H:i') }} WIB</span>
+                                            <span class="font-extrabold text-[15px] block tabular-nums text-[#1B1F1D]">{{ $shortNum }}</span>
+                                            <span class="text-xs text-[#5C7266] font-mono block mt-0.5">{{ $order->code }}</span>
+                                            <span class="text-xs text-[#5C7266] font-mono block">{{ $order->created_at->format('d/m/Y H:i') }} WIB</span>
                                         </td>
 
-                                        {{-- Pemesan --}}
+                                        {{-- 2. Pelanggan: nama pelanggan + telepon / Kasir --}}
                                         <td class="px-5 py-4">
-                                            <span class="font-bold block" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->customer_name }}</span>
-                                            <span class="text-[13px] text-[#5C7266] font-mono">{{ $order->customer_phone && $order->customer_phone !== '-' ? $order->customer_phone : 'Kasir' }}</span>
+                                            <span class="font-bold block text-sm text-[#1B1F1D]">{{ $order->customer_name }}</span>
+                                            <span class="text-xs text-[#5C7266] font-mono block mt-0.5">{{ $order->customer_phone && $order->customer_phone !== '-' ? $order->customer_phone : 'Kasir' }}</span>
                                             @if($order->delivery_address)
-                                                <span class="text-[13px] text-[#5C7266] line-clamp-1 mt-0.5 block" title="{{ $order->delivery_address }}">📍 {{ $order->delivery_address }}</span>
+                                                <span class="text-xs text-[#5C7266] line-clamp-1 mt-0.5 block" title="{{ $order->delivery_address }}">📍 {{ $order->delivery_address }}</span>
                                             @endif
                                         </td>
 
-                                        {{-- Cara Pembelian --}}
+                                        {{-- 3. Cara Pembelian: Makan di Cafe (Di Tempat / Bawa Pulang) atau Zendo --}}
                                         <td class="px-5 py-4">
                                             @if($order->channel === 'zendo')
-                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0F7F4] text-[#1F6B4A] border border-[#C5DCCE] text-[13px] font-bold">
-                                                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-4 h-4 rounded-full object-cover">
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0F7F4] text-[#1F6B4A] border border-[#C5DCCE] text-xs font-bold">
+                                                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="" class="w-4 h-4 rounded-full object-cover">
                                                     Zendo
                                                 </span>
                                                 @if($order->delivery_fee > 0)
-                                                    <span class="text-[13px] text-[#5C7266] font-mono block mt-1">Ongkir: Rp {{ number_format($order->delivery_fee, 0, ',', '.') }}</span>
+                                                    <span class="text-xs text-[#5C7266] font-mono block mt-1">Ongkir: Rp {{ number_format($order->delivery_fee, 0, ',', '.') }}</span>
                                                 @endif
                                             @else
-                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#1B1F1D] border border-[#E5ECE8] text-[13px] font-bold">
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#1B1F1D] border border-[#E5ECE8] text-xs font-bold">
                                                     <i class="fa-solid fa-store text-[#1F6B4A] text-xs" aria-hidden="true"></i>
-                                                    {{ $order->order_type === 'take_away' ? 'Makan di Cafe – Bawa Pulang' : 'Makan di Cafe – Di Tempat' }}
+                                                    {{ $order->order_type === 'take_away' ? 'Makan di Cafe · Bawa Pulang' : 'Makan di Cafe · Di Tempat' }}
                                                 </span>
-                                                <span class="text-[13px] text-[#5C7266] font-mono block mt-1">
-                                                    {{ $order->effective_barcode_type === 'barcode' ? 'Barcode Garis' : 'QR Code' }}@if($order->table) · Meja #{{ $order->table->number }}@endif
-                                                </span>
+                                                @if($order->table)
+                                                    <span class="text-xs text-[#5C7266] font-mono block mt-1">Meja #{{ $order->table->number }}</span>
+                                                @endif
                                             @endif
                                         </td>
 
-                                        {{-- Total --}}
-                                        <td class="px-5 py-4">
-                                            <span class="font-mono font-bold block text-[15px]" style="color: var(--admin-text-main, #1B1F1D);">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                                        {{-- 4. Total: rata kanan, bold, tabular-nums --}}
+                                        <td class="px-5 py-4 text-right">
+                                            <span class="font-extrabold text-[15px] block tabular-nums text-[#1B1F1D]">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
                                             @php $cnt = $order->items_count ?? $order->items->count(); @endphp
                                             @if($cnt)
-                                                <span class="text-[13px] text-[#5C7266] font-mono">{{ $cnt }} item</span>
+                                                <span class="text-xs text-[#5C7266] font-mono">{{ $cnt }} item</span>
                                             @endif
                                         </td>
 
-                                        {{-- Pembayaran --}}
+                                        {{-- 5. Pembayaran: tulisan "Tunai" atau "QRIS" --}}
                                         <td class="px-5 py-4">
-                                            <span class="text-sm font-semibold block uppercase" style="color: var(--admin-text-main, #1B1F1D);">{{ $order->payment_method_label }}</span>
-                                            <span class="text-[13px] font-bold {{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700' }}">
-                                                {{ $order->payment_status === 'paid' ? '● Lunas' : '○ Belum Bayar' }}
+                                            <span class="text-sm font-semibold uppercase text-[#1B1F1D]">
+                                                {{ $order->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}
                                             </span>
                                         </td>
 
-                                        {{-- Status & Ubah Cepat --}}
-                                        <td class="px-5 py-4">
-                                            <form action="{{ route('admin.orders.updateStatus', $order->id) }}" method="POST" class="inline-block">
-                                                @csrf
-                                                <select name="status"
-                                                        data-prev="{{ $order->status }}"
-                                                        onchange="handleQuickStatusChange(this, '{{ $order->code }}')"
-                                                        title="Ubah status pesanan"
-                                                        class="text-[13px] font-bold rounded-xl border px-2.5 py-1.5 cursor-pointer transition shadow-xs focus:outline-none
-                                                               {{ $order->status === 'completed' ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : ($order->status === 'processing' ? 'bg-blue-50 text-blue-900 border-blue-300' : ($order->status === 'ready' ? 'bg-purple-50 text-purple-900 border-purple-300' : ($order->status === 'cancelled' ? 'bg-rose-50 text-rose-900 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-300'))) }}">
-                                                    <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                                    <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Diproses</option>
-                                                    <option value="ready" {{ $order->status === 'ready' ? 'selected' : '' }}>Siap Saji</option>
-                                                    <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Selesai</option>
-                                                    <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Batal</option>
-                                                </select>
-                                            </form>
-                                        </td>
-
-                                        {{-- Aksi --}}
+                                        {{-- 6. Aksi: tombol "Detail" dan ikon cetak struk bila tersedia --}}
                                         <td class="px-5 py-4 text-right">
-                                            <div class="inline-flex items-center gap-1.5">
+                                            <div class="inline-flex items-center gap-1.5 justify-end">
                                                 <a href="{{ route('admin.orders.show', $order->id) }}"
-                                                   class="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] text-[13px] font-bold transition btn-press">
+                                                   class="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#1B1F1D] text-xs font-bold transition btn-press">
                                                     Detail
                                                 </a>
                                                 <a href="{{ route('admin.orders.receipt', $order->id) }}"
                                                    target="_blank"
-                                                   class="p-1.5 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#5C7266] transition btn-press"
+                                                   class="p-2 rounded-lg bg-[#F5F7F6] hover:bg-[#E5ECE8] text-[#5C7266] hover:text-[#1F6B4A] transition btn-press"
                                                    title="Cetak Nota">
                                                     <i class="fa-solid fa-print text-sm" aria-hidden="true"></i>
                                                 </a>
@@ -564,7 +558,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="px-6 py-14 text-center text-[#5C7266]">
+                                        <td colspan="6" class="px-6 py-14 text-center text-[#5C7266]">
                                             @if($channelIsDisabled ?? false)
                                                 <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto mb-3">
                                                     <i class="fa-solid fa-eye-slash text-xl" aria-hidden="true"></i>
@@ -679,7 +673,7 @@
                                 </label>
                             </div>
                             <p class="text-sm text-[#5C7266] leading-relaxed m-0">
-                                Pelanggan memesan makan di tempat atau bawa pulang dan mendapat slip dengan barcode/QR. Kasir memindai slip untuk konfirmasi lunas.
+                                Pelanggan memesan makan di tempat atau bawa pulang dan mendapat slip dengan barcode/QR. Kasir memindai slip untuk konfirmasi pembayaran.
                             </p>
                         </div>
 

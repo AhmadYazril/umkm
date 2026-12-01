@@ -324,11 +324,11 @@ class DashboardController extends Controller
             ->where('created_at', '>=', $fromUtc)
             ->where('created_at', '<=', $toUtc)
             ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid')
             ->where(function ($q): void {
-                $q->where('payment_status', 'paid')
-                    ->orWhere('status', 'completed');
+                $q->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
+                    ->orWhereNull('order_channel');
             })
-            ->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
             ->selectRaw('COALESCE(SUM(total), 0) as revenue, COUNT(*) as cnt')
             ->first();
 
@@ -498,11 +498,11 @@ class DashboardController extends Controller
             ->where('created_at', '>=', $fromUtc)
             ->where('created_at', '<=', $toUtc)
             ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid')
             ->where(function ($q): void {
-                $q->where('payment_status', 'paid')
-                    ->orWhere('status', 'completed');
+                $q->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
+                    ->orWhereNull('order_channel');
             })
-            ->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
             ->selectRaw("{$hourExpr} as hour_bucket, COALESCE(SUM(total), 0) as revenue, COUNT(*) as cnt")
             ->groupByRaw("{$hourExpr}")
             ->get()
@@ -652,11 +652,11 @@ class DashboardController extends Controller
             ->where('created_at', '>=', $fromUtc)
             ->where('created_at', '<=', $toUtc)
             ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid')
             ->where(function ($q): void {
-                $q->where('payment_status', 'paid')
-                    ->orWhere('status', 'completed');
+                $q->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
+                    ->orWhereNull('order_channel');
             })
-            ->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
             ->selectRaw("{$dateExpr} as date_bucket, COALESCE(SUM(total), 0) as revenue, COUNT(*) as cnt")
             ->groupByRaw("{$dateExpr}")
             ->get()
@@ -767,11 +767,11 @@ class DashboardController extends Controller
             ->where('created_at', '>=', $fromUtc)
             ->where('created_at', '<=', $toUtc)
             ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid')
             ->where(function ($q): void {
-                $q->where('payment_status', 'paid')
-                    ->orWhere('status', 'completed');
+                $q->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
+                    ->orWhereNull('order_channel');
             })
-            ->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
             ->selectRaw("{$dateExpr} as date_bucket, COALESCE(SUM(total), 0) as revenue, COUNT(*) as cnt")
             ->groupByRaw("{$dateExpr}")
             ->get()
@@ -949,14 +949,14 @@ class DashboardController extends Controller
             ->where('created_at', '>=', $fromUtc)
             ->where('created_at', '<=', $toUtc)
             ->where('status', '!=', 'cancelled')
-            ->where(function ($q): void {
-                $q->where('payment_status', 'paid')
-                    ->orWhere('status', 'completed');
-            });
+            ->where('payment_status', 'paid');
 
         // Direct - Di Tempat
         $dineIn = $baseQuery()
-            ->where('order_channel', Order::CHANNEL_DIRECT)
+            ->where(function ($q): void {
+                $q->where('order_channel', Order::CHANNEL_DIRECT)
+                    ->orWhereNull('order_channel');
+            })
             ->where(function ($q): void {
                 $q->whereNull('service_type')
                     ->orWhere('service_type', '!=', Order::SERVICE_TAKEAWAY);
@@ -970,7 +970,10 @@ class DashboardController extends Controller
 
         // Direct - Bawa Pulang
         $takeaway = $baseQuery()
-            ->where('order_channel', Order::CHANNEL_DIRECT)
+            ->where(function ($q): void {
+                $q->where('order_channel', Order::CHANNEL_DIRECT)
+                    ->orWhereNull('order_channel');
+            })
             ->where(function ($q): void {
                 $q->where('service_type', Order::SERVICE_TAKEAWAY)
                     ->orWhere('order_type', 'take_away');
@@ -1035,11 +1038,11 @@ class DashboardController extends Controller
             ->where('created_at', '>=', $fromUtc)
             ->where('created_at', '<=', $toUtc)
             ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid')
             ->where(function ($q): void {
-                $q->where('payment_status', 'paid')
-                    ->orWhere('status', 'completed');
+                $q->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
+                    ->orWhereNull('order_channel');
             })
-            ->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
             ->selectRaw("
                 CASE WHEN LOWER(payment_method) = 'qris' THEN 'qris' ELSE 'cash' END as method,
                 COUNT(*) as cnt,
@@ -1085,11 +1088,11 @@ class DashboardController extends Controller
             ->where('orders.created_at', '>=', $fromUtc)
             ->where('orders.created_at', '<=', $toUtc)
             ->where('orders.status', '!=', 'cancelled')
+            ->where('orders.payment_status', 'paid')
             ->where(function ($q): void {
-                $q->where('orders.payment_status', 'paid')
-                    ->orWhere('orders.status', 'completed');
+                $q->whereIn('orders.order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
+                    ->orWhereNull('orders.order_channel');
             })
-            ->whereIn('orders.order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
             ->select(
                 'order_items.menu_name',
                 'menus.image as menu_image',
@@ -1123,11 +1126,11 @@ class DashboardController extends Controller
             ->where('created_at', '>=', $fromUtc)
             ->where('created_at', '<=', $toUtc)
             ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid')
             ->where(function ($q): void {
-                $q->where('payment_status', 'paid')
-                    ->orWhere('status', 'completed');
+                $q->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
+                    ->orWhereNull('order_channel');
             })
-            ->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
             ->selectRaw("{$hourExpr} as hour_bucket, COUNT(*) as cnt")
             ->groupByRaw("{$hourExpr}")
             ->pluck('cnt', 'hour_bucket');

@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class AdminOrdersTabTest extends TestCase
@@ -157,5 +158,297 @@ class AdminOrdersTabTest extends TestCase
         $response->assertSee('Metode nonaktif:');
         $response->assertSee('Makan di Cafe');
         $response->assertSee('tab Pengaturan Metode');
+    }
+
+    public function test_history_table_has_no_status_column_or_status_dropdown(): void
+    {
+        $admin = $this->getAdminUser();
+
+        Order::create([
+            'code' => 'NCM-TEST-NOSTAT',
+            'customer_name' => 'Pelanggan Uji',
+            'customer_phone' => '081234567890',
+            'order_type' => 'dine_in',
+            'subtotal' => 25000,
+            'total' => 25000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.orders.index'));
+
+        $response->assertStatus(200);
+        // Header kolom tabel yang baru
+        $response->assertSee('Pesanan');
+        $response->assertSee('Pelanggan');
+        $response->assertSee('Cara Pembelian');
+        $response->assertSee('Total');
+        $response->assertSee('Pembayaran');
+        $response->assertSee('Aksi');
+
+        // Pastikan tidak ada kolom status di header maupun dropdown ubah status di tabel
+        $response->assertDontSee('<th class="px-5 py-3.5 font-semibold">Status</th>', false);
+        $response->assertDontSee('title="Ubah status pesanan"', false);
+        $response->assertDontSee('Semua Status');
+        $response->assertDontSee('id="recapStatusSelect"', false);
+    }
+
+    public function test_legacy_status_query_param_is_ignored_without_error(): void
+    {
+        $admin = $this->getAdminUser();
+
+        Order::create([
+            'code' => 'NCM-ORDER-PENDING',
+            'customer_name' => 'Pending Order',
+            'customer_phone' => '081234567891',
+            'order_type' => 'dine_in',
+            'subtotal' => 20000,
+            'total' => 20000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'pending',
+        ]);
+
+        Order::create([
+            'code' => 'NCM-ORDER-COMPLETED',
+            'customer_name' => 'Completed Order',
+            'customer_phone' => '081234567892',
+            'order_type' => 'dine_in',
+            'subtotal' => 30000,
+            'total' => 30000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+        ]);
+
+        // Kirim parameter status=pending lama -> harus diabaikan, kedua pesanan tetap tampil
+        $resPending = $this->actingAs($admin)->get(route('admin.orders.index', ['status' => 'pending']));
+        $resPending->assertStatus(200);
+        $this->assertCount(2, $resPending->viewData('orders'));
+
+        // Kirim parameter status=completed lama -> harus diabaikan juga
+        $resCompleted = $this->actingAs($admin)->get(route('admin.orders.index', ['status' => 'completed']));
+        $resCompleted->assertStatus(200);
+        $this->assertCount(2, $resCompleted->viewData('orders'));
+    }
+
+    public function test_cancelled_orders_are_not_displayed_and_not_counted(): void
+    {
+        $admin = $this->getAdminUser();
+
+        Order::create([
+            'code' => 'NCM-VALID-PAID',
+            'customer_name' => 'Pesanan Valid',
+            'customer_phone' => '081234567891',
+            'order_type' => 'dine_in',
+            'subtotal' => 50000,
+            'total' => 50000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+        ]);
+
+        Order::create([
+            'code' => 'NCM-CANCELLED-01',
+            'customer_name' => 'Pesanan Dibatalkan',
+            'customer_phone' => '081234567892',
+            'order_type' => 'dine_in',
+            'subtotal' => 100000,
+            'total' => 100000,
+            'payment_method' => 'cash',
+            'payment_status' => 'unpaid',
+            'status' => 'cancelled',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.orders.index'));
+
+        $response->assertStatus(200);
+        // Pesanan batal tidak tampil di tabel
+        $response->assertSee('NCM-VALID-PAID');
+        $response->assertDontSee('NCM-CANCELLED-01');
+        $this->assertCount(1, $response->viewData('orders'));
+
+        // Uang masuk dan jumlah pesanan tidak menghitung pesanan batal
+        $this->assertSame(1, $response->viewData('totalOrders'));
+        $this->assertSame(50000, $response->viewData('totalRevenue'));
+
+        // Tidak ada teks kata "batal" di ringkasan halaman
+        $response->assertDontSee('batal');
+    }
+
+    public function test_unpaid_orders_are_excluded_from_history_and_summary_and_no_unpaid_or_lunas_text(): void
+    {
+        $admin = $this->getAdminUser();
+
+        Order::create([
+            'code' => 'NCM-UNPAID-01',
+            'customer_name' => 'Pelanggan Belum Bayar',
+            'customer_phone' => '081234567891',
+            'order_type' => 'dine_in',
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'subtotal' => 20000,
+            'total' => 20000,
+            'payment_method' => 'cash',
+            'payment_status' => 'unpaid',
+            'status' => 'completed',
+            'created_at' => Carbon::today(),
+        ]);
+
+        Order::create([
+            'code' => 'NCM-PAID-01',
+            'customer_name' => 'Pelanggan Terbayar',
+            'customer_phone' => '081234567892',
+            'order_type' => 'dine_in',
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'subtotal' => 30000,
+            'total' => 30000,
+            'payment_method' => 'qris',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+            'created_at' => Carbon::today(),
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.orders.index'));
+
+        $response->assertStatus(200);
+
+        // (a) Pesanan belum lunas tidak muncul di tabel riwayat & tidak dihitung di ringkasan / filter
+        $response->assertSee('NCM-PAID-01');
+        $response->assertDontSee('NCM-UNPAID-01');
+        $this->assertSame(1, $response->viewData('totalOrders'));
+        $this->assertSame(30000, $response->viewData('totalRevenue'));
+        $this->assertSame(1, $response->viewData('totalOrdersCount'));
+
+        // (b) Tidak ada teks "Belum bayar" atau "Lunas" pada HTML tab Riwayat Pesanan
+        $response->assertDontSee('Belum bayar');
+        $response->assertDontSee('Belum Bayar');
+        $response->assertDontSee('Lunas');
+
+        // (c) Kolom Pembayaran hanya menampilkan Tunai atau QRIS
+        $response->assertSee('QRIS');
+
+        // (d) Parameter lama (misal ?payment=unpaid, ?status=pending, ?paid=0) tidak error dan diabaikan
+        $legacyResponse = $this->actingAs($admin)->get(route('admin.orders.index', [
+            'payment' => 'unpaid',
+            'status' => 'pending',
+            'paid' => '0',
+        ]));
+        $legacyResponse->assertOk();
+        $legacyResponse->assertSee('NCM-PAID-01');
+        $legacyResponse->assertDontSee('NCM-UNPAID-01');
+
+        // (e) Ekspor CSV dan PDF tidak memuat pesanan belum bayar
+        $csvResponse = $this->actingAs($admin)->get(route('admin.orders.recap', [
+            'format' => 'csv',
+            'period' => 'daily',
+            'date' => Carbon::today()->toDateString(),
+        ]));
+        $csvResponse->assertOk();
+        $csvContent = $csvResponse->streamedContent();
+        $this->assertStringContainsString('NCM-PAID-01', $csvContent);
+        $this->assertStringNotContainsString('NCM-UNPAID-01', $csvContent);
+        $this->assertStringNotContainsString('Belum Bayar', $csvContent);
+        $this->assertStringNotContainsString('Status Bayar', $csvContent);
+
+        // (f) Angka dashboard dan angka halaman Transaksi untuk periode yang sama konsisten
+        $dashboardResponse = $this->actingAs($admin)->get(route('admin.dashboard', ['period' => 'today']));
+        $dashboardResponse->assertOk();
+        $dashSummary = $dashboardResponse->viewData('summaryCards');
+        $this->assertSame($response->viewData('totalOrders'), $dashSummary['count']);
+        $this->assertSame($response->viewData('totalRevenue'), $dashSummary['revenue']);
+    }
+
+    public function test_remaining_filters_work_combined_with_and(): void
+    {
+        $admin = $this->getAdminUser();
+
+        // Order 1: Direct, Dine In, Cash, Agus
+        Order::create([
+            'code' => 'NCM-A01',
+            'customer_name' => 'Agus Santoso',
+            'customer_phone' => '081234567891',
+            'order_type' => 'dine_in',
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+            'subtotal' => 25000,
+            'total' => 25000,
+        ]);
+
+        // Order 2: Direct, Take Away, Cash, Bambang
+        Order::create([
+            'code' => 'NCM-A02',
+            'customer_name' => 'Bambang',
+            'customer_phone' => '081234567892',
+            'order_type' => 'take_away',
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+            'subtotal' => 30000,
+            'total' => 30000,
+        ]);
+
+        // Order 3: Direct, Dine In, QRIS, Citra
+        Order::create([
+            'code' => 'NCM-A03',
+            'customer_name' => 'Citra',
+            'customer_phone' => '081234567893',
+            'order_type' => 'dine_in',
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'payment_method' => 'qris',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+            'subtotal' => 40000,
+            'total' => 40000,
+        ]);
+
+        // Order 4: Zendo, Take Away, Cash, Doni
+        Order::create([
+            'code' => 'NCM-A04',
+            'customer_name' => 'Doni',
+            'customer_phone' => '081234567894',
+            'order_type' => 'take_away',
+            'order_channel' => Order::CHANNEL_ZENDO,
+            'notes' => '[KURIR ZENDO] Input Kasir',
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+            'subtotal' => 50000,
+            'total' => 50000,
+        ]);
+
+        // 1. Filter channel=direct -> A, B, C (3 pesanan)
+        $resDirect = $this->actingAs($admin)->get(route('admin.orders.index', ['channel' => 'direct']));
+        $resDirect->assertStatus(200);
+        $this->assertCount(3, $resDirect->viewData('orders'));
+
+        // 2. Filter channel=direct & type=dine_in -> A, C (2 pesanan)
+        $resDineIn = $this->actingAs($admin)->get(route('admin.orders.index', [
+            'channel' => 'direct',
+            'type' => 'dine_in',
+        ]));
+        $resDineIn->assertStatus(200);
+        $this->assertCount(2, $resDineIn->viewData('orders'));
+
+        // 3. Filter channel=direct & type=dine_in & payment=cash -> A only (1 pesanan)
+        $resCashDineIn = $this->actingAs($admin)->get(route('admin.orders.index', [
+            'channel' => 'direct',
+            'type' => 'dine_in',
+            'payment' => 'cash',
+        ]));
+        $resCashDineIn->assertStatus(200);
+        $this->assertCount(1, $resCashDineIn->viewData('orders'));
+        $this->assertSame('NCM-A01', $resCashDineIn->viewData('orders')->first()->code);
+
+        // 4. Filter search=Bambang -> B only (1 pesanan)
+        $resSearch = $this->actingAs($admin)->get(route('admin.orders.index', [
+            'search' => 'Bambang',
+        ]));
+        $resSearch->assertStatus(200);
+        $this->assertCount(1, $resSearch->viewData('orders'));
+        $this->assertSame('NCM-A02', $resSearch->viewData('orders')->first()->code);
     }
 }

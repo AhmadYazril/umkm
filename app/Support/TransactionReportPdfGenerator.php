@@ -60,7 +60,7 @@ class TransactionReportPdfGenerator
                 'sub' => 'Selesai: '.number_format((int) ($summary['completed_orders'] ?? 0), 0, ',', '.').' | Batal: '.number_format((int) ($summary['cancelled_orders'] ?? 0), 0, ',', '.'),
             ],
             [
-                'title' => 'OMZET PENJUALAN (LUNAS/SELESAI)',
+                'title' => 'OMZET PENJUALAN',
                 'value' => 'Rp '.number_format((int) ($summary['paid_revenue'] ?? 0), 0, ',', '.'),
                 'sub' => 'Dari '.number_format((int) ($summary['paid_or_completed_count'] ?? 0), 0, ',', '.').' transaksi valid',
             ],
@@ -92,7 +92,7 @@ class TransactionReportPdfGenerator
             $y -= 16.0;
 
             $sumCols = [90.0, 90.0, 110.0, 110.0, $contentWidth - 400.0];
-            $sumHeaders = ['Tanggal', 'Jml Pesanan', 'Selesai / Lunas', 'Omzet Lunas (Rp)', 'Total Non-Batal (Rp)'];
+            $sumHeaders = ['Tanggal', 'Jml Pesanan', 'Selesai', 'Uang Masuk (Rp)', 'Total (Rp)'];
 
             $currentStream[] = self::drawFilledSpikeRect($marginLeft, $y - 18.0, $contentWidth, 18.0, [0.91, 0.90, 0.87], [0.80, 0.80, 0.78]);
             $cx = $marginLeft;
@@ -179,7 +179,7 @@ class TransactionReportPdfGenerator
                     'zendo_chat' => 'Chat Zendo',
                     default => $order->order_type === 'take_away' ? 'Di Tempat (TA)' : 'Di Tempat',
                 };
-                $payLabel = strtoupper((string) ($order->payment_method ?: 'CASH')).($order->payment_status === 'paid' ? ' (Lunas)' : '');
+                $payLabel = strtoupper((string) ($order->payment_method ?: 'CASH'));
                 $statusLabel = $order->status_label;
                 $totalLabel = 'Rp '.number_format((int) $order->total, 0, ',', '.');
 
@@ -215,7 +215,7 @@ class TransactionReportPdfGenerator
             // Table Grand Total Row
             $ensureSpace(24.0);
             $currentStream[] = self::drawFilledSpikeRect($marginLeft, $y - 20.0, $contentWidth, 20.0, [0.93, 0.95, 0.94], [0.18, 0.42, 0.31]);
-            $currentStream[] = self::drawText($marginLeft + 8.0, $y - 13.0, 'F2', 8.0, 'TOTAL OMZET PENJUALAN (LUNAS / SELESAI):', [0.11, 0.12, 0.11]);
+            $currentStream[] = self::drawText($marginLeft + 8.0, $y - 13.0, 'F2', 8.0, 'TOTAL UANG MASUK:', [0.11, 0.12, 0.11]);
             $currentStream[] = self::drawText($marginLeft + 230.0, $y - 13.0, 'F2', 8.5, 'Rp '.number_format((int) ($summary['paid_revenue'] ?? 0), 0, ',', '.'), [0.10, 0.45, 0.28]);
             $currentStream[] = self::drawText($marginLeft + 335.0, $y - 13.0, 'F2', 8.0, 'TOTAL NON-BATAL: Rp '.number_format((int) ($summary['gross_revenue'] ?? 0), 0, ',', '.'), [0.11, 0.12, 0.11]);
             $y -= 20.0;

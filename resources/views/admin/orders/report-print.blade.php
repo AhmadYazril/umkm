@@ -246,7 +246,7 @@
                 <div class="metric-note">Selesai: {{ $summary['completed_orders'] ?? 0 }} | Batal: {{ $summary['cancelled_orders'] ?? 0 }}</div>
             </div>
             <div class="metric-card">
-                <span class="metric-label">Omzet Penjualan (Selesai/Lunas)</span>
+                <span class="metric-label">Uang Masuk</span>
                 <div class="metric-val" style="color: #137333;">Rp {{ number_format($summary['paid_revenue'] ?? 0, 0, ',', '.') }}</div>
                 <div class="metric-note">{{ $summary['paid_or_completed_count'] ?? 0 }} transaksi terverifikasi</div>
             </div>
@@ -269,9 +269,9 @@
                     <tr>
                         <th>Tanggal</th>
                         <th class="text-center">Jumlah Pesanan</th>
-                        <th class="text-center">Selesai / Lunas</th>
-                        <th class="text-right">Omzet Selesai/Lunas (Rp)</th>
-                        <th class="text-right">Total Non-Batal (Rp)</th>
+                        <th class="text-center">Selesai</th>
+                        <th class="text-right">Uang Masuk (Rp)</th>
+                        <th class="text-right">Total (Rp)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -317,9 +317,6 @@
                         <td>{{ $order->kind_label }}</td>
                         <td>
                             <span class="bold">{{ $order->payment_method_label }}</span>
-                            <span style="font-size: 10px; color: {{ $order->payment_status === 'paid' ? '#137333' : '#B06000' }};">
-                                ({{ $order->payment_status_label }})
-                            </span>
                         </td>
                         <td>
                             <span class="badge {{ $order->status === 'completed' ? 'badge-completed' : ($order->status === 'cancelled' ? 'badge-cancelled' : 'badge-pending') }}">
@@ -339,7 +336,7 @@
             @if($orders->isNotEmpty())
                 <tfoot>
                     <tr>
-                        <td colspan="7" class="text-right bold" style="background: #F1F5F2;">TOTAL OMZET PENJUALAN (LUNAS / SELESAI):</td>
+                        <td colspan="7" class="text-right bold" style="background: #F1F5F2;">TOTAL UANG MASUK:</td>
                         <td class="text-right mono bold" style="background: #F1F5F2; color: #137333; font-size: 12px;">
                             Rp {{ number_format($summary['paid_revenue'] ?? 0, 0, ',', '.') }}
                         </td>

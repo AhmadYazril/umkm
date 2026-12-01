@@ -200,16 +200,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // 7. Reservasi & Form Builder
         Route::prefix('reservasi')->name('reservations.')->group(function () {
             Route::get('/', [AdminReservationController::class, 'index'])->name('index');
-            Route::post('/{reservation}/status', [AdminReservationController::class, 'updateStatus'])->name('updateStatus');
-            Route::delete('/{reservation}', [AdminReservationController::class, 'destroy'])->name('destroy');
             Route::post('/whatsapp', [AdminReservationController::class, 'updateWhatsapp'])->name('whatsapp.update');
             Route::post('/whatsapp/update', [AdminReservationController::class, 'updateWhatsapp'])->name('updateWhatsapp');
+
+            // Area Tempat Routes
+            Route::post('/areas', [AdminReservationController::class, 'storeArea'])->name('areas.store');
+            Route::put('/areas/{area}', [AdminReservationController::class, 'updateArea'])->name('areas.update');
+            Route::delete('/areas/{area}', [AdminReservationController::class, 'destroyArea'])->name('areas.destroy');
+            Route::match(['post', 'patch'], '/areas/{area}/toggle', [AdminReservationController::class, 'toggleArea'])->name('areas.toggle');
+            Route::post('/areas/{area}/move', [AdminReservationController::class, 'moveArea'])->name('areas.move');
 
             // Form Builder Routes
             Route::post('/fields', [AdminReservationController::class, 'storeField'])->name('fields.store');
             Route::put('/fields/{field}', [AdminReservationController::class, 'updateField'])->name('fields.update');
             Route::delete('/fields/{field}', [AdminReservationController::class, 'destroyField'])->name('fields.destroy');
             Route::match(['post', 'patch'], '/fields/{field}/toggle', [AdminReservationController::class, 'toggleField'])->name('fields.toggle');
+
+            Route::post('/{reservation}/status', [AdminReservationController::class, 'updateStatus'])->name('updateStatus');
+            Route::delete('/{reservation}', [AdminReservationController::class, 'destroy'])->name('destroy');
         });
 
         // Galeri
