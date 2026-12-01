@@ -674,7 +674,7 @@
                         </div>
                         <div class="w-full h-44 rounded-xl border border-hairline overflow-hidden bg-warm-stone relative shadow-inner">
                             <iframe id="liveMapFrame"
-                                    src="{{ !empty($contact['cafe_maps_embed']) ? $contact['cafe_maps_embed'] : ('https://maps.google.com/maps?q=' . urlencode($contact['cafe_address'] ?: 'Nucomu Cafe Tulungagung') . '&t=&z=16&ie=UTF8&iwloc=&output=embed') }}"
+                                    src="{{ \App\Http\Controllers\NucomuController::resolveGoogleMapsEmbedUrl($contact['cafe_maps_embed'] ?? null) }}"
                                     class="w-full h-full border-0"
                                     loading="lazy"
                                     title="Pratinjau Peta Lokasi Kafe">
@@ -899,16 +899,15 @@
         }
     }
 
+    var defaultNucomuMapEmbed = @json(\App\Http\Controllers\NucomuController::resolveGoogleMapsEmbedUrl());
     window.refreshMapPreview = function() {
         if (!liveMapFrame) return;
         var rawEmbed = mapsEmbedInput ? mapsEmbedInput.value.trim() : '';
         var embedSrc = extractEmbedSrc(rawEmbed);
-        if (embedSrc && /^https?:\/\//i.test(embedSrc)) {
+        if (embedSrc && /^https?:\/\//i.test(embedSrc) && (embedSrc.indexOf('/maps/embed') !== -1 || embedSrc.indexOf('output=embed') !== -1)) {
             liveMapFrame.src = embedSrc;
         } else {
-            var addr = addressInput ? addressInput.value.trim() : '';
-            var query = encodeURIComponent(addr || 'Nucomu Cafe Tulungagung');
-            liveMapFrame.src = 'https://maps.google.com/maps?q=' + query + '&t=&z=16&ie=UTF8&iwloc=&output=embed';
+            liveMapFrame.src = defaultNucomuMapEmbed;
         }
     };
 
