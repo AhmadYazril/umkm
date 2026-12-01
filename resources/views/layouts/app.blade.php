@@ -171,7 +171,7 @@
         };
     </script>
     <script src="{{ asset('js/file-upload-validator.js') }}" defer></script>
-    <script src="{{ asset('js/nucomu.js') }}" defer></script>
+    <script src="{{ asset('js/nucomu.js') }}?v={{ filemtime(public_path('js/nucomu.js')) }}" defer></script>
 
     <!-- Page-specific scripts -->
     @stack('scripts')
