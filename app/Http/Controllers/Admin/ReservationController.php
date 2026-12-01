@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Reservation;
+use App\Models\ReservationArea;
 use App\Models\ReservationField;
 use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
@@ -17,11 +18,13 @@ class ReservationController extends Controller
     /**
      * Display a listing of reservations and form builder manager.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $q = trim((string) $request->input('q', ''));
-        $status = trim((string) $request->input('status', 'all'));
+        $status = strtolower(trim((string) $request->input('status', 'all')));
         $dateFilter = trim((string) $request->input('date_filter', 'all'));
+        $rawTab = strtolower(trim((string) $request->input('tab', 'daftar')));
+        $tab = in_array($rawTab, ['daftar', 'pengaturan'], true) ? $rawTab : 'daftar';
 
         $query = Reservation::query();
 
@@ -33,8 +36,16 @@ class ReservationController extends Controller
             });
         }
 
-        if ($status !== 'all' && in_array($status, ['pending', 'confirmed', 'completed', 'cancelled'], true)) {
-            $query->where('status', $status);
+        // Status filter mapping:
+        // 'baru' / 'pending' => pending
+        // 'sudah_dibalas' / 'confirmed' / 'completed' => confirmed or completed
+        // 'all' / others => all reservations
+        if (in_array($status, ['baru', 'pending'], true)) {
+            $query->where('status', 'pending');
+        } elseif (in_array($status, ['sudah_dibalas', 'confirmed', 'completed'], true)) {
+            $query->whereIn('status', ['confirmed', 'completed']);
+        } elseif ($status === 'cancelled') {
+            $query->where('status', 'cancelled');
         }
 
         if ($dateFilter === 'today') {
@@ -45,59 +56,110 @@ class ReservationController extends Controller
             $query->whereDate('date', '<', today());
         }
 
-        $reservations = $query->orderByDesc('date')
-            ->orderByDesc('time')
+        // Sorting: Status "Baru" (pending) always on top, then nearest schedule date & time
+        $todayStr = today()->toDateString();
+        $reservations = $query->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->orderByRaw('CASE WHEN date >= ? THEN 0 ELSE 1 END', [$todayStr])
+            ->orderBy('date', 'asc')
+            ->orderBy('time', 'asc')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
         $totalCount = Reservation::count();
-        $pendingCount = Reservation::where('status', 'pending')->count();
-        $confirmedCount = Reservation::where('status', 'confirmed')->count();
-        $completedCount = Reservation::where('status', 'completed')->count();
+        $newCount = Reservation::where('status', 'pending')->count();
+        $repliedCount = Reservation::whereIn('status', ['confirmed', 'completed'])->count();
         $cancelledCount = Reservation::where('status', 'cancelled')->count();
+
+        // Compatibility aliases
+        $pendingCount = $newCount;
+        $confirmedCount = $repliedCount;
+        $completedCount = 0;
+
+        if ($request->wantsJson() || $request->ajax() || $request->has('poll')) {
+            return response()->json([
+                'success' => true,
+                'total_count' => $totalCount,
+                'new_count' => $newCount,
+                'replied_count' => $repliedCount,
+                'cancelled_count' => $cancelledCount,
+                'latest_id' => (int) Reservation::max('id'),
+            ]);
+        }
 
         // Form builder fields
         $fields = ReservationField::orderBy('sort_order')->orderBy('id')->get();
+
+        // Reservation areas
+        $areas = ReservationArea::orderBy('sort_order')->orderBy('id')->get();
 
         // Active WhatsApp destination number
         $destinationWhatsapp = Setting::get('reservation_whatsapp')
             ?: Setting::get('cafe_whatsapp', config('nucomu.contact.whatsapp_number', '081234567890'));
 
+        // Customizable greeting message template for WhatsApp
+        $defaultTemplate = 'Halo Kak {nama}, kami dari Nucomu Cafe. Terima kasih sudah reservasi untuk {tanggal} pukul {jam} untuk {jumlah} orang. Kami ingin mengonfirmasi reservasinya ya.';
+        $waGreetingTemplate = Setting::get('reservation_whatsapp_template', $defaultTemplate) ?: $defaultTemplate;
+
         return view('admin.reservations.index', compact(
             'reservations',
             'fields',
+            'areas',
             'destinationWhatsapp',
+            'waGreetingTemplate',
             'totalCount',
+            'newCount',
+            'repliedCount',
             'pendingCount',
             'confirmedCount',
             'completedCount',
             'cancelledCount',
             'q',
             'status',
-            'dateFilter'
+            'dateFilter',
+            'tab'
         ));
     }
 
     /**
-     * Update reservation status (pending / confirmed / completed / cancelled).
+     * Update reservation status (supports both legacy statuses and new Baru/Sudah dibalas).
      */
     public function updateStatus(Request $request, Reservation $reservation): RedirectResponse|JsonResponse
     {
         $request->validate([
-            'status' => 'required|in:pending,confirmed,completed,cancelled',
+            'status' => 'required|in:pending,confirmed,completed,cancelled,baru,sudah_dibalas',
         ]);
 
-        $reservation->update(['status' => $request->status]);
+        $statusInput = (string) $request->input('status');
+        $newStatus = match ($statusInput) {
+            'baru' => 'pending',
+            'sudah_dibalas' => 'confirmed',
+            default => $statusInput,
+        };
 
-        $label = $reservation->status_label;
-        $message = "Status reservasi untuk {$reservation->name} berhasil diubah menjadi: {$label}.";
+        $reservation->update(['status' => $newStatus]);
+
+        $displayLabel = match ($newStatus) {
+            'pending' => 'Baru',
+            'confirmed', 'completed' => 'Sudah dibalas',
+            'cancelled' => 'Dibatalkan',
+            default => $reservation->status_label,
+        };
+        $message = "Status reservasi untuk {$reservation->name} berhasil diubah menjadi: {$displayLabel}.";
 
         if ($request->wantsJson() || $request->ajax()) {
+            $totalCount = Reservation::count();
+            $newCount = Reservation::where('status', 'pending')->count();
+            $repliedCount = Reservation::whereIn('status', ['confirmed', 'completed'])->count();
+
             return response()->json([
                 'success' => true,
                 'status' => $reservation->status,
-                'status_label' => $label,
+                'status_label' => $displayLabel,
+                'display_status' => $reservation->display_status,
+                'new_count' => $newCount,
+                'replied_count' => $repliedCount,
+                'total_count' => $totalCount,
                 'message' => $message,
             ]);
         }
@@ -118,34 +180,183 @@ class ReservationController extends Controller
     }
 
     /**
-     * Update admin target WhatsApp number with automatic normalization.
+     * Update admin target WhatsApp number & optional message template.
      */
     public function updateWhatsapp(Request $request): RedirectResponse
     {
+        if ($request->boolean('reset_template')) {
+            Setting::forget('reservation_whatsapp_template');
+
+            return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+                ->with('success', 'Pesan awal WhatsApp berhasil dikembalikan ke format bawaan.');
+        }
+
+        if ($request->has('wa_template')) {
+            $trimmedTemplate = trim((string) $request->input('wa_template', ''));
+            if ($trimmedTemplate === '') {
+                Setting::forget('reservation_whatsapp_template');
+            } else {
+                Setting::set('reservation_whatsapp_template', $trimmedTemplate);
+            }
+        }
+
+        if ($request->has('whatsapp_number')) {
+            $request->validate([
+                'whatsapp_number' => ['required', 'string', 'min:9', 'max:25'],
+            ], [
+                'whatsapp_number.required' => 'Nomor WhatsApp tujuan wajib diisi.',
+                'whatsapp_number.min' => 'Nomor WhatsApp minimal 9 digit angka.',
+            ]);
+
+            $raw = trim((string) $request->input('whatsapp_number'));
+            $clean = preg_replace('/[^0-9]/', '', $raw);
+
+            if (str_starts_with($clean, '08')) {
+                $clean = '628'.substr($clean, 2);
+            } elseif (str_starts_with($clean, '8')) {
+                $clean = '628'.substr($clean, 1);
+            }
+
+            if (strlen($clean) < 10) {
+                return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+                    ->withInput()
+                    ->withErrors(['whatsapp_number' => 'Format nomor WhatsApp tidak valid (terlalu pendek, minimal 10 digit).']);
+            }
+
+            Setting::set('reservation_whatsapp', $clean);
+            Setting::set('cafe_whatsapp', $clean);
+        }
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', 'Pengaturan WhatsApp reservasi berhasil disimpan.');
+    }
+
+    /**
+     * Store a new reservation area.
+     */
+    public function storeArea(Request $request): RedirectResponse
+    {
         $request->validate([
-            'whatsapp_number' => ['required', 'string', 'min:9', 'max:25'],
+            'name' => 'required|string|max:100',
+            'description' => 'nullable|string|max:255',
+            'max_guests' => 'nullable|integer|min:1|max:5000',
         ], [
-            'whatsapp_number.required' => 'Nomor WhatsApp tujuan wajib diisi.',
-            'whatsapp_number.min' => 'Nomor WhatsApp minimal 9 digit angka.',
+            'name.required' => 'Nama area tempat wajib diisi.',
+            'name.max' => 'Nama area maksimal 100 karakter.',
+            'max_guests.integer' => 'Batas maksimal tamu harus berupa bilangan bulat.',
+            'max_guests.min' => 'Batas maksimal tamu minimal 1 orang.',
         ]);
 
-        $raw = trim((string) $request->input('whatsapp_number'));
-        $clean = preg_replace('/[^0-9]/', '', $raw);
+        $sortOrder = (int) ReservationArea::max('sort_order') + 1;
 
-        if (str_starts_with($clean, '08')) {
-            $clean = '628'.substr($clean, 2);
-        } elseif (str_starts_with($clean, '8')) {
-            $clean = '628'.substr($clean, 1);
+        ReservationArea::create([
+            'name' => trim((string) $request->input('name')),
+            'description' => $request->filled('description') ? trim((string) $request->input('description')) : null,
+            'max_guests' => $request->filled('max_guests') ? (int) $request->input('max_guests') : null,
+            'is_active' => true,
+            'sort_order' => $sortOrder,
+        ]);
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Area \"{$request->input('name')}\" berhasil ditambahkan.");
+    }
+
+    /**
+     * Update an existing reservation area.
+     */
+    public function updateArea(Request $request, ReservationArea $area): RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:100',
+            'description' => 'nullable|string|max:255',
+            'max_guests' => 'nullable|integer|min:1|max:5000',
+        ], [
+            'name.required' => 'Nama area tempat wajib diisi.',
+            'name.max' => 'Nama area maksimal 100 karakter.',
+            'max_guests.integer' => 'Batas maksimal tamu harus berupa bilangan bulat.',
+            'max_guests.min' => 'Batas maksimal tamu minimal 1 orang.',
+        ]);
+
+        $area->name = trim((string) $request->input('name'));
+        $area->description = $request->filled('description') ? trim((string) $request->input('description')) : null;
+        $area->max_guests = $request->filled('max_guests') ? (int) $request->input('max_guests') : null;
+        $area->save();
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Area \"{$area->name}\" berhasil diperbarui.");
+    }
+
+    /**
+     * Toggle active/inactive state of a reservation area (must keep at least 1 active area).
+     */
+    public function toggleArea(ReservationArea $area): RedirectResponse
+    {
+        if ($area->is_active && ReservationArea::where('is_active', true)->count() <= 1) {
+            return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+                ->withErrors(['area' => 'Minimal satu area tempat harus tetap aktif agar pelanggan dapat memilih area saat reservasi.']);
         }
 
-        if (strlen($clean) < 10) {
-            return back()->withErrors(['whatsapp_number' => 'Format nomor WhatsApp tidak valid (terlalu pendek).']);
+        $area->is_active = ! $area->is_active;
+        $area->save();
+
+        $statusText = $area->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Area \"{$area->name}\" berhasil {$statusText}.");
+    }
+
+    /**
+     * Move reservation area up or down in display order.
+     */
+    public function moveArea(Request $request, ReservationArea $area): RedirectResponse
+    {
+        $request->validate([
+            'direction' => 'required|in:up,down',
+        ]);
+
+        $all = ReservationArea::orderBy('sort_order')->orderBy('id')->get()->values();
+        $index = $all->search(fn (ReservationArea $item) => $item->id === $area->id);
+
+        if ($index !== false) {
+            $direction = (string) $request->input('direction');
+            $targetIndex = $direction === 'up' ? $index - 1 : $index + 1;
+
+            if ($targetIndex >= 0 && $targetIndex < $all->count()) {
+                $items = $all->all();
+                $temp = $items[$index];
+                $items[$index] = $items[$targetIndex];
+                $items[$targetIndex] = $temp;
+
+                foreach (array_values($items) as $idx => $item) {
+                    $item->update(['sort_order' => $idx + 1]);
+                }
+            }
         }
 
-        Setting::set('reservation_whatsapp', $clean);
-        Setting::set('cafe_whatsapp', $clean);
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Urutan area \"{$area->name}\" diperbarui.");
+    }
 
-        return back()->with('success', "Nomor WhatsApp tujuan reservasi berhasil disimpan: {$clean} (Link wa.me otomatis aktif).");
+    /**
+     * Delete an unused reservation area. Refuses deletion if used in any reservation or if last active.
+     */
+    public function destroyArea(ReservationArea $area): RedirectResponse
+    {
+        if ($area->isUsedInReservations()) {
+            return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+                ->withErrors(['area' => "Area \"{$area->name}\" sudah pernah dipakai pada data reservasi sehingga tidak dapat dihapus. Nonaktifkan saja bila tidak ingin ditampilkan lagi."]);
+        }
+
+        if ($area->is_active && ReservationArea::where('is_active', true)->count() <= 1) {
+            return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+                ->withErrors(['area' => 'Minimal satu area tempat harus tetap aktif.']);
+        }
+
+        $name = $area->name;
+        $area->delete();
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Area \"{$name}\" berhasil dihapus.");
     }
 
     /**
@@ -206,7 +417,8 @@ class ReservationController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('success', "Kolom formulir \"{$request->input('label')}\" berhasil ditambahkan.");
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Kolom formulir \"{$request->input('label')}\" berhasil ditambahkan.");
     }
 
     /**
@@ -252,7 +464,8 @@ class ReservationController extends Controller
 
         $field->save();
 
-        return back()->with('success', "Kolom formulir \"{$field->label}\" berhasil diperbarui.");
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Kolom formulir \"{$field->label}\" berhasil diperbarui.");
     }
 
     /**
@@ -265,7 +478,8 @@ class ReservationController extends Controller
 
         $status = $field->is_active ? 'ditampilkan' : 'disembunyikan';
 
-        return back()->with('success', "Kolom \"{$field->label}\" berhasil {$status} pada formulir.");
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Kolom \"{$field->label}\" berhasil {$status} pada formulir.");
     }
 
     /**
@@ -276,6 +490,7 @@ class ReservationController extends Controller
         $label = $field->label;
         $field->delete();
 
-        return back()->with('success', "Kolom \"{$label}\" berhasil dihapus dari formulir. Data reservasi lama tetap tersimpan aman.");
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Kolom \"{$label}\" berhasil dihapus dari formulir. Data reservasi lama tetap tersimpan aman.");
     }
 }

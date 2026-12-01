@@ -7,6 +7,7 @@ use App\Models\Facility;
 use App\Models\GalleryItem;
 use App\Models\OperatingHour;
 use App\Models\Reservation;
+use App\Models\ReservationArea;
 use App\Models\ReservationField;
 use App\Models\Setting;
 use Illuminate\Http\Request;
@@ -48,8 +49,9 @@ class PageController extends Controller
     {
         $hours = OperatingHour::orderBy('day_of_week')->get();
         $fields = ReservationField::active()->get();
+        $areas = ReservationArea::active()->get();
 
-        return view('public.reservation', compact('hours', 'fields'));
+        return view('public.reservation', compact('hours', 'fields', 'areas'));
     }
 
     public function storeReservation(Request $request)

@@ -3438,11 +3438,30 @@ window.handleReservationSubmit = function(e) {
     let errors = [];
     let firstInvalidEl = null;
 
+    // Validate area selection & guest capacity first
+    if (window.__nucomuAreaValidators && window.__nucomuAreaValidators.modal) {
+        const capResult = window.__nucomuAreaValidators.modal.validate();
+        if (!capResult.valid) {
+            if (!firstInvalidEl && capResult.firstInvalid) {
+                firstInvalidEl = capResult.firstInvalid;
+            }
+        }
+    }
+
     // Check required fields
     const requiredInputs = form.querySelectorAll('[required]');
     requiredInputs.forEach(input => {
         const label = input.getAttribute('data-label') || input.name || 'Kolom';
-        if (input.type === 'file') {
+        if (input.type === 'radio') {
+            const name = input.name;
+            const anyChecked = form.querySelectorAll(`input[name="${name}"]:checked`).length > 0;
+            if (!anyChecked && !errors.includes(`${label} wajib dipilih.`)) {
+                errors.push(`${label} wajib dipilih.`);
+                if (!firstInvalidEl) {
+                    firstInvalidEl = document.getElementById('modal-area-radiogroup') || input;
+                }
+            }
+        } else if (input.type === 'file') {
             if (!input.files || input.files.length === 0) {
                 errors.push(`Foto ${label} wajib diunggah.`);
                 input.classList.add('res-field-error');
@@ -3470,16 +3489,36 @@ window.handleReservationSubmit = function(e) {
         }
     });
 
+    // Check inline capacity/guest error state
+    const modalGuestsError = document.getElementById('modal-guests-error');
+    const modalAreaError = document.getElementById('modal-area-error');
+    if (modalGuestsError && !modalGuestsError.classList.contains('hidden') && modalGuestsError.innerText.trim()) {
+        if (!errors.includes(modalGuestsError.innerText.trim())) {
+            errors.push(modalGuestsError.innerText.trim());
+        }
+    }
+    if (modalAreaError && !modalAreaError.classList.contains('hidden') && modalAreaError.innerText.trim()) {
+        if (!errors.includes(modalAreaError.innerText.trim())) {
+            errors.push(modalAreaError.innerText.trim());
+        }
+    }
+
     if (errors.length > 0) {
         if (errorContainer) {
             errorContainer.innerHTML = errors.map(err => `<div>• ${err}</div>`).join('');
             errorContainer.classList.remove('hidden');
-            errorContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else {
             alert(errors.join("\n"));
         }
-        if (firstInvalidEl && typeof firstInvalidEl.focus === 'function') {
-            firstInvalidEl.focus();
+        if (firstInvalidEl) {
+            try {
+                firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (scrollErr) {}
+            if (typeof firstInvalidEl.focus === 'function') {
+                firstInvalidEl.focus({ preventScroll: true });
+            }
+        } else if (errorContainer) {
+            errorContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         return false;
     }
@@ -3508,6 +3547,16 @@ window.handleReservationSubmit = function(e) {
     }).then(({ ok, data }) => {
         if (!ok || !data.success) {
             const serverErrors = data.errors || [data.message || 'Gagal memproses reservasi. Silakan periksa formulir.'];
+            if (data.field_errors) {
+                if (data.field_errors.guests && modalGuestsError) {
+                    modalGuestsError.innerText = data.field_errors.guests;
+                    modalGuestsError.classList.remove('hidden');
+                }
+                if (data.field_errors.area && modalAreaError) {
+                    modalAreaError.innerText = data.field_errors.area;
+                    modalAreaError.classList.remove('hidden');
+                }
+            }
             if (errorContainer) {
                 errorContainer.innerHTML = serverErrors.map(err => `<div>• ${err}</div>`).join('');
                 errorContainer.classList.remove('hidden');

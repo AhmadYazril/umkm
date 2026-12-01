@@ -43,6 +43,8 @@
 
         @php
             $formFields = $fields ?? $reservationFields ?? \App\Models\ReservationField::active()->get();
+            $publicAreas = $areas ?? (\Illuminate\Support\Facades\Schema::hasTable('reservation_areas') ? \App\Models\ReservationArea::active()->get() : collect());
+            $pageAreaRendered = false;
             $packageOptions = [
                 [
                     'code' => 'A',
@@ -75,19 +77,24 @@
         @endphp
 
         <div class="nu-glass-card bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-[var(--shadow)]">
-            <form action="{{ route('reservation.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            <form id="public-reservation-form" action="{{ route('reservation.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
                 {{-- Dynamic Form Builder Fields --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @forelse($formFields as $field)
+                        @if(! $pageAreaRendered && in_array($field->field_key, ['notes', 'catatan', 'catatan_tambahan', 'catatan_khusus'], true))
+                            @include('partials.reservation-area-selector', ['areas' => $publicAreas, 'prefix' => 'page'])
+                            @php $pageAreaRendered = true; @endphp
+                        @endif
+
                         @if($field->type === 'photo')
                             @php
                                 $resPhotoLimits = \App\Support\FileUploadHelper::getEffectiveLimit(2048 * 1024, 'foto reservasi');
                             @endphp
                             <div class="col-span-full">
-                                <label for="field-{{ $field->field_key }}" class="block text-xs font-bold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label for="field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <div class="p-4 bg-[var(--surface)] border border-[var(--border)] rounded-2xl space-y-2.5">
                                     <input type="file"
@@ -98,59 +105,59 @@
                                            data-allowed-ext="jpg,jpeg,png,webp"
                                            data-feedback-target="#field-{{ $field->field_key }}-feedback"
                                            {{ $field->is_required ? 'required' : '' }}
-                                           class="block w-full text-xs text-[var(--text)] file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[var(--accent-solid)] file:text-[var(--accent-solid-text)] hover:file:bg-[var(--accent-solid-hover)] cursor-pointer">
+                                           class="block w-full text-sm text-[var(--text)] file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-[var(--accent-solid)] file:text-[var(--accent-solid-text)] hover:file:bg-[var(--accent-solid-hover)] cursor-pointer">
                                     <div id="field-{{ $field->field_key }}-feedback" class="text-left"></div>
-                                    <p class="text-[11px] text-[var(--text-muted)] font-medium">
+                                    <p class="text-sm text-[var(--text-muted)] font-medium">
                                         <span class="inline-block font-semibold text-[var(--text)]">Panduan Ukuran:</span> Format JPG, PNG, atau WebP (Maksimal {{ $resPhotoLimits['formatted'] ?? $resPhotoLimits['limit_formatted'] ?? '2 MB' }}).
                                     </p>
                                     @if(!empty($resPhotoLimits['is_throttled'] ?? $resPhotoLimits['is_limited_by_server']))
-                                        <p class="text-[10.5px] text-amber-600 dark:text-amber-300 font-medium">
+                                        <p class="text-sm text-amber-600 dark:text-amber-300 font-medium">
                                             ⚠️ Batas server PHP saat ini ({{ $resPhotoLimits['server_limit_formatted'] ?? '2 MB' }}) lebih kecil dari batas aplikasi (2 MB).
                                         </p>
                                     @endif
-                                    <p class="text-[11px] text-[var(--text-muted)] bg-[var(--badge-bg)] border border-[var(--border-soft)] rounded-lg p-2.5 leading-relaxed">
+                                    <p class="text-sm text-[var(--text-muted)] bg-[var(--badge-bg)] border border-[var(--border-soft)] rounded-lg p-2.5 leading-relaxed">
                                         💡 <strong>Catatan:</strong> Foto akan tersimpan di sistem kami dan tautan link disertakan pada pesan WhatsApp. Anda juga dapat melampirkan foto secara langsung di obrolan chat WhatsApp saat percakapan terbuka.
                                     </p>
                                 </div>
                             </div>
                         @elseif($field->type === 'checkbox')
                             <div class="col-span-full">
-                                <label class="block text-xs font-bold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 @if(!empty($field->options) && is_array($field->options))
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-4 bg-[var(--surface)] border border-[var(--border)] rounded-2xl">
                                         @foreach($field->options as $optVal)
-                                            <label class="flex items-center gap-2.5 p-2.5 bg-[var(--surface-strong-solid)] rounded-xl border border-[var(--border-soft)] hover:border-[var(--border-strong)] cursor-pointer transition-colors text-xs text-[var(--text)] font-medium">
+                                            <label class="flex items-center gap-2.5 min-h-[48px] p-2.5 bg-[var(--surface-strong-solid)] rounded-xl border border-[var(--border-soft)] hover:border-[var(--border-strong)] cursor-pointer transition-colors text-sm text-[var(--text)] font-medium">
                                                 <input type="checkbox"
                                                        name="{{ $field->field_key }}[]"
                                                        value="{{ $optVal }}"
                                                        {{ is_array(old($field->field_key)) && in_array($optVal, old($field->field_key)) ? 'checked' : '' }}
-                                                       class="w-4 h-4 rounded accent-[var(--accent-solid)] bg-[var(--field-bg)] border-[var(--field-border)] focus:ring-[var(--field-ring)]">
+                                                       class="w-5 h-5 rounded accent-[var(--accent-solid)] bg-[var(--field-bg)] border-[var(--field-border)] focus:ring-[var(--field-ring)]">
                                                 <span>{{ $optVal }}</span>
                                             </label>
                                         @endforeach
                                     </div>
                                 @else
-                                    <p class="text-xs text-[var(--text-faint)] italic">Belum ada pilihan opsi yang dikonfigurasi.</p>
+                                    <p class="text-sm text-[var(--text-faint)] italic">Belum ada pilihan opsi yang dikonfigurasi.</p>
                                 @endif
                             </div>
                         @elseif($field->type === 'textarea')
                             <div class="col-span-full">
-                                <label for="field-{{ $field->field_key }}" class="block text-xs font-bold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label for="field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <textarea name="{{ $field->field_key }}"
                                           id="field-{{ $field->field_key }}"
                                           rows="3"
                                           placeholder="{{ $field->placeholder ?: 'Tuliskan ' . strtolower($field->label) . '...' }}"
                                           {{ $field->is_required ? 'required' : '' }}
-                                          class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] transition-colors">{{ old($field->field_key) }}</textarea>
+                                          class="w-full min-h-[48px] bg-[var(--field-bg)] border border-[var(--field-border)] rounded-xl px-4 py-3 text-base text-[var(--text)] placeholder:text-[var(--text-faint)] placeholder:text-base focus:outline-none focus:border-[#1F6B4A] focus:ring-2 focus:ring-[#1F6B4A]/30 transition-colors">{{ old($field->field_key) }}</textarea>
                             </div>
                         @elseif($field->type === 'date')
                             <div>
-                                <label for="field-{{ $field->field_key }}" class="block text-xs font-bold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label for="field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <input type="date"
                                        name="{{ $field->field_key }}"
@@ -158,40 +165,59 @@
                                        min="{{ date('Y-m-d') }}"
                                        value="{{ old($field->field_key, date('Y-m-d')) }}"
                                        {{ $field->is_required ? 'required' : '' }}
-                                       class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] transition-colors">
+                                       class="w-full min-h-[48px] bg-[var(--field-bg)] border border-[var(--field-border)] rounded-xl px-4 py-3 text-base text-[var(--text)] focus:outline-none focus:border-[#1F6B4A] focus:ring-2 focus:ring-[#1F6B4A]/30 transition-colors">
                             </div>
                         @elseif($field->type === 'time')
                             <div>
-                                <label for="field-{{ $field->field_key }}" class="block text-xs font-bold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label for="field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <input type="time"
                                        name="{{ $field->field_key }}"
                                        id="field-{{ $field->field_key }}"
                                        value="{{ old($field->field_key, '15:00') }}"
                                        {{ $field->is_required ? 'required' : '' }}
-                                       class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] focus:outline-none focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] transition-colors">
+                                       class="w-full min-h-[48px] bg-[var(--field-bg)] border border-[var(--field-border)] rounded-xl px-4 py-3 text-base text-[var(--text)] focus:outline-none focus:border-[#1F6B4A] focus:ring-2 focus:ring-[#1F6B4A]/30 transition-colors">
                             </div>
                         @else
                             {{-- text, tel, number --}}
+                            @php
+                                $isPageGuests = in_array($field->field_key, ['guests', 'guestCount', 'jumlah_tamu', 'tamu'], true);
+                            @endphp
                             <div>
-                                <label for="field-{{ $field->field_key }}" class="block text-xs font-bold uppercase tracking-wider text-[var(--text)] mb-1.5">
-                                    {{ $field->label }} @if($field->is_required)<span class="text-[var(--error-text)]">*</span>@endif
+                                <label for="field-{{ $field->field_key }}" class="block text-sm font-bold text-[var(--text)] mb-1.5">
+                                    {{ $field->label }} @if($field->is_required)<span class="text-rose-600">*</span>@endif
                                 </label>
                                 <input type="{{ $field->type === 'number' ? 'number' : ($field->type === 'tel' ? 'tel' : 'text') }}"
                                        name="{{ $field->field_key }}"
                                        id="field-{{ $field->field_key }}"
                                        value="{{ old($field->field_key) }}"
+                                       @if($isPageGuests) min="1" step="1" @endif
                                        placeholder="{{ $field->placeholder ?: ($field->type === 'number' ? 'Contoh: 4' : ($field->type === 'tel' ? '08xxxxxxxxxx' : 'Masukkan ' . strtolower($field->label))) }}"
                                        {{ $field->is_required ? 'required' : '' }}
-                                       class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] rounded-xl px-4 py-3 text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] transition-colors">
+                                       class="w-full min-h-[48px] bg-[var(--field-bg)] border border-[var(--field-border)] rounded-xl px-4 py-3 text-base text-[var(--text)] placeholder:text-[var(--text-faint)] placeholder:text-base focus:outline-none focus:border-[#1F6B4A] focus:ring-2 focus:ring-[#1F6B4A]/30 transition-colors">
+                                @if($isPageGuests)
+                                    <div id="page-guests-error"
+                                         role="alert"
+                                         class="hidden mt-1.5 text-sm font-medium text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 leading-snug"></div>
+                                @endif
                             </div>
+                        @endif
+
+                        @if(! $pageAreaRendered && in_array($field->field_key, ['guests', 'guestCount', 'jumlah_tamu', 'tamu'], true))
+                            @include('partials.reservation-area-selector', ['areas' => $publicAreas, 'prefix' => 'page'])
+                            @php $pageAreaRendered = true; @endphp
                         @endif
                     @empty
                         <div class="col-span-full text-center py-6 text-[var(--text-muted)] text-sm">
                             Belum ada kolom formulir reservasi yang diaktifkan oleh admin.
                         </div>
                     @endforelse
+
+                    @if(! $pageAreaRendered)
+                        @include('partials.reservation-area-selector', ['areas' => $publicAreas, 'prefix' => 'page'])
+                        @php $pageAreaRendered = true; @endphp
+                    @endif
                 </div>
 
                 <!-- PAKET ACARA: BRIDAL & BIRTHDAY (OPSIONAL TAMBAHAN) -->
@@ -334,9 +360,9 @@
                 </div>
 
                 <div class="pt-2">
-                    <button type="submit" class="w-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] font-bold text-xs uppercase tracking-widest py-4 rounded-xl transition-all shadow-lg flex items-center justify-center space-x-2">
-                        <span>Kirim Permintaan Reservasi via WhatsApp</span>
-                        <span class="material-symbols-outlined text-sm">send</span>
+                    <button type="submit" id="public-res-submit-btn" class="w-full min-h-[48px] bg-[#1F6B4A] hover:bg-[#185339] text-white font-bold text-sm tracking-wide py-3.5 px-4 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2">
+                        <span>Lanjutkan Kirim via WhatsApp</span>
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>
                     </button>
                 </div>
             </form>
@@ -346,6 +372,20 @@
 </section>
 
 <script>
+    document.getElementById('public-reservation-form')?.addEventListener('submit', function(e) {
+        if (window.__nucomuAreaValidators && window.__nucomuAreaValidators.page) {
+            const res = window.__nucomuAreaValidators.page.validate();
+            if (!res.valid) {
+                e.preventDefault();
+                if (res.firstInvalid) {
+                    res.firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (typeof res.firstInvalid.focus === 'function') {
+                        res.firstInvalid.focus({ preventScroll: true });
+                    }
+                }
+            }
+        }
+    });
     function choosePageEventCategory(categoryKey) {
         const key = (categoryKey || '').toLowerCase();
         const promptEl = document.getElementById('page-empty-cat-prompt');

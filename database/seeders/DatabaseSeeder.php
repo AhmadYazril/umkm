@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             GallerySeeder::class,
             TestimonialSeeder::class,
             EventSeeder::class,
+            ReservationAreaSeeder::class,
         ]);
     }
 }
