@@ -390,7 +390,7 @@
                 </form>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 {{ count($builtInSlides) >= 5 ? 'xl:grid-cols-5' : 'xl:grid-cols-4' }} gap-3.5">
                 @foreach($builtInSlides as $bSlide)
                     <div class="p-3.5 rounded-xl border flex flex-col justify-between gap-3 transition {{ empty($bSlide['is_enabled']) ? 'opacity-70' : '' }}"
                          style="background-color: var(--admin-bg-page); border-color: var(--admin-border-card);">
@@ -398,7 +398,7 @@
                             <div class="w-16 h-16 rounded-xl overflow-hidden border shrink-0 flex items-center justify-center p-1.5"
                                  style="background-color: {{ $bSlide['bg_color'] ?? '#141414' }}; border-color: var(--admin-border-card);">
                                 <img src="{{ asset($bSlide['product_image']) }}"
-                                     alt="{{ $bSlide['giant_headline'] }}"
+                                     alt="{{ $bSlide['admin_title'] ?? $bSlide['giant_headline'] }}"
                                      class="w-full h-full object-contain">
                             </div>
                             <div class="min-w-0 flex-1 space-y-0.5">
@@ -406,7 +406,7 @@
                                     {{ $bSlide['label'] }}
                                 </span>
                                 <h3 class="text-[14px] font-bold truncate" style="color: var(--admin-text-main);">
-                                    {{ $bSlide['giant_headline'] }}
+                                    {{ $bSlide['admin_title'] ?? $bSlide['giant_headline'] }}
                                 </h3>
                                 <span class="inline-flex items-center gap-1 text-[11px]" style="color: var(--admin-text-sub);">
                                     <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>

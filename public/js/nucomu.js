@@ -534,7 +534,7 @@ window.selectHeroCoffeeVariant = function(index) {
     const spotlightEl = document.getElementById('hero-variant-spotlight');
     const heroSection = document.getElementById('home');
     const heroOffset = document.getElementById('hero-navbar-offset');
-    const slideZero = document.getElementById('hero-slide-0');
+    const slideZero = showcase.closest('.hero-slide-item') || document.getElementById('hero-slide-0');
     const textAnimBlocks = showcase.querySelectorAll('.hero-glace-text-anim');
 
     const applyVariantContent = () => {
@@ -554,11 +554,13 @@ window.selectHeroCoffeeVariant = function(index) {
         }
         if (variant.bg_color) {
             if (slideZero) slideZero.setAttribute('data-bg-color', variant.bg_color);
-            if (heroSection) heroSection.style.backgroundColor = variant.bg_color;
-            if (heroOffset) heroOffset.style.backgroundColor = variant.bg_color;
-            document.documentElement.style.setProperty('--hero-bg-color', variant.bg_color);
-            if (typeof window.updateNavbarTheme === 'function') {
-                window.updateNavbarTheme();
+            if (!slideZero || slideZero.classList.contains('active')) {
+                if (heroSection) heroSection.style.backgroundColor = variant.bg_color;
+                if (heroOffset) heroOffset.style.backgroundColor = variant.bg_color;
+                document.documentElement.style.setProperty('--hero-bg-color', variant.bg_color);
+                if (typeof window.updateNavbarTheme === 'function') {
+                    window.updateNavbarTheme();
+                }
             }
         }
     };
@@ -629,7 +631,6 @@ function initHeroSlider() {
     // Load desktop banner media if screen width >= 768px
     loadDesktopBannerMedia();
 
-<<<<<<< HEAD
     // Sync carousel control visibility per active viewport (desktop vs mobile)
     const syncBreakpointControls = () => {
         const activeSlides = getActiveHeroSlides();
@@ -650,10 +651,9 @@ function initHeroSlider() {
             defaultDots.style.display = hasMultiple ? '' : 'none';
         }
     };
-=======
+
     // Initialize click-only coffee variants showcase inside Slide 1
     initHeroCoffeeShowcase();
->>>>>>> 0c55c543b42e2f1cb4195490f0e9407571b915a7
 
     // Listen for screen resize across mobile/desktop breakpoint
     const mql = window.matchMedia('(min-width: 768px)');

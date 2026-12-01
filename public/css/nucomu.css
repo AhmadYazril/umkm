@@ -1927,6 +1927,7 @@ p {
     .hero-pack-3d,
     .hero-product-shadow,
     .hero-pack-shadow-warm,
+    .hero-matcha-shadow,
     .hero-golden-swoosh,
     .hero-silk-ribbons,
     .hero-silk-wave-thick,
@@ -3318,5 +3319,40 @@ html.nucomu-intro-play .intro-text {
     .hero-pista-scatter .hero-floater:nth-child(4n) {
         animation: none !important;
     }
+}
+
+/* ==========================================================================
+   SLIDE MATCHA: ICED MATCHA WHIPPED TOP (FOREST GREEN EDITORIAL + LEAF FLOAT)
+   ========================================================================== */
+.hero-matcha-canvas {
+    background: radial-gradient(circle 480px at 50% 48%, rgba(46, 98, 56, 0.48) 0%, rgba(20, 48, 28, 0.30) 48%, transparent 74%),
+                linear-gradient(155deg, #102416 0%, #0C1C11 55%, #07120A 100%);
+}
+
+.hero-glow-matcha {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 60vmin;
+    height: 60vmin;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(132, 188, 92, 0.20) 0%, rgba(84, 146, 72, 0.08) 45%, transparent 70%);
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.hero-matcha-shadow {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 68%;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(4, 12, 7, 0.65) 0%, rgba(4, 12, 7, 0) 72%);
+    filter: blur(8px);
+    z-index: 15;
+    animation: hero-shadow-pulse 5.5s ease-in-out infinite alternate;
 }
 

@@ -1,110 +1,272 @@
-@if($slide['id'] === 'fresh-beans')
+@if($slide['id'] === 'glace-coffee')
+    @php
+        $coffeeVariants = $slide['variants'] ?? [];
+        $initialVariant = $slide['initial_variant'] ?? ($coffeeVariants[0] ?? []);
+        $glaceBeans = $slide['glace_beans'] ?? [];
+        $glaceHeadingTag = ($slideIndex ?? 0) === 0 ? 'h1' : 'h2';
+    @endphp
     <!-- -----------------------------------------------------------------
-         SLIDE 1: PROMO PENGGUNA BARU - KOPI PACK (EXACT MOCKUP COMPOSITION)
+         SLIDE 1: GLACE-INSPIRED INTERACTIVE COFFEE VARIANTS (CLICK-ONLY)
          ----------------------------------------------------------------- -->
-    <div class="relative w-full h-full flex items-center justify-center overflow-hidden hero-coffee-pack-canvas select-none">
+    <div id="hero-coffee-showcase"
+         class="hero-glace-canvas relative w-full h-full flex items-end md:items-center justify-center overflow-hidden"
+         data-variants='@json($coffeeVariants)'>
 
-        <!-- Subtle Warm Ambient Glow Behind Center Coffee Pack -->
-        <div class="hero-glow-amber-center absolute inset-0 pointer-events-none z-10" aria-hidden="true"></div>
+        <!-- Subtle vertical espresso texture grain -->
+        <div class="hero-glace-grain absolute inset-0 pointer-events-none z-0" aria-hidden="true"></div>
 
-        <!-- 1. Giant Embossed Black Headline Behind Both Card & Pack: DISKON 20% -->
-        <div class="hero-giant-headline absolute inset-x-0 top-[41%] md:top-[42%] -translate-y-1/2 flex items-center justify-center z-10 pointer-events-none select-none px-2 transition-transform duration-300">
-            <span class="font-sans font-extrabold uppercase text-[clamp(3.6rem,14.5vw,13.5rem)] leading-[0.9] tracking-[-0.025em] text-center whitespace-nowrap hero-giant-headline-embossed select-none">
-                {{ $slide['giant_headline'] }}
+        <!-- Dynamic warm radial spotlight behind center coffee cup -->
+        <div id="hero-variant-spotlight"
+             class="hero-glace-spotlight absolute inset-0 pointer-events-none z-5"
+             style="background: radial-gradient(circle 440px at 50% 56%, {{ $initialVariant['spotlight_color'] ?? 'rgba(210, 145, 90, 0.25)' }} 0%, rgba(90, 48, 24, 0.12) 45%, transparent 74%);"
+             aria-hidden="true"></div>
+
+        <!-- Ambient floating coffee beans -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+            @foreach($glaceBeans as $bean)
+                <div class="hero-floater absolute {{ $bean['pos'] }} {{ $bean['size'] }} {{ $bean['z'] }} select-none"
+                     data-depth="{{ $bean['depth'] }}">
+                    <div style="transform: rotate({{ $bean['rot'] }}deg);">
+                        <img src="{{ asset($bean['src']) }}"
+                             alt=""
+                             loading="eager"
+                             decoding="async"
+                             class="w-full h-auto object-contain {{ $bean['anim'] }}"
+                             style="filter: {{ $bean['blur'] > 0 ? 'blur('.$bean['blur'].'px) ' : '' }}brightness(0.92) contrast(1.06) drop-shadow(0 14px 26px rgba(0,0,0,0.72)); opacity: {{ $bean['opacity'] }};">
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <!-- Giant Translucent Serif Watermark Behind Cup -->
+        <div class="hero-giant-headline absolute inset-x-0 top-[23%] sm:top-[25%] md:top-[30%] -translate-y-1/2 flex items-center justify-center z-10 pointer-events-none select-none px-2">
+            <span id="hero-variant-watermark"
+                  class="hero-glace-watermark font-editorial font-medium whitespace-nowrap text-[clamp(4.2rem,13.5vw,13rem)] leading-none tracking-[-0.02em] text-[#E8D5C4]/[0.11] text-center">
+                {{ $initialVariant['watermark'] ?? 'Signature Blend' }}
             </span>
         </div>
 
-        <!-- 2. Delicate Sweeping Golden Swoosh Trajectory Lines -->
-        <svg class="hero-golden-swoosh absolute inset-0 w-full h-full pointer-events-none z-15 select-none" viewBox="0 0 1440 620" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="none">
-            <path d="M -90 480 C 180 420, 420 510, 740 465 C 1020 425, 1180 215, 1520 145"
-                  stroke="url(#goldSwooshGrad1)" stroke-width="1.4" stroke-linecap="round" />
-            <path d="M -90 500 C 200 445, 445 525, 765 480 C 1045 438, 1205 240, 1520 175"
-                  stroke="url(#goldSwooshGrad2)" stroke-width="1.1" opacity="0.85" stroke-linecap="round" />
-            <path d="M 380 515 C 620 505, 920 445, 1180 275 C 1300 195, 1410 155, 1520 132"
-                  stroke="url(#goldSwooshGrad1)" stroke-width="0.9" opacity="0.65" stroke-linecap="round" />
+        <!-- 3-Column Editorial Stage: Left Info — Center Cup — Right Variant Boxes -->
+        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
+
+            <!-- LEFT COLUMN: Active Variant Title & Description (Display Only) -->
+            <div class="hero-glace-text-anim md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">
+                <{{ $glaceHeadingTag }} id="hero-variant-title"
+                    class="font-editorial font-semibold text-white text-[2rem] sm:text-[2.5rem] lg:text-[3.1rem] leading-[1.06] tracking-[-0.015em] mb-3.5">
+                    {!! $initialVariant['title_html'] ?? 'Nucomu Coffee<br>&amp; Signature Blend' !!}
+                </{{ $glaceHeadingTag }}>
+
+                <p id="hero-variant-desc"
+                   class="font-body text-xs sm:text-[13.5px] text-[#D7CCC2]/85 leading-relaxed max-w-[330px]">
+                    {{ $initialVariant['description'] ?? '' }}
+                </p>
+            </div>
+
+            <!-- CENTER COLUMN: Tall Isolated Iced Coffee Cup Anchored at Bottom -->
+            <div class="hero-product-layer md:col-span-4 z-20 order-1 md:order-2 flex items-end justify-center md:self-end h-full pointer-events-none">
+                <div class="hero-glace-cup-stage relative flex items-end justify-center w-full">
+                    <div class="hero-glace-cup-halo" aria-hidden="true"></div>
+                    <img id="hero-variant-cup-img"
+                         src="{{ $initialVariant['image_url'] ?? asset('images/hero/drink.webp') }}"
+                         alt="{{ $initialVariant['name'] ?? 'Nucomu Coffee' }}"
+                         loading="eager"
+                         decoding="async"
+                         class="hero-glace-cup-img w-auto h-[250px] sm:h-[340px] md:h-[435px] lg:h-[495px] xl:h-[525px] object-contain select-none">
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Editorial Italic Tagline & 4 Small Variant Selector Boxes -->
+            <div class="md:col-span-4 z-30 order-3 flex flex-col items-center md:items-start justify-center md:pl-4 lg:pl-8">
+                <div class="hero-glace-text-anim w-full flex flex-col items-center md:items-start">
+                    <h2 id="hero-variant-tagline"
+                        class="font-editorial italic font-medium text-xl sm:text-2xl lg:text-[1.75rem] text-[#F5EFE9] leading-snug mb-2 text-center md:text-left">
+                        {{ $initialVariant['tagline'] ?? 'Slow Brewed, Served Cold' }}
+                    </h2>
+                    <p id="hero-variant-tagline-sub"
+                       class="font-body text-xs sm:text-[13px] text-[#C8BCB2]/80 leading-relaxed max-w-[310px] mb-5 text-center md:text-left">
+                        {{ $initialVariant['tagline_sub'] ?? '' }}
+                    </p>
+                </div>
+
+                <!-- 4 Small Rounded-Square Coffee Variant Boxes (Click-Only Switcher) -->
+                <div class="grid grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-[320px] sm:max-w-[356px]"
+                     role="tablist"
+                     aria-label="Pilih Varian Menu Kopi Nucomu">
+                    @foreach($coffeeVariants as $idx => $variant)
+                        <button type="button"
+                                onclick="selectHeroCoffeeVariant({{ $idx }})"
+                                data-variant-index="{{ $idx }}"
+                                role="tab"
+                                aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
+                                aria-label="Pilih varian {{ $variant['name'] }}"
+                                title="{{ $variant['name'] }} — {{ $variant['price_formatted'] }}"
+                                class="hero-variant-thumb {{ $idx === 0 ? 'is-active' : '' }} group relative aspect-square rounded-[14px] p-1.5 sm:p-2 flex items-center justify-center overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C59E]">
+                            <img src="{{ $variant['image_url'] }}"
+                                 alt="{{ $variant['name'] }}"
+                                 loading="eager"
+                                 decoding="async"
+                                 class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105 pointer-events-none select-none">
+                        </button>
+                    @endforeach
+                </div>
+
+                <!-- Subtle Social Links (Bottom-Right Anchor) -->
+                @if(!empty($heroInstagramUrl) || !empty($heroTiktokUrl))
+                    <div class="hidden md:flex items-center gap-4 mt-8 self-end mr-1">
+                        @if(!empty($heroInstagramUrl))
+                            <a href="{{ $heroInstagramUrl }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               aria-label="Instagram Nucomu Cafe"
+                               class="text-white/55 hover:text-[#E6C59E] transition-colors duration-200 text-base">
+                                <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                        @if(!empty($heroTiktokUrl))
+                            <a href="{{ $heroTiktokUrl }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               aria-label="TikTok Nucomu Cafe"
+                               class="text-white/55 hover:text-[#E6C59E] transition-colors duration-200 text-base">
+                                <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                    </div>
+                @endif
+            </div>
+
+        </div>
+
+    </div>
+
+@elseif($slide['id'] === 'iced-matcha')
+    @php
+        $matchaHeadingTag = ($slideIndex ?? 0) === 0 ? 'h1' : 'h2';
+    @endphp
+    <!-- -----------------------------------------------------------------
+         SLIDE 2: SIGNATURE MATCHA - ICED MATCHA WHIPPED TOP
+         ----------------------------------------------------------------- -->
+    <div class="hero-matcha-canvas relative w-full h-full flex items-center justify-center overflow-hidden select-none">
+
+        <!-- Radial emerald spotlight behind center glass -->
+        <div class="hero-glow-matcha" aria-hidden="true"></div>
+
+        <!-- SVG 3D Botanical Matcha Leaf Definitions -->
+        <svg width="1" height="1" class="absolute -left-[9999px] w-px h-px opacity-0 overflow-hidden pointer-events-none" aria-hidden="true">
             <defs>
-                <linearGradient id="goldSwooshGrad1" x1="0" y1="0.8" x2="1" y2="0.2">
-                    <stop offset="0%" stop-color="#C8A97E" stop-opacity="0.15" />
-                    <stop offset="20%" stop-color="#E5C595" stop-opacity="0.8" />
-                    <stop offset="55%" stop-color="#D4AF37" stop-opacity="0.92" />
-                    <stop offset="88%" stop-color="#E5C595" stop-opacity="0.8" />
-                    <stop offset="100%" stop-color="#A88555" stop-opacity="0.1" />
+                <linearGradient id="matchaLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#9BE24C" />
+                    <stop offset="52%" stop-color="#5B9E29" />
+                    <stop offset="100%" stop-color="#274E13" />
                 </linearGradient>
-                <linearGradient id="goldSwooshGrad2" x1="0" y1="0.8" x2="1" y2="0.2">
-                    <stop offset="0%" stop-color="#C8A97E" stop-opacity="0.1" />
-                    <stop offset="25%" stop-color="#E5C595" stop-opacity="0.65" />
-                    <stop offset="65%" stop-color="#D4AF37" stop-opacity="0.78" />
-                    <stop offset="100%" stop-color="#A88555" stop-opacity="0.05" />
+                <linearGradient id="matchaLeafHighlight" x1="10%" y1="5%" x2="85%" y2="90%">
+                    <stop offset="0%" stop-color="#DDF99B" stop-opacity="0.72" />
+                    <stop offset="100%" stop-color="#7CC238" stop-opacity="0.05" />
                 </linearGradient>
+                <symbol id="matcha-leaf-3d" viewBox="0 0 64 96">
+                    <path d="M32 4 C 14 22, 6 48, 12 72 C 16 84, 24 91, 32 93 C 44 89, 54 74, 56 54 C 58 32, 48 14, 32 4 Z" fill="url(#matchaLeafGrad)" />
+                    <path d="M32 6 C 20 24, 15 48, 20 72 C 23 82, 28 89, 32 91 C 32 62, 31 32, 32 6 Z" fill="url(#matchaLeafHighlight)" />
+                    <path d="M32 10 Q 30 50 32 90" stroke="#D5F59A" stroke-width="1.35" stroke-opacity="0.55" stroke-linecap="round" fill="none" />
+                </symbol>
             </defs>
         </svg>
 
-        <!-- 3. Stage Container: Dead-Center Coffee Pack -->
-        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-14 w-full h-full flex flex-col md:flex-row items-center justify-center gap-4 md:gap-0 pb-14 sm:pb-14 md:pb-8 pt-2">
+        <!-- Ambient floating botanical matcha leaves (parallax + orbit float) -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden z-[25]" aria-hidden="true">
+            <!-- Upper-left sharp leaf -->
+            <div class="hero-floater absolute left-[28%] sm:left-[32%] lg:left-[33%] top-[20%] sm:top-[22%] w-8 sm:w-10 lg:w-11 select-none"
+                 data-depth="22">
+                <div style="transform: rotate(28deg);">
+                    <svg viewBox="0 0 64 96" class="w-full h-auto hero-bean-anim-1 drop-shadow-[0_12px_18px_rgba(4,12,7,0.55)]">
+                        <use href="#matcha-leaf-3d" />
+                    </svg>
+                </div>
+            </div>
 
-            <!-- Center Stage: Nucomu Coffee Pack + Orbiting Beans -->
-            <div class="hero-vortex-scene relative flex items-center justify-center pointer-events-none md:mt-2">
+            <!-- Far top-right soft depth bokeh leaf -->
+            <div class="hero-floater absolute -right-2 sm:right-[2%] top-[9%] w-8 sm:w-9 lg:w-10 opacity-85 blur-[1.4px] select-none"
+                 data-depth="30">
+                <div style="transform: rotate(-24deg);">
+                    <svg viewBox="0 0 64 96" class="w-full h-auto hero-bean-anim-3 drop-shadow-[0_14px_22px_rgba(4,12,7,0.55)]">
+                        <use href="#matcha-leaf-3d" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Lower-left curved leaf -->
+            <div class="hero-floater hidden sm:block absolute left-[28%] lg:left-[29.5%] bottom-[16%] lg:bottom-[18%] w-7 lg:w-8 select-none"
+                 data-depth="18">
+                <div style="transform: rotate(-44deg);">
+                    <svg viewBox="0 0 64 96" class="w-full h-auto hero-bean-anim-2 drop-shadow-[0_10px_16px_rgba(4,12,7,0.5)]">
+                        <use href="#matcha-leaf-3d" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Lower-right foreground bokeh leaf -->
+            <div class="hero-floater hidden sm:block absolute right-[26%] lg:right-[29%] bottom-[14%] lg:bottom-[15%] w-7 sm:w-8 lg:w-9 opacity-80 blur-[1.6px] select-none"
+                 data-depth="26">
+                <div style="transform: rotate(10deg);">
+                    <svg viewBox="0 0 64 96" class="w-full h-auto hero-bean-anim-4 drop-shadow-[0_14px_20px_rgba(4,12,7,0.55)]">
+                        <use href="#matcha-leaf-3d" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Giant Translucent Serif Watermark Along Bottom: Green Cream -->
+        <div class="hero-giant-headline absolute inset-x-0 -bottom-[3%] sm:-bottom-[5%] flex items-end justify-center z-10 pointer-events-none select-none px-2 transition-transform duration-300">
+            <span class="font-editorial font-semibold whitespace-nowrap text-[clamp(4.4rem,15.2vw,14.2rem)] leading-[0.78] tracking-[-0.02em] text-[#7FB086]/[0.12] text-center">
+                {{ $slide['giant_headline'] ?? 'Green Cream' }}
+            </span>
+        </div>
+
+        <!-- 3-Column Balanced Editorial Stage -->
+        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
+
+            <!-- LEFT COLUMN: Title, Description & Pill CTA -->
+            <div class="hero-text-content md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">
+                <{{ $matchaHeadingTag }} class="font-editorial font-medium text-white text-[2.1rem] sm:text-[2.65rem] lg:text-[3.25rem] leading-[1.06] tracking-[-0.015em] mb-3.5">
+                    {!! $slide['title_html'] ?? 'Iced Matcha<br>Whipped Top' !!}
+                </{{ $matchaHeadingTag }}>
+
+                <p class="font-body text-xs sm:text-[13.5px] text-[#DCE6DD]/85 leading-relaxed max-w-[335px] mb-6">
+                    {{ $slide['description'] ?? 'Iced matcha dengan topping whipped cream dan taburan bubuk matcha. Ditemani sedotan kaca ramah lingkungan.' }}
+                </p>
+
+                <div>
+                    <a href="{{ $slide['cta_primary']['url'] ?? '#menu' }}"
+                       class="inline-flex items-center justify-center bg-white hover:bg-[#ECF3ED] text-[#102416] text-xs sm:text-[13px] font-bold tracking-wide px-7 py-3 rounded-full shadow-[0_10px_24px_rgba(0,0,0,0.30)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+                        <span>{{ $slide['cta_primary']['text'] ?? 'Pesan sekarang' }}</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- CENTER COLUMN: Floating Iced Matcha Glass + Ambient Shadow -->
+            <div class="hero-product-layer md:col-span-4 z-20 order-1 md:order-2 flex items-center justify-center px-2">
                 <div class="relative flex items-center justify-center">
                     <img src="{{ asset($slide['product_image']) }}"
-                         alt="{{ $slide['product_name'] }}"
-                         width="{{ $slide['img_width'] ?? 900 }}"
-                         height="{{ $slide['img_height'] ?? 1389 }}"
+                         alt="{{ $slide['product_name'] ?? 'Iced Matcha Whipped Top' }}"
+                         width="{{ $slide['img_width'] ?? 200 }}"
+                         height="{{ $slide['img_height'] ?? 301 }}"
                          loading="eager"
                          decoding="async"
-                         class="w-auto h-auto max-h-[155px] sm:max-h-[240px] md:max-h-[340px] lg:max-h-[385px] xl:max-h-[415px] object-contain hero-pack-3d relative z-20 select-none">
-                    <div class="hero-pack-shadow-warm max-sm:!w-[130px] max-sm:!h-[18px]" aria-hidden="true"></div>
+                         class="h-[230px] sm:h-[290px] md:h-[330px] lg:h-[365px] xl:h-[385px] w-auto object-contain relative z-20 hero-float-idle drop-shadow-[0_24px_38px_rgba(4,12,7,0.65)] select-none">
 
-                    <!-- 3D Orbiting Coffee Beans -->
-                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none max-md:scale-[0.65] max-sm:scale-[0.45] origin-center" style="transform-style: preserve-3d;">
-                        @foreach($vortexBeans as $vIdx => $vBean)
-                            <div class="vortex-bean-node {{ $vBean['extraClass'] ?? '' }}"
-                                 data-depth="{{ $vBean['depth'] }}"
-                                 style="--target-x: {{ $vBean['x'] }}px; --target-y: {{ $vBean['y'] }}px; --target-z: {{ $vBean['z'] }}px; --target-rot: {{ $vBean['rot'] }}deg; --target-opacity: {{ $vBean['opacity'] }}; transform: translate3d({{ $vBean['x'] }}px, {{ $vBean['y'] }}px, {{ $vBean['z'] }}px) rotate({{ $vBean['rot'] }}deg); z-index: {{ $vBean['zIndex'] }}; opacity: {{ $vBean['opacity'] }}; width: {{ $vBean['w'] }}px; animation-delay: {{ $vBean['entranceDelay'] }}s;"
-                                 aria-hidden="true">
-                                <div class="-translate-x-1/2 -translate-y-1/2 w-full">
-                                    <img src="{{ asset($vBean['src']) }}"
-                                         alt=""
-                                         loading="eager"
-                                         decoding="async"
-                                         class="vortex-bean-img hero-bean-orbit-{{ $vBean['animType'] }}"
-                                         style="{{ !empty($vBean['blur']) ? 'filter: blur('.$vBean['blur'].'px) brightness(0.95) contrast(1.06) drop-shadow(0 12px 24px rgba(0,0,0,0.68));' : 'filter: brightness(0.96) contrast(1.06) drop-shadow(0 10px 20px rgba(0,0,0,0.62));' }} animation-duration: {{ $vBean['animDur'] }}s; animation-delay: {{ $vBean['animDelay'] }}s;">
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
+                    <div class="hero-matcha-shadow" aria-hidden="true"></div>
                 </div>
             </div>
 
-        </div>
-
-        <!-- Large Bottom-Right Foreground Bokeh Hero Coffee Bean -->
-        <div class="hero-floater hidden md:block absolute right-[2.5%] lg:right-[4%] bottom-[7%] w-[clamp(115px,12vw,176px)] z-30 pointer-events-none select-none"
-             data-depth="46"
-             aria-hidden="true">
-            <div style="transform: rotate(18deg);">
-                <img src="{{ asset('images/hero/bean-3.webp') }}"
-                     alt=""
-                     loading="eager"
-                     decoding="async"
-                     class="w-full h-auto object-contain hero-bean-anim-1"
-                     style="filter: blur(2.1px) brightness(0.93) contrast(1.06) drop-shadow(0 18px 36px rgba(0,0,0,0.75));">
+            <!-- RIGHT COLUMN: Editorial Italic Tagline & Subtext -->
+            <div class="hero-text-content md:col-span-4 z-30 order-3 flex flex-col items-center md:items-start justify-center md:pl-6 lg:pl-10">
+                <h3 class="font-editorial italic font-medium text-2xl sm:text-[1.75rem] lg:text-[2rem] text-[#F5F9F5] leading-snug mb-2 text-center md:text-left">
+                    {{ $slide['tagline'] ?? 'Green, Creamy, Cold' }}
+                </h3>
+                <p class="font-body text-xs sm:text-[13px] text-[#C8D6C9]/80 leading-relaxed max-w-[315px] text-center md:text-left">
+                    {{ $slide['tagline_sub'] ?? 'Cocok untuk menemani sore hari. Rasakan perpaduan pahit lembut matcha dan manisnya krim.' }}
+                </p>
             </div>
-        </div>
 
-        <!-- 4. Bottom Solid Pitch-Black Marquee Ticker -->
-        <div class="hero-marquee pointer-events-none" aria-label="Promo Pengguna Baru Nucomu Cafe">
-            <div class="marquee-track-hero">
-                <div class="marquee-item-hero">
-                    @for ($i = 0; $i < 14; $i++)
-                        <span>DISKON 20% UNTUK PENGGUNA BARU</span><span class="marquee-sep-hero" aria-hidden="true">|</span>
-                    @endfor
-                </div>
-                <div class="marquee-item-hero" aria-hidden="true">
-                    @for ($i = 0; $i < 14; $i++)
-                        <span>DISKON 20% UNTUK PENGGUNA BARU</span><span class="marquee-sep-hero" aria-hidden="true">|</span>
-                    @endfor
-                </div>
-            </div>
         </div>
 
     </div>
@@ -321,64 +483,123 @@
 
 @else
     <!-- -----------------------------------------------------------------
-         SLIDE 2: DAILY SIGNATURE DRINK - FRESH BREW
+         SLIDE 2: CHEF'S SIGNATURE MEAL - NASI GORENG (PURE WHITE GALLERY EDITORIAL)
          ----------------------------------------------------------------- -->
-    <div class="relative w-full h-full flex items-center justify-center overflow-hidden"
-         style="background: {{ $isDarkTheme ? 'linear-gradient(145deg, #181818 0%, #101010 55%, #0B0B0B 100%)' : 'linear-gradient(145deg, #F5F5F5 0%, #EDEDED 55%, #E4E4E4 100%)' }};">
-        <div class="absolute inset-0 pointer-events-none z-5" style="background: {{ $isDarkTheme ? 'radial-gradient(circle 420px at 50% 48%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 72%)' : 'radial-gradient(circle 420px at 50% 48%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.25) 45%, transparent 72%)' }};" aria-hidden="true"></div>
+    <div class="hero-bistro-canvas relative w-full h-full flex items-center justify-center overflow-hidden select-none">
 
-        <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 sm:px-8 transition-transform duration-300">
-            <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(3.2rem,11.5vw,9.8rem)]' }} leading-none tracking-tight text-center whitespace-nowrap {{ $isDarkTheme ? ($slide['giant_headline_class'] ?? 'hero-giant-headline-text') : 'text-[#1C1C1C]/12' }} select-none">
+        <!-- Soft Warm White Studio Spotlight -->
+        <div class="absolute inset-0 pointer-events-none z-5"
+             style="background: radial-gradient(circle 480px at 50% 48%, rgba(255, 255, 255, 0.95) 0%, rgba(235, 224, 210, 0.25) 48%, transparent 76%);"
+             aria-hidden="true"></div>
+
+        <!-- Subtle Warm Champagne Sweeping Culinary Arc -->
+        <svg class="hero-golden-swoosh absolute inset-0 w-full h-full pointer-events-none z-8 opacity-40 select-none"
+             viewBox="0 0 1440 620"
+             fill="none"
+             xmlns="http://www.w3.org/2000/svg"
+             aria-hidden="true"
+             preserveAspectRatio="none">
+            <path d="M -80 465 C 240 410, 520 500, 820 440 C 1100 385, 1280 215, 1520 155"
+                  stroke="url(#bistroGoldArc)" stroke-width="1.2" stroke-linecap="round" />
+            <defs>
+                <linearGradient id="bistroGoldArc" x1="0" y1="0.8" x2="1" y2="0.2">
+                    <stop offset="0%" stop-color="#B89364" stop-opacity="0.05" />
+                    <stop offset="30%" stop-color="#A67E4E" stop-opacity="0.55" />
+                    <stop offset="70%" stop-color="#8B683E" stop-opacity="0.6" />
+                    <stop offset="100%" stop-color="#B89364" stop-opacity="0.05" />
+                </linearGradient>
+            </defs>
+        </svg>
+
+        <!-- Giant Editorial Serif Backdrop: NASI GORENG (z-10) -->
+        <div class="hero-giant-headline absolute inset-x-0 top-[24%] sm:top-[28%] md:top-[44%] -translate-y-1/2 flex flex-col items-center justify-center z-10 pointer-events-none select-none px-4 transition-transform duration-300">
+            <span class="hidden sm:block font-body text-[10px] uppercase tracking-[0.42em] text-[#1A1A1A]/40 mb-2">
+                SIGNATURE KITCHEN · NUCOMU CAFE
+            </span>
+            <span class="font-editorial font-semibold uppercase text-[clamp(3.3rem,12vw,11.2rem)] leading-[0.92] tracking-[-0.02em] text-center whitespace-nowrap text-[#1A1A1A]/[0.06] select-none">
                 {{ $slide['giant_headline'] }}
             </span>
         </div>
 
-        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-24 max-md:-mt-6">
-            @if(file_exists(public_path($slide['product_image'])))
-                <div class="relative flex items-center justify-center">
-                    @if(!empty($slide['floaters']))
-                        @foreach($slide['floaters'] as $fIdx => $floater)
-                            @if(file_exists(public_path($floater['src'])))
-                                <div class="hero-floater {{ $floater['wrapper_class'] ?? '' }} pointer-events-none select-none"
-                                     data-depth="{{ $floater['depth'] ?? 18 }}"
-                                     aria-hidden="true">
-                                    <img src="{{ asset($floater['src']) }}"
-                                         alt=""
-                                         loading="eager"
-                                         decoding="async"
-                                         class="{{ $floater['img_class'] ?? 'w-full h-auto object-contain' }}">
-                                </div>
-                            @endif
-                        @endforeach
-                    @endif
+        <!-- 3-Column Balanced Editorial Stage (Display Only) -->
+        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
 
-                    <img src="{{ asset($slide['product_image']) }}"
-                         alt="{{ $slide['product_name'] }}"
-                         width="{{ $slide['img_width'] ?? 420 }}"
-                         height="{{ $slide['img_height'] ?? 420 }}"
-                         loading="lazy"
-                         decoding="async"
-                         class="{{ $slide['img_class'] ?? 'w-full h-auto object-contain relative z-20 hero-float-idle' }}">
-
-                    <div class="hero-product-shadow opacity-40" aria-hidden="true"></div>
+            <!-- LEFT COLUMN: Culinary Title & Story -->
+            <div class="hero-product-info md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#8B6F47]"></span>
+                    <p class="font-body text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7E6340]">
+                        {{ $slide['label'] }}
+                    </p>
                 </div>
-            @endif
-        </div>
 
-        <div class="hero-product-info absolute max-md:bottom-[92px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
-            <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
-                <p class="text-[10px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] {{ $isDarkTheme ? 'text-white/70' : 'text-[#4A4A4A]' }}">
-                    {{ $slide['label'] }}
+                <h2 class="font-editorial font-semibold text-[#161616] text-[2rem] sm:text-[2.5rem] lg:text-[3.05rem] leading-[1.06] tracking-[-0.015em] mb-3">
+                    {{ $slide['title_main'] ?? 'Nasi Goreng' }}<br>
+                    <span class="italic font-medium text-[#7A5B34]">{{ $slide['title_italic'] ?? 'Kampung Nucomu' }}</span>
+                </h2>
+
+                <p class="font-body text-xs sm:text-[13.5px] text-[#4A4A4A] leading-relaxed max-w-[330px]">
+                    {{ $slide['description'] ?? '' }}
                 </p>
-                <span class="hidden sm:block w-16 lg:w-[96px] h-[1px] {{ $isDarkTheme ? 'bg-white/20' : 'bg-black/20' }}"></span>
             </div>
-            <div>
-                <a href="{{ $slide['cta_primary']['url'] }}"
-                   class="inline-flex items-center gap-2 font-semibold text-xs sm:text-sm lg:text-[14px] uppercase tracking-wider px-5 sm:px-7 lg:px-[28px] py-2.5 sm:py-3.5 lg:py-[14px] rounded-full {{ $isDarkTheme ? 'bg-white text-[#1C1C1C] hover:bg-neutral-100' : 'bg-[#1C1C1C] text-white hover:bg-[#333333]' }} transition-all duration-200 active:scale-95 shadow-lg group/btn cursor-pointer">
-                    <span>{{ $slide['cta_primary']['text'] }}</span>
-                    <span class="material-symbols-outlined text-base lg:text-[16px] transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
-                </a>
+
+            <!-- CENTER COLUMN: Floating Nasi Goreng Plate + Subtle Steam + Refined Garnishes -->
+            <div class="hero-product-layer md:col-span-5 z-20 order-1 md:order-2 flex items-center justify-center px-2 transition-transform duration-300">
+                @if(file_exists(public_path($slide['product_image'])))
+                    <div class="relative flex items-center justify-center">
+                        <!-- Soft Rising Warm Culinary Steam Wisps -->
+                        <div class="hero-bistro-steam pointer-events-none select-none" aria-hidden="true">
+                            <span class="hero-steam-wisp hero-steam-wisp-1"></span>
+                            <span class="hero-steam-wisp hero-steam-wisp-2"></span>
+                            <span class="hero-steam-wisp hero-steam-wisp-3"></span>
+                        </div>
+
+                        <!-- Refined Floating Garnishes -->
+                        @if(!empty($slide['floaters']))
+                            @foreach($slide['floaters'] as $floater)
+                                @if(file_exists(public_path($floater['src'])))
+                                    <div class="hero-floater {{ $floater['wrapper_class'] ?? '' }} pointer-events-none select-none"
+                                         data-depth="{{ $floater['depth'] ?? 18 }}"
+                                         aria-hidden="true">
+                                        <img src="{{ asset($floater['src']) }}"
+                                             alt=""
+                                             loading="eager"
+                                             decoding="async"
+                                             class="{{ $floater['img_class'] ?? 'w-full h-auto object-contain' }}">
+                                    </div>
+                                @endif
+                            @endforeach
+                        @endif
+
+                        <img src="{{ asset($slide['product_image']) }}"
+                             alt="{{ $slide['product_name'] }}"
+                             width="{{ $slide['img_width'] ?? 1024 }}"
+                             height="{{ $slide['img_height'] ?? 759 }}"
+                             loading="eager"
+                             decoding="async"
+                             class="w-auto max-h-[210px] sm:max-h-[285px] lg:max-h-[345px] xl:max-h-[375px] object-contain relative z-20 hero-float-idle drop-shadow-[0_24px_38px_rgba(25,20,15,0.22)]">
+
+                        <div class="hero-bistro-shadow" aria-hidden="true"></div>
+                    </div>
+                @endif
             </div>
+
+            <!-- RIGHT COLUMN: Minimal Fine-Dining Tasting Notes (Desktop) -->
+            <div class="hero-product-info hidden md:flex md:col-span-3 z-30 order-3 flex-col items-start justify-center pl-4 lg:pl-6">
+                <h3 class="font-editorial italic font-medium text-2xl lg:text-[1.7rem] text-[#161616] leading-snug">
+                    {{ $slide['tagline'] ?? 'Wok-Fired to Order' }}
+                </h3>
+                <span class="w-10 h-px bg-[#8B6F47]/55 my-3.5" aria-hidden="true"></span>
+                <ul class="space-y-2.5 text-left">
+                    @foreach(($slide['notes'] ?? []) as $note)
+                        <li class="flex items-center gap-2.5 font-body text-xs lg:text-[13px] text-[#4A4A4A]">
+                            <span class="w-1 h-1 rounded-full bg-[#8B6F47] shrink-0"></span>
+                            <span>{{ $note }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
         </div>
 
     </div>

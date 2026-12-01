@@ -449,8 +449,9 @@ class BannerAdminTest extends TestCase
         $indexRes = $this->actingAs($admin)->get(route('admin.banners.index'));
         $indexRes->assertStatus(200);
         $indexRes->assertSee('Banner Bawaan Website Nucomu Cafe');
-        $indexRes->assertSee('DISKON 20%');
-        $indexRes->assertSee('FRESH BREW');
+        $indexRes->assertSee('Signature Blend');
+        $indexRes->assertSee('Iced Matcha Whipped Top');
+        $indexRes->assertSee('NASI GORENG');
         $indexRes->assertSee('SWEET MOMENT');
         $indexRes->assertSee('PISTACHIO');
 
@@ -469,8 +470,8 @@ class BannerAdminTest extends TestCase
         $homeCombined = $this->get('/');
         $homeCombined->assertStatus(200);
         $homeCombined->assertSee('Promo Akhir Pekan Gabungan');
-        $homeCombined->assertSee('DISKON 20%');
-        $homeCombined->assertSee('FRESH BREW');
+        $homeCombined->assertSee('id="hero-coffee-showcase"', false);
+        $homeCombined->assertSee('NASI GORENG');
 
         // Hide built-in 'pistachio' slide from admin
         $this->actingAs($admin)->post(route('admin.banners.toggleBuiltIn', 'pistachio'))
@@ -478,7 +479,7 @@ class BannerAdminTest extends TestCase
 
         $homeWithoutPistachio = $this->get('/');
         $homeWithoutPistachio->assertStatus(200);
-        $homeWithoutPistachio->assertSee('FRESH BREW');
+        $homeWithoutPistachio->assertSee('NASI GORENG');
         $homeWithoutPistachio->assertDontSee('PISTACHIO');
 
         // Turn OFF combine mode -> desktop only shows scheduled promo banner
@@ -488,7 +489,7 @@ class BannerAdminTest extends TestCase
         $homePromoOnly = $this->get('/');
         $homePromoOnly->assertStatus(200);
         $homePromoOnly->assertSee('Promo Akhir Pekan Gabungan');
-        $homePromoOnly->assertDontSee('FRESH BREW');
+        $homePromoOnly->assertDontSee('NASI GORENG');
     }
 
     public function test_create_form_prefills_wib_time_and_notifications_ignore_inactive_expiring_banner(): void
