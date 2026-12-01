@@ -1166,6 +1166,7 @@ p {
 .hero-slide-item.active .hero-product-info > *:nth-child(1) { transition-delay: 200ms; }
 .hero-slide-item.active .hero-product-info > *:nth-child(2) { transition-delay: 280ms; }
 .hero-slide-item.active .hero-product-info > *:nth-child(3) { transition-delay: 360ms; }
+.hero-slide-item.active .hero-product-info > *:nth-child(4) { transition-delay: 420ms; }
 
 /* ==========================================================================
    SLIDE 1: SPECIALTY ROASTERY - PROMO KOPI PACK (EXACT MOCKUP COMPOSITION)
@@ -1380,9 +1381,88 @@ p {
     .hero-glace-watermark,
     .hero-glace-text-anim,
     .hero-glace-spotlight,
-    .hero-variant-thumb {
+    .hero-variant-thumb,
+    .hero-steam-wisp {
         transition: none !important;
         animation: none !important;
+    }
+}
+
+/* ==========================================================================
+   SLIDE 2: NASI GORENG PURE WHITE GALLERY CANVAS, STEAM WISPS & PLATE SHADOW
+   ========================================================================== */
+.hero-bistro-canvas {
+    background: radial-gradient(ellipse 85% 80% at 50% 48%, #FFFFFF 0%, #FAF9F7 58%, #F2EFEA 100%);
+}
+
+.hero-bistro-shadow {
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72%;
+    height: 28px;
+    background: radial-gradient(ellipse at center, rgba(25, 20, 15, 0.22) 0%, rgba(25, 20, 15, 0) 72%);
+    border-radius: 50%;
+    filter: blur(8px);
+    z-index: 15;
+    animation: heroWarmShadowPulse 5.5s ease-in-out infinite alternate;
+}
+
+.hero-bistro-steam {
+    position: absolute;
+    top: -18%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 115px;
+    z-index: 25;
+}
+
+.hero-steam-wisp {
+    position: absolute;
+    bottom: 0;
+    width: 26px;
+    height: 85px;
+    border-radius: 9999px;
+    background: radial-gradient(ellipse at 50% 60%, rgba(196, 175, 148, 0.26) 0%, rgba(215, 198, 175, 0.10) 48%, transparent 78%);
+    filter: blur(11px);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.hero-steam-wisp-1 {
+    left: 26%;
+    animation: heroSteamRise 4.8s ease-in-out infinite;
+}
+
+.hero-steam-wisp-2 {
+    left: 48%;
+    height: 98px;
+    animation: heroSteamRise 5.4s ease-in-out 1.4s infinite;
+}
+
+.hero-steam-wisp-3 {
+    left: 68%;
+    height: 78px;
+    animation: heroSteamRise 4.5s ease-in-out 2.6s infinite;
+}
+
+@keyframes heroSteamRise {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scaleX(0.85);
+    }
+    30% {
+        opacity: 0.72;
+    }
+    70% {
+        opacity: 0.48;
+        transform: translate3d(9px, -28px, 0) scaleX(1.25);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(-6px, -60px, 0) scaleX(1.45);
     }
 }
 
