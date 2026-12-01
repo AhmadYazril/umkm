@@ -4,20 +4,10 @@
 @section('content')
 @php
     $contact = $contact ?? \App\Http\Controllers\NucomuController::getContactSettings();
-    $mapsEmbedSrc = !empty($contact['maps_embed']) 
-        ? $contact['maps_embed'] 
-        : 'https://maps.google.com/maps?q=' . urlencode($contact['address'] ?? 'Nucomu Cafe Plosokandang Kedungwaru Tulungagung') . '&t=&z=16&ie=UTF8&iwloc=&output=embed';
-    $mapsDirectUrl = !empty($contact['maps_url']) 
-        ? $contact['maps_url'] 
-        : config('nucomu.contact.google_maps_url', 'https://www.google.com/maps/place/Nucomu+Cafe/@-8.0765095,111.9002579,15z/data=!4m8!3m7!1s0x2e78e3a9244a4fe7:0x516fcae98c42d18!8m2!3d-8.0765099!4d111.918712!9m1!1b1!16s%2Fg%2F11ycy6lc94');
-
-    // VIDEO ANIMASI 3D: Dapat diganti melalui database ($contact['map_video']), config nucomu.php, atau file public/videos/nucomu_3d_map.mp4
-    $mapVideoSrc = !empty($contact['map_video']) 
-        ? asset($contact['map_video']) 
-        : asset(config('nucomu.contact.map_animation_video', 'videos/nucomu_3d_map.mp4'));
-    $mapPosterSrc = !empty($contact['map_poster']) 
-        ? asset($contact['map_poster']) 
-        : asset(config('nucomu.contact.map_animation_poster', 'images/nucomu/nucomu_3d_map_poster.jpg'));
+    $mapsEmbedSrc = \App\Http\Controllers\NucomuController::resolveGoogleMapsEmbedUrl($contact['maps_embed'] ?? null);
+    $mapsDirectUrl = !empty($contact['maps_url'])
+        ? $contact['maps_url']
+        : config('nucomu.contact.google_maps_url', 'https://maps.app.goo.gl/kgBscH5jTtSZnXtu7');
 @endphp
 <section class="py-16 min-h-screen bg-[var(--bg-page)] text-[var(--text)] relative">
     <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -109,57 +99,36 @@
 
             </div>
 
-            {{-- 3D Interactive Map Showcase (Col 7 - Matching Reference Border & Direct Maps Integration) --}}
+            {{-- Interactive Google Maps Embed (Col 7 - Matching Reference Border & Direct Maps Integration) --}}
             <div class="reveal lg:col-span-7 flex flex-col justify-center">
-                <div class="relative w-full max-w-[38.75rem] mx-auto select-none" id="contact-3d-scene-container" style="perspective: 1200px;">
+                <div class="relative w-full max-w-[38.75rem] mx-auto contact-map-perspective-wrap contact-map-zoom-target" id="contact-map-container">
                     <!-- Ambient Glow -->
                     <div class="absolute -inset-4 sm:-inset-6 rounded-[44px] filter blur-2xl opacity-75 pointer-events-none -z-10" style="background: var(--glow);" aria-hidden="true"></div>
 
                     <!-- Outer Frame with Border Design -->
-                    <div id="contact-3d-interactive-card"
-                         class="nu-glass-card group/card relative block w-full rounded-[28px] sm:rounded-[36px] lg:rounded-[40px] p-2 sm:p-2.5 bg-[var(--surface-solid)] border border-[var(--border)] shadow-[var(--shadow)] transition-all duration-300 ease-out will-change-transform cursor-pointer"
-                         onclick="openNucomuGoogleMaps(event)"
-                         title="Buka rute Nucomu Cafe di Google Maps">
-                        
-                        <!-- Video Viewport -->
-                        <div class="relative w-full aspect-[16/9] rounded-[22px] sm:rounded-[30px] lg:rounded-[32px] overflow-hidden bg-[var(--media-bg)] flex items-center justify-center shadow-inner cursor-pointer">
-                            <video 
-                                id="contact-3d-video"
-                                autoplay 
-                                loop 
-                                muted 
-                                playsinline 
-                                webkit-playsinline
-                                preload="auto"
-                                poster="{{ $mapPosterSrc }}"
-                                class="w-full h-full object-cover object-center block pointer-events-none transform transition-transform duration-700 ease-out group-hover/card:scale-[1.02]"
-                                aria-label="Animasi 3D Peta Lokasi Nucomu Cafe Jl. Mayor Sujadi Tulungagung">
-                                <source src="{{ $mapVideoSrc }}" type="video/mp4">
-                                Your browser does not support HTML5 video.
-                            </video>
+                    <div id="contact-google-map-card"
+                         class="nu-glass-card relative block w-full rounded-[28px] sm:rounded-[36px] lg:rounded-[40px] p-2 sm:p-2.5 bg-[var(--surface-solid)] border border-[var(--border)] shadow-[var(--shadow)] transition-shadow duration-300">
 
-                            <!-- Gloss Highlights Overlay -->
-                            <div class="absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-white/15 to-transparent pointer-events-none" aria-hidden="true"></div>
+                        <!-- Google Maps Viewport -->
+                        <div class="relative w-full h-[280px] sm:h-auto sm:aspect-[16/10] rounded-[22px] sm:rounded-[30px] lg:rounded-[32px] overflow-hidden bg-[var(--media-bg)] shadow-inner">
+                            <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[var(--text-muted)] pointer-events-none z-0" aria-hidden="true">
+                                <svg class="w-6 h-6 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <span class="text-xs font-medium tracking-wide">Memuat Google Maps...</span>
+                            </div>
+
+                            <iframe
+                                id="contact-google-map-iframe"
+                                src="{{ $mapsEmbedSrc }}"
+                                title="Peta Lokasi Nucomu Cafe di Google Maps"
+                                class="relative z-10 w-full h-full border-0 block"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen>
+                            </iframe>
                         </div>
-
-                        <!-- Prominent Interactive Pill Button: "Buka di Google Maps ↗" -->
-                        <a href="{{ $mapsDirectUrl }}" 
-                           target="_blank" 
-                           rel="noopener noreferrer" 
-                           id="btn-open-in-google-maps"
-                           onclick="openNucomuGoogleMaps(event)"
-                           class="absolute bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-[var(--overlay-pill-bg)] hover:bg-[var(--surface-solid)] text-[var(--overlay-pill-text)] text-xs sm:text-[13px] font-semibold tracking-wide shadow-xl border border-[var(--overlay-pill-border)] transition-all duration-300 hover:scale-105 active:scale-95 group/pill focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)] focus:ring-[var(--field-focus)] cursor-pointer"
-                           title="Buka rute Nucomu Cafe di Google Maps"
-                           aria-label="Buka di Google Maps">
-                            <span class="relative flex h-2 sm:h-2.5 w-2 sm:w-2.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 sm:h-2.5 w-2 sm:w-2.5 bg-emerald-600"></span>
-                            </span>
-                            <span class="font-body text-[var(--overlay-pill-text)]">Buka di Google Maps</span>
-                            <svg class="w-3.5 h-3.5 text-[var(--overlay-pill-text)] group-hover/pill:translate-x-0.5 group-hover/pill:-translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                            </svg>
-                        </a>
                     </div>
 
                     <!-- Bottom Address & Directions Quick Bar -->
@@ -188,94 +157,4 @@
     </div>
 </section>
 
-@push('scripts')
-<script>
-    (function() {
-        let lastMapOpenTime = 0;
-        window.openNucomuGoogleMaps = function(e) {
-            const now = Date.now();
-            if (now - lastMapOpenTime < 600) return;
-            lastMapOpenTime = now;
-            if (e && typeof e.stopPropagation === 'function') {
-                e.stopPropagation();
-            }
-            const mapsUrl = @json($mapsDirectUrl);
-            window.open(mapsUrl, '_blank', 'noopener,noreferrer');
-        };
-
-        const sceneContainer = document.getElementById('contact-3d-scene-container');
-        const card3D = document.getElementById('contact-3d-interactive-card');
-        const video3D = document.getElementById('contact-3d-video');
-
-        if (sceneContainer && card3D) {
-            let isHovering = false;
-            let rafId = null;
-            let isPointerDown = false;
-            let pointerStartX = 0;
-            let pointerStartY = 0;
-
-            card3D.addEventListener('pointerdown', function(e) {
-                if (e.button !== 0) return;
-                isPointerDown = true;
-                pointerStartX = e.clientX;
-                pointerStartY = e.clientY;
-            });
-
-            card3D.addEventListener('pointerup', function(e) {
-                if (!isPointerDown) return;
-                isPointerDown = false;
-                const moveDistance = Math.hypot(e.clientX - pointerStartX, e.clientY - pointerStartY);
-                if (moveDistance < 14) {
-                    window.openNucomuGoogleMaps(e);
-                }
-            });
-
-            sceneContainer.addEventListener('mouseenter', function() {
-                isHovering = true;
-                card3D.style.transition = 'transform 0.15s ease-out, box-shadow 0.3s ease-out';
-            });
-
-            sceneContainer.addEventListener('mousemove', function(e) {
-                if (!isHovering) return;
-                const rect = sceneContainer.getBoundingClientRect();
-                const normX = ((e.clientX - rect.left) / rect.width) - 0.5;
-                const normY = ((e.clientY - rect.top) / rect.height) - 0.5;
-
-                if (rafId) cancelAnimationFrame(rafId);
-                rafId = requestAnimationFrame(function() {
-                    const tiltMax = 7;
-                    const rotateX = -normY * tiltMax;
-                    const rotateY = normX * tiltMax;
-                    card3D.style.transform = 'perspective(1200px) rotateX(' + rotateX.toFixed(2) + 'deg) rotateY(' + rotateY.toFixed(2) + 'deg) scale3d(1.02, 1.02, 1.02)';
-                });
-            });
-
-            sceneContainer.addEventListener('mouseleave', function() {
-                isHovering = false;
-                if (rafId) cancelAnimationFrame(rafId);
-                card3D.style.transition = 'transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.5s ease-out';
-                card3D.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-            });
-
-            if (video3D) {
-                if ('IntersectionObserver' in window) {
-                    const videoObserver = new IntersectionObserver(function(entries) {
-                        entries.forEach(function(entry) {
-                            if (entry.isIntersecting) {
-                                const playPromise = video3D.play();
-                                if (playPromise !== undefined) {
-                                    playPromise.catch(function() {});
-                                }
-                            }
-                        });
-                    }, { threshold: 0.15 });
-                    videoObserver.observe(video3D);
-                } else {
-                    video3D.play().catch(function() {});
-                }
-            }
-        }
-    })();
-</script>
-@endpush
 @endsection

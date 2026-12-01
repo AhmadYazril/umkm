@@ -872,8 +872,8 @@ class NucomuController extends Controller
         $email = ! $isPlaceholder($settings['cafe_email'] ?? null) ? trim($settings['cafe_email']) : null;
         $mapsUrl = ! $isPlaceholder($settings['cafe_maps_url'] ?? null)
             ? trim($settings['cafe_maps_url'])
-            : (string) config('nucomu.contact.google_maps_url', 'https://maps.google.com/?q=Nucomu+Cafe+Tulungagung');
-        $mapsEmbed = ! $isPlaceholder($settings['cafe_maps_embed'] ?? null) ? trim($settings['cafe_maps_embed']) : null;
+            : (string) config('nucomu.contact.google_maps_url', 'https://maps.app.goo.gl/kgBscH5jTtSZnXtu7');
+        $mapsEmbed = self::resolveGoogleMapsEmbedUrl($settings['cafe_maps_embed'] ?? null);
         $hours = ! $isPlaceholder($settings['cafe_opening_hours'] ?? null)
             ? trim($settings['cafe_opening_hours'])
             : (string) config('nucomu.contact.hours', 'Senin – Sabtu: 11:00 – 21:00 WIB | Minggu: 11:00 – 22:00 WIB');
@@ -907,6 +907,47 @@ class NucomuController extends Controller
             'opening_hours' => $hours,
             'hours_brew' => $hoursBrew,
         ];
+    }
+
+    /**
+     * Resolve a safe, frameable Google Maps embed URL with fallback to Nucomu Cafe's official embed.
+     */
+    public static function resolveGoogleMapsEmbedUrl(?string $rawEmbed = null): string
+    {
+        $defaultEmbed = (string) config(
+            'nucomu.contact.google_maps_embed',
+            'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3950.2446735125304!2d111.918712!3d-8.0765099!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e78e3a9244a4fe7%3A0x516fcae98c42d18!2sNucomu%20Cafe!5e0!3m2!1sid!2sid!4v1796097525992!5m2!1sid!2sid'
+        );
+
+        $candidate = trim((string) $rawEmbed);
+        if ($candidate === '' || str_starts_with($candidate, '[ISI:')) {
+            return $defaultEmbed;
+        }
+
+        if (preg_match('/src=["\']([^"\']+)["\']/i', $candidate, $matches)) {
+            $candidate = trim($matches[1]);
+        }
+
+        if (! preg_match('/^https?:\/\//i', $candidate)) {
+            return $defaultEmbed;
+        }
+
+        $host = strtolower((string) parse_url($candidate, PHP_URL_HOST));
+        $path = strtolower((string) parse_url($candidate, PHP_URL_PATH));
+        $query = strtolower((string) parse_url($candidate, PHP_URL_QUERY));
+
+        $isGoogleMapsEmbed = str_contains($host, 'google.') && (str_contains($path, '/maps/embed') || str_contains($query, 'output=embed'));
+        if ($isGoogleMapsEmbed) {
+            return $candidate;
+        }
+
+        if (str_contains($host, 'google.') && str_contains($path, '/maps') && ! str_contains($path, '/place/')) {
+            $separator = str_contains($candidate, '?') ? '&' : '?';
+
+            return $candidate.$separator.'output=embed';
+        }
+
+        return $defaultEmbed;
     }
 
     /**
