@@ -9,7 +9,7 @@
         ? $contact['maps_url']
         : config('nucomu.contact.google_maps_url', 'https://maps.app.goo.gl/kgBscH5jTtSZnXtu7');
 @endphp
-<section class="py-16 min-h-screen bg-[var(--bg-page)] text-[var(--text)] relative">
+<section class="pt-24 sm:pt-28 pb-16 min-h-screen bg-[var(--bg-page)] text-[var(--text)] relative">
     <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="text-center max-w-4xl mx-auto mb-12 sm:mb-16 reveal flex flex-col items-center">
@@ -123,7 +123,7 @@
                                 id="contact-google-map-iframe"
                                 src="{{ $mapsEmbedSrc }}"
                                 title="Peta Lokasi Nucomu Cafe di Google Maps"
-                                class="relative z-10 w-full h-full border-0 block"
+                                class="relative z-10 w-full h-full border-0 block rounded-[22px] sm:rounded-[30px] lg:rounded-[32px]"
                                 loading="lazy"
                                 referrerpolicy="no-referrer-when-downgrade"
                                 allowfullscreen>

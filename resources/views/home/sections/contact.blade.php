@@ -234,7 +234,7 @@
                                 id="contact-google-map-iframe"
                                 src="{{ $mapsEmbedSrc }}"
                                 title="Peta Lokasi Nucomu Cafe di Google Maps"
-                                class="relative z-10 w-full h-full border-0 block"
+                                class="relative z-10 w-full h-full border-0 block rounded-[1.375rem] sm:rounded-[1.875rem] lg:rounded-[2rem]"
                                 loading="lazy"
                                 referrerpolicy="no-referrer-when-downgrade"
                                 allowfullscreen>
