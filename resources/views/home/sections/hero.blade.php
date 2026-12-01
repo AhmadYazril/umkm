@@ -521,7 +521,7 @@
                         </defs>
                     </svg>
 
-                    <!-- 3. Stage Container: Dead-Center Coffee Pack + Left Floating Glass Promo Card -->
+                    <!-- 3. Stage Container: Dead-Center Coffee Pack -->
                     <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-14 w-full h-full flex flex-col md:flex-row items-center justify-center gap-4 md:gap-0 pb-14 sm:pb-14 md:pb-8 pt-2">
 
                         <!-- Center Stage: Nucomu Coffee Pack + Orbiting Beans (Dead Center horizontally on md+) -->
@@ -554,79 +554,6 @@
                                         </div>
                                     @endforeach
                                 </div>
-                            </div>
-                        </div>
-
-                        <!-- Left Floating Translucent Glass Card (Exact Match to Mockup) -->
-                        <div class="hero-product-info hero-text-content md:absolute md:left-8 lg:left-14 xl:left-20 md:top-1/2 md:-translate-y-[42%] w-full max-w-[290px] sm:max-w-[305px] lg:max-w-[320px] z-30 pointer-events-auto">
-                            <!-- Foreground/Edge Bokeh Coffee Bean Peeking at Bottom-Left Corner of Glass Card (Mockup Match) -->
-                            <div class="hero-floater hidden md:block absolute -left-14 bottom-5 w-[108px] z-0 pointer-events-none select-none"
-                                 data-depth="42"
-                                 aria-hidden="true">
-                                <div style="transform: rotate(-26deg);">
-                                    <img src="{{ asset('images/hero/bean-4.webp') }}"
-                                         alt=""
-                                         loading="eager"
-                                         decoding="async"
-                                         class="w-full h-auto object-contain hero-bean-anim-2"
-                                         style="filter: blur(3.4px) brightness(0.92) drop-shadow(0 14px 26px rgba(0,0,0,0.7)); opacity: 0.94;">
-                                </div>
-                            </div>
-
-                            <div class="hero-promo-glass-card relative z-10 rounded-2xl sm:rounded-[20px] px-5 py-4 sm:px-6 sm:py-6 text-left">
-                                <span class="hero-glass-edge-right" aria-hidden="true"></span>
-                                <span class="hero-glass-edge-left" aria-hidden="true"></span>
-
-                                <!-- Top Label -->
-                                <span class="font-body block text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/75 mb-2">
-                                    {{ $slide['label'] }}
-                                </span>
-
-                                <!-- Two-Line Bold Heading -->
-                                <h1 class="font-editorial text-[1.625rem] sm:text-[1.8125rem] lg:text-[2rem] font-bold text-white leading-[1.12] tracking-tight mb-4">
-                                    Pesan Pertamamu<br>Lebih Hemat
-                                </h1>
-
-                                <!-- Promo Code Pill (Click to Copy) -->
-                                <div class="mb-3.5 sm:mb-4">
-                                    <span class="font-body block text-[10px] font-medium uppercase tracking-[0.12em] text-white/70 mb-1.5">
-                                        PROMO CODE:
-                                    </span>
-                                    <button type="button"
-                                            onclick="copyHeroPromoCode('{{ $slide['promo_code'] }}', this)"
-                                            data-code="{{ $slide['promo_code'] }}"
-                                            title="Klik untuk menyalin kode promo {{ $slide['promo_code'] }}"
-                                            class="font-body w-full px-4 py-2 sm:py-2.5 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] border border-white/15 text-left text-base sm:text-lg font-bold tracking-[0.04em] text-white transition-all duration-200 active:scale-[0.98] cursor-pointer">
-                                        {{ $slide['promo_code'] }}
-                                    </button>
-                                </div>
-
-                                <!-- Countdown with Left/Right Warm Ray Sparkles -->
-                                <div class="mb-4 sm:mb-5">
-                                    <span class="font-body block text-[10px] font-medium uppercase tracking-[0.12em] text-white/70 mb-1.5">
-                                        BERAKHIR DALAM:
-                                    </span>
-                                    <div class="flex items-center justify-center gap-2 text-white">
-                                        <svg class="w-3.5 h-3.5 text-[#F6DFA2] shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                                            <path d="M13 8H9M12.5 4.5L9.5 6.5M12.5 11.5L9.5 9.5"/>
-                                        </svg>
-                                        <span id="hero-promo-countdown"
-                                              class="font-body text-lg sm:text-[1.25rem] font-bold tracking-[0.04em] tabular-nums text-white"
-                                              data-duration-seconds="6312">
-                                            01H : 45M : 12S
-                                        </span>
-                                        <svg class="w-3.5 h-3.5 text-[#F6DFA2] shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                                            <path d="M3 8H7M3.5 4.5L6.5 6.5M3.5 11.5L6.5 9.5"/>
-                                        </svg>
-                                    </div>
-                                </div>
-
-                                <!-- Pure White Rounded Pill CTA Button -->
-                                <a href="{{ $slide['cta_primary']['url'] }}"
-                                   onclick="copyHeroPromoCode('{{ $slide['promo_code'] }}')"
-                                   class="font-body w-full inline-flex items-center justify-center bg-white hover:bg-neutral-100 text-[#111111] font-semibold text-sm sm:text-[15px] px-6 py-2.5 sm:py-3 rounded-full shadow-lg transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer">
-                                    <span>{{ $slide['cta_primary']['text'] }}</span>
-                                </a>
                             </div>
                         </div>
 
