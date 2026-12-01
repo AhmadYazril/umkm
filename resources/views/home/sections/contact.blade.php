@@ -210,58 +210,13 @@
 
             </div>
 
-            <!-- Right Visual Locator Frame (Google Maps Asli Nucomu Cafe) -->
+            <!-- Right Visual Locator Frame (Google Maps Asli Nucomu Cafe + Animated Border) -->
             <div class="lg:col-span-6 reveal-on-scroll">
-                <div class="relative w-full max-w-[35rem] sm:max-w-[36.875rem] lg:max-w-[38.75rem] mx-auto contact-map-perspective-wrap contact-map-zoom-target"
-                     id="contact-map-container">
-
-                    <div class="absolute -inset-4 sm:-inset-6 rounded-[2.75rem] pointer-events-none -z-10" style="background: var(--glow); filter: blur(28px);" aria-hidden="true"></div>
-
-                    <div id="contact-google-map-card"
-                         class="nu-glass-card relative block w-full rounded-[1.75rem] sm:rounded-[2.25rem] lg:rounded-[2.5rem] p-2 sm:p-2.5 bg-[var(--surface-solid)] border border-[var(--border)] shadow-[var(--shadow)] transition-shadow duration-300">
-
-                        <div class="relative w-full h-[280px] sm:h-auto sm:aspect-[16/10] rounded-[1.375rem] sm:rounded-[1.875rem] lg:rounded-[2rem] overflow-hidden bg-[var(--media-bg)] shadow-inner">
-                            <!-- Loading Placeholder Behind Iframe -->
-                            <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[var(--text-muted)] pointer-events-none z-0" aria-hidden="true">
-                                <svg class="w-6 h-6 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                <span class="text-xs font-medium tracking-wide">Memuat Google Maps...</span>
-                            </div>
-
-                            <iframe
-                                id="contact-google-map-iframe"
-                                src="{{ $mapsEmbedSrc }}"
-                                title="Peta Lokasi Nucomu Cafe di Google Maps"
-                                class="relative z-10 w-full h-full border-0 block rounded-[1.375rem] sm:rounded-[1.875rem] lg:rounded-[2rem]"
-                                loading="lazy"
-                                referrerpolicy="no-referrer-when-downgrade"
-                                allowfullscreen>
-                            </iframe>
-                        </div>
-
-                    </div>
-
-                    <div class="mt-3.5 px-2 sm:px-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs sm:text-[0.8125rem] text-[var(--text-muted)] font-body">
-                        <div class="flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-[var(--text)] shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                            </svg>
-                            <span class="font-medium text-[var(--text)]">{{ $contact['address'] ?? config('nucomu.contact.address', 'Jl. Mayor Sujadi, Plosokandang, Tulungagung') }}</span>
-                        </div>
-                        <a href="{{ $mapsDirectUrl }}" 
-                           target="_blank" 
-                           rel="noopener noreferrer" 
-                           class="inline-flex items-center gap-1 text-xs sm:text-[0.8125rem] font-semibold text-[var(--text)] hover:opacity-75 transition-opacity group/petunjuk shrink-0">
-                            <span class="group-hover/petunjuk:underline">Petunjuk Arah</span>
-                            <svg class="w-3.5 h-3.5 group-hover/petunjuk:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                            </svg>
-                        </a>
-                    </div>
-
-                </div>
+                <x-google-map-card
+                    :mapsEmbedSrc="$mapsEmbedSrc"
+                    :mapsDirectUrl="$mapsDirectUrl"
+                    :address="$contact['address'] ?? config('nucomu.contact.address', 'Jl. Mayor Sujadi, Plosokandang, Tulungagung')"
+                    radiusPreset="home" />
             </div>
 
         </div>
