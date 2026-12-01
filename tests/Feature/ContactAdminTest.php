@@ -148,6 +148,9 @@ class ContactAdminTest extends TestCase
             $response = $this->get($url);
             $response->assertStatus(200);
             $response->assertSee('id="contact-google-map-iframe"', false);
+            $response->assertSee('nu-map-border-shell', false);
+            $response->assertSee('nu-map-backplate', false);
+            $response->assertDontSee('LOKASI / TULUNGAGUNG');
             $response->assertSee($expectedEmbed, false);
             $response->assertDontSee('id="contact-3d-video"', false);
             $response->assertDontSee('openNucomuGoogleMaps', false);
