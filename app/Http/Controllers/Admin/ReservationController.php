@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Reservation;
 use App\Models\ReservationArea;
+use App\Models\ReservationEventCategory;
+use App\Models\ReservationEventPackage;
 use App\Models\ReservationField;
 use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -93,6 +96,14 @@ class ReservationController extends Controller
         // Reservation areas
         $areas = ReservationArea::orderBy('sort_order')->orderBy('id')->get();
 
+        // Event categories & decoration packages
+        $eventCategories = Schema::hasTable('reservation_event_categories')
+            ? ReservationEventCategory::orderBy('sort_order')->orderBy('id')->get()
+            : collect();
+        $eventPackages = Schema::hasTable('reservation_event_packages')
+            ? ReservationEventPackage::with('category')->orderBy('sort_order')->orderBy('id')->get()
+            : collect();
+
         // Active WhatsApp destination number
         $destinationWhatsapp = Setting::get('reservation_whatsapp')
             ?: Setting::get('cafe_whatsapp', config('nucomu.contact.whatsapp_number', '081234567890'));
@@ -105,6 +116,8 @@ class ReservationController extends Controller
             'reservations',
             'fields',
             'areas',
+            'eventCategories',
+            'eventPackages',
             'destinationWhatsapp',
             'waGreetingTemplate',
             'totalCount',
@@ -492,5 +505,268 @@ class ReservationController extends Controller
 
         return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
             ->with('success', "Kolom \"{$label}\" berhasil dihapus dari formulir. Data reservasi lama tetap tersimpan aman.");
+    }
+
+    /**
+     * Store a new event category for reservation packages.
+     */
+    public function storeEventCategory(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:100',
+            'title' => 'nullable|string|max:150',
+            'subtitle' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:500',
+            'icon' => 'nullable|string|max:60',
+        ], [
+            'name.required' => 'Nama kategori acara wajib diisi.',
+            'name.max' => 'Nama kategori acara maksimal 100 karakter.',
+        ]);
+
+        $name = trim((string) $request->input('name'));
+        $baseSlug = Str::slug($name);
+        if ($baseSlug === '') {
+            $baseSlug = 'kategori-'.time();
+        }
+        $slug = $baseSlug;
+        $counter = 1;
+        while (ReservationEventCategory::where('slug', $slug)->exists()) {
+            $slug = $baseSlug.'-'.$counter++;
+        }
+
+        $title = $request->filled('title')
+            ? trim((string) $request->input('title'))
+            : "Paket Acara {$name}";
+
+        $sortOrder = (int) ReservationEventCategory::max('sort_order') + 1;
+
+        ReservationEventCategory::create([
+            'slug' => $slug,
+            'name' => $name,
+            'title' => $title,
+            'subtitle' => $request->filled('subtitle') ? trim((string) $request->input('subtitle')) : null,
+            'description' => $request->filled('description') ? trim((string) $request->input('description')) : null,
+            'icon' => $request->filled('icon') ? trim((string) $request->input('icon')) : 'celebration',
+            'is_active' => true,
+            'sort_order' => $sortOrder,
+        ]);
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Kategori acara \"{$name}\" berhasil ditambahkan.");
+    }
+
+    /**
+     * Update an existing event category.
+     */
+    public function updateEventCategory(Request $request, ReservationEventCategory $category): RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:100',
+            'title' => 'nullable|string|max:150',
+            'subtitle' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:500',
+            'icon' => 'nullable|string|max:60',
+        ], [
+            'name.required' => 'Nama kategori acara wajib diisi.',
+            'name.max' => 'Nama kategori acara maksimal 100 karakter.',
+        ]);
+
+        $name = trim((string) $request->input('name'));
+        $category->name = $name;
+        $category->title = $request->filled('title')
+            ? trim((string) $request->input('title'))
+            : "Paket Acara {$name}";
+        $category->subtitle = $request->filled('subtitle') ? trim((string) $request->input('subtitle')) : null;
+        $category->description = $request->filled('description') ? trim((string) $request->input('description')) : null;
+        $category->icon = $request->filled('icon') ? trim((string) $request->input('icon')) : ($category->icon ?: 'celebration');
+        $category->save();
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Kategori acara \"{$category->name}\" berhasil diperbarui.");
+    }
+
+    /**
+     * Toggle active state of an event category.
+     */
+    public function toggleEventCategory(ReservationEventCategory $category): RedirectResponse
+    {
+        $category->is_active = ! $category->is_active;
+        $category->save();
+
+        $statusText = $category->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Kategori acara \"{$category->name}\" berhasil {$statusText}.");
+    }
+
+    /**
+     * Delete an event category.
+     */
+    public function destroyEventCategory(ReservationEventCategory $category): RedirectResponse
+    {
+        $name = $category->name;
+        $category->delete();
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Kategori acara \"{$name}\" berhasil dihapus.");
+    }
+
+    /**
+     * Store a new decoration package.
+     */
+    public function storeEventPackage(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'category_id' => 'nullable|integer|exists:reservation_event_categories,id',
+            'code' => 'nullable|string|max:20',
+            'name' => 'required|string|max:150',
+            'price' => 'required|integer|min:0|max:100000000',
+            'price_label' => 'nullable|string|max:50',
+            'badge' => 'nullable|string|max:60',
+            'description' => 'nullable|string|max:500',
+            'highlights_text' => 'nullable|string|max:1000',
+        ], [
+            'name.required' => 'Nama paket acara wajib diisi.',
+            'name.max' => 'Nama paket acara maksimal 150 karakter.',
+            'price.required' => 'Harga paket wajib diisi.',
+            'price.integer' => 'Harga paket harus berupa angka bulat (Rupiah).',
+            'price.min' => 'Harga paket tidak boleh negatif.',
+            'category_id.exists' => 'Kategori acara yang dipilih tidak ditemukan.',
+        ]);
+
+        $price = (int) $request->input('price', 0);
+        $priceLabel = $request->filled('price_label')
+            ? trim((string) $request->input('price_label'))
+            : ReservationEventPackage::formatShortPrice($price);
+
+        $highlights = $this->parsePackageHighlights((string) $request->input('highlights_text', ''));
+        $sortOrder = (int) ReservationEventPackage::max('sort_order') + 1;
+
+        ReservationEventPackage::create([
+            'category_id' => $request->filled('category_id') ? (int) $request->input('category_id') : null,
+            'code' => $request->filled('code') ? strtoupper(trim((string) $request->input('code'))) : null,
+            'name' => trim((string) $request->input('name')),
+            'price' => $price,
+            'price_label' => $priceLabel,
+            'badge' => $request->filled('badge') ? trim((string) $request->input('badge')) : null,
+            'description' => $request->filled('description') ? trim((string) $request->input('description')) : null,
+            'highlights' => $highlights,
+            'is_active' => true,
+            'sort_order' => $sortOrder,
+        ]);
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Paket \"{$request->input('name')}\" berhasil ditambahkan dan disinkronkan ke website.");
+    }
+
+    /**
+     * Update an existing decoration package.
+     */
+    public function updateEventPackage(Request $request, ReservationEventPackage $package): RedirectResponse
+    {
+        $request->validate([
+            'category_id' => 'nullable|integer|exists:reservation_event_categories,id',
+            'code' => 'nullable|string|max:20',
+            'name' => 'required|string|max:150',
+            'price' => 'required|integer|min:0|max:100000000',
+            'price_label' => 'nullable|string|max:50',
+            'badge' => 'nullable|string|max:60',
+            'description' => 'nullable|string|max:500',
+            'highlights_text' => 'nullable|string|max:1000',
+        ], [
+            'name.required' => 'Nama paket acara wajib diisi.',
+            'price.required' => 'Harga paket wajib diisi.',
+            'price.integer' => 'Harga paket harus berupa angka bulat (Rupiah).',
+            'price.min' => 'Harga paket tidak boleh negatif.',
+            'category_id.exists' => 'Kategori acara yang dipilih tidak ditemukan.',
+        ]);
+
+        $price = (int) $request->input('price', 0);
+        $priceLabel = $request->filled('price_label')
+            ? trim((string) $request->input('price_label'))
+            : ReservationEventPackage::formatShortPrice($price);
+
+        $package->category_id = $request->filled('category_id') ? (int) $request->input('category_id') : null;
+        $package->code = $request->filled('code') ? strtoupper(trim((string) $request->input('code'))) : null;
+        $package->name = trim((string) $request->input('name'));
+        $package->price = $price;
+        $package->price_label = $priceLabel;
+        $package->badge = $request->filled('badge') ? trim((string) $request->input('badge')) : null;
+        $package->description = $request->filled('description') ? trim((string) $request->input('description')) : null;
+        $package->highlights = $this->parsePackageHighlights((string) $request->input('highlights_text', ''));
+        $package->save();
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Paket \"{$package->name}\" berhasil diperbarui dan disinkronkan ke website.");
+    }
+
+    /**
+     * Toggle active state of a decoration package.
+     */
+    public function toggleEventPackage(ReservationEventPackage $package): RedirectResponse
+    {
+        $package->is_active = ! $package->is_active;
+        $package->save();
+
+        $statusText = $package->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Paket \"{$package->name}\" berhasil {$statusText}.");
+    }
+
+    /**
+     * Move decoration package up or down in display order.
+     */
+    public function moveEventPackage(Request $request, ReservationEventPackage $package): RedirectResponse
+    {
+        $request->validate([
+            'direction' => 'required|in:up,down',
+        ]);
+
+        $all = ReservationEventPackage::orderBy('sort_order')->orderBy('id')->get()->values();
+        $index = $all->search(fn (ReservationEventPackage $item): bool => $item->id === $package->id);
+
+        if ($index !== false) {
+            $direction = (string) $request->input('direction');
+            $targetIndex = $direction === 'up' ? $index - 1 : $index + 1;
+
+            if ($targetIndex >= 0 && $targetIndex < $all->count()) {
+                $items = $all->all();
+                $temp = $items[$index];
+                $items[$index] = $items[$targetIndex];
+                $items[$targetIndex] = $temp;
+
+                foreach (array_values($items) as $idx => $item) {
+                    $item->update(['sort_order' => $idx + 1]);
+                }
+            }
+        }
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Urutan paket \"{$package->name}\" diperbarui.");
+    }
+
+    /**
+     * Delete a decoration package.
+     */
+    public function destroyEventPackage(ReservationEventPackage $package): RedirectResponse
+    {
+        $name = $package->name;
+        $package->delete();
+
+        return redirect()->route('admin.reservations.index', ['tab' => 'pengaturan'])
+            ->with('success', "Paket \"{$name}\" berhasil dihapus.");
+    }
+
+    /**
+     * Parse newline/comma separated package highlight tags.
+     *
+     * @return array<int, string>
+     */
+    protected function parsePackageHighlights(string $raw): array
+    {
+        $lines = preg_split('/[\r\n]+/', $raw) ?: [];
+
+        return array_values(array_filter(array_map('trim', $lines), static fn (string $v): bool => $v !== ''));
     }
 }

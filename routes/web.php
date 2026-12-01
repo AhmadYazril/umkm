@@ -218,6 +218,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('/fields/{field}', [AdminReservationController::class, 'destroyField'])->name('fields.destroy');
             Route::match(['post', 'patch'], '/fields/{field}/toggle', [AdminReservationController::class, 'toggleField'])->name('fields.toggle');
 
+            // Paket Acara (Kategori & Paket Dekorasi) Routes
+            Route::post('/event-categories', [AdminReservationController::class, 'storeEventCategory'])->name('eventCategories.store');
+            Route::put('/event-categories/{category}', [AdminReservationController::class, 'updateEventCategory'])->name('eventCategories.update');
+            Route::delete('/event-categories/{category}', [AdminReservationController::class, 'destroyEventCategory'])->name('eventCategories.destroy');
+            Route::match(['post', 'patch'], '/event-categories/{category}/toggle', [AdminReservationController::class, 'toggleEventCategory'])->name('eventCategories.toggle');
+
+            Route::post('/event-packages', [AdminReservationController::class, 'storeEventPackage'])->name('eventPackages.store');
+            Route::put('/event-packages/{package}', [AdminReservationController::class, 'updateEventPackage'])->name('eventPackages.update');
+            Route::delete('/event-packages/{package}', [AdminReservationController::class, 'destroyEventPackage'])->name('eventPackages.destroy');
+            Route::match(['post', 'patch'], '/event-packages/{package}/toggle', [AdminReservationController::class, 'toggleEventPackage'])->name('eventPackages.toggle');
+            Route::post('/event-packages/{package}/move', [AdminReservationController::class, 'moveEventPackage'])->name('eventPackages.move');
+
             Route::post('/{reservation}/status', [AdminReservationController::class, 'updateStatus'])->name('updateStatus');
             Route::delete('/{reservation}', [AdminReservationController::class, 'destroy'])->name('destroy');
         });

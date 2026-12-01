@@ -183,39 +183,23 @@
                     @endif
                 </div>
 
-                <!-- 7. SECTION PAKET ACARA: BRIDAL & BIRTHDAY -->
+                <!-- 7. SECTION PAKET ACARA (DINAMIS DARI ADMIN) -->
                 @php
-                    $packageOptions = [
-                        [
-                            'code' => 'A',
-                            'name' => 'Paket Dekorasi A',
-                            'price' => '35K',
-                            'price_full' => 'Rp 35.000',
-                            'badge' => 'Essential',
-                            'desc' => 'Dekorasi meja, lilin, dipinjami korek, lettering ucapan',
-                            'highlights' => ['Dekorasi Meja', 'Lilin & Korek', 'Lettering Ucapan'],
-                        ],
-                        [
-                            'code' => 'B',
-                            'name' => 'Paket Dekorasi B',
-                            'price' => '60K',
-                            'price_full' => 'Rp 60.000',
-                            'badge' => 'Populer',
-                            'desc' => 'Paket 35K + cheesecake slice 1',
-                            'highlights' => ['Semua Paket 35K', '+ 1 Cheesecake Slice'],
-                        ],
-                        [
-                            'code' => 'C',
-                            'name' => 'Paket Dekorasi C',
-                            'price' => '100K',
-                            'price_full' => 'Rp 100.000',
-                            'badge' => 'Best Value',
-                            'desc' => 'Paket 35K + 1 whole cheesecake diameter 10cm + 1 minuman nucomu coffee',
-                            'highlights' => ['Semua Paket 35K', '+ 1 Whole Cheesecake Ø 10cm', '+ 1 Minuman Nucomu Coffee'],
-                        ],
-                    ];
+                    $modalEventBundle = isset($reservationEventCategories)
+                        ? ['categories' => $reservationEventCategories, 'packages' => $reservationEventPackages ?? collect()]
+                        : \App\Models\ReservationEventPackage::loadPublicBundle();
+                    $modalEventCategories = $modalEventBundle['categories'] ?? collect();
+                    $modalAllPackages = $modalEventBundle['packages'] ?? collect();
+                    $modalCatNames = $modalEventCategories->pluck('title')->values();
+                    $modalPkgNamesSummary = $modalAllPackages->map(fn ($p) => $p->name . ' (' . $p->display_price . ')')->values();
                 @endphp
 
+                <!-- Hidden Inputs Bound to Form Submission -->
+                <input type="hidden" id="res-service-type" name="serviceType" value="">
+                <input type="hidden" id="res-event-section" name="eventSection" value="">
+                <input type="hidden" id="res-event-package" name="eventPackage" value="">
+
+                @if($modalEventCategories->isNotEmpty() && $modalAllPackages->isNotEmpty())
                 <div class="nu-glass-card rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 sm:p-5 space-y-4 shadow-2xs">
                     <!-- STEP 1: PILIH KATEGORI PAKET ACARA TERLEBIH DAHULU -->
                     <div>
@@ -224,192 +208,139 @@
                                 1. Pilih Kategori Paket Acara Terlebih Dahulu <span class="text-[var(--error-text)]">*</span>
                             </label>
                             <p class="text-[11px] text-[var(--text-muted)] mt-0.5">
-                                Pilih acara <strong>Bridal</strong> atau <strong>Birthday</strong> di bawah ini untuk menampilkan daftar pilihan paket dekorasinya:
+                                Pilih kategori acara di bawah ini untuk menampilkan daftar pilihan paket dekorasinya:
                             </p>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <!-- Card Pilihan 1: Bridal -->
-                            <button type="button"
-                                    id="btn-choose-bridal"
-                                    onclick="chooseReservationEventCategory('bridal')"
-                                    data-section-tab="bridal"
-                                    class="res-section-tab-btn group text-left rounded-2xl p-4 border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] transition-all duration-200 flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]">
-                                <div class="flex items-center gap-3">
-                                    <div id="icon-box-bridal" class="w-11 h-11 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0 transition-colors">
-                                        <span class="material-symbols-outlined text-xl">favorite</span>
+                            @foreach($modalEventCategories as $cat)
+                                @php
+                                    $catSlug = $cat->slug;
+                                    $catNum = str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT);
+                                @endphp
+                                <button type="button"
+                                        id="btn-choose-{{ $catSlug }}"
+                                        onclick="chooseReservationEventCategory('{{ $catSlug }}')"
+                                        data-section-tab="{{ $catSlug }}"
+                                        data-category-name="{{ $cat->name }}"
+                                        class="res-section-tab-btn group text-left rounded-2xl p-4 border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] transition-all duration-200 flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]">
+                                    <div class="flex items-center gap-3">
+                                        <div data-cat-icon-box id="icon-box-{{ $catSlug }}" class="w-11 h-11 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0 transition-colors">
+                                            <span class="material-symbols-outlined text-xl">{{ $cat->icon ?: 'celebration' }}</span>
+                                        </div>
+                                        <div>
+                                            <span id="label-cat-{{ $catSlug }}" class="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] block transition-colors">Kategori {{ $catNum }}</span>
+                                            <span id="title-cat-{{ $catSlug }}" class="font-sans text-base sm:text-lg font-semibold text-[var(--text)] block leading-tight transition-colors">{{ $cat->title }}</span>
+                                            @if($cat->subtitle)
+                                                <span id="sub-cat-{{ $catSlug }}" class="text-[11px] text-[var(--text-muted)] block mt-0.5 transition-colors">{{ $cat->subtitle }}</span>
+                                            @endif
+                                        </div>
                                     </div>
-                                    <div>
-                                        <span id="label-cat-bridal" class="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] block transition-colors">Kategori 01</span>
-                                        <span id="title-cat-bridal" class="font-sans text-base sm:text-lg font-semibold text-[var(--text)] block leading-tight transition-colors">Paket Acara Bridal</span>
-                                        <span id="sub-cat-bridal" class="text-[11px] text-[var(--text-muted)] block mt-0.5 transition-colors">Bridal Shower &amp; Intimate Party</span>
-                                    </div>
-                                </div>
-                                <span id="check-cat-bridal" class="w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent transition-all shrink-0">
-                                    ✓
-                                </span>
-                            </button>
-
-                            <!-- Card Pilihan 2: Birthday -->
-                            <button type="button"
-                                    id="btn-choose-birthday"
-                                    onclick="chooseReservationEventCategory('birthday')"
-                                    data-section-tab="birthday"
-                                    class="res-section-tab-btn group text-left rounded-2xl p-4 border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] transition-all duration-200 flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]">
-                                <div class="flex items-center gap-3">
-                                    <div id="icon-box-birthday" class="w-11 h-11 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0 transition-colors">
-                                        <span class="material-symbols-outlined text-xl">cake</span>
-                                    </div>
-                                    <div>
-                                        <span id="label-cat-birthday" class="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] block transition-colors">Kategori 02</span>
-                                        <span id="title-cat-birthday" class="font-sans text-base sm:text-lg font-semibold text-[var(--text)] block leading-tight transition-colors">Paket Acara Birthday</span>
-                                        <span id="sub-cat-birthday" class="text-[11px] text-[var(--text-muted)] block mt-0.5 transition-colors">Birthday Celebration &amp; Treats</span>
-                                    </div>
-                                </div>
-                                <span id="check-cat-birthday" class="w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent transition-all shrink-0">
-                                    ✓
-                                </span>
-                            </button>
+                                    <span data-cat-check id="check-cat-{{ $catSlug }}" class="w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent transition-all shrink-0">
+                                        ✓
+                                    </span>
+                                </button>
+                            @endforeach
                         </div>
                     </div>
-
-                    <!-- Hidden Inputs Bound to Form Submission -->
-                    <input type="hidden" id="res-service-type" name="serviceType" value="">
-                    <input type="hidden" id="res-event-section" name="eventSection" value="">
-                    <input type="hidden" id="res-event-package" name="eventPackage" value="">
 
                     <!-- Prompt Sebelum Kategori Dipilih -->
                     <div id="res-empty-category-prompt" class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--badge-bg)] px-4 py-4 text-center">
                         <span class="material-symbols-outlined text-[var(--text)] text-xl mb-1 block">touch_app</span>
                         <p class="text-xs font-semibold text-[var(--text)]">
-                            Silakan klik salah satu kategori di atas (<strong>Paket Acara Bridal</strong> atau <strong>Paket Acara Birthday</strong>)
+                            Silakan klik salah satu kategori di atas ({{ $modalCatNames->implode(' / ') }})
                         </p>
-                        <p class="text-[11px] text-[var(--text-muted)] mt-0.5">
-                            Pilihan <strong>Paket Dekorasi A (35K)</strong>, <strong>Paket Dekorasi B (60K)</strong>, dan <strong>Paket Dekorasi C (100K)</strong> akan muncul setelah kategori dipilih.
-                        </p>
+                        @if($modalPkgNamesSummary->isNotEmpty())
+                            <p class="text-[11px] text-[var(--text-muted)] mt-0.5">
+                                Pilihan <strong>{{ $modalPkgNamesSummary->implode(', ') }}</strong> akan muncul setelah kategori dipilih.
+                            </p>
+                        @endif
                     </div>
 
-                    <!-- STEP 2A: PILIHAN PAKET DEKORASI UNTUK BRIDAL (MUNCUL SETELAH PILIH BRIDAL) -->
-                    <div id="res-section-bridal"
-                         data-package-section="bridal"
-                         class="res-package-section hidden rounded-2xl border border-[var(--border)] bg-[var(--badge-bg)] p-4 transition-all duration-300">
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-base">favorite</span>
-                                </div>
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">2. Pilih Paket Dekorasi Bridal</span>
-                                        <span id="badge-active-bridal" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-solid)] text-[var(--accent-solid-text)]">
-                                            ✓ Bridal Aktif
-                                        </span>
+                    <!-- STEP 2: PILIHAN PAKET DEKORASI PER KATEGORI -->
+                    @foreach($modalEventCategories as $cat)
+                        @php
+                            $catSlug = $cat->slug;
+                            $catPackages = $cat->relationLoaded('applicablePackages')
+                                ? $cat->getRelation('applicablePackages')
+                                : $cat->filterApplicablePackages($modalAllPackages);
+                        @endphp
+                        <div id="res-section-{{ $catSlug }}"
+                             data-package-section="{{ $catSlug }}"
+                             class="res-package-section hidden rounded-2xl border border-[var(--border)] bg-[var(--badge-bg)] p-4 transition-all duration-300">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-base">{{ $cat->icon ?: 'celebration' }}</span>
                                     </div>
-                                    <h4 class="font-sans text-base sm:text-lg font-semibold text-[var(--text)] leading-tight mt-0.5">
-                                        Pilihan Paket Acara Bridal (Bridal Shower &amp; Party)
-                                    </h4>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">2. Pilih Paket Dekorasi {{ $cat->name }}</span>
+                                            <span id="badge-active-{{ $catSlug }}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-solid)] text-[var(--accent-solid-text)]">
+                                                ✓ {{ $cat->name }} Aktif
+                                            </span>
+                                        </div>
+                                        <h4 class="font-sans text-base sm:text-lg font-semibold text-[var(--text)] leading-tight mt-0.5">
+                                            Pilihan {{ $cat->title }}@if($cat->subtitle) ({{ $cat->subtitle }})@endif
+                                        </h4>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            @foreach($packageOptions as $pkg)
-                                <div onclick="selectReservationPackage('Bridal', '{{ $pkg['name'] }}', '{{ $pkg['price'] }}', '{{ $pkg['desc'] }}', this)"
-                                     data-section="Bridal"
-                                     data-pkg-code="{{ $pkg['code'] }}"
-                                     class="res-pkg-card cursor-pointer rounded-xl p-3.5 border border-[var(--border)] bg-[var(--surface-solid)] hover:border-[var(--border-strong)] transition-all duration-200 flex flex-col justify-between relative shadow-2xs">
-                                    <div>
-                                        <div class="flex items-center justify-between gap-1 mb-1.5">
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--badge-bg)] text-[var(--text-secondary)] border border-[var(--border)]">
-                                                {{ $pkg['badge'] }}
-                                            </span>
-                                            <span class="res-pkg-check w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold transition-all bg-[var(--badge-bg)] text-transparent border border-[var(--border)]">
-                                                ✓
-                                            </span>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                @foreach($catPackages as $pkg)
+                                    @php
+                                        $pkgPrice = $pkg->display_price;
+                                        $pkgDesc = $pkg->description ?: '';
+                                        $pkgCode = $pkg->code ?: (string) $loop->iteration;
+                                    @endphp
+                                    <div onclick="selectReservationPackage('{{ addslashes($cat->name) }}', '{{ addslashes($pkg->name) }}', '{{ addslashes($pkgPrice) }}', '{{ addslashes($pkgDesc) }}', this)"
+                                         data-section="{{ $cat->name }}"
+                                         data-pkg-code="{{ $pkgCode }}"
+                                         data-pkg-name="{{ $pkg->name }}"
+                                         data-pkg-price="{{ $pkgPrice }}"
+                                         data-pkg-desc="{{ $pkgDesc }}"
+                                         class="res-pkg-card cursor-pointer rounded-xl p-3.5 border border-[var(--border)] bg-[var(--surface-solid)] hover:border-[var(--border-strong)] transition-all duration-200 flex flex-col justify-between relative shadow-2xs">
+                                        <div>
+                                            <div class="flex items-center justify-between gap-1 mb-1.5">
+                                                @if($pkg->badge)
+                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--badge-bg)] text-[var(--text-secondary)] border border-[var(--border)]">
+                                                        {{ $pkg->badge }}
+                                                    </span>
+                                                @else
+                                                    <span></span>
+                                                @endif
+                                                <span class="res-pkg-check w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold transition-all bg-[var(--badge-bg)] text-transparent border border-[var(--border)]">
+                                                    ✓
+                                                </span>
+                                            </div>
+
+                                            <div class="flex items-baseline justify-between gap-1 mb-1">
+                                                <h5 class="text-xs font-semibold text-[var(--text)]">{{ $pkg->name }}</h5>
+                                                <span class="text-sm font-semibold text-[var(--text)] tabular-nums">{{ $pkgPrice }}</span>
+                                            </div>
+
+                                            @if($pkgDesc !== '')
+                                                <p class="text-[11px] text-[var(--text-muted)] leading-snug mb-2.5">
+                                                    {{ $pkgDesc }}
+                                                </p>
+                                            @endif
                                         </div>
 
-                                        <div class="flex items-baseline justify-between gap-1 mb-1">
-                                            <h5 class="text-xs font-semibold text-[var(--text)]">{{ $pkg['name'] }}</h5>
-                                            <span class="text-sm font-semibold text-[var(--text)] tabular-nums">{{ $pkg['price'] }}</span>
-                                        </div>
-
-                                        <p class="text-[11px] text-[var(--text-muted)] leading-snug mb-2.5">
-                                            {{ $pkg['desc'] }}
-                                        </p>
+                                        @if(!empty($pkg->highlight_list))
+                                            <div class="pt-2 border-t border-[var(--border-soft)] flex flex-wrap gap-1">
+                                                @foreach($pkg->highlight_list as $hl)
+                                                    <span class="text-[10px] px-2 py-0.5 rounded-md bg-[var(--badge-bg)] text-[var(--text-secondary)] font-medium border border-[var(--border-soft)]">
+                                                        {{ $hl }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        @endif
                                     </div>
-
-                                    <div class="pt-2 border-t border-[var(--border-soft)] flex flex-wrap gap-1">
-                                        @foreach($pkg['highlights'] as $hl)
-                                            <span class="text-[10px] px-2 py-0.5 rounded-md bg-[var(--badge-bg)] text-[var(--text-secondary)] font-medium border border-[var(--border-soft)]">
-                                                {{ $hl }}
-                                            </span>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- STEP 2B: PILIHAN PAKET DEKORASI UNTUK BIRTHDAY (MUNCUL SETELAH PILIH BIRTHDAY) -->
-                    <div id="res-section-birthday"
-                         data-package-section="birthday"
-                         class="res-package-section hidden rounded-2xl border border-[var(--border)] bg-[var(--badge-bg)] p-4 transition-all duration-300">
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-base">cake</span>
-                                </div>
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">2. Pilih Paket Dekorasi Birthday</span>
-                                        <span id="badge-active-birthday" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-solid)] text-[var(--accent-solid-text)]">
-                                            ✓ Birthday Aktif
-                                        </span>
-                                    </div>
-                                    <h4 class="font-sans text-base sm:text-lg font-semibold text-[var(--text)] leading-tight mt-0.5">
-                                        Pilihan Paket Acara Birthday (Birthday Celebration)
-                                    </h4>
-                                </div>
+                                @endforeach
                             </div>
                         </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            @foreach($packageOptions as $pkg)
-                                <div onclick="selectReservationPackage('Birthday', '{{ $pkg['name'] }}', '{{ $pkg['price'] }}', '{{ $pkg['desc'] }}', this)"
-                                     data-section="Birthday"
-                                     data-pkg-code="{{ $pkg['code'] }}"
-                                     class="res-pkg-card cursor-pointer rounded-xl p-3.5 border border-[var(--border)] bg-[var(--surface-solid)] hover:border-[var(--border-strong)] transition-all duration-200 flex flex-col justify-between relative shadow-2xs">
-                                    <div>
-                                        <div class="flex items-center justify-between gap-1 mb-1.5">
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--badge-bg)] text-[var(--text-secondary)] border border-[var(--border)]">
-                                                {{ $pkg['badge'] }}
-                                            </span>
-                                            <span class="res-pkg-check w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold transition-all bg-[var(--badge-bg)] text-transparent border border-[var(--border)]">
-                                                ✓
-                                            </span>
-                                        </div>
-
-                                        <div class="flex items-baseline justify-between gap-1 mb-1">
-                                            <h5 class="text-xs font-semibold text-[var(--text)]">{{ $pkg['name'] }}</h5>
-                                            <span class="text-sm font-semibold text-[var(--text)] tabular-nums">{{ $pkg['price'] }}</span>
-                                        </div>
-
-                                        <p class="text-[11px] text-[var(--text-muted)] leading-snug mb-2.5">
-                                            {{ $pkg['desc'] }}
-                                        </p>
-                                    </div>
-
-                                    <div class="pt-2 border-t border-[var(--border-soft)] flex flex-wrap gap-1">
-                                        @foreach($pkg['highlights'] as $hl)
-                                            <span class="text-[10px] px-2 py-0.5 rounded-md bg-[var(--badge-bg)] text-[var(--text-secondary)] font-medium border border-[var(--border-soft)]">
-                                                {{ $hl }}
-                                            </span>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
+                    @endforeach
 
                     <!-- Selected Package Summary Bar (Muncul Setelah Kategori & Paket Dipilih) -->
                     <div id="res-package-summary-bar" class="hidden rounded-xl bg-[var(--badge-bg)] text-[var(--text)] px-4 py-3 flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border border-[var(--border)] shadow-sm">
@@ -425,6 +356,7 @@
                         </span>
                     </div>
                 </div>
+                @endif
 
                 @if($modalFields->where('field_key', 'notes')->isEmpty())
                     <!-- Catatan Khusus Tambahan (Jika belum ada di form builder) -->

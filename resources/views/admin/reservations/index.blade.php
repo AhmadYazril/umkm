@@ -846,8 +846,236 @@
             </div>
         </div>
 
-        {{-- Anchor placeholder untuk Tahap 2: Bagian Paket Acara --}}
-        <div id="section-paket-acara" class="scroll-mt-6"></div>
+        {{-- Bagian 4: Paket Acara (Kategori Acara & Daftar Paket Dekorasi) --}}
+        <div id="section-paket-acara" class="bg-white border border-[#E5ECE8] rounded-2xl p-5 sm:p-7 shadow-sm space-y-6 scroll-mt-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5ECE8]">
+                <div>
+                    <h2 class="font-bold text-[#1B1F1D] text-lg">Paket acara</h2>
+                    <p class="text-sm text-[#5F6368] mt-0.5">
+                        Atur kategori acara dan pilihan paket dekorasi yang tampil di modal &amp; halaman reservasi website.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button"
+                            onclick="openNewEventCategoryModal()"
+                            class="min-h-[44px] h-11 px-4 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition btn-press flex items-center justify-center gap-1.5">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        <span>Tambah Kategori</span>
+                    </button>
+                    <button type="button"
+                            onclick="openNewEventPackageModal()"
+                            class="min-h-[48px] h-12 px-5 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold transition btn-press flex items-center justify-center gap-2 shadow-xs">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        <span>Tambah Paket</span>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Sub-bagian: Kategori Acara --}}
+            <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#4A5568]">
+                        Kategori Acara ({{ $eventCategories->count() }})
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    @forelse($eventCategories as $cat)
+                        <div class="border border-[#E5ECE8] rounded-2xl p-4 bg-[#F5F7F6]/60 flex flex-col justify-between gap-3 transition-all {{ !$cat->is_active ? 'opacity-65' : '' }}">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#E5ECE8] text-[13px] font-bold font-mono text-[#1B1F1D]">
+                                        #{{ $loop->iteration }}
+                                    </span>
+                                    <span class="material-symbols-outlined text-lg text-[#1F6B4A]" aria-hidden="true">{{ $cat->icon ?: 'celebration' }}</span>
+                                    <h4 class="text-base font-bold text-[#1B1F1D]">{{ $cat->title }}</h4>
+                                </div>
+                                @if($cat->subtitle)
+                                    <p class="text-xs font-medium text-[#5F6368]">{{ $cat->subtitle }}</p>
+                                @endif
+                                @if($cat->description)
+                                    <p class="text-xs text-[#5F6368] leading-relaxed line-clamp-2">{{ $cat->description }}</p>
+                                @endif
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E5ECE8]">
+                                <form action="{{ route('admin.reservations.eventCategories.toggle', $cat->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    <button type="submit"
+                                            class="min-h-[40px] h-10 px-3.5 rounded-xl text-xs font-bold border transition {{ $cat->is_active ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100' : 'bg-stone-100 text-[#5F6368] border-stone-200 hover:bg-stone-200' }}">
+                                        {{ $cat->is_active ? '✓ Aktif' : 'Nonaktif' }}
+                                    </button>
+                                </form>
+
+                                <button type="button"
+                                        onclick='openEditEventCategoryModal(@json($cat))'
+                                        aria-label="Ubah kategori {{ $cat->name }}"
+                                        class="min-h-[40px] h-10 px-3.5 rounded-xl bg-white border border-[#E5ECE8] hover:bg-[#E5ECE8]/60 text-[#1B1F1D] text-xs font-bold transition flex items-center gap-1.5">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                        <path d="m15 5 4 4"/>
+                                    </svg>
+                                    <span>Ubah</span>
+                                </button>
+
+                                <button type="button"
+                                        onclick="confirmDeleteEventCategory('{{ route('admin.reservations.eventCategories.destroy', $cat->id) }}', '{{ addslashes($cat->title) }}')"
+                                        aria-label="Hapus kategori {{ $cat->name }}"
+                                        class="min-h-[40px] h-10 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M3 6h18"/>
+                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                    </svg>
+                                    <span>Hapus</span>
+                                </button>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="col-span-full p-5 text-center text-sm text-[#5F6368] border border-dashed border-[#E5ECE8] rounded-2xl">
+                            Belum ada kategori acara. Klik "Tambah Kategori" untuk menambahkan.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Sub-bagian: Daftar Paket Dekorasi --}}
+            <div class="space-y-3 pt-2 border-t border-[#E5ECE8]">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#4A5568]">
+                        Daftar Paket Dekorasi ({{ $eventPackages->count() }})
+                    </h3>
+                </div>
+
+                <div class="space-y-3">
+                    @forelse($eventPackages as $pkg)
+                        @php
+                            $pkgPayload = [
+                                'id' => $pkg->id,
+                                'category_id' => $pkg->category_id,
+                                'code' => $pkg->code,
+                                'name' => $pkg->name,
+                                'price' => $pkg->price,
+                                'price_label' => $pkg->price_label,
+                                'badge' => $pkg->badge,
+                                'description' => $pkg->description,
+                                'highlights' => $pkg->highlight_list,
+                            ];
+                        @endphp
+                        <div class="border border-[#E5ECE8] rounded-2xl p-4 sm:p-5 bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all {{ !$pkg->is_active ? 'opacity-65 bg-[#F5F7F6]' : '' }}">
+                            <div class="space-y-2 min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-[#F0F4F2] text-[13px] font-bold font-mono text-[#1B1F1D]">
+                                        #{{ $loop->iteration }}
+                                    </span>
+                                    <h4 class="text-base font-bold text-[#1B1F1D]">{{ $pkg->name }}</h4>
+                                    <span class="px-3 py-0.5 rounded-full text-[13px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 font-mono">
+                                        {{ $pkg->display_price }} ({{ $pkg->formatted_price }})
+                                    </span>
+                                    @if($pkg->badge)
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">
+                                            {{ $pkg->badge }}
+                                        </span>
+                                    @endif
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">
+                                        {{ $pkg->category ? 'Khusus: ' . $pkg->category->name : 'Semua Kategori' }}
+                                    </span>
+                                </div>
+
+                                @if($pkg->description)
+                                    <p class="text-sm text-[#5F6368] leading-relaxed">{{ $pkg->description }}</p>
+                                @endif
+
+                                @if(!empty($pkg->highlight_list))
+                                    <div class="flex flex-wrap gap-1.5 pt-0.5">
+                                        @foreach($pkg->highlight_list as $hl)
+                                            <span class="text-xs px-2.5 py-0.5 rounded-lg bg-[#F5F7F6] text-[#4A5568] border border-[#E5ECE8] font-medium">
+                                                • {{ $hl }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                {{-- Urutan Naik / Turun --}}
+                                <form action="{{ route('admin.reservations.eventPackages.move', $pkg->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    <input type="hidden" name="direction" value="up">
+                                    <button type="submit"
+                                            @disabled($loop->first)
+                                            aria-label="Naikkan urutan {{ $pkg->name }}"
+                                            title="Naikkan urutan"
+                                            class="min-w-[44px] min-h-[44px] h-11 w-11 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="m18 15-6-6-6 6"/>
+                                        </svg>
+                                    </button>
+                                </form>
+
+                                <form action="{{ route('admin.reservations.eventPackages.move', $pkg->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    <input type="hidden" name="direction" value="down">
+                                    <button type="submit"
+                                            @disabled($loop->last)
+                                            aria-label="Turunkan urutan {{ $pkg->name }}"
+                                            title="Turunkan urutan"
+                                            class="min-w-[44px] min-h-[44px] h-11 w-11 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="m6 9 6 6 6-6"/>
+                                        </svg>
+                                    </button>
+                                </form>
+
+                                {{-- Toggle Aktif --}}
+                                <form action="{{ route('admin.reservations.eventPackages.toggle', $pkg->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    <button type="submit"
+                                            class="min-h-[44px] h-11 px-4 rounded-xl text-[13px] font-bold border transition {{ $pkg->is_active ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100' : 'bg-stone-100 text-[#5F6368] border-stone-200 hover:bg-stone-200' }}">
+                                        {{ $pkg->is_active ? '✓ Aktif' : 'Nonaktif' }}
+                                    </button>
+                                </form>
+
+                                {{-- Ubah Paket --}}
+                                <button type="button"
+                                        onclick='openEditEventPackageModal(@json($pkgPayload))'
+                                        aria-label="Ubah paket {{ $pkg->name }}"
+                                        class="min-h-[44px] h-11 px-4 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition flex items-center gap-1.5 btn-press">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                        <path d="m15 5 4 4"/>
+                                    </svg>
+                                    <span>Ubah</span>
+                                </button>
+
+                                {{-- Hapus Paket --}}
+                                <button type="button"
+                                        onclick="confirmDeleteEventPackage('{{ route('admin.reservations.eventPackages.destroy', $pkg->id) }}', '{{ addslashes($pkg->name) }}')"
+                                        aria-label="Hapus paket {{ $pkg->name }}"
+                                        class="min-h-[44px] h-11 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold transition flex items-center gap-1.5 btn-press">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M3 6h18"/>
+                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                    </svg>
+                                    <span>Hapus</span>
+                                </button>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-sm text-[#5F6368] border border-dashed border-[#E5ECE8] rounded-2xl">
+                            Belum ada paket acara yang ditambahkan. Klik "Tambah Paket" untuk menambahkan.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
 
     </div>
 
@@ -1162,6 +1390,221 @@
             </div>
         </form>
 
+    </div>
+</div>
+
+{{-- MODAL TAMBAH / EDIT KATEGORI ACARA --}}
+<div id="modal-event-category-builder" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden opacity-0 transition-opacity duration-200 font-sans" role="dialog" aria-modal="true" aria-labelledby="event-category-modal-title">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-[#E5ECE8] relative max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-4 border-b border-[#E5ECE8] shrink-0">
+            <div>
+                <span class="text-sm font-semibold text-[#5F6368] block mb-0.5">Paket Acara</span>
+                <h3 id="event-category-modal-title" class="text-lg font-bold text-[#1B1F1D]">Tambah Kategori Acara</h3>
+            </div>
+            <button type="button" onclick="closeEventCategoryModal()" aria-label="Tutup jendela kategori acara" class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] flex items-center justify-center text-base font-bold transition">
+                ✕
+            </button>
+        </div>
+
+        <form id="event-category-modal-form" action="{{ route('admin.reservations.eventCategories.store') }}" method="POST" class="overflow-y-auto flex-1 py-4 space-y-4 pr-1">
+            @csrf
+
+            <div>
+                <label for="modal-cat-name" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Nama Kategori <span class="text-rose-600">*</span>
+                </label>
+                <input type="text"
+                       name="name"
+                       id="modal-cat-name"
+                       required
+                       placeholder="Contoh: Bridal, Birthday, Anniversary"
+                       class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+            </div>
+
+            <div>
+                <label for="modal-cat-title" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Judul Tampilan di Website (Opsional)
+                </label>
+                <input type="text"
+                       name="title"
+                       id="modal-cat-title"
+                       placeholder="Contoh: Paket Acara Bridal"
+                       class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+            </div>
+
+            <div>
+                <label for="modal-cat-subtitle" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Subjudul Singkat (Opsional)
+                </label>
+                <input type="text"
+                       name="subtitle"
+                       id="modal-cat-subtitle"
+                       placeholder="Contoh: Bridal Shower & Intimate Party"
+                       class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+            </div>
+
+            <div>
+                <label for="modal-cat-icon" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Ikon Kategori
+                </label>
+                <select name="icon"
+                        id="modal-cat-icon"
+                        class="w-full min-h-[44px] h-11 px-3 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] cursor-pointer">
+                    <option value="favorite">Hati / Bridal (favorite)</option>
+                    <option value="cake">Kue / Ulang Tahun (cake)</option>
+                    <option value="celebration">Perayaan / Pesta (celebration)</option>
+                    <option value="groups">Komunitas / Gathering (groups)</option>
+                    <option value="star">Spesial / VIP (star)</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="modal-cat-description" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Deskripsi Singkat (Tampil di bagian Layanan Beranda)
+                </label>
+                <textarea name="description"
+                          id="modal-cat-description"
+                          rows="2"
+                          placeholder="Tuliskan penjelasan singkat kategori acara ini..."
+                          class="w-full p-3 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors"></textarea>
+            </div>
+
+            <div class="pt-4 border-t border-[#E5ECE8] flex items-center justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeEventCategoryModal()" class="min-h-[44px] h-11 px-5 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition">
+                    Batal
+                </button>
+                <button type="submit" id="event-category-modal-submit-btn" class="min-h-[44px] h-11 px-6 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold transition btn-press">
+                    Simpan Kategori
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- MODAL TAMBAH / EDIT PAKET DEKORASI --}}
+<div id="modal-event-package-builder" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden opacity-0 transition-opacity duration-200 font-sans" role="dialog" aria-modal="true" aria-labelledby="event-package-modal-title">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-[#E5ECE8] relative max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-4 border-b border-[#E5ECE8] shrink-0">
+            <div>
+                <span class="text-sm font-semibold text-[#5F6368] block mb-0.5">Paket Dekorasi Acara</span>
+                <h3 id="event-package-modal-title" class="text-lg font-bold text-[#1B1F1D]">Tambah Paket Acara Baru</h3>
+            </div>
+            <button type="button" onclick="closeEventPackageModal()" aria-label="Tutup jendela paket acara" class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] flex items-center justify-center text-base font-bold transition">
+                ✕
+            </button>
+        </div>
+
+        <form id="event-package-modal-form" action="{{ route('admin.reservations.eventPackages.store') }}" method="POST" class="overflow-y-auto flex-1 py-4 space-y-4 pr-1">
+            @csrf
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                    <label for="modal-pkg-name" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                        Nama Paket <span class="text-rose-600">*</span>
+                    </label>
+                    <input type="text"
+                           name="name"
+                           id="modal-pkg-name"
+                           required
+                           placeholder="Contoh: Paket Dekorasi A"
+                           class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+                </div>
+                <div>
+                    <label for="modal-pkg-code" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                        Kode (Opsional)
+                    </label>
+                    <input type="text"
+                           name="code"
+                           id="modal-pkg-code"
+                           maxlength="20"
+                           placeholder="A / B / C"
+                           class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-mono text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="modal-pkg-price" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                        Harga (Rp) <span class="text-rose-600">*</span>
+                    </label>
+                    <input type="number"
+                           name="price"
+                           id="modal-pkg-price"
+                           min="0"
+                           step="1000"
+                           required
+                           placeholder="Contoh: 35000"
+                           class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-mono text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+                </div>
+                <div>
+                    <label for="modal-pkg-price-label" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                        Label Harga Singkat
+                    </label>
+                    <input type="text"
+                           name="price_label"
+                           id="modal-pkg-price-label"
+                           placeholder="Otomatis, mis. 35K"
+                           class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-mono text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="modal-pkg-category-id" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                        Berlaku untuk Kategori
+                    </label>
+                    <select name="category_id"
+                            id="modal-pkg-category-id"
+                            class="w-full min-h-[44px] h-11 px-3 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base font-semibold text-[#1B1F1D] focus:outline-none focus:border-[#1F6B4A] cursor-pointer">
+                        <option value="">Semua Kategori Acara</option>
+                        @foreach($eventCategories as $catOption)
+                            <option value="{{ $catOption->id }}">{{ $catOption->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="modal-pkg-badge" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                        Label Badge (Opsional)
+                    </label>
+                    <input type="text"
+                           name="badge"
+                           id="modal-pkg-badge"
+                           placeholder="Contoh: Essential, Populer, Best Value"
+                           class="w-full min-h-[44px] h-11 px-4 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors">
+                </div>
+            </div>
+
+            <div>
+                <label for="modal-pkg-description" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Deskripsi Paket
+                </label>
+                <textarea name="description"
+                          id="modal-pkg-description"
+                          rows="2"
+                          placeholder="Contoh: Dekorasi meja, lilin, dipinjami korek, lettering ucapan"
+                          class="w-full p-3 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-base text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors"></textarea>
+            </div>
+
+            <div>
+                <label for="modal-pkg-highlights" class="block text-sm font-bold text-[#1B1F1D] mb-1.5">
+                    Poin Fasilitas Paket (1 poin per baris)
+                </label>
+                <textarea name="highlights_text"
+                          id="modal-pkg-highlights"
+                          rows="3"
+                          placeholder="Dekorasi Meja&#10;Lilin & Korek&#10;Lettering Ucapan"
+                          class="w-full p-3 rounded-xl border border-[#E5ECE8] bg-[#F5F7F6] text-sm font-mono text-[#1B1F1D] placeholder-[#5F6368] focus:outline-none focus:border-[#1F6B4A] focus:bg-white transition-colors"></textarea>
+            </div>
+
+            <div class="pt-4 border-t border-[#E5ECE8] flex items-center justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeEventPackageModal()" class="min-h-[44px] h-11 px-5 rounded-xl bg-[#F0F4F2] hover:bg-[#E5ECE8] text-[#1B1F1D] text-sm font-bold transition">
+                    Batal
+                </button>
+                <button type="submit" id="event-package-modal-submit-btn" class="min-h-[44px] h-11 px-6 rounded-xl bg-[#1F6B4A] hover:bg-[#185339] text-white text-sm font-bold transition btn-press">
+                    Simpan Paket
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -1672,6 +2115,14 @@
             if (modalField && !modalField.classList.contains('hidden')) {
                 closeFieldModal();
             }
+            const modalCat = document.getElementById('modal-event-category-builder');
+            if (modalCat && !modalCat.classList.contains('hidden')) {
+                closeEventCategoryModal();
+            }
+            const modalPkg = document.getElementById('modal-event-package-builder');
+            if (modalPkg && !modalPkg.classList.contains('hidden')) {
+                closeEventPackageModal();
+            }
             const modalDelete = document.getElementById('modal-delete-confirm');
             if (modalDelete && !modalDelete.classList.contains('hidden')) {
                 closeDeleteConfirmModal();
@@ -1746,6 +2197,26 @@
         setTimeout(() => modal.classList.remove('opacity-0'), 10);
     }
 
+    function confirmDeleteEventCategory(actionUrl, name) {
+        document.getElementById('delete-confirm-title').innerText = 'Hapus Kategori Acara';
+        document.getElementById('delete-confirm-message').innerText = `Hapus kategori "${name}"? Paket yang hanya terikat kategori ini akan ikut berlaku untuk semua kategori.`;
+        document.getElementById('delete-confirm-form').action = actionUrl;
+
+        const modal = document.getElementById('modal-delete-confirm');
+        modal.classList.remove('hidden');
+        setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
+    function confirmDeleteEventPackage(actionUrl, name) {
+        document.getElementById('delete-confirm-title').innerText = 'Hapus Paket Acara';
+        document.getElementById('delete-confirm-message').innerText = `Hapus paket "${name}"? Paket tidak akan tampil lagi di formulir reservasi website.`;
+        document.getElementById('delete-confirm-form').action = actionUrl;
+
+        const modal = document.getElementById('modal-delete-confirm');
+        modal.classList.remove('hidden');
+        setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
     function closeDeleteConfirmModal() {
         const modal = document.getElementById('modal-delete-confirm');
         modal.classList.add('opacity-0');
@@ -1804,6 +2275,131 @@
 
     function closeAreaModal() {
         const modal = document.getElementById('modal-area-builder');
+        modal.classList.add('opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    // 8C. Kategori & Paket Acara Modals
+    function openNewEventCategoryModal() {
+        const form = document.getElementById('event-category-modal-form');
+        form.action = "{{ route('admin.reservations.eventCategories.store') }}";
+        const methodPut = form.querySelector('input[name="_method"]');
+        if (methodPut) methodPut.remove();
+
+        document.getElementById('event-category-modal-title').innerText = 'Tambah Kategori Acara';
+        document.getElementById('event-category-modal-submit-btn').innerText = 'Simpan Kategori';
+        document.getElementById('modal-cat-name').value = '';
+        document.getElementById('modal-cat-title').value = '';
+        document.getElementById('modal-cat-subtitle').value = '';
+        document.getElementById('modal-cat-icon').value = 'celebration';
+        document.getElementById('modal-cat-description').value = '';
+
+        const modal = document.getElementById('modal-event-category-builder');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            document.getElementById('modal-cat-name').focus();
+        }, 10);
+    }
+
+    function openEditEventCategoryModal(cat) {
+        if (!cat) return;
+
+        const form = document.getElementById('event-category-modal-form');
+        form.action = `/admin/reservasi/event-categories/${cat.id}`;
+
+        let methodPut = form.querySelector('input[name="_method"]');
+        if (!methodPut) {
+            methodPut = document.createElement('input');
+            methodPut.type = 'hidden';
+            methodPut.name = '_method';
+            methodPut.value = 'PUT';
+            form.appendChild(methodPut);
+        }
+
+        document.getElementById('event-category-modal-title').innerText = `Ubah Kategori: ${cat.name}`;
+        document.getElementById('event-category-modal-submit-btn').innerText = 'Simpan Perubahan';
+        document.getElementById('modal-cat-name').value = cat.name || '';
+        document.getElementById('modal-cat-title').value = cat.title || '';
+        document.getElementById('modal-cat-subtitle').value = cat.subtitle || '';
+        document.getElementById('modal-cat-icon').value = cat.icon || 'celebration';
+        document.getElementById('modal-cat-description').value = cat.description || '';
+
+        const modal = document.getElementById('modal-event-category-builder');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            document.getElementById('modal-cat-name').focus();
+        }, 10);
+    }
+
+    function closeEventCategoryModal() {
+        const modal = document.getElementById('modal-event-category-builder');
+        modal.classList.add('opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    function openNewEventPackageModal() {
+        const form = document.getElementById('event-package-modal-form');
+        form.action = "{{ route('admin.reservations.eventPackages.store') }}";
+        const methodPut = form.querySelector('input[name="_method"]');
+        if (methodPut) methodPut.remove();
+
+        document.getElementById('event-package-modal-title').innerText = 'Tambah Paket Acara Baru';
+        document.getElementById('event-package-modal-submit-btn').innerText = 'Simpan Paket';
+        document.getElementById('modal-pkg-name').value = '';
+        document.getElementById('modal-pkg-code').value = '';
+        document.getElementById('modal-pkg-price').value = '';
+        document.getElementById('modal-pkg-price-label').value = '';
+        document.getElementById('modal-pkg-category-id').value = '';
+        document.getElementById('modal-pkg-badge').value = '';
+        document.getElementById('modal-pkg-description').value = '';
+        document.getElementById('modal-pkg-highlights').value = '';
+
+        const modal = document.getElementById('modal-event-package-builder');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            document.getElementById('modal-pkg-name').focus();
+        }, 10);
+    }
+
+    function openEditEventPackageModal(pkg) {
+        if (!pkg) return;
+
+        const form = document.getElementById('event-package-modal-form');
+        form.action = `/admin/reservasi/event-packages/${pkg.id}`;
+
+        let methodPut = form.querySelector('input[name="_method"]');
+        if (!methodPut) {
+            methodPut = document.createElement('input');
+            methodPut.type = 'hidden';
+            methodPut.name = '_method';
+            methodPut.value = 'PUT';
+            form.appendChild(methodPut);
+        }
+
+        document.getElementById('event-package-modal-title').innerText = `Ubah Paket: ${pkg.name}`;
+        document.getElementById('event-package-modal-submit-btn').innerText = 'Simpan Perubahan';
+        document.getElementById('modal-pkg-name').value = pkg.name || '';
+        document.getElementById('modal-pkg-code').value = pkg.code || '';
+        document.getElementById('modal-pkg-price').value = pkg.price ?? '';
+        document.getElementById('modal-pkg-price-label').value = pkg.price_label || '';
+        document.getElementById('modal-pkg-category-id').value = pkg.category_id ? String(pkg.category_id) : '';
+        document.getElementById('modal-pkg-badge').value = pkg.badge || '';
+        document.getElementById('modal-pkg-description').value = pkg.description || '';
+        document.getElementById('modal-pkg-highlights').value = Array.isArray(pkg.highlights) ? pkg.highlights.join("\n") : '';
+
+        const modal = document.getElementById('modal-event-package-builder');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            document.getElementById('modal-pkg-name').focus();
+        }, 10);
+    }
+
+    function closeEventPackageModal() {
+        const modal = document.getElementById('modal-event-package-builder');
         modal.classList.add('opacity-0');
         setTimeout(() => modal.classList.add('hidden'), 200);
     }
