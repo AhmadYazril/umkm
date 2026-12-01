@@ -149,8 +149,8 @@
                 'src' => 'images/hero/matcha-leaf-2.webp',
                 'w' => 320,
                 'h' => 293,
-                'pos' => '-left-12 sm:-left-20 lg:-left-28 -top-3 sm:-top-5',
-                'size' => 'w-10 sm:w-12 lg:w-14',
+                'pos' => '-left-10 sm:-left-18 lg:-left-24 -top-2 sm:-top-4',
+                'size' => 'w-9 sm:w-11 lg:w-12',
                 'z' => 'z-25',
                 'depth' => 22,
                 'pose' => 'transform: perspective(600px) rotateZ(-34deg) rotateY(18deg) rotateX(8deg);',
@@ -163,7 +163,7 @@
                 'w' => 320,
                 'h' => 293,
                 'pos' => 'right-[7%] sm:right-[9%] top-[27%]',
-                'size' => 'w-10 sm:w-12 lg:w-[54px]',
+                'size' => 'w-9 sm:w-11 lg:w-12',
                 'z' => 'z-30',
                 'depth' => 28,
                 'pose' => 'transform: perspective(600px) rotateZ(-14deg) rotateX(16deg) rotateY(-20deg);',
@@ -176,7 +176,7 @@
                 'w' => 320,
                 'h' => 258,
                 'pos' => 'left-[7%] sm:left-[9%] bottom-[27%]',
-                'size' => 'w-12 sm:w-14 lg:w-[68px]',
+                'size' => 'w-11 sm:w-13 lg:w-15',
                 'z' => 'z-30',
                 'depth' => 31,
                 'pose' => 'transform: perspective(460px) rotateZ(76deg) rotateX(52deg) rotateY(-12deg);',
@@ -188,8 +188,8 @@
                 'src' => 'images/hero/matcha-leaf-2.webp',
                 'w' => 320,
                 'h' => 293,
-                'pos' => '-left-24 sm:-left-44 lg:-left-60 top-[34%]',
-                'size' => 'w-7 sm:w-8 lg:w-9',
+                'pos' => '-left-20 sm:-left-36 lg:-left-48 top-[34%]',
+                'size' => 'w-6 sm:w-7 lg:w-8',
                 'z' => 'z-25',
                 'depth' => 19,
                 'pose' => 'transform: perspective(600px) rotateZ(14deg) rotateY(22deg) rotateX(12deg);',
@@ -201,21 +201,21 @@
                 'src' => 'images/hero/matcha-leaf-1.webp',
                 'w' => 320,
                 'h' => 258,
-                'pos' => '-left-20 sm:-left-38 lg:-left-52 top-[48%]',
-                'size' => 'w-14 sm:w-16 lg:w-20',
+                'pos' => '-left-18 sm:-left-32 lg:-left-44 top-[48%]',
+                'size' => 'w-12 sm:w-14 lg:w-[70px]',
                 'z' => 'z-30',
                 'depth' => 38,
                 'pose' => 'transform: perspective(600px) rotateZ(-14deg) rotateX(26deg) rotateY(-10deg);',
                 'anim' => 'hero-leaf-anim-5',
-                'style' => 'filter: blur(1.7px) drop-shadow(0 18px 26px rgba(2, 12, 5, 0.52)) brightness(1.08); opacity: 0.90;',
+                'style' => 'filter: blur(1.6px) drop-shadow(0 18px 26px rgba(2, 12, 5, 0.52)) brightness(1.08); opacity: 0.90;',
             ],
             // 6. Slim 3D tilted diagonal leaf crossing the left leg of M (desktop/tablet)
             [
                 'src' => 'images/hero/matcha-leaf-1.webp',
                 'w' => 320,
                 'h' => 258,
-                'pos' => 'hidden sm:block -left-48 md:-left-68 lg:-left-88 top-[46%]',
-                'size' => 'w-8 lg:w-11',
+                'pos' => 'hidden sm:block -left-40 md:-left-56 lg:-left-72 top-[46%]',
+                'size' => 'w-7 lg:w-10',
                 'z' => 'z-25',
                 'depth' => 24,
                 'pose' => 'transform: perspective(460px) rotateZ(54deg) rotateX(52deg);',
@@ -227,8 +227,8 @@
                 'src' => 'images/hero/matcha-leaf-2.webp',
                 'w' => 320,
                 'h' => 293,
-                'pos' => '-right-12 sm:-right-48 lg:-right-64 top-[22%]',
-                'size' => 'w-6 sm:w-7 lg:w-8',
+                'pos' => '-right-10 sm:-right-40 lg:-right-54 top-[22%]',
+                'size' => 'w-5 sm:w-6 lg:w-7',
                 'z' => 'z-25',
                 'depth' => 17,
                 'pose' => 'transform: perspective(550px) rotateZ(12deg) rotateX(32deg) rotateY(16deg);',
@@ -240,8 +240,8 @@
                 'src' => 'images/hero/matcha-leaf-2.webp',
                 'w' => 320,
                 'h' => 293,
-                'pos' => '-right-14 sm:-right-28 lg:-right-38 bottom-[17%]',
-                'size' => 'w-6 sm:w-7 lg:w-8',
+                'pos' => '-right-12 sm:-right-22 lg:-right-32 bottom-[17%]',
+                'size' => 'w-5 sm:w-6 lg:w-7',
                 'z' => 'z-25',
                 'depth' => 21,
                 'pose' => 'transform: perspective(600px) rotateZ(-42deg) rotateY(22deg);',
@@ -253,8 +253,8 @@
                 'src' => 'images/hero/matcha-leaf-1.webp',
                 'w' => 320,
                 'h' => 258,
-                'pos' => 'hidden sm:block -right-10 sm:-right-18 lg:-right-24 bottom-[10%]',
-                'size' => 'w-7 lg:w-9',
+                'pos' => 'hidden sm:block -right-8 sm:-right-14 lg:-right-20 bottom-[10%]',
+                'size' => 'w-6 lg:w-8',
                 'z' => 'z-25',
                 'depth' => 26,
                 'pose' => 'transform: perspective(440px) rotateZ(30deg) rotateX(54deg);',
@@ -283,7 +283,7 @@
 
         <!-- Giant Bold Sans Headline Behind Glass: MATCHA (z-10) -->
         <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 max-md:pb-24 transition-transform duration-300">
-            <{{ $matchaHeadingTag }} class="hero-matcha-headline-text font-sans font-black uppercase text-[clamp(4rem,21vw,21.5rem)] leading-[0.84] tracking-[0.045em] text-center whitespace-nowrap select-none">
+            <{{ $matchaHeadingTag }} class="hero-matcha-headline-text font-sans font-black uppercase text-[clamp(3.6rem,17.5vw,16.5rem)] leading-[0.86] tracking-[0.035em] text-center whitespace-nowrap select-none">
                 {{ $slide['giant_headline'] ?? 'MATCHA' }}
             </{{ $matchaHeadingTag }}>
         </div>
@@ -320,7 +320,7 @@
                          loading="eager"
                          decoding="async"
                          fetchpriority="{{ $matchaFetchPriority }}"
-                         class="hero-matcha-glass w-auto h-[230px] sm:h-[310px] md:h-[370px] lg:h-[420px] xl:h-[455px] object-contain select-none">
+                         class="hero-matcha-glass w-auto h-[205px] sm:h-[275px] md:h-[320px] lg:h-[360px] xl:h-[390px] object-contain select-none">
                 </div>
 
                 <!-- Grounded ambient glass shadow -->
