@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Facility;
 use App\Models\User;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
 class FacilityAdminTest extends TestCase
@@ -127,5 +130,66 @@ class FacilityAdminTest extends TestCase
         $resEdit->assertSee('Nama tombol pilihan');
         $resEdit->assertSee('Contoh tampilan di website');
         $resEdit->assertSee('Simpan perubahan');
+    }
+
+    public function test_admin_can_replace_facility_photo_successfully(): void
+    {
+        $admin = $this->getAdminUser();
+        $facility = $this->createFacility('MUSHOLLA', 4);
+
+        $newPhoto = UploadedFile::fake()->image('musholla_baru.jpg', 1200, 900);
+
+        $response = $this->actingAs($admin)->put(route('admin.facilities.update', $facility), [
+            'tab_name' => 'MUSHOLLA',
+            'title' => 'Musholla Nyaman & Bersih',
+            'subtitle' => 'Kenyamanan Ibadah',
+            'description' => 'Musholla dilengkapi peralatan sholat bersih dan tempat wudhu terpisah.',
+            'features' => ['Tempat Wudhu Bersih', 'Perlengkapan Sholat Lengkap'],
+            'existing_photos' => ['sample.jpg'],
+            'photo_captions' => ['Area sholat utama'],
+            'photo_files' => [0 => $newPhoto],
+            'sort_order' => 4,
+            'is_active' => 1,
+        ]);
+
+        $response->assertRedirect(route('admin.facilities.index'));
+        $response->assertSessionHas('success');
+
+        $facility->refresh();
+        $savedImage = $facility->photos[0]['image'] ?? null;
+        $this->assertNotNull($savedImage);
+        $this->assertStringStartsWith('facility_slide_', $savedImage);
+        $this->assertFileExists(public_path('uploads/facilities/'.$savedImage));
+
+        // Clean up uploaded test image
+        @unlink(public_path('uploads/facilities/'.$savedImage));
+    }
+
+    public function test_serve_command_preserves_temp_environment_variables(): void
+    {
+        $this->assertContains('TMP', ServeCommand::$passthroughVariables);
+        $this->assertContains('TEMP', ServeCommand::$passthroughVariables);
+        $this->assertContains('TMPDIR', ServeCommand::$passthroughVariables);
+    }
+
+    public function test_upload_error_message_formats_photo_slot_label_without_raw_translation_key(): void
+    {
+        $failedFile = new UploadedFile(
+            __FILE__,
+            'musholla.jpg',
+            'image/jpeg',
+            UPLOAD_ERR_NO_TMP_DIR,
+            false
+        );
+
+        $validator = Validator::make(
+            ['photo_files' => [0 => $failedFile]],
+            ['photo_files.*' => ['nullable', 'file', 'mimes:jpeg,png,jpg,webp']]
+        );
+
+        $this->assertTrue($validator->fails());
+        $message = $validator->errors()->first('photo_files.0');
+        $this->assertStringContainsString('Foto 1', $message);
+        $this->assertStringNotContainsString('validation.attributes.', $message);
     }
 }

@@ -820,30 +820,6 @@ class SettingController extends Controller
         return view('admin.testimonials.index', compact('testimonials'));
     }
 
-    public function storeTestimonial(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:100',
-            'content' => 'required|string|max:1000',
-            'rating' => 'required|integer|min:1|max:5',
-            'handle' => 'nullable|string|max:50',
-            'order_tag' => 'nullable|string|max:100',
-            'avatar_url' => 'nullable|url|max:500',
-        ]);
-        Testimonial::create([
-            'name' => $request->name,
-            'handle' => $request->handle ? (str_starts_with($request->handle, '@') ? $request->handle : '@'.$request->handle) : null,
-            'order_tag' => $request->order_tag,
-            'avatar_url' => $request->avatar_url,
-            'content' => $request->content,
-            'rating' => $request->rating,
-            'is_sample' => false,
-            'is_active' => true,
-        ]);
-
-        return back()->with('success', 'Testimoni berhasil ditambahkan.');
-    }
-
     public function destroyTestimonial(Testimonial $testimonial)
     {
         $testimonial->delete();

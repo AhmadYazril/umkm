@@ -324,9 +324,9 @@
 
                             <input type="hidden" name="existing_photos[0]" value="{{ $slot0['image'] ?? '' }}">
 
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
                                 {{-- Area Pratinjau / Unggah Foto 1 --}}
-                                <div class="sm:col-span-5">
+                                <div class="sm:col-span-5 min-w-0">
                                     <div class="relative border-2 border-dashed rounded-xl aspect-[4/3] flex flex-col items-center justify-center p-2 text-center cursor-pointer transition overflow-hidden group bg-white"
                                          style="border-color: var(--admin-border-card, #E6E8E4);"
                                          onclick="document.getElementById('photo_file_0').click()">
@@ -352,15 +352,14 @@
                                             <div id="slot_prompt_0" class="space-y-1 p-2">
                                                 <i class="fa-solid fa-cloud-arrow-up text-base group-hover:scale-110 transition" style="color: var(--admin-btn-primary-bg, #2F6B4F);"></i>
                                                 <span class="text-[12.5px] font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Pilih Foto Utama</span>
-                                                <span class="text-[11px] block" style="color: var(--admin-text-muted, #7A847E);">Rasio 4:3 &bull; Maks 5 MB</span>
+                                                <span class="text-[11px] block" style="color: var(--admin-text-muted, #7A847E);">Rasio 4:3 &bull; Maks {{ $facilityPhotoLimits['formatted'] ?? '5 MB' }}</span>
                                             </div>
                                         @endif
                                     </div>
-                                    <div id="photo_feedback_0" class="mt-1.5 text-left"></div>
                                 </div>
 
                                 {{-- Keterangan Foto 1 --}}
-                                <div class="sm:col-span-7 space-y-1.5">
+                                <div class="sm:col-span-7 min-w-0 space-y-1.5">
                                     <label for="photo_caption_0" class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
                                         Keterangan foto 1:
                                     </label>
@@ -377,6 +376,7 @@
                                     </p>
                                 </div>
                             </div>
+                            <div id="photo_feedback_0" class="hidden text-left"></div>
                         </div>
 
                         {{-- Slot 2: Foto Pendukung 1 (Opsional) --}}
@@ -404,8 +404,8 @@
                                 <input type="hidden" name="existing_photos[1]" value="{{ $slot1['image'] ?? '' }}">
                             @endif
 
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
-                                <div class="sm:col-span-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
+                                <div class="sm:col-span-5 min-w-0">
                                     <div class="relative border-2 border-dashed rounded-xl aspect-[4/3] flex flex-col items-center justify-center p-2 text-center cursor-pointer transition overflow-hidden group bg-stone-50"
                                          style="border-color: var(--admin-border-card, #E6E8E4);"
                                          onclick="document.getElementById('photo_file_1').click()">
@@ -431,14 +431,13 @@
                                             <div id="slot_prompt_1" class="space-y-1 p-2">
                                                 <i class="fa-solid fa-cloud-arrow-up text-base group-hover:scale-110 transition" style="color: var(--admin-text-sub, #555D58);"></i>
                                                 <span class="text-[12.5px] font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Pilih Foto 2</span>
-                                                <span class="text-[11px] block" style="color: var(--admin-text-muted, #7A847E);">Rasio 4:3 &bull; Maks 5 MB</span>
+                                                <span class="text-[11px] block" style="color: var(--admin-text-muted, #7A847E);">Rasio 4:3 &bull; Maks {{ $facilityPhotoLimits['formatted'] ?? '5 MB' }}</span>
                                             </div>
                                         @endif
                                     </div>
-                                    <div id="photo_feedback_1" class="mt-1.5 text-left"></div>
                                 </div>
 
-                                <div class="sm:col-span-7 space-y-1.5">
+                                <div class="sm:col-span-7 min-w-0 space-y-1.5">
                                     <label for="photo_caption_1" class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
                                         Keterangan foto 2:
                                     </label>
@@ -452,6 +451,7 @@
                                            style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                                 </div>
                             </div>
+                            <div id="photo_feedback_1" class="hidden text-left"></div>
                         </div>
 
                         {{-- Slot 3: Foto Pendukung 2 (Opsional) --}}
@@ -479,8 +479,8 @@
                                 <input type="hidden" name="existing_photos[2]" value="{{ $slot2['image'] ?? '' }}">
                             @endif
 
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
-                                <div class="sm:col-span-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
+                                <div class="sm:col-span-5 min-w-0">
                                     <div class="relative border-2 border-dashed rounded-xl aspect-[4/3] flex flex-col items-center justify-center p-2 text-center cursor-pointer transition overflow-hidden group bg-stone-50"
                                          style="border-color: var(--admin-border-card, #E6E8E4);"
                                          onclick="document.getElementById('photo_file_2').click()">
@@ -506,14 +506,13 @@
                                             <div id="slot_prompt_2" class="space-y-1 p-2">
                                                 <i class="fa-solid fa-cloud-arrow-up text-base group-hover:scale-110 transition" style="color: var(--admin-text-sub, #555D58);"></i>
                                                 <span class="text-[12.5px] font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Pilih Foto 3</span>
-                                                <span class="text-[11px] block" style="color: var(--admin-text-muted, #7A847E);">Rasio 4:3 &bull; Maks 5 MB</span>
+                                                <span class="text-[11px] block" style="color: var(--admin-text-muted, #7A847E);">Rasio 4:3 &bull; Maks {{ $facilityPhotoLimits['formatted'] ?? '5 MB' }}</span>
                                             </div>
                                         @endif
                                     </div>
-                                    <div id="photo_feedback_2" class="mt-1.5 text-left"></div>
                                 </div>
 
-                                <div class="sm:col-span-7 space-y-1.5">
+                                <div class="sm:col-span-7 min-w-0 space-y-1.5">
                                     <label for="photo_caption_2" class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
                                         Keterangan foto 3:
                                     </label>
@@ -527,6 +526,7 @@
                                            style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                                 </div>
                             </div>
+                            <div id="photo_feedback_2" class="hidden text-left"></div>
                         </div>
 
                     </div>

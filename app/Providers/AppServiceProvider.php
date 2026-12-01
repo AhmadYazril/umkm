@@ -4,10 +4,13 @@ namespace App\Providers;
 
 use App\Models\Setting;
 use App\Support\FileUploadHelper;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Validator as ValidationValidator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureServeTempEnvironment();
+
         // Share server upload limits with all views
         try {
             View::share('serverUploadLimits', FileUploadHelper::getServerUploadLimits());
@@ -48,9 +53,7 @@ class AppServiceProvider extends ServiceProvider
         // Custom replacer for 'uploaded' validation rule to provide specific Indonesian error messages
         Validator::replacer('uploaded', function ($message, $attribute, $rule, $parameters, $validator) {
             $value = $validator->getValue($attribute);
-            $label = $validator->customAttributes[$attribute]
-                ?? trans("validation.attributes.{$attribute}")
-                ?? str_replace('_', ' ', $attribute);
+            $label = $this->resolveUploadAttributeLabel($attribute, $validator);
 
             if ($value instanceof UploadedFile) {
                 $errorCode = $value->getError();
@@ -58,11 +61,13 @@ class AppServiceProvider extends ServiceProvider
                 if ($specificMessage) {
                     return $specificMessage;
                 }
-            } elseif (isset($_FILES[$attribute]['error'])) {
-                $errorCode = $_FILES[$attribute]['error'];
-                $specificMessage = FileUploadHelper::getErrorMessageForCode($errorCode, $label);
-                if ($specificMessage) {
-                    return $specificMessage;
+            } else {
+                $errorCode = $this->extractFilesErrorCode($attribute);
+                if ($errorCode !== null) {
+                    $specificMessage = FileUploadHelper::getErrorMessageForCode($errorCode, $label);
+                    if ($specificMessage) {
+                        return $specificMessage;
+                    }
                 }
             }
 
@@ -77,21 +82,93 @@ class AppServiceProvider extends ServiceProvider
 
         // Custom replacer for 'required' to detect when a required file upload actually failed due to PHP ini size
         Validator::replacer('required', function ($message, $attribute, $rule, $parameters, $validator) {
-            if (isset($_FILES[$attribute]) && is_array($_FILES[$attribute])) {
-                $errorCode = $_FILES[$attribute]['error'] ?? UPLOAD_ERR_OK;
-                if ($errorCode !== UPLOAD_ERR_OK && $errorCode !== UPLOAD_ERR_NO_FILE) {
-                    $label = $validator->customAttributes[$attribute]
-                        ?? trans("validation.attributes.{$attribute}")
-                        ?? str_replace('_', ' ', $attribute);
-
-                    $specificMessage = FileUploadHelper::getErrorMessageForCode($errorCode, $label);
-                    if ($specificMessage) {
-                        return $specificMessage;
-                    }
+            $errorCode = $this->extractFilesErrorCode($attribute);
+            if ($errorCode !== null && $errorCode !== UPLOAD_ERR_OK && $errorCode !== UPLOAD_ERR_NO_FILE) {
+                $label = $this->resolveUploadAttributeLabel($attribute, $validator);
+                $specificMessage = FileUploadHelper::getErrorMessageForCode($errorCode, $label);
+                if ($specificMessage) {
+                    return $specificMessage;
                 }
             }
 
             return $message;
         });
+    }
+
+    /**
+     * Preserve Windows/Unix temp environment variables when running `php artisan serve`
+     * so PHP's built-in server does not fail file uploads with UPLOAD_ERR_NO_TMP_DIR.
+     */
+    protected function configureServeTempEnvironment(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        foreach (['TMP', 'TEMP', 'TMPDIR', 'USERPROFILE'] as $envKey) {
+            if (! in_array($envKey, ServeCommand::$passthroughVariables, true)) {
+                ServeCommand::$passthroughVariables[] = $envKey;
+            }
+        }
+
+        $fallbackTemp = sys_get_temp_dir();
+        foreach (['TMP', 'TEMP'] as $tempKey) {
+            if (empty($_ENV[$tempKey])) {
+                $resolved = getenv($tempKey);
+                $_ENV[$tempKey] = ($resolved !== false && $resolved !== '') ? $resolved : $fallbackTemp;
+            }
+        }
+    }
+
+    /**
+     * Resolve a clean, human-readable Indonesian label for an uploaded file attribute.
+     */
+    protected function resolveUploadAttributeLabel(string $attribute, ValidationValidator $validator): string
+    {
+        if (! empty($validator->customAttributes[$attribute])) {
+            return (string) $validator->customAttributes[$attribute];
+        }
+
+        $translationKey = "validation.attributes.{$attribute}";
+        if (Lang::has($translationKey)) {
+            return (string) trans($translationKey);
+        }
+
+        if (preg_match('/^photo_files\.(\d+)$/', $attribute, $matches) === 1) {
+            return 'Foto '.((int) $matches[1] + 1);
+        }
+
+        if (preg_match('/^slot_(\d+)_file$/', $attribute, $matches) === 1) {
+            return 'Media Slot '.(int) $matches[1];
+        }
+
+        return match ($attribute) {
+            'media_file' => 'File Media',
+            'photo_files' => 'Foto',
+            default => ucfirst(str_replace(['_', '.'], ' ', $attribute)),
+        };
+    }
+
+    /**
+     * Extract PHP upload error code from $_FILES for both flat and dot-notation attributes.
+     */
+    protected function extractFilesErrorCode(string $attribute): ?int
+    {
+        if (isset($_FILES[$attribute]['error']) && is_int($_FILES[$attribute]['error'])) {
+            return $_FILES[$attribute]['error'];
+        }
+
+        if (str_contains($attribute, '.')) {
+            $segments = explode('.', $attribute);
+            $root = array_shift($segments);
+            if ($root !== null && isset($_FILES[$root]['error'])) {
+                $error = data_get($_FILES[$root]['error'], implode('.', $segments));
+                if (is_int($error)) {
+                    return $error;
+                }
+            }
+        }
+
+        return null;
     }
 }

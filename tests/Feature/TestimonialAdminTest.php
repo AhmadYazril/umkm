@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class TestimonialAdminTest extends TestCase
@@ -33,15 +34,18 @@ class TestimonialAdminTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Kelola Ulasan Pelanggan');
-        $response->assertSee('Tambah Ulasan Pelanggan Baru');
+        $response->assertDontSee('Tambah Ulasan Pelanggan Baru');
+        $response->assertDontSee('Simpan Ulasan');
         $response->assertSee('Fulan Pengulas');
     }
 
-    public function test_admin_can_store_testimonial(): void
+    public function test_admin_cannot_store_testimonial_because_creation_is_disabled(): void
     {
+        $this->assertFalse(Route::has('admin.testimonials.store'));
+
         $admin = $this->getAdminUser();
 
-        $response = $this->actingAs($admin)->post(route('admin.testimonials.store'), [
+        $response = $this->actingAs($admin)->post('/admin/testimoni', [
             'name' => 'Budi Santoso',
             'handle' => 'budi_s',
             'order_tag' => 'Palm Sugar Latte',
@@ -49,12 +53,8 @@ class TestimonialAdminTest extends TestCase
             'content' => 'Rekomendasi tempat santai di sore hari.',
         ]);
 
-        $response->assertSessionHas('success');
-        $this->assertDatabaseHas('testimonials', [
-            'name' => 'Budi Santoso',
-            'handle' => '@budi_s',
-            'is_active' => true,
-        ]);
+        $response->assertStatus(405);
+        $this->assertDatabaseMissing('testimonials', ['name' => 'Budi Santoso']);
     }
 
     public function test_admin_can_toggle_active_status(): void

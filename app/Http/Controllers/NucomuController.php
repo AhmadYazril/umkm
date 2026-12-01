@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Admin\OrderController;
+use App\Models\AboutMedia;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Facility;
@@ -180,7 +181,15 @@ class NucomuController extends Controller
             $reservationFields = collect();
         }
 
+        $aboutMedia = collect();
+        try {
+            $aboutMedia = AboutMedia::orderedSlots();
+        } catch (\Throwable $e) {
+            // Graceful fallback
+        }
+
         return view('home.index', compact(
+            'aboutMedia',
             'activeBanners',
             'brand',
             'contact',
@@ -561,25 +570,59 @@ class NucomuController extends Controller
                 $brand['services_online_desc'] = trim((string) $dbSettings['services_online_desc']);
             }
 
-            if (in_array($dbSettings['about_media_type'] ?? null, ['image', 'video'], true)) {
-                $brand['about_media_type'] = $dbSettings['about_media_type'];
-            }
+            $brand['about_media_override_slot3'] = false;
 
-            $aboutMediaPath = trim((string) ($dbSettings['about_media_path'] ?? ''));
-            if ($aboutMediaPath !== '') {
-                if (str_starts_with($aboutMediaPath, 'http://') || str_starts_with($aboutMediaPath, 'https://')) {
-                    $brand['about_media_url'] = $aboutMediaPath;
-                } elseif (file_exists(public_path('uploads/about/'.$aboutMediaPath))) {
-                    $brand['about_media_url'] = asset('uploads/about/'.$aboutMediaPath);
-                } elseif (file_exists(public_path($aboutMediaPath))) {
-                    $brand['about_media_url'] = asset($aboutMediaPath);
-                } elseif (file_exists(public_path('videos/'.basename($aboutMediaPath)))) {
-                    $brand['about_media_url'] = asset('videos/'.basename($aboutMediaPath));
-                } else {
-                    $brand['about_media_url'] = asset('uploads/about/'.$aboutMediaPath);
+            $legacyMediaType = $dbSettings['about_media_type'] ?? null;
+            $legacyMediaPath = trim((string) ($dbSettings['about_media_path'] ?? ''));
+            $hasCustomLegacyMedia = (
+                (in_array($legacyMediaType, ['image', 'video'], true) && $legacyMediaType !== 'video')
+                || ($legacyMediaPath !== '' && ! str_starts_with($legacyMediaPath, '[ISI:') && $legacyMediaPath !== 'videos/nucomu_3d_map.mp4')
+            );
+
+            $applyLegacyAboutMedia = static function () use (&$brand, $legacyMediaType, $legacyMediaPath): void {
+                if (in_array($legacyMediaType, ['image', 'video'], true)) {
+                    $brand['about_media_type'] = $legacyMediaType;
                 }
-            } elseif ($brand['about_media_type'] === 'image') {
-                $brand['about_media_url'] = asset('images/nucomu/nucomu_story_1.png');
+
+                if ($legacyMediaPath !== '' && ! str_starts_with($legacyMediaPath, '[ISI:')) {
+                    if (str_starts_with($legacyMediaPath, 'http://') || str_starts_with($legacyMediaPath, 'https://')) {
+                        $brand['about_media_url'] = $legacyMediaPath;
+                    } elseif (file_exists(public_path('uploads/about/'.$legacyMediaPath))) {
+                        $brand['about_media_url'] = asset('uploads/about/'.$legacyMediaPath);
+                    } elseif (file_exists(public_path($legacyMediaPath))) {
+                        $brand['about_media_url'] = asset($legacyMediaPath);
+                    } elseif (file_exists(public_path('videos/'.basename($legacyMediaPath)))) {
+                        $brand['about_media_url'] = asset('videos/'.basename($legacyMediaPath));
+                    } else {
+                        $brand['about_media_url'] = asset('uploads/about/'.$legacyMediaPath);
+                    }
+                } elseif (($brand['about_media_type'] ?? 'video') === 'image') {
+                    $brand['about_media_url'] = asset('images/nucomu/nucomu_story_1.png');
+                }
+            };
+
+            try {
+                $slots = AboutMedia::orderedSlots();
+                $slot3 = $slots->firstWhere('slot', 3);
+                if ($slot3) {
+                    $slot3IsUntouchedDefault = ! $slot3->is_custom
+                        && $slot3->type === 'video'
+                        && $slot3->file_path === 'videos/nucomu_3d_map.mp4';
+
+                    if ($slot3IsUntouchedDefault && $hasCustomLegacyMedia) {
+                        $applyLegacyAboutMedia();
+                        $brand['about_media_override_slot3'] = true;
+                    } else {
+                        $brand['about_media_type'] = $slot3->type;
+                        $brand['about_media_url'] = $slot3->media_url;
+                    }
+                } elseif ($hasCustomLegacyMedia) {
+                    $applyLegacyAboutMedia();
+                    $brand['about_media_override_slot3'] = true;
+                }
+            } catch (\Throwable $e) {
+                $applyLegacyAboutMedia();
+                $brand['about_media_override_slot3'] = true;
             }
 
             $logoPath = trim((string) ($dbSettings['cafe_logo'] ?? ''));

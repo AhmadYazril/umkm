@@ -34,59 +34,6 @@
         </div>
     </div>
 
-    {{-- Form Tambah Testimoni Baru --}}
-    <div class="bg-pure-white border border-hairline rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-card reveal-on-scroll anim-fade-up">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-ink-black mb-4 border-b border-hairline pb-3 flex items-center gap-2">
-            <i class="fa-solid fa-comment-dots text-charcoal"></i>
-            <span>Tambah Ulasan Pelanggan Baru</span>
-        </h2>
-
-        <form action="{{ route('admin.testimonials.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-12 gap-4">
-            @csrf
-
-            <div class="sm:col-span-3">
-                <label for="name" class="block text-xs font-bold text-charcoal mb-1.5">Nama Pelanggan <span class="text-rose-600">*</span></label>
-                <input type="text" name="name" id="name" required placeholder="Contoh: Siti Rahmawati"
-                    class="w-full bg-warm-ivory border border-hairline rounded-xl px-3.5 py-2.5 text-xs text-ink-black placeholder-muted-text focus:outline-none focus:border-ink-black focus:bg-white transition">
-            </div>
-
-            <div class="sm:col-span-3">
-                <label for="handle" class="block text-xs font-bold text-charcoal mb-1.5">Handle (@username)</label>
-                <input type="text" name="handle" id="handle" placeholder="Contoh: @siti_rahma"
-                    class="w-full bg-warm-ivory border border-hairline rounded-xl px-3.5 py-2.5 text-xs text-ink-black font-mono placeholder-muted-text focus:outline-none focus:border-ink-black focus:bg-white transition">
-            </div>
-
-            <div class="sm:col-span-3">
-                <label for="order_tag" class="block text-xs font-bold text-charcoal mb-1.5">Pesanan Favorit</label>
-                <input type="text" name="order_tag" id="order_tag" placeholder="Contoh: Iced Palm Sugar Latte"
-                    class="w-full bg-warm-ivory border border-hairline rounded-xl px-3.5 py-2.5 text-xs text-ink-black placeholder-muted-text focus:outline-none focus:border-ink-black focus:bg-white transition">
-            </div>
-
-            <div class="sm:col-span-3">
-                <label for="rating" class="block text-xs font-bold text-charcoal mb-1.5">Rating Bintang</label>
-                <select name="rating" id="rating" class="w-full bg-warm-ivory border border-hairline rounded-xl px-3.5 py-2.5 text-xs text-ink-black focus:outline-none focus:border-ink-black focus:bg-white transition">
-                    <option value="5" selected>★★★★★ (5 Bintang Penuh)</option>
-                    <option value="4">★★★★☆ (4 Bintang)</option>
-                    <option value="3">★★★☆☆ (3 Bintang)</option>
-                    <option value="2">★★☆☆☆ (2 Bintang)</option>
-                    <option value="1">★☆☆☆☆ (1 Bintang)</option>
-                </select>
-            </div>
-
-            <div class="sm:col-span-9">
-                <label for="content" class="block text-xs font-bold text-charcoal mb-1.5">Isi Ulasan Pengalaman <span class="text-rose-600">*</span></label>
-                <input type="text" name="content" id="content" required placeholder="Contoh: Tempatnya nyaman banget buat nugas, pencahayaannya hangat dan kopinya pas..."
-                    class="w-full bg-warm-ivory border border-hairline rounded-xl px-3.5 py-2.5 text-xs text-ink-black placeholder-muted-text focus:outline-none focus:border-ink-black focus:bg-white transition">
-            </div>
-
-            <div class="sm:col-span-3 flex items-end">
-                <button type="submit" class="w-full bg-ink-black hover:bg-charcoal text-white font-bold text-xs uppercase py-3 rounded-xl transition shadow-xs btn-press">
-                    Simpan Ulasan
-                </button>
-            </div>
-        </form>
-    </div>
-
     {{-- Testimonial Table Card --}}
     <div class="bg-pure-white border border-hairline rounded-2xl sm:rounded-3xl overflow-hidden shadow-card reveal-on-scroll">
         <div class="overflow-x-auto">

@@ -33,7 +33,7 @@
                             Panduan Mengelola Halaman Tentang Cafe
                         </h3>
                         <p class="text-[12.5px] mt-0.5" style="color: var(--admin-text-sub, #555D58);">
-                            Halaman ini mengatur teks dan media pengantar di bagian "Tentang Kami" pada website depan kafe.
+                            Halaman ini mengatur 5 media visual berurutan dan cerita pengantar di bagian "Tentang Kami" pada website depan kafe.
                         </p>
                     </div>
 
@@ -42,9 +42,9 @@
                         <div class="p-3 rounded-xl border bg-white space-y-1.5" style="border-color: var(--admin-border-card, #E6E8E4);">
                             <span class="w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center"
                                   style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">1</span>
-                            <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">Foto atau Video</div>
+                            <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">5 Slot Media Fleksibel</div>
                             <p class="text-[12px] leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                                Pilih video looping singkat (10&ndash;30 detik) atau foto lanskap terbaik kafe.
+                                Atur 5 kartu media (slot 1&ndash;5). Setiap slot bebas diisi Foto/Gambar maupun Video Pendek sesuai keinginan Anda.
                             </p>
                         </div>
                         <div class="p-3 rounded-xl border bg-white space-y-1.5" style="border-color: var(--admin-border-card, #E6E8E4);">
@@ -82,12 +82,12 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                             <div>
-                                <span class="font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Foto / Gambar:</span>
-                                <span style="color: var(--admin-text-sub, #555D58);">Rasio disarankan 16:9 &bull; Format: JPG, PNG, WebP &bull; Maksimal <strong>{{ $imageLimits['formatted'] ?? '5 MB' }}</strong>.</span>
+                                <span class="font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Slot 1&ndash;5 (Jika Foto / Gambar):</span>
+                                <span style="color: var(--admin-text-sub, #555D58);">Rasio disarankan 1:1 (persegi) &bull; Format: JPG, PNG, WebP &bull; Maksimal <strong>{{ $effectiveLimitFormatted }}</strong>.</span>
                             </div>
                             <div>
-                                <span class="font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Video Pendek:</span>
-                                <span style="color: var(--admin-text-sub, #555D58);">Format: MP4 atau WebM &bull; Durasi: 10&ndash;30 detik &bull; Maksimal <strong>{{ $videoLimits['formatted'] ?? '20 MB' }}</strong> (otomatis berulang tanpa suara).</span>
+                                <span class="font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Slot 1&ndash;5 (Jika Video Pendek):</span>
+                                <span style="color: var(--admin-text-sub, #555D58);">Format: MP4 atau WebM &bull; Durasi: 10&ndash;30 detik &bull; Maksimal <strong>{{ $effectiveLimitFormatted }}</strong> (otomatis berulang tanpa suara).</span>
                             </div>
                         </div>
                     </div>
@@ -96,10 +96,10 @@
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px] pt-1"
                          style="color: var(--admin-text-sub, #555D58);">
                         <p class="m-0">
-                            <strong>Tips Praktis:</strong> Mengisi foto/video dan cerita kafe sudah cukup untuk sebagian besar kebutuhan. Pengaturan tambahan hanya diperlukan jika Anda ingin memodifikasi detail kecil seperti kutipan atau tombol.
+                            <strong>Tips Praktis:</strong> Mengubah media atau teks cerita kafe langsung tersinkronisasi ke website publik. Jika ingin mengembalikan ke media awal kafe, gunakan tombol "Kembalikan ke bawaan" per slot.
                         </p>
                         <p class="m-0 sm:text-right shrink-0">
-                            <em>Jika tidak diubah, teks bawaan Nucomu Cafe tetap tampil di website.</em>
+                            <em>Jika tidak diubah, media &amp; teks bawaan Nucomu Cafe tetap tampil di website.</em>
                         </p>
                     </div>
                 </div>
@@ -115,7 +115,7 @@
                 <i class="fa-solid fa-circle-check text-emerald-600 shrink-0 text-base" aria-hidden="true"></i>
                 <div>
                     <span class="font-bold">Perubahan tersimpan.</span>
-                    <span class="opacity-90 ml-1">Konten Tentang Cafe berhasil diperbarui.</span>
+                    <span class="opacity-90 ml-1">{{ session('success') }}</span>
                 </div>
             </div>
             <a href="{{ route('home') }}#about" target="_blank" rel="noopener noreferrer"
@@ -182,18 +182,213 @@
                 {{-- KARTU LANGKAH 1: Foto atau video --}}
                 <x-form-section step="1" 
                                 title="Foto atau video" 
-                                description="Pilih media visual yang menjadi daya tarik utama cerita kafe Anda di website">
+                                description="Kelola 5 kartu media visual berurutan pada bagian Tentang Kami di website. Setiap slot bebas menggunakan Foto/Gambar maupun Video Pendek.">
                     
-                    <x-media-picker name="media_file"
-                                    typeInputName="media_type"
-                                    :currentType="$aboutData['about_media_type'] ?? 'video'"
-                                    :currentUrl="$aboutData['media_url'] ?? asset('videos/tiramisu.mp4')"
-                                    :currentPath="$aboutData['about_media_path'] ?? 'video/tiramisu.mp4'"
-                                    defaultType="video"
-                                    :defaultUrl="asset('videos/tiramisu.mp4')"
-                                    defaultPath="video/tiramisu.mp4"
-                                    :imageLimits="$imageLimits"
-                                    :videoLimits="$videoLimits" />
+                    {{-- Panduan Format & Batas Ukuran Dinamis --}}
+                    <div class="p-3.5 sm:p-4 rounded-xl border text-[13px] space-y-2 transition-all mb-4"
+                         style="background-color: var(--admin-bg-sidebar-hover, #F0F4F1); border-color: var(--admin-border-card, #E6E8E4);">
+                        <div class="font-semibold flex items-center gap-2" style="color: var(--admin-text-main, #1B1F1D);">
+                            <i class="fa-solid fa-circle-info" style="color: var(--admin-btn-primary-bg, #2F6B4F);" aria-hidden="true"></i>
+                            <span>Panduan Format &amp; Ukuran Media (Batas Server: {{ $effectiveLimitFormatted }})</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] leading-relaxed pt-1">
+                            <div>
+                                <span class="font-semibold block text-[12.5px]" style="color: var(--admin-text-main, #1B1F1D);">Jika memilih Foto / Gambar (Slot 1&ndash;5):</span>
+                                <span style="color: var(--admin-text-sub, #555D58);">
+                                    Format: JPG, PNG, WebP &bull; Rasio disarankan 1:1 (persegi) &bull; Maksimal <strong class="text-emerald-800">{{ $effectiveLimitFormatted }}</strong> per file.
+                                </span>
+                            </div>
+                            <div>
+                                <span class="font-semibold block text-[12.5px]" style="color: var(--admin-text-main, #1B1F1D);">Jika memilih Video Pendek (Slot 1&ndash;5):</span>
+                                <span style="color: var(--admin-text-sub, #555D58);">
+                                    Format: MP4 atau WebM &bull; Durasi disarankan 10&ndash;30 detik &bull; Maksimal <strong class="text-emerald-800">{{ $effectiveLimitFormatted }}</strong> (otomatis berulang tanpa suara).
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- 5 Slot Media Editor --}}
+                    <div class="space-y-4" id="mediaSlotsList">
+                        @foreach($mediaSlots as $item)
+                            @php
+                                $s = $item->slot;
+                                $isCenter = ($s === 3);
+                                $isVideoSlot = ($item->type === 'video');
+                                $slotPositionLabel = match($s) {
+                                    1 => 'Kiri Luar (Indoor Lounge)',
+                                    2 => 'Kiri Tengah (Kopi Pilihan)',
+                                    3 => 'Tengah Utama (Room Tour 3D)',
+                                    4 => 'Kanan Tengah (Bar Espresso)',
+                                    5 => 'Kanan Luar (Dessert Artisanal)',
+                                    default => 'Kartu ' . $s,
+                                };
+                                $slotTitle = 'Slot ' . $s . ' &bull; ' . $slotPositionLabel;
+                            @endphp
+
+                            <div class="p-4 rounded-xl border bg-white space-y-3.5 transition shadow-xs hover:border-emerald-300"
+                                 id="slotEditorCard_{{ $s }}"
+                                 style="border-color: var(--admin-border-card, #E6E8E4); background-color: var(--admin-bg-card, #FFFFFF);">
+                                
+                                {{-- Baris Header Slot --}}
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b"
+                                     style="border-color: var(--admin-border-card, #E6E8E4);">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center shrink-0"
+                                              style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">
+                                            {{ $s }}
+                                        </span>
+                                        <span class="font-bold text-[13.5px]" style="color: var(--admin-text-main, #1B1F1D);">
+                                            {!! $slotTitle !!}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                                            Sedang dipakai
+                                        </span>
+                                        <span id="slotStatusBadge_{{ $s }}" 
+                                              class="px-2 py-0.5 rounded text-[11px] font-medium {{ $item->is_custom ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-zinc-100 text-zinc-700' }}">
+                                            {{ $item->is_custom ? 'Kustom' : 'Bawaan' }}
+                                        </span>
+                                    </div>
+
+                                    {{-- Tombol Kembalikan ke Bawaan Per Slot --}}
+                                    <button type="button"
+                                            onclick="resetSlotToDefault({{ $s }})"
+                                            id="btnResetSlot_{{ $s }}"
+                                            class="text-[12px] font-medium text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1.5 transition cursor-pointer py-1 px-2 rounded hover:bg-emerald-50 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                                            title="Kembalikan slot {{ $s }} ke media bawaan kafe">
+                                        <i class="fa-solid fa-arrow-rotate-left text-[11px]" aria-hidden="true"></i>
+                                        <span>Kembalikan ke bawaan</span>
+                                    </button>
+                                </div>
+
+                                {{-- Baris Konten Slot: Kiri Thumbnail & Aksi, Kanan Formulir --}}
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+                                    
+                                    {{-- Thumbnail & Tombol Ganti File (4 Kolom) --}}
+                                    <div class="sm:col-span-4 min-w-0 flex flex-col items-center sm:items-start gap-2">
+                                        <div class="w-full aspect-square max-w-[130px] rounded-xl overflow-hidden border bg-neutral-950 relative shadow-inner flex items-center justify-center"
+                                             style="border-color: var(--admin-border-card, #E6E8E4);">
+                                            <video id="slotThumbVideo_{{ $s }}"
+                                                   src="{{ $isVideoSlot ? $item->media_url : '' }}"
+                                                   autoplay muted loop playsinline
+                                                   class="w-full h-full object-cover {{ $isVideoSlot ? '' : 'hidden' }}"></video>
+                                            <img id="slotThumbImg_{{ $s }}"
+                                                 src="{{ $isVideoSlot ? $item->poster_url : $item->media_url }}"
+                                                 alt="Slot {{ $s }}"
+                                                 class="w-full h-full object-cover {{ $isVideoSlot ? 'hidden' : '' }}">
+
+                                            <div class="absolute bottom-1 left-1 right-1 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-[9px] text-white text-center font-medium truncate pointer-events-none">
+                                                <span id="slotThumbTypeText_{{ $s }}">{{ $isVideoSlot ? 'Video Pendek' : 'Foto' }}</span>
+                                            </div>
+                                        </div>
+
+                                        {{-- Nama File & Tombol Ganti File --}}
+                                        <div class="w-full space-y-1.5">
+                                            <span id="slotFileName_{{ $s }}"
+                                                  class="text-[11px] font-mono text-zinc-600 block truncate text-center sm:text-left"
+                                                  title="{{ $item->file_path }}">
+                                                {{ $item->file_path ? basename($item->file_path) : 'Berkas Bawaan' }}
+                                            </span>
+
+                                            <input type="file"
+                                                   id="slotFile_{{ $s }}"
+                                                   name="slot_{{ $s }}_file"
+                                                   class="hidden"
+                                                   data-skip-global-validator="true"
+                                                   accept="{{ $isVideoSlot ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp' }}"
+                                                   onchange="handleSlotFileSelection({{ $s }}, this)">
+
+                                            <button type="button"
+                                                    onclick="triggerSlotFileInput({{ $s }})"
+                                                    class="w-full min-h-[34px] px-3 py-1.5 rounded-lg border text-[12.5px] font-semibold transition flex items-center justify-center gap-1.5 hover:bg-neutral-50 active:scale-98 cursor-pointer"
+                                                    style="background-color: var(--admin-btn-secondary-bg, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
+                                                <i class="fa-solid fa-cloud-arrow-up text-xs" aria-hidden="true"></i>
+                                                <span>Ganti File</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {{-- Kolom Input Teks Alt & Badge (8 Kolom) --}}
+                                    <div class="sm:col-span-8 min-w-0 space-y-3 w-full">
+                                        {{-- Jenis Media Slot (Video / Foto) --}}
+                                        <div class="space-y-1.5">
+                                            <label class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
+                                                Jenis Media Slot {{ $s }}{{ $isCenter ? ' (Tengah)' : '' }}
+                                            </label>
+                                            <div class="inline-flex p-0.5 rounded-lg border bg-white gap-1 select-none"
+                                                 style="border-color: var(--admin-border-card, #E6E8E4);">
+                                                <label class="cursor-pointer">
+                                                    <input type="radio"
+                                                           name="slot_{{ $s }}_type"
+                                                           value="video"
+                                                           id="slot{{ $s }}TypeVideo"
+                                                           {{ $isVideoSlot ? 'checked' : '' }}
+                                                           onchange="handleSlotTypeChange({{ $s }}, 'video')"
+                                                           class="sr-only peer">
+                                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[12px] font-medium transition cursor-pointer peer-checked:bg-[var(--admin-btn-primary-bg,#2F6B4F)] peer-checked:text-white">
+                                                            <i class="fa-solid fa-video text-[10px]"></i>
+                                                            <span>Video Pendek</span>
+                                                        </span>
+                                                    </label>
+                                                <label class="cursor-pointer">
+                                                    <input type="radio"
+                                                           name="slot_{{ $s }}_type"
+                                                           value="image"
+                                                           id="slot{{ $s }}TypeImage"
+                                                           {{ ! $isVideoSlot ? 'checked' : '' }}
+                                                           onchange="handleSlotTypeChange({{ $s }}, 'image')"
+                                                           class="sr-only peer">
+                                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[12px] font-medium transition cursor-pointer peer-checked:bg-[var(--admin-btn-primary-bg,#2F6B4F)] peer-checked:text-white">
+                                                        <i class="fa-regular fa-image text-[10px]"></i>
+                                                        <span>Foto / Gambar</span>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                            @if($isCenter)
+                                                <input type="hidden" name="media_type" id="hidden_legacy_media_type" value="{{ $item->type }}">
+                                            @endif
+                                        </div>
+
+                                        {{-- Teks Badge / Label Kartu --}}
+                                        <div class="space-y-1 {{ ($isVideoSlot || $isCenter) ? '' : 'hidden' }}" id="slotBadgeGroup_{{ $s }}">
+                                            <label for="slot_{{ $s }}_label" class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
+                                                Teks Badge / Label Kartu
+                                            </label>
+                                            <input type="text"
+                                                   id="slot_{{ $s }}_label"
+                                                   name="slot_{{ $s }}_label"
+                                                   value="{{ old('slot_'.$s.'_label', $item->label ?? ($isCenter ? 'ROOM TOUR 3D' : '')) }}"
+                                                   maxlength="100"
+                                                   placeholder="Contoh: ROOM TOUR 3D"
+                                                   oninput="handleSlotBadgeLive({{ $s }}, this.value)"
+                                                   class="w-full px-3 py-1.5 rounded-lg border text-[13px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)]"
+                                                   style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
+                                            <p class="text-[11px] text-zinc-500 m-0">Teks label di pojok kiri bawah kartu saat menampilkan video atau kartu tengah.</p>
+                                        </div>
+
+                                        {{-- Input Alt Text Foto / Media --}}
+                                        <div class="space-y-1">
+                                            <label for="slot_{{ $s }}_alt" class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
+                                                Alt Text / Deskripsi Media
+                                            </label>
+                                            <input type="text"
+                                                   id="slot_{{ $s }}_alt"
+                                                   name="slot_{{ $s }}_alt"
+                                                   value="{{ old('slot_'.$s.'_alt', $item->alt_text) }}"
+                                                   maxlength="255"
+                                                   placeholder="Contoh: {{ $item->alt_text ?? 'Deskripsi foto atau video' }}"
+                                                   oninput="handleSlotAltLive({{ $s }}, this.value)"
+                                                   class="w-full px-3 py-1.5 rounded-lg border text-[13px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)]"
+                                                   style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
+                                            <p class="text-[11px] text-zinc-500 m-0">Membantu aksesibilitas (pembaca layar) dan optimasi SEO pencarian gambar.</p>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        @endforeach
+                    </div>
+
                 </x-form-section>
 
                 {{-- KARTU LANGKAH 2: Cerita cafe --}}
@@ -328,7 +523,7 @@
                      class="admin-card overflow-hidden border rounded-2xl transition-all shadow-xs"
                      style="background-color: var(--admin-bg-card, #FFFFFF); border-color: {{ $hasExtraErrors ? '#F43F5E' : 'var(--admin-border-card, #E6E8E4)' }};">
                     
-                    {{-- Tombol Pemicu Accordion (Tinggi min 48px, mudah ditekan di HP) --}}
+                    {{-- Tombol Pemicu Accordion --}}
                     <button type="button"
                             id="extraAccordionTrigger"
                             onclick="toggleExtraAccordion()"
@@ -346,7 +541,6 @@
                                     <span class="font-bold text-[14px]" style="color: var(--admin-text-main, #1B1F1D);">
                                         Pengaturan tambahan
                                     </span>
-                                    {{-- Penanda "Sudah diubah" --}}
                                     <span id="extraModifiedBadge" 
                                           class="{{ $hasExtraModified ? 'inline-flex' : 'hidden' }} items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200">
                                         <i class="fa-solid fa-circle-info text-[9.5px] text-amber-600"></i>
@@ -495,7 +689,7 @@
                                 <option value="custom" {{ $matchedKey === 'custom' ? 'selected' : '' }}>Alamat web lain</option>
                             </select>
 
-                            {{-- Kolom Input URL Kustom (Hanya muncul jika "Alamat web lain" dipilih) --}}
+                            {{-- Kolom Input URL Kustom --}}
                             <div id="customLinkContainer" class="{{ $matchedKey === 'custom' ? '' : 'hidden' }} pt-2">
                                 <label for="custom_url_input" class="block text-[12px] font-medium mb-1" style="color: var(--admin-text-sub, #555D58);">
                                     Ketikkan alamat web tujuan:
@@ -512,7 +706,6 @@
                                 </p>
                             </div>
 
-                            {{-- Input Tersembunyi yang Dikirim ke Server --}}
                             <input type="hidden" 
                                    name="about_button_link" 
                                    id="about_button_link" 
@@ -528,7 +721,7 @@
                     </div>
                 </div>
 
-                {{-- BARIS TOMBOL AKSI FORMULIR (x-form-actions: Mengikuti alur form, non-sticky) --}}
+                {{-- BARIS TOMBOL AKSI FORMULIR --}}
                 <x-form-actions formId="aboutForm" 
                                 saveText="Simpan perubahan" 
                                 cancelText="Batalkan" 
@@ -563,7 +756,7 @@
                     </span>
                 </div>
 
-                {{-- Simulasi Kartu Nucomu Cafe (Selamat Datang + Kipas 5 Foto di Atas Kalimat + 3 Pilar Monokrom) --}}
+                {{-- Simulasi Kartu Nucomu Cafe (Selamat Datang + Kipas 5 Foto Dinamis di Atas Kalimat) --}}
                 <div class="rounded-2xl border p-5 sm:p-6 space-y-5 select-none overflow-hidden text-center"
                      style="background: linear-gradient(180deg, #FAFAFA 0%, #FFFFFF 50%, #F8F8F8 100%); border-color: var(--admin-border-card, #E6E8E4);">
 
@@ -577,32 +770,41 @@
                         </div>
                     </div>
 
-                    {{-- 2. Mini 5-Card Overlapping Fan di Atas Kalimat --}}
-                    <div class="flex items-center justify-center pt-1 pb-3">
-                        <div class="relative z-10 w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-md bg-neutral-900 transform -rotate-3 translate-y-0.5 shrink-0">
-                            <img src="{{ asset('images/nucomu/nucomu_story_2.png') }}" alt="Lounge" class="w-full h-full object-cover">
-                        </div>
-                        <div class="relative z-20 -ml-3 w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-md bg-neutral-900 transform rotate-2 translate-y-2 shrink-0">
-                            <img src="{{ asset('images/nucomu/latte_grabfood.jpg') }}" alt="Latte" class="w-full h-full object-cover">
-                        </div>
-                        <div class="relative z-30 -ml-3 w-16 h-16 rounded-xl overflow-hidden border-[2.5px] border-white shadow-lg bg-neutral-950 transform -rotate-1 -translate-y-1 shrink-0">
-                            <div id="simMediaWrapper" class="w-full h-full">
-                                <video id="simVideo"
-                                       src="{{ $aboutData['media_url'] }}"
-                                       autoplay muted loop playsinline
-                                       class="w-full h-full object-cover {{ ($aboutData['about_media_type'] ?? 'video') === 'video' ? '' : 'hidden' }}"></video>
-                                <img id="simImg"
-                                     src="{{ $aboutData['media_url'] }}"
-                                     alt="Foto Nucomu"
-                                     class="w-full h-full object-cover {{ ($aboutData['about_media_type'] ?? 'video') === 'image' ? '' : 'hidden' }}">
+                    {{-- 2. Mini 5-Card Overlapping Fan Dinamis --}}
+                    @php
+                        $previewCardClasses = [
+                            1 => 'z-10 w-12 h-12 border-2 shadow-md bg-neutral-900 -rotate-3 translate-y-0.5',
+                            2 => 'z-20 -ml-3 w-12 h-12 border-2 shadow-md bg-neutral-900 rotate-2 translate-y-2',
+                            3 => 'z-30 -ml-3 w-16 h-16 border-[2.5px] shadow-lg bg-neutral-950 -rotate-1 -translate-y-1',
+                            4 => 'z-20 -ml-3 w-12 h-12 border-2 shadow-md bg-neutral-900 rotate-3 translate-y-1',
+                            5 => 'z-10 -ml-3 w-12 h-12 border-2 shadow-md bg-neutral-900 -rotate-2 translate-y-2',
+                        ];
+                    @endphp
+
+                    <div class="flex items-center justify-center pt-2 pb-4">
+                        @foreach($mediaSlots as $slotItem)
+                            @php
+                                $ps = $slotItem->slot;
+                                $isPreviewVideo = ($slotItem->type === 'video');
+                                $cardCls = $previewCardClasses[$ps] ?? 'z-10 -ml-3 w-12 h-12 border-2 shadow-md bg-neutral-900';
+                            @endphp
+                            <div class="relative rounded-xl overflow-hidden border-white transform shrink-0 transition-all duration-300 hover:scale-110 {{ $cardCls }}">
+                                <div class="w-full h-full relative">
+                                    <video id="simVideo{{ $ps }}"
+                                           src="{{ $isPreviewVideo ? $slotItem->media_url : '' }}"
+                                           autoplay muted loop playsinline
+                                           class="w-full h-full object-cover {{ $isPreviewVideo ? '' : 'hidden' }}"></video>
+                                    <img id="simImg{{ $ps }}"
+                                         src="{{ $isPreviewVideo ? $slotItem->poster_url : $slotItem->media_url }}"
+                                         alt="{{ $slotItem->alt_text ?? 'Slot '.$ps }}"
+                                         class="w-full h-full object-cover {{ $isPreviewVideo ? 'hidden' : '' }}">
+                                    <div id="simBadge{{ $ps }}"
+                                         class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full bg-black/60 text-[7px] text-white font-semibold uppercase tracking-wider scale-75 origin-bottom-left truncate max-w-[80px] {{ ($isPreviewVideo || $ps === 3) ? '' : 'hidden' }}">
+                                        {{ $slotItem->label ?: ($ps === 3 ? 'ROOM TOUR 3D' : 'VIDEO') }}
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="relative z-20 -ml-3 w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-md bg-neutral-900 transform rotate-3 translate-y-1 shrink-0">
-                            <img src="{{ asset('images/nucomu/nucomu_story_1.png') }}" alt="Bar" class="w-full h-full object-cover">
-                        </div>
-                        <div class="relative z-10 -ml-3 w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-md bg-neutral-900 transform -rotate-2 translate-y-2 shrink-0">
-                            <img src="{{ asset('images/reviews/febry-1.jpg') }}" alt="Dessert" class="w-full h-full object-cover">
-                        </div>
+                        @endforeach
                     </div>
 
                     {{-- 3. Kalimat Manifesto Rata Tengah --}}
@@ -624,41 +826,291 @@
                 </div>
 
                 <p class="text-[12px] m-0 text-center" style="color: var(--admin-text-sub, #555D58);">
-                    Tampilan di atas mensimulasikan tata letak bagian Tentang Kami di halaman depan.
+                    Tampilan di atas mensimulasikan tata letak 5 kartu media dan cerita di bagian Tentang Kami website depan.
                 </p>
             </div>
         </div>
 
     </div>
 
-
 </div>
 
 @push('scripts')
 <script>
+    // Batas Ukuran File Tunggal (2 MB)
+    const MAX_UPLOAD_BYTES = {{ $effectiveLimitBytes ?? 2097152 }};
+    const MAX_UPLOAD_LABEL = '{{ $effectiveLimitFormatted ?? "2 MB" }}';
+
     // Live Synchronizer untuk Teks Pratinjau
     function liveSyncText(targetId, value) {
         const el = document.getElementById(targetId);
         if (!el) return;
         el.textContent = value;
 
-        // Khusus paragraf 2, paragraf 3 & quote box: sembunyikan jika kosong
+        // Khusus paragraf 2, paragraf 3: sembunyikan jika kosong
         if (targetId === 'previewP2' || targetId === 'previewP3') {
             if (value && value.trim()) {
                 el.classList.remove('hidden');
             } else {
                 el.classList.add('hidden');
             }
-        } else if (targetId === 'previewQuote') {
-            const box = document.getElementById('previewQuoteBox');
-            if (box) {
-                if (value && value.trim()) {
-                    box.classList.remove('hidden');
+        }
+    }
+
+    // Trigger Klik Input File Per Slot
+    function triggerSlotFileInput(slot) {
+        const input = document.getElementById('slotFile_' + slot);
+        if (input) input.click();
+    }
+
+    // Tangani Pemilihan File Media Per Slot dengan Validasi Klien
+    function handleSlotFileSelection(slot, input) {
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+
+        // 1. Validasi Ukuran File (<= 2 MB)
+        if (file.size > MAX_UPLOAD_BYTES) {
+            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+            if (typeof showAdminToast === 'function') {
+                showAdminToast(
+                    'Ukuran file slot ' + slot + ' (' + sizeMb + ' MB) melebihi batas maksimal server (' + MAX_UPLOAD_LABEL + '). Harap pilih file yang lebih kecil.',
+                    'error',
+                    'File Terlalu Besar'
+                );
+            } else {
+                alert('Ukuran file slot ' + slot + ' melebihi batas maksimal ' + MAX_UPLOAD_LABEL + '.');
+            }
+            input.value = '';
+            return;
+        }
+
+        // 2. Validasi Tipe/Format File Berdasarkan Radio Jenis Media Slot
+        const slotIsVideo = Boolean(document.getElementById('slot' + slot + 'TypeVideo')?.checked);
+        const fileType = file.type.toLowerCase();
+        const fileName = file.name.toLowerCase();
+
+        if (slotIsVideo) {
+            const validVideo = fileType.includes('mp4') || fileType.includes('webm') || fileName.endsWith('.mp4') || fileName.endsWith('.webm');
+            if (!validVideo) {
+                if (typeof showAdminToast === 'function') {
+                    showAdminToast('Format video slot ' + slot + ' tidak didukung. Harap gunakan format MP4 atau WebM.', 'error', 'Format Tidak Sesuai');
                 } else {
-                    box.classList.add('hidden');
+                    alert('Format video slot ' + slot + ' tidak didukung. Harap gunakan format MP4 atau WebM.');
                 }
+                input.value = '';
+                return;
+            }
+        } else {
+            const validImg = fileType.includes('jpeg') || fileType.includes('jpg') || fileType.includes('png') || fileType.includes('webp')
+                          || fileName.endsWith('.jpg') || fileName.endsWith('.jpeg') || fileName.endsWith('.png') || fileName.endsWith('.webp');
+            if (!validImg) {
+                if (typeof showAdminToast === 'function') {
+                    showAdminToast('Format gambar slot ' + slot + ' tidak didukung. Harap gunakan format JPG, PNG, atau WebP.', 'error', 'Format Tidak Sesuai');
+                } else {
+                    alert('Format gambar slot ' + slot + ' tidak didukung. Harap gunakan format JPG, PNG, atau WebP.');
+                }
+                input.value = '';
+                return;
             }
         }
+
+        // 3. Update Thumbnail Editor & Pratinjau Langsung (Live Preview)
+        const objectUrl = URL.createObjectURL(file);
+        const thumbVid = document.getElementById('slotThumbVideo_' + slot);
+        const thumbImg = document.getElementById('slotThumbImg_' + slot);
+        const simVid = document.getElementById('simVideo' + slot);
+        const simImg = document.getElementById('simImg' + slot);
+
+        if (slotIsVideo) {
+            if (thumbVid) {
+                thumbVid.src = objectUrl;
+                thumbVid.classList.remove('hidden');
+                thumbVid.play().catch(() => {});
+            }
+            if (thumbImg) thumbImg.classList.add('hidden');
+
+            if (simVid) {
+                simVid.src = objectUrl;
+                simVid.classList.remove('hidden');
+                simVid.play().catch(() => {});
+            }
+            if (simImg) simImg.classList.add('hidden');
+        } else {
+            if (thumbImg) {
+                thumbImg.src = objectUrl;
+                thumbImg.classList.remove('hidden');
+            }
+            if (thumbVid) thumbVid.classList.add('hidden');
+
+            if (simImg) {
+                simImg.src = objectUrl;
+                simImg.classList.remove('hidden');
+            }
+            if (simVid) simVid.classList.add('hidden');
+        }
+
+        // 4. Update Label Nama File & Badge Status
+        const nameEl = document.getElementById('slotFileName_' + slot);
+        if (nameEl) {
+            const sizeKb = Math.round(file.size / 1024);
+            nameEl.textContent = file.name + ' (' + sizeKb + ' KB - siap simpan)';
+            nameEl.classList.add('text-emerald-700', 'font-semibold');
+        }
+
+        const badge = document.getElementById('slotStatusBadge_' + slot);
+        if (badge) {
+            badge.textContent = 'Kustom (Belum disimpan)';
+            badge.className = 'px-2 py-0.5 rounded text-[11px] font-medium bg-amber-100 text-amber-900 border border-amber-200';
+        }
+
+        if (typeof showAdminToast === 'function') {
+            showAdminToast('File slot ' + slot + ' siap diunggah. Klik "Simpan perubahan" untuk menerapkan.', 'info', 'File Terpilih', 3000);
+        }
+    }
+
+    // Toggle Jenis Media Per Slot (Video Pendek / Foto)
+    function handleSlotTypeChange(slot, type) {
+        const isVideo = (type === 'video');
+        const thumbVid = document.getElementById('slotThumbVideo_' + slot);
+        const thumbImg = document.getElementById('slotThumbImg_' + slot);
+        const simVid = document.getElementById('simVideo' + slot);
+        const simImg = document.getElementById('simImg' + slot);
+        const typeText = document.getElementById('slotThumbTypeText_' + slot);
+        const badgeGroup = document.getElementById('slotBadgeGroup_' + slot);
+        const simBadge = document.getElementById('simBadge' + slot);
+
+        if (slot === 3) {
+            const hiddenType = document.getElementById('hidden_legacy_media_type');
+            if (hiddenType) hiddenType.value = type;
+        }
+
+        if (typeText) typeText.textContent = isVideo ? 'Video Pendek' : 'Foto';
+
+        if (badgeGroup) {
+            badgeGroup.classList.toggle('hidden', !isVideo && slot !== 3);
+        }
+        if (simBadge) {
+            simBadge.classList.toggle('hidden', !isVideo && slot !== 3);
+        }
+
+        if (isVideo) {
+            if (thumbVid) thumbVid.classList.remove('hidden');
+            if (thumbImg) thumbImg.classList.add('hidden');
+            if (simVid) simVid.classList.remove('hidden');
+            if (simImg) simImg.classList.add('hidden');
+        } else {
+            if (thumbImg) thumbImg.classList.remove('hidden');
+            if (thumbVid) thumbVid.classList.add('hidden');
+            if (simImg) simImg.classList.remove('hidden');
+            if (simVid) simVid.classList.add('hidden');
+        }
+
+        // Sesuaikan accept pada input file slot
+        const fileInput = document.getElementById('slotFile_' + slot);
+        if (fileInput) {
+            fileInput.accept = isVideo
+                ? 'video/mp4,video/webm'
+                : 'image/jpeg,image/png,image/webp';
+        }
+    }
+
+    // Live Synchronizer Badge Teks Per Slot
+    function handleSlotBadgeLive(slot, val) {
+        const badgeEl = document.getElementById('simBadge' + slot);
+        if (badgeEl) {
+            badgeEl.textContent = val && val.trim() ? val : (slot === 3 ? 'ROOM TOUR 3D' : 'VIDEO');
+        }
+    }
+
+    // Live Synchronizer Alt Text Slot
+    function handleSlotAltLive(slot, val) {
+        const simImg = document.getElementById('simImg' + slot);
+        if (simImg) simImg.alt = val;
+    }
+
+    // Kembalikan Slot ke Bawaan Melalui Endpoint Reset
+    function resetSlotToDefault(slot) {
+        if (!confirm('Kembalikan media slot ' + slot + ' ke berkas bawaan kafe?')) return;
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                       || document.querySelector('input[name="_token"]')?.value;
+
+        const btn = document.getElementById('btnResetSlot_' + slot);
+        if (btn) btn.disabled = true;
+
+        fetch('{{ url("admin/about/media") }}/' + slot + '/reset', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (btn) btn.disabled = false;
+
+            if (data.success && data.media) {
+                const media = data.media;
+                const isVideo = (media.type === 'video');
+
+                const radVid = document.getElementById('slot' + slot + 'TypeVideo');
+                const radImg = document.getElementById('slot' + slot + 'TypeImage');
+                if (isVideo && radVid) radVid.checked = true;
+                if (!isVideo && radImg) radImg.checked = true;
+
+                handleSlotTypeChange(slot, media.type);
+
+                const thumbVid = document.getElementById('slotThumbVideo_' + slot);
+                const thumbImg = document.getElementById('slotThumbImg_' + slot);
+                const simVid = document.getElementById('simVideo' + slot);
+                const simImg = document.getElementById('simImg' + slot);
+
+                if (thumbVid) thumbVid.src = isVideo ? media.media_url : '';
+                if (thumbImg) thumbImg.src = isVideo ? (media.poster_url || media.media_url) : media.media_url;
+                if (simVid) simVid.src = isVideo ? media.media_url : '';
+                if (simImg) simImg.src = isVideo ? (media.poster_url || media.media_url) : media.media_url;
+
+                const labelInput = document.getElementById('slot_' + slot + '_label');
+                if (labelInput) labelInput.value = media.label || (slot === 3 ? 'ROOM TOUR 3D' : '');
+                handleSlotBadgeLive(slot, media.label);
+
+                // Reset Alt Text
+                const altInput = document.getElementById('slot_' + slot + '_alt');
+                if (altInput) altInput.value = media.alt_text || '';
+
+                // Reset Nama File & Status Badge
+                const nameEl = document.getElementById('slotFileName_' + slot);
+                if (nameEl) {
+                    nameEl.textContent = media.file_path ? media.file_path.split('/').pop() : 'Berkas Bawaan';
+                    nameEl.classList.remove('text-emerald-700', 'font-semibold');
+                }
+
+                const badge = document.getElementById('slotStatusBadge_' + slot);
+                if (badge) {
+                    badge.textContent = 'Bawaan';
+                    badge.className = 'px-2 py-0.5 rounded text-[11px] font-medium bg-zinc-100 text-zinc-700';
+                }
+
+                // Kosongkan File Input
+                const fileInput = document.getElementById('slotFile_' + slot);
+                if (fileInput) fileInput.value = '';
+
+                if (typeof showAdminToast === 'function') {
+                    showAdminToast(data.message || 'Slot ' + slot + ' dikembalikan ke bawaan.', 'success', 'Kembali ke Bawaan');
+                }
+            } else {
+                if (typeof showAdminToast === 'function') {
+                    showAdminToast(data.message || 'Gagal mengembalikan slot ke bawaan.', 'error');
+                }
+            }
+        })
+        .catch(err => {
+            if (btn) btn.disabled = false;
+            if (typeof showAdminToast === 'function') {
+                showAdminToast('Gagal menghubungi server untuk mereset slot ' + slot + '.', 'error');
+            }
+        });
     }
 
     // Handler Dropdown "Tombol mengarah ke"
@@ -675,7 +1127,6 @@
             if (hiddenLink) hiddenLink.value = val;
         }
 
-        // Trigger dirty checker
         if (hiddenLink) hiddenLink.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
@@ -768,80 +1219,19 @@
                     toggleExtraAccordion();
                 }
             }, true);
+
+            // Loading state saat formulir disubmit
+            form.addEventListener('submit', function() {
+                const submitBtns = form.querySelectorAll('button[type="submit"]');
+                submitBtns.forEach(btn => {
+                    btn.disabled = true;
+                    btn.dataset.originalHtml = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>Menyimpan...';
+                });
+            });
         }
 
         checkExtraModifiedStatus();
-    });
-
-    // Sinkronisasi Live Media Pratinjau dari x-media-picker
-    window.addEventListener('media-type-changed', function(e) {
-        const type = e.detail.type;
-        const simVideo = document.getElementById('simVideo');
-        const simImg = document.getElementById('simImg');
-        if (!simVideo || !simImg) return;
-
-        if (type === 'video') {
-            simVideo.classList.remove('hidden');
-            simImg.classList.add('hidden');
-        } else {
-            simImg.classList.remove('hidden');
-            simVideo.classList.add('hidden');
-        }
-    });
-
-    window.addEventListener('new-media-selected', function(e) {
-        const { url, isVideo } = e.detail;
-        const simVideo = document.getElementById('simVideo');
-        const simImg = document.getElementById('simImg');
-        if (!simVideo || !simImg) return;
-
-        if (isVideo) {
-            simVideo.src = url;
-            simVideo.classList.remove('hidden');
-            simImg.classList.add('hidden');
-            simVideo.play().catch(() => {});
-        } else {
-            simImg.src = url;
-            simImg.classList.remove('hidden');
-            simVideo.classList.add('hidden');
-        }
-    });
-
-    window.addEventListener('new-media-cancelled', function() {
-        const originalUrl = @js($aboutData['media_url']);
-        const originalType = document.querySelector('input[name="media_type"]:checked')?.value || 'video';
-        const simVideo = document.getElementById('simVideo');
-        const simImg = document.getElementById('simImg');
-
-        if (simVideo && simImg) {
-            if (originalType === 'video') {
-                simVideo.src = originalUrl;
-                simVideo.classList.remove('hidden');
-                simImg.classList.add('hidden');
-            } else {
-                simImg.src = originalUrl;
-                simImg.classList.remove('hidden');
-                simVideo.classList.add('hidden');
-            }
-        }
-    });
-
-    window.addEventListener('media-restored-default', function(e) {
-        const { type, url } = e.detail;
-        const simVideo = document.getElementById('simVideo');
-        const simImg = document.getElementById('simImg');
-
-        if (simVideo && simImg) {
-            if (type === 'video') {
-                simVideo.src = url;
-                simVideo.classList.remove('hidden');
-                simImg.classList.add('hidden');
-            } else {
-                simImg.src = url;
-                simImg.classList.remove('hidden');
-                simVideo.classList.add('hidden');
-            }
-        }
     });
 
     // Mobile View Toggle Tab (< lg)
@@ -870,21 +1260,6 @@
             btnForm.style.color = 'var(--admin-text-sub, #555D58)';
             btnForm.classList.remove('font-semibold');
         }
-    }
-
-    // Reset pratinjau lengkap saat form dibatalkan
-    function syncAllPreviews() {
-        liveSyncText('previewLabel', document.getElementById('about_label')?.value || '');
-        liveSyncText('previewHeadline', document.getElementById('cafe_story_headline')?.value || '');
-        liveSyncText('previewP1', document.getElementById('cafe_story_p1')?.value || '');
-        liveSyncText('previewP2', document.getElementById('cafe_story_p2')?.value || '');
-        liveSyncText('previewP3', document.getElementById('cafe_story_p3')?.value || '');
-        liveSyncText('previewTagline', document.getElementById('about_tagline')?.value || '');
-        liveSyncText('previewQuote', document.getElementById('about_quote')?.value || '');
-        liveSyncText('previewBtnText', document.getElementById('about_button_text')?.value || 'Jelajahi Pilihan Menu');
-        const sel = document.getElementById('aboutLinkSelector');
-        if (sel) handleLinkSelectorChange(sel.value);
-        checkExtraModifiedStatus();
     }
 </script>
 @endpush

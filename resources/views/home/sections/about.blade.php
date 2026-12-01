@@ -104,14 +104,46 @@
         <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
 
             @php
-                $aboutMediaType = $brand['about_media_type'] ?? 'video';
-                $aboutMediaUrl = $brand['about_media_url'] ?? asset('videos/nucomu_3d_map.mp4');
-                if (str_ends_with((string) $aboutMediaUrl, 'videos/nucomu_3d_map.mp4') && file_exists(public_path('videos/nucomu_3d_map.mp4'))) {
-                    $aboutMediaUrl .= '?v='.filemtime(public_path('videos/nucomu_3d_map.mp4'));
-                } elseif (str_ends_with((string) $aboutMediaUrl, 'videos/room-tour.mp4') && file_exists(public_path('videos/room-tour.mp4'))) {
-                    $aboutMediaUrl .= '?v='.filemtime(public_path('videos/room-tour.mp4'));
+                $aboutMediaSlots = $aboutMedia ?? null;
+                if (!$aboutMediaSlots) {
+                    try {
+                        $aboutMediaSlots = \App\Models\AboutMedia::orderedSlots();
+                    } catch (\Throwable $e) {
+                        $aboutMediaSlots = collect();
+                    }
                 }
+
+                $slot1 = $aboutMediaSlots->firstWhere('slot', 1);
+                $slot2 = $aboutMediaSlots->firstWhere('slot', 2);
+                $slot3 = $aboutMediaSlots->firstWhere('slot', 3);
+                $slot4 = $aboutMediaSlots->firstWhere('slot', 4);
+                $slot5 = $aboutMediaSlots->firstWhere('slot', 5);
+
                 $aboutBrandName = $brand['name'] ?? 'Nucomu Cafe';
+
+                $slot1Url = $slot1 ? $slot1->media_url : asset('images/nucomu/nucomu_story_2.png');
+                $slot1Alt = $slot1 && !empty($slot1->alt_text) ? $slot1->alt_text : ('Area Indoor Lounge ' . $aboutBrandName);
+
+                $slot2Url = $slot2 ? $slot2->media_url : asset('images/nucomu/latte_grabfood.jpg');
+                $slot2Alt = $slot2 && !empty($slot2->alt_text) ? $slot2->alt_text : ('Kopi Pilihan ' . $aboutBrandName);
+
+                $useBrandOverrideForSlot3 = ! empty($brand['about_media_override_slot3']);
+                $aboutMediaType = $useBrandOverrideForSlot3
+                    ? ($brand['about_media_type'] ?? 'video')
+                    : ($slot3 ? $slot3->type : ($brand['about_media_type'] ?? 'video'));
+                $aboutMediaUrl = $useBrandOverrideForSlot3
+                    ? ($brand['about_media_url'] ?? asset('videos/nucomu_3d_map.mp4'))
+                    : ($slot3 ? $slot3->media_url : ($brand['about_media_url'] ?? asset('videos/nucomu_3d_map.mp4')));
+                $slot3Badge = $slot3 && !empty($slot3->label) ? $slot3->label : 'ROOM TOUR 3D';
+                $slot3Alt = $slot3 && !empty($slot3->alt_text) ? $slot3->alt_text : 'Room Tour 3D Nucomu Cafe';
+                $slot3Poster = $slot3 ? $slot3->poster_url : asset('images/nucomu/nucomu_3d_map_poster.jpg');
+
+                $slot4Url = $slot4 ? $slot4->media_url : asset('images/nucomu/nucomu_story_1.png');
+                $slot4Alt = $slot4 && !empty($slot4->alt_text) ? $slot4->alt_text : ('Bar Espresso ' . $aboutBrandName);
+
+                $slot5Url = $slot5 ? $slot5->media_url : asset('images/reviews/febry-1.jpg');
+                $slot5Alt = $slot5 && !empty($slot5->alt_text) ? $slot5->alt_text : ('Dessert Artisanal ' . $aboutBrandName);
+
                 $aboutLabel = !empty($brand['about_label']) ? $brand['about_label'] : 'OUR STORY / TENTANG KAMI';
                 $aboutHeadline = !empty($brand['cafe_story_headline'])
                     ? $brand['cafe_story_headline']
@@ -132,20 +164,18 @@
                     @if(!empty($brand['cafe_story_headline']))
                         <h2>{{ $brand['cafe_story_headline'] }}</h2>
                     @endif
-                    <p>Nucomu Cafe menghadirkan ruang yang tenang dan nyaman di Tulungagung untuk menikmati kopi, dessert, makanan, serta waktu bersama orang-orang terdekat.</p>
-                    <p>Dengan paduan estetika monokrom hangat dan material alami, setiap sudut dirancang agar Anda dapat beristirahat sejenak dari kesibukan harian dan menikmati obrolan yang mengalir perlahan.</p>
-                    @if(!empty($brand['cafe_story_p1']))
-                        <p>{{ $brand['cafe_story_p1'] }}</p>
-                    @endif
-                    @if(!empty($brand['cafe_story_p2']))
-                        <p>{{ $brand['cafe_story_p2'] }}</p>
+                    <p>{{ $aboutP1 }}</p>
+                    @if(!empty($aboutP2))
+                        <p>{{ $aboutP2 }}</p>
                     @endif
                     @if(!empty($brand['about_tagline']))
                         <p>{{ $brand['about_tagline'] }}</p>
                     @endif
-                    <span>{{ $aboutMediaType === 'image' ? 'Foto Cafe' : 'Room Tour 3D' }}</span>
-                    <img src="{{ asset('images/nucomu/nucomu_story_1.png') }}" alt="Nucomu Cafe Story" />
-                    <img src="{{ asset('images/nucomu/nucomu_logo_icon.png') }}" alt="Nucomu Cafe Logo Icon" />
+                    <span>{{ $aboutMediaType === 'image' ? 'Foto Cafe' : $slot3Badge }}</span>
+                    <img src="{{ $slot1Url }}" alt="{{ $slot1Alt }}" />
+                    <img src="{{ $slot2Url }}" alt="{{ $slot2Alt }}" />
+                    <img src="{{ $slot4Url }}" alt="{{ $slot4Alt }}" />
+                    <img src="{{ $slot5Url }}" alt="{{ $slot5Alt }}" />
                 </div>
 
                 {{-- 1. TOP HEADER: EYEBROW + "SELAMAT DATANG DI CERITA KAMI" --}}
@@ -162,104 +192,154 @@
                     </h2>
                 </div>
 
-                {{-- 2. VISUAL 5-CARD OVERLAPPING PHOTO & ROOM TOUR VIDEO FAN (MUNCUL SATU PER SATU) --}}
+                {{-- 2. VISUAL 5-CARD OVERLAPPING PHOTO & VIDEO FAN (MUNCUL SATU PER SATU) --}}
+                @php
+                    $fanCardConfigs = [
+                        1 => [
+                            'slotClass' => 'z-10 w-[4.875rem] sm:w-[9.5rem] md:w-[11.25rem] lg:w-[13rem] xl:w-[14rem]',
+                            'cardClass' => 'rounded-[1rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
+                            'fanDelay' => '0.22s',
+                            'fanRot' => '-3.5deg',
+                            'fanY' => '4px',
+                            'fallbackImg' => asset('images/nucomu/nucomu_story_2.png'),
+                            'defaultAlt' => 'Area Indoor Lounge ' . $aboutBrandName,
+                            'defaultLabel' => 'Area Indoor Lounge',
+                            'imgObjectClass' => '',
+                        ],
+                        2 => [
+                            'slotClass' => 'z-20 -ml-5 sm:-ml-7 lg:-ml-9 w-[5.25rem] sm:w-[9.75rem] md:w-[11.5rem] lg:w-[13.25rem] xl:w-[14.25rem]',
+                            'cardClass' => 'rounded-[1rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
+                            'fanDelay' => '0.38s',
+                            'fanRot' => '2deg',
+                            'fanY' => '16px',
+                            'fallbackImg' => asset('images/nucomu/latte_grabfood.jpg'),
+                            'defaultAlt' => 'Kopi Pilihan ' . $aboutBrandName,
+                            'defaultLabel' => 'Kopi Pilihan',
+                            'imgObjectClass' => 'object-center',
+                        ],
+                        3 => [
+                            'slotClass' => 'z-30 -ml-5 sm:-ml-7 lg:-ml-9 w-[6.75rem] sm:w-[11.25rem] md:w-[13.25rem] lg:w-[15rem] xl:w-[16rem]',
+                            'cardClass' => 'rounded-[1.125rem] sm:rounded-[1.5rem] border-[3.5px] sm:border-[5px] bg-neutral-950',
+                            'fanDelay' => '0.54s',
+                            'fanRot' => '-1.5deg',
+                            'fanY' => '-8px',
+                            'fallbackImg' => asset('images/nucomu/nucomu_story_1.png'),
+                            'defaultAlt' => 'Room Tour 3D ' . $aboutBrandName,
+                            'defaultLabel' => 'ROOM TOUR 3D',
+                            'imgObjectClass' => '',
+                        ],
+                        4 => [
+                            'slotClass' => 'z-20 -ml-5 sm:-ml-7 lg:-ml-9 w-[5.25rem] sm:w-[9.75rem] md:w-[11.5rem] lg:w-[13.25rem] xl:w-[14.25rem]',
+                            'cardClass' => 'rounded-[1rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
+                            'fanDelay' => '0.70s',
+                            'fanRot' => '4deg',
+                            'fanY' => '8px',
+                            'fallbackImg' => asset('images/nucomu/nucomu_story_1.png'),
+                            'defaultAlt' => 'Bar Espresso ' . $aboutBrandName,
+                            'defaultLabel' => 'Bar Espresso',
+                            'imgObjectClass' => '',
+                        ],
+                        5 => [
+                            'slotClass' => 'z-10 -ml-5 sm:-ml-7 lg:-ml-9 w-[4.875rem] sm:w-[9.5rem] md:w-[11.25rem] lg:w-[13rem] xl:w-[14rem]',
+                            'cardClass' => 'rounded-[1rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
+                            'fanDelay' => '0.86s',
+                            'fanRot' => '-2.5deg',
+                            'fanY' => '16px',
+                            'fallbackImg' => asset('images/reviews/febry-1.jpg'),
+                            'defaultAlt' => 'Dessert Artisanal ' . $aboutBrandName,
+                            'defaultLabel' => 'Dessert Artisanal',
+                            'imgObjectClass' => 'object-center',
+                        ],
+                    ];
+                @endphp
+
                 <div id="about-photo-fan"
                      class="relative flex items-center justify-center pt-4 pb-8 sm:pt-6 sm:pb-10 mb-7 sm:mb-9 lg:mb-10">
 
-                    {{-- Card 1 (Far Left): Monochrome Lounge & Monstera --}}
-                    <div class="about-fan-slot story-anim-fan relative z-10 shrink-0 w-[4.875rem] sm:w-[9.5rem] md:w-[11.25rem] lg:w-[13rem] xl:w-[14rem] aspect-square select-none"
-                         style="--fan-delay: 0.22s;">
-                        <div class="about-fan-card w-full h-full rounded-[1rem] sm:rounded-[1.375rem] overflow-hidden border-[3px] sm:border-[4px] bg-neutral-900"
-                             style="--fan-rot: -3.5deg; --fan-y: 4px;">
-                            <img src="{{ asset('images/nucomu/nucomu_story_2.png') }}"
-                                 alt="Area Indoor Lounge {{ $aboutBrandName }}"
-                                 loading="lazy"
-                                 class="w-full h-full object-cover">
-                        </div>
-                    </div>
+                    @foreach($fanCardConfigs as $slotNumber => $cfg)
+                        @php
+                            $slotModel = $aboutMediaSlots->firstWhere('slot', $slotNumber);
+                            $isCenterCard = ($slotNumber === 3);
 
-                    {{-- Card 2 (Mid Left): Artisanal Latte Art --}}
-                    <div class="about-fan-slot story-anim-fan relative z-20 shrink-0 -ml-5 sm:-ml-7 lg:-ml-9 w-[5.25rem] sm:w-[9.75rem] md:w-[11.5rem] lg:w-[13.25rem] xl:w-[14.25rem] aspect-square select-none"
-                         style="--fan-delay: 0.38s;">
-                        <div class="about-fan-card w-full h-full rounded-[1rem] sm:rounded-[1.375rem] overflow-hidden border-[3px] sm:border-[4px] bg-neutral-900"
-                             style="--fan-rot: 2deg; --fan-y: 16px;">
-                            <img src="{{ asset('images/nucomu/latte_grabfood.jpg') }}"
-                                 alt="Kopi Pilihan {{ $aboutBrandName }}"
-                                 loading="lazy"
-                                 class="w-full h-full object-cover object-center">
-                        </div>
-                    </div>
+                            if ($isCenterCard) {
+                                $slotType = $aboutMediaType;
+                                $slotMediaUrl = $aboutMediaUrl;
+                                $slotAlt = $slot3Alt;
+                                $slotBadge = $slot3Badge;
+                                $slotPoster = $slot3Poster;
+                            } else {
+                                $slotType = $slotModel ? $slotModel->type : 'image';
+                                $slotMediaUrl = $slotModel ? $slotModel->media_url : $cfg['fallbackImg'];
+                                $slotAlt = ($slotModel && !empty($slotModel->alt_text)) ? $slotModel->alt_text : $cfg['defaultAlt'];
+                                $slotBadge = ($slotModel && !empty($slotModel->label)) ? $slotModel->label : $cfg['defaultLabel'];
+                                $slotPoster = $slotModel ? $slotModel->poster_url : asset('images/nucomu/nucomu_3d_map_poster.jpg');
+                            }
 
-                    {{-- Card 3 (CENTER HERO CARD): Dynamic Admin Media (Video Room Tour 3D atau Foto Pilihan Admin) --}}
-                    <div class="about-fan-slot story-anim-fan relative z-30 shrink-0 -ml-5 sm:-ml-7 lg:-ml-9 w-[6.75rem] sm:w-[11.25rem] md:w-[13.25rem] lg:w-[15rem] xl:w-[16rem] aspect-square select-none"
-                         style="--fan-delay: 0.54s;">
-                        <div id="about-video-container"
-                             class="about-fan-card relative w-full h-full rounded-[1.125rem] sm:rounded-[1.5rem] overflow-hidden border-[3.5px] sm:border-[5px] bg-neutral-950"
-                             style="--fan-rot: -1.5deg; --fan-y: -8px;">
-                            @if($aboutMediaType === 'image')
-                                <img id="about-room-tour-image"
-                                     src="{{ $aboutMediaUrl }}"
-                                     alt="{{ $aboutHeadline }}"
-                                     class="w-full h-full object-cover">
-                            @else
-                                <video id="about-room-tour-video"
-                                       class="w-full h-full object-cover"
-                                       muted
-                                       loop
-                                       playsinline
-                                       poster="{{ asset('images/nucomu/nucomu_story_1.png') }}"
-                                       preload="metadata">
-                                    <source src="{{ $aboutMediaUrl }}" type="video/mp4">
-                                </video>
-                            @endif
+                            $isSlotVideo = ($slotType === 'video');
+                            $videoMime = str_ends_with(strtolower((string) parse_url($slotMediaUrl, PHP_URL_PATH)), '.webm')
+                                ? 'video/webm'
+                                : 'video/mp4';
+                        @endphp
 
-                            {{-- Subtle Bottom Gradient & Corner Controls --}}
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/65 to-transparent" aria-hidden="true"></div>
-                            <div class="hidden sm:inline-flex absolute bottom-2.5 left-2.5 items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[0.5625rem] font-semibold uppercase tracking-[0.14em] text-white/95 font-body">
-                                <span id="about-status-dot" class="w-1.5 h-1.5 rounded-full bg-white {{ $aboutMediaType !== 'image' ? 'animate-pulse' : '' }}"></span>
-                                <span>{{ $aboutMediaType === 'image' ? 'Foto Cafe' : 'Room Tour 3D' }}</span>
+                        <div class="about-fan-slot story-anim-fan relative shrink-0 aspect-square select-none {{ $cfg['slotClass'] }}"
+                             style="--fan-delay: {{ $cfg['fanDelay'] }};">
+                            <div @if($isCenterCard) id="about-video-container" @endif
+                                 data-about-card-slot="{{ $slotNumber }}"
+                                 class="about-fan-card relative w-full h-full overflow-hidden {{ $cfg['cardClass'] }}"
+                                 style="--fan-rot: {{ $cfg['fanRot'] }}; --fan-y: {{ $cfg['fanY'] }};">
+
+                                @if($isSlotVideo)
+                                    <video id="{{ $isCenterCard ? 'about-room-tour-video' : 'about-slot-' . $slotNumber . '-video' }}"
+                                           data-about-video
+                                           data-slot="{{ $slotNumber }}"
+                                           class="w-full h-full object-cover"
+                                           muted
+                                           loop
+                                           playsinline
+                                           poster="{{ $slotPoster }}"
+                                           preload="metadata"
+                                           aria-label="{{ $slotAlt }}">
+                                        <source src="{{ $slotMediaUrl }}" type="{{ $videoMime }}">
+                                    </video>
+                                @else
+                                    <img @if($isCenterCard) id="about-room-tour-image" @endif
+                                         src="{{ $slotMediaUrl }}"
+                                         alt="{{ $slotAlt }}"
+                                         loading="{{ $isCenterCard ? 'eager' : 'lazy' }}"
+                                         onerror="this.onerror=null;this.src='{{ $cfg['fallbackImg'] }}';"
+                                         class="w-full h-full object-cover {{ $cfg['imgObjectClass'] }}">
+                                @endif
+
+                                @if($isSlotVideo || $isCenterCard)
+                                    {{-- Subtle Bottom Gradient & Corner Controls --}}
+                                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/65 to-transparent" aria-hidden="true"></div>
+                                    <div class="hidden sm:inline-flex absolute bottom-2.5 left-2.5 items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[0.5625rem] font-semibold uppercase tracking-[0.14em] text-white/95 font-body">
+                                        <span @if($isCenterCard) id="about-status-dot" @endif
+                                              data-status-dot
+                                              class="w-1.5 h-1.5 rounded-full bg-white {{ $isSlotVideo ? 'animate-pulse' : '' }}"></span>
+                                        <span @if($isCenterCard) id="about-badge-label" @endif
+                                              data-badge-label>{{ $isSlotVideo ? ($slotBadge ?: 'VIDEO') : ($slotBadge ?: 'Foto Cafe') }}</span>
+                                    </div>
+                                @endif
+
+                                @if($isSlotVideo)
+                                    <button id="{{ $isCenterCard ? 'about-video-play-btn' : 'about-slot-' . $slotNumber . '-play-btn' }}"
+                                            data-about-play-btn
+                                            type="button"
+                                            aria-label="Jeda Video {{ $slotBadge }}"
+                                            title="Putar / Jeda Video"
+                                            class="absolute bottom-2 right-2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-[#191919] shadow-md flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                                        <svg @if($isCenterCard) id="about-icon-pause" @endif data-icon-pause class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                        </svg>
+                                        <svg @if($isCenterCard) id="about-icon-play" @endif data-icon-play class="w-3 h-3 sm:w-3.5 sm:h-3.5 ml-0.5 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M8 5v14l11-7z"/>
+                                        </svg>
+                                    </button>
+                                @endif
                             </div>
-
-                            @if($aboutMediaType !== 'image')
-                                <button id="about-video-play-btn"
-                                        type="button"
-                                        aria-label="Jeda Video Room Tour 3D"
-                                        title="Putar / Jeda Video"
-                                        class="absolute bottom-2 right-2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-[#191919] shadow-md flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                                    <svg id="about-icon-pause" class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-                                    </svg>
-                                    <svg id="about-icon-play" class="w-3 h-3 sm:w-3.5 sm:h-3.5 ml-0.5 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path d="M8 5v14l11-7z"/>
-                                    </svg>
-                                </button>
-                            @endif
                         </div>
-                    </div>
-
-                    {{-- Card 4 (Mid Right): Monochrome Espresso Bar --}}
-                    <div class="about-fan-slot story-anim-fan relative z-20 shrink-0 -ml-5 sm:-ml-7 lg:-ml-9 w-[5.25rem] sm:w-[9.75rem] md:w-[11.5rem] lg:w-[13.25rem] xl:w-[14.25rem] aspect-square select-none"
-                         style="--fan-delay: 0.70s;">
-                        <div class="about-fan-card w-full h-full rounded-[1rem] sm:rounded-[1.375rem] overflow-hidden border-[3px] sm:border-[4px] bg-neutral-900"
-                             style="--fan-rot: 4deg; --fan-y: 8px;">
-                            <img src="{{ asset('images/nucomu/nucomu_story_1.png') }}"
-                                 alt="Bar Espresso {{ $aboutBrandName }}"
-                                 loading="lazy"
-                                 class="w-full h-full object-cover">
-                        </div>
-                    </div>
-
-                    {{-- Card 5 (Far Right): Artisanal Tiramisu Dessert --}}
-                    <div class="about-fan-slot story-anim-fan relative z-10 shrink-0 -ml-5 sm:-ml-7 lg:-ml-9 w-[4.875rem] sm:w-[9.5rem] md:w-[11.25rem] lg:w-[13rem] xl:w-[14rem] aspect-square select-none"
-                         style="--fan-delay: 0.86s;">
-                        <div class="about-fan-card w-full h-full rounded-[1rem] sm:rounded-[1.375rem] overflow-hidden border-[3px] sm:border-[4px] bg-neutral-900"
-                             style="--fan-rot: -2.5deg; --fan-y: 16px;">
-                            <img src="{{ asset('images/reviews/febry-1.jpg') }}"
-                                 alt="Dessert Artisanal {{ $aboutBrandName }}"
-                                 loading="lazy"
-                                 class="w-full h-full object-cover object-center">
-                        </div>
-                    </div>
+                    @endforeach
 
                 </div>
 
@@ -329,113 +409,128 @@
     </div>
 </section>
 
-<!-- SCRIPT: ABOUT SECTION 3D ROOM TOUR VIDEO CONTROLLER -->
+<!-- SCRIPT: ABOUT SECTION MULTI-SLOT VIDEO CONTROLLER -->
 <script>
     (function() {
-        const video = document.getElementById('about-room-tour-video');
-        const playBtn = document.getElementById('about-video-play-btn');
-        const iconPlay = document.getElementById('about-icon-play');
-        const iconPause = document.getElementById('about-icon-pause');
-        const statusDot = document.getElementById('about-status-dot');
-        const aboutCard = document.getElementById('about-video-container');
-        const storySection = document.getElementById('our-story-section') || aboutCard;
-
-        if (!video) return;
+        const videoElements = Array.from(document.querySelectorAll('#about-photo-fan [data-about-video]'));
+        if (!videoElements.length) return;
 
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const storySection = document.getElementById('our-story-section') || document.getElementById('about-photo-fan');
         let isVisible = false;
-        let isManuallyPaused = false;
-
-        function updateUI(isPlaying) {
-            if (iconPlay && iconPause) {
-                if (isPlaying) {
-                    iconPlay.classList.add('hidden');
-                    iconPause.classList.remove('hidden');
-                    if (playBtn) playBtn.setAttribute('aria-label', 'Jeda Video Room Tour 3D');
-                } else {
-                    iconPlay.classList.remove('hidden');
-                    iconPause.classList.add('hidden');
-                    if (playBtn) playBtn.setAttribute('aria-label', 'Putar Video Room Tour 3D');
-                }
-            }
-            if (statusDot) {
-                statusDot.classList.toggle('animate-pulse', Boolean(isPlaying));
-            }
-        }
-
-        function playVideo() {
-            if (video.paused) {
-                video.play().then(function() {
-                    updateUI(true);
-                }).catch(function() {
-                    updateUI(false);
-                });
-            } else {
-                updateUI(true);
-            }
-        }
-
-        function pauseVideo() {
-            if (!video.paused) {
-                video.pause();
-            }
-            updateUI(false);
-        }
-
-        if (playBtn) {
-            playBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (video.paused) {
-                    isManuallyPaused = false;
-                    playVideo();
-                } else {
-                    isManuallyPaused = true;
-                    pauseVideo();
-                }
-            });
-        }
-
-        video.addEventListener('play', function() { updateUI(true); });
-        video.addEventListener('pause', function() { updateUI(false); });
 
         function isIntroBlocking() {
             return document.documentElement.classList.contains('nucomu-intro-active') && !window.nucomuIntroIsDone;
         }
 
-        function maybeAutoplay() {
-            if (isVisible && !prefersReduced && !isManuallyPaused && !document.hidden && !isIntroBlocking()) {
-                playVideo();
+        const controllers = videoElements.map(function(video) {
+            const card = video.closest('[data-about-card-slot]') || video.parentElement;
+            const playBtn = card ? card.querySelector('[data-about-play-btn]') : null;
+            const iconPlay = card ? card.querySelector('[data-icon-play]') : null;
+            const iconPause = card ? card.querySelector('[data-icon-pause]') : null;
+            const statusDot = card ? card.querySelector('[data-status-dot]') : null;
+            const badgeLabelEl = card ? card.querySelector('[data-badge-label]') : null;
+            const badgeTitle = badgeLabelEl ? badgeLabelEl.textContent.trim() : 'Video Cafe';
+            let isManuallyPaused = false;
+
+            function updateUI(isPlaying) {
+                if (iconPlay && iconPause) {
+                    if (isPlaying) {
+                        iconPlay.classList.add('hidden');
+                        iconPause.classList.remove('hidden');
+                        if (playBtn) playBtn.setAttribute('aria-label', 'Jeda Video ' + badgeTitle);
+                    } else {
+                        iconPlay.classList.remove('hidden');
+                        iconPause.classList.add('hidden');
+                        if (playBtn) playBtn.setAttribute('aria-label', 'Putar Video ' + badgeTitle);
+                    }
+                }
+                if (statusDot) {
+                    statusDot.classList.toggle('animate-pulse', Boolean(isPlaying));
+                }
             }
+
+            function playVideo() {
+                if (video.paused) {
+                    video.play().then(function() {
+                        updateUI(true);
+                    }).catch(function() {
+                        updateUI(false);
+                    });
+                } else {
+                    updateUI(true);
+                }
+            }
+
+            function pauseVideo() {
+                if (!video.paused) {
+                    video.pause();
+                }
+                updateUI(false);
+            }
+
+            if (playBtn) {
+                playBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (video.paused) {
+                        isManuallyPaused = false;
+                        playVideo();
+                    } else {
+                        isManuallyPaused = true;
+                        pauseVideo();
+                    }
+                });
+            }
+
+            video.addEventListener('play', function() { updateUI(true); });
+            video.addEventListener('pause', function() { updateUI(false); });
+
+            return {
+                maybeAutoplay: function() {
+                    if (isVisible && !prefersReduced && !isManuallyPaused && !document.hidden && !isIntroBlocking()) {
+                        playVideo();
+                    }
+                },
+                pause: pauseVideo
+            };
+        });
+
+        function maybeAutoplayAll() {
+            controllers.forEach(function(ctrl) { ctrl.maybeAutoplay(); });
         }
 
-        if ('IntersectionObserver' in window) {
+        function pauseAll() {
+            controllers.forEach(function(ctrl) { ctrl.pause(); });
+        }
+
+        if ('IntersectionObserver' in window && storySection) {
             const observer = new IntersectionObserver(function(entries) {
                 entries.forEach(function(entry) {
                     isVisible = entry.isIntersecting;
                     if (isVisible) {
-                        maybeAutoplay();
+                        maybeAutoplayAll();
                     } else {
-                        pauseVideo();
+                        pauseAll();
                     }
                 });
             }, { threshold: 0.2, rootMargin: '0px 0px -10% 0px' });
 
-            observer.observe(storySection || aboutCard);
+            observer.observe(storySection);
         } else {
             isVisible = true;
-            maybeAutoplay();
+            maybeAutoplayAll();
         }
 
         if (isIntroBlocking()) {
-            window.addEventListener('nucomu:intro-done', maybeAutoplay, { once: true });
+            window.addEventListener('nucomu:intro-done', maybeAutoplayAll, { once: true });
         }
 
         document.addEventListener('visibilitychange', function() {
             if (document.hidden) {
-                pauseVideo();
+                pauseAll();
             } else {
-                maybeAutoplay();
+                maybeAutoplayAll();
             }
         });
     })();

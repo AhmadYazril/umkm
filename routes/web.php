@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Route;
 //  PUBLIC ROUTES — NUCOMU CAFE (MATCHING NYOBA)
 // ─────────────────────────────────────────────
 Route::get('/', [NucomuController::class, 'index'])->name('home');
+Route::get('/api/about-media', [AboutController::class, 'getPublicMedia'])->name('api.about-media');
 Route::get('/api/site-settings/theme', [SiteThemeController::class, 'show'])->name('api.site-settings.theme');
 Route::get('/menu', [NucomuController::class, 'allMenu'])->name('menu.all');
 Route::get('/daftar-menu', [NucomuController::class, 'allMenu'])->name('menu');
@@ -145,6 +146,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // 2. About / Tentang Cafe
         Route::get('/about', [AboutController::class, 'index'])->name('about.index');
         Route::post('/about', [AboutController::class, 'update'])->name('about.update');
+        Route::match(['put', 'post'], '/about/media/{slot}', [AboutController::class, 'updateSlot'])->name('about.media.update');
+        Route::post('/about/media/{slot}/reset', [AboutController::class, 'resetSlot'])->name('about.media.reset');
 
         // 3. Fasilitas
         Route::get('/fasilitas', [FacilityController::class, 'index'])->name('facilities.index');
@@ -221,7 +224,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Testimoni / Ulasan
         Route::get('/testimoni', [SettingController::class, 'testimonials'])->name('testimonials.index');
-        Route::post('/testimoni', [SettingController::class, 'storeTestimonial'])->name('testimonials.store');
         Route::delete('/testimoni/{testimonial}', [SettingController::class, 'destroyTestimonial'])->name('testimonials.destroy');
         Route::post('/testimoni/hapus-data-contoh', [SettingController::class, 'deleteSampleTestimonials'])->name('testimonials.deleteSample');
         Route::post('/testimoni/{testimonial}/toggle', [SettingController::class, 'toggleTestimonial'])->name('testimonials.toggle');
