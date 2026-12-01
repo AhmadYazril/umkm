@@ -160,10 +160,13 @@ class PublicPagesTest extends TestCase
         $response->assertSee('images/hero/coffee-caramel.webp', false);
         $response->assertSee('images/hero/coffee-coldbrew.webp', false);
         $response->assertSee('NASI GORENG');
-        $response->assertSee('Iced Matcha');
-        $response->assertSee('Whipped Top');
-        $response->assertSee('Green, Creamy, Cold');
+        $response->assertSee('MATCHA');
+        $response->assertSee('ICED MATCHA LATTE');
         $response->assertSee('images/hero/iced-matcha.webp', false);
+        $response->assertSee('images/hero/matcha-leaf-1.webp', false);
+        $response->assertSee('images/hero/matcha-leaf-2.webp', false);
+        $response->assertDontSee('Whipped Top');
+        $response->assertDontSee('Green, Creamy, Cold');
         $response->assertSee('images/hero/nasi-goreng.webp', false);
         $response->assertSee('SWEET MOMENT');
         $response->assertSee('PISTACHIO');

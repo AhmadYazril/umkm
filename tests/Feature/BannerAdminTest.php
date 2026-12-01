@@ -450,7 +450,7 @@ class BannerAdminTest extends TestCase
         $indexRes->assertStatus(200);
         $indexRes->assertSee('Banner Bawaan Website Nucomu Cafe');
         $indexRes->assertSee('Signature Blend');
-        $indexRes->assertSee('Iced Matcha Whipped Top');
+        $indexRes->assertSee('Iced Matcha Latte');
         $indexRes->assertSee('NASI GORENG');
         $indexRes->assertSee('SWEET MOMENT');
         $indexRes->assertSee('PISTACHIO');

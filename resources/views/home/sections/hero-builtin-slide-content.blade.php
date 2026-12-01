@@ -142,131 +142,208 @@
 @elseif($slide['id'] === 'iced-matcha')
     @php
         $matchaHeadingTag = ($slideIndex ?? 0) === 0 ? 'h1' : 'h2';
+        $matchaFetchPriority = ($slideIndex ?? 0) === 0 ? 'high' : 'low';
+        $matchaLeaves = [
+            // 1. Upper-left crisp focal leaf above glass rim
+            [
+                'src' => 'images/hero/matcha-leaf-2.webp',
+                'w' => 320,
+                'h' => 293,
+                'pos' => '-left-12 sm:-left-20 lg:-left-28 -top-3 sm:-top-5',
+                'size' => 'w-10 sm:w-12 lg:w-14',
+                'z' => 'z-25',
+                'depth' => 22,
+                'pose' => 'transform: perspective(600px) rotateZ(-34deg) rotateY(18deg) rotateX(8deg);',
+                'anim' => 'hero-leaf-anim-1',
+                'style' => 'filter: drop-shadow(0 14px 20px rgba(2, 12, 5, 0.58)) saturate(1.04); opacity: 0.96;',
+            ],
+            // 2. Foreground crisp leaf resting inside the upper-right surface of the Matcha glass
+            [
+                'src' => 'images/hero/matcha-leaf-2.webp',
+                'w' => 320,
+                'h' => 293,
+                'pos' => 'right-[7%] sm:right-[9%] top-[27%]',
+                'size' => 'w-10 sm:w-12 lg:w-[54px]',
+                'z' => 'z-30',
+                'depth' => 28,
+                'pose' => 'transform: perspective(600px) rotateZ(-14deg) rotateX(16deg) rotateY(-20deg);',
+                'anim' => 'hero-leaf-anim-2',
+                'style' => 'filter: drop-shadow(0 12px 18px rgba(2, 14, 6, 0.55)) brightness(1.06); opacity: 0.92;',
+            ],
+            // 3. Foreground 3D foreshortened leaf slicing diagonally across lower-left swirl of glass
+            [
+                'src' => 'images/hero/matcha-leaf-1.webp',
+                'w' => 320,
+                'h' => 258,
+                'pos' => 'left-[7%] sm:left-[9%] bottom-[27%]',
+                'size' => 'w-12 sm:w-14 lg:w-[68px]',
+                'z' => 'z-30',
+                'depth' => 31,
+                'pose' => 'transform: perspective(460px) rotateZ(76deg) rotateX(52deg) rotateY(-12deg);',
+                'anim' => 'hero-leaf-anim-3',
+                'style' => 'filter: drop-shadow(0 10px 16px rgba(2, 14, 6, 0.52)) brightness(1.05); opacity: 0.92;',
+            ],
+            // 4. Crisp small leaf perched near M/A inner valley
+            [
+                'src' => 'images/hero/matcha-leaf-2.webp',
+                'w' => 320,
+                'h' => 293,
+                'pos' => '-left-24 sm:-left-44 lg:-left-60 top-[34%]',
+                'size' => 'w-7 sm:w-8 lg:w-9',
+                'z' => 'z-25',
+                'depth' => 19,
+                'pose' => 'transform: perspective(600px) rotateZ(14deg) rotateY(22deg) rotateX(12deg);',
+                'anim' => 'hero-leaf-anim-4',
+                'style' => 'filter: drop-shadow(0 12px 18px rgba(2, 12, 5, 0.52)); opacity: 0.94;',
+            ],
+            // 5. Close foreground motion-blurred leaf sweeping across the letter A
+            [
+                'src' => 'images/hero/matcha-leaf-1.webp',
+                'w' => 320,
+                'h' => 258,
+                'pos' => '-left-20 sm:-left-38 lg:-left-52 top-[48%]',
+                'size' => 'w-14 sm:w-16 lg:w-20',
+                'z' => 'z-30',
+                'depth' => 38,
+                'pose' => 'transform: perspective(600px) rotateZ(-14deg) rotateX(26deg) rotateY(-10deg);',
+                'anim' => 'hero-leaf-anim-5',
+                'style' => 'filter: blur(1.7px) drop-shadow(0 18px 26px rgba(2, 12, 5, 0.52)) brightness(1.08); opacity: 0.90;',
+            ],
+            // 6. Slim 3D tilted diagonal leaf crossing the left leg of M (desktop/tablet)
+            [
+                'src' => 'images/hero/matcha-leaf-1.webp',
+                'w' => 320,
+                'h' => 258,
+                'pos' => 'hidden sm:block -left-48 md:-left-68 lg:-left-88 top-[46%]',
+                'size' => 'w-8 lg:w-11',
+                'z' => 'z-25',
+                'depth' => 24,
+                'pose' => 'transform: perspective(460px) rotateZ(54deg) rotateX(52deg);',
+                'anim' => 'hero-leaf-anim-6',
+                'style' => 'filter: drop-shadow(0 10px 16px rgba(2, 12, 5, 0.50)); opacity: 0.92;',
+            ],
+            // 7. Upper-right small leaf hovering above H
+            [
+                'src' => 'images/hero/matcha-leaf-2.webp',
+                'w' => 320,
+                'h' => 293,
+                'pos' => '-right-12 sm:-right-48 lg:-right-64 top-[22%]',
+                'size' => 'w-6 sm:w-7 lg:w-8',
+                'z' => 'z-25',
+                'depth' => 17,
+                'pose' => 'transform: perspective(550px) rotateZ(12deg) rotateX(32deg) rotateY(16deg);',
+                'anim' => 'hero-leaf-anim-3',
+                'style' => 'filter: drop-shadow(0 10px 16px rgba(2, 12, 5, 0.50)); opacity: 0.94;',
+            ],
+            // 8. Lower-right crisp small leaf below C/H
+            [
+                'src' => 'images/hero/matcha-leaf-2.webp',
+                'w' => 320,
+                'h' => 293,
+                'pos' => '-right-14 sm:-right-28 lg:-right-38 bottom-[17%]',
+                'size' => 'w-6 sm:w-7 lg:w-8',
+                'z' => 'z-25',
+                'depth' => 21,
+                'pose' => 'transform: perspective(600px) rotateZ(-42deg) rotateY(22deg);',
+                'anim' => 'hero-leaf-anim-1',
+                'style' => 'filter: drop-shadow(0 10px 16px rgba(2, 12, 5, 0.55)); opacity: 0.95;',
+            ],
+            // 9. Lower-right tiny angled sliver leaf
+            [
+                'src' => 'images/hero/matcha-leaf-1.webp',
+                'w' => 320,
+                'h' => 258,
+                'pos' => 'hidden sm:block -right-10 sm:-right-18 lg:-right-24 bottom-[10%]',
+                'size' => 'w-7 lg:w-9',
+                'z' => 'z-25',
+                'depth' => 26,
+                'pose' => 'transform: perspective(440px) rotateZ(30deg) rotateX(54deg);',
+                'anim' => 'hero-leaf-anim-4',
+                'style' => 'filter: blur(0.5px) drop-shadow(0 10px 14px rgba(2, 12, 5, 0.48)); opacity: 0.88;',
+            ],
+        ];
     @endphp
     <!-- -----------------------------------------------------------------
-         SLIDE 2: SIGNATURE MATCHA - ICED MATCHA WHIPPED TOP
+         SLIDE 2: ICED MATCHA LATTE (CEREMONIAL EMERALD STUDIO SHOWCASE)
          ----------------------------------------------------------------- -->
     <div class="hero-matcha-canvas relative w-full h-full flex items-center justify-center overflow-hidden select-none">
 
-        <!-- Radial emerald spotlight behind center glass -->
+        <!-- Radial studio emerald spotlight behind center glass -->
         <div class="hero-glow-matcha" aria-hidden="true"></div>
 
-        <!-- SVG 3D Botanical Matcha Leaf Definitions -->
-        <svg width="1" height="1" class="absolute -left-[9999px] w-px h-px opacity-0 overflow-hidden pointer-events-none" aria-hidden="true">
-            <defs>
-                <linearGradient id="matchaLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#9BE24C" />
-                    <stop offset="52%" stop-color="#5B9E29" />
-                    <stop offset="100%" stop-color="#274E13" />
-                </linearGradient>
-                <linearGradient id="matchaLeafHighlight" x1="10%" y1="5%" x2="85%" y2="90%">
-                    <stop offset="0%" stop-color="#DDF99B" stop-opacity="0.72" />
-                    <stop offset="100%" stop-color="#7CC238" stop-opacity="0.05" />
-                </linearGradient>
-                <symbol id="matcha-leaf-3d" viewBox="0 0 64 96">
-                    <path d="M32 4 C 14 22, 6 48, 12 72 C 16 84, 24 91, 32 93 C 44 89, 54 74, 56 54 C 58 32, 48 14, 32 4 Z" fill="url(#matchaLeafGrad)" />
-                    <path d="M32 6 C 20 24, 15 48, 20 72 C 23 82, 28 89, 32 91 C 32 62, 31 32, 32 6 Z" fill="url(#matchaLeafHighlight)" />
-                    <path d="M32 10 Q 30 50 32 90" stroke="#D5F59A" stroke-width="1.35" stroke-opacity="0.55" stroke-linecap="round" fill="none" />
-                </symbol>
-            </defs>
-        </svg>
-
-        <!-- Ambient floating botanical matcha leaves (parallax + orbit float) -->
-        <div class="absolute inset-0 pointer-events-none overflow-hidden z-[25]" aria-hidden="true">
-            <!-- Upper-left sharp leaf -->
-            <div class="hero-floater absolute left-[28%] sm:left-[32%] lg:left-[33%] top-[20%] sm:top-[22%] w-8 sm:w-10 lg:w-11 select-none"
-                 data-depth="22">
-                <div style="transform: rotate(28deg);">
-                    <svg viewBox="0 0 64 96" class="w-full h-auto hero-bean-anim-1 drop-shadow-[0_12px_18px_rgba(4,12,7,0.55)]">
-                        <use href="#matcha-leaf-3d" />
-                    </svg>
-                </div>
-            </div>
-
-            <!-- Far top-right soft depth bokeh leaf -->
-            <div class="hero-floater absolute -right-2 sm:right-[2%] top-[9%] w-8 sm:w-9 lg:w-10 opacity-85 blur-[1.4px] select-none"
-                 data-depth="30">
-                <div style="transform: rotate(-24deg);">
-                    <svg viewBox="0 0 64 96" class="w-full h-auto hero-bean-anim-3 drop-shadow-[0_14px_22px_rgba(4,12,7,0.55)]">
-                        <use href="#matcha-leaf-3d" />
-                    </svg>
-                </div>
-            </div>
-
-            <!-- Lower-left curved leaf -->
-            <div class="hero-floater hidden sm:block absolute left-[28%] lg:left-[29.5%] bottom-[16%] lg:bottom-[18%] w-7 lg:w-8 select-none"
-                 data-depth="18">
-                <div style="transform: rotate(-44deg);">
-                    <svg viewBox="0 0 64 96" class="w-full h-auto hero-bean-anim-2 drop-shadow-[0_10px_16px_rgba(4,12,7,0.5)]">
-                        <use href="#matcha-leaf-3d" />
-                    </svg>
-                </div>
-            </div>
-
-            <!-- Lower-right foreground bokeh leaf -->
-            <div class="hero-floater hidden sm:block absolute right-[26%] lg:right-[29%] bottom-[14%] lg:bottom-[15%] w-7 sm:w-8 lg:w-9 opacity-80 blur-[1.6px] select-none"
-                 data-depth="26">
-                <div style="transform: rotate(10deg);">
-                    <svg viewBox="0 0 64 96" class="w-full h-auto hero-bean-anim-4 drop-shadow-[0_14px_20px_rgba(4,12,7,0.55)]">
-                        <use href="#matcha-leaf-3d" />
-                    </svg>
-                </div>
-            </div>
+        <!-- Subtle floating ambient matcha dust bokeh specks -->
+        <div class="hero-matcha-dust absolute inset-0 pointer-events-none overflow-hidden z-5" aria-hidden="true">
+            <span class="hero-matcha-speck hero-matcha-speck-1"></span>
+            <span class="hero-matcha-speck hero-matcha-speck-2"></span>
+            <span class="hero-matcha-speck hero-matcha-speck-3"></span>
+            <span class="hero-matcha-speck hero-matcha-speck-4"></span>
+            <span class="hero-matcha-speck hero-matcha-speck-5"></span>
+            <span class="hero-matcha-speck hero-matcha-speck-6"></span>
         </div>
 
-        <!-- Giant Translucent Serif Watermark Along Bottom: Green Cream -->
-        <div class="hero-giant-headline absolute inset-x-0 -bottom-[3%] sm:-bottom-[5%] flex items-end justify-center z-10 pointer-events-none select-none px-2 transition-transform duration-300">
-            <span class="font-editorial font-semibold whitespace-nowrap text-[clamp(4.4rem,15.2vw,14.2rem)] leading-[0.78] tracking-[-0.02em] text-[#7FB086]/[0.12] text-center">
-                {{ $slide['giant_headline'] ?? 'Green Cream' }}
-            </span>
+        <!-- Giant Bold Sans Headline Behind Glass: MATCHA (z-10) -->
+        <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 max-md:pb-24 transition-transform duration-300">
+            <{{ $matchaHeadingTag }} class="hero-matcha-headline-text font-sans font-black uppercase text-[clamp(4rem,21vw,21.5rem)] leading-[0.84] tracking-[0.045em] text-center whitespace-nowrap select-none">
+                {{ $slide['giant_headline'] ?? 'MATCHA' }}
+            </{{ $matchaHeadingTag }}>
         </div>
 
-        <!-- 3-Column Balanced Editorial Stage -->
-        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
+        <!-- Center Stage: Iced Matcha Latte Glass + Layered Realistic 3D Matcha Leaves -->
+        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-28 max-md:-mt-8">
+            <div class="relative flex items-center justify-center">
 
-            <!-- LEFT COLUMN: Title, Description & Pill CTA -->
-            <div class="hero-text-content md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">
-                <{{ $matchaHeadingTag }} class="font-editorial font-medium text-white text-[2.1rem] sm:text-[2.65rem] lg:text-[3.25rem] leading-[1.06] tracking-[-0.015em] mb-3.5">
-                    {!! $slide['title_html'] ?? 'Iced Matcha<br>Whipped Top' !!}
-                </{{ $matchaHeadingTag }}>
+                <!-- Glass-anchored 3D Floating Matcha Leaves (Midground & Foreground Planes) -->
+                @foreach($matchaLeaves as $leaf)
+                    <div class="hero-floater absolute {{ $leaf['pos'] }} {{ $leaf['size'] }} {{ $leaf['z'] }} pointer-events-none select-none"
+                         data-depth="{{ $leaf['depth'] }}"
+                         aria-hidden="true">
+                        <div class="hero-matcha-leaf-pose" style="{{ $leaf['pose'] }}">
+                            <img src="{{ asset($leaf['src']) }}"
+                                 alt=""
+                                 width="{{ $leaf['w'] }}"
+                                 height="{{ $leaf['h'] }}"
+                                 loading="eager"
+                                 decoding="async"
+                                 fetchpriority="low"
+                                 class="w-full h-auto object-contain hero-matcha-leaf {{ $leaf['anim'] }}"
+                                 style="{{ $leaf['style'] }}">
+                        </div>
+                    </div>
+                @endforeach
 
-                <p class="font-body text-xs sm:text-[13.5px] text-[#DCE6DD]/85 leading-relaxed max-w-[335px] mb-6">
-                    {{ $slide['description'] ?? 'Iced matcha dengan topping whipped cream dan taburan bubuk matcha. Ditemani sedotan kaca ramah lingkungan.' }}
-                </p>
-
-                <div>
-                    <a href="{{ $slide['cta_primary']['url'] ?? '#menu' }}"
-                       class="inline-flex items-center justify-center bg-white hover:bg-[#ECF3ED] text-[#102416] text-xs sm:text-[13px] font-bold tracking-wide px-7 py-3 rounded-full shadow-[0_10px_24px_rgba(0,0,0,0.30)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer">
-                        <span>{{ $slide['cta_primary']['text'] ?? 'Pesan sekarang' }}</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- CENTER COLUMN: Floating Iced Matcha Glass + Ambient Shadow -->
-            <div class="hero-product-layer md:col-span-4 z-20 order-1 md:order-2 flex items-center justify-center px-2">
-                <div class="relative flex items-center justify-center">
+                <!-- Central Iced Matcha Latte Glass -->
+                <div class="relative z-20 select-none">
                     <img src="{{ asset($slide['product_image']) }}"
-                         alt="{{ $slide['product_name'] ?? 'Iced Matcha Whipped Top' }}"
-                         width="{{ $slide['img_width'] ?? 200 }}"
-                         height="{{ $slide['img_height'] ?? 301 }}"
+                         alt="{{ $slide['product_name'] ?? 'Iced Matcha Latte' }}"
+                         width="{{ $slide['img_width'] ?? 667 }}"
+                         height="{{ $slide['img_height'] ?? 857 }}"
                          loading="eager"
                          decoding="async"
-                         class="h-[230px] sm:h-[290px] md:h-[330px] lg:h-[365px] xl:h-[385px] w-auto object-contain relative z-20 hero-float-idle drop-shadow-[0_24px_38px_rgba(4,12,7,0.65)] select-none">
-
-                    <div class="hero-matcha-shadow" aria-hidden="true"></div>
+                         fetchpriority="{{ $matchaFetchPriority }}"
+                         class="hero-matcha-glass w-auto h-[230px] sm:h-[310px] md:h-[370px] lg:h-[420px] xl:h-[455px] object-contain select-none">
                 </div>
-            </div>
 
-            <!-- RIGHT COLUMN: Editorial Italic Tagline & Subtext -->
-            <div class="hero-text-content md:col-span-4 z-30 order-3 flex flex-col items-center md:items-start justify-center md:pl-6 lg:pl-10">
-                <h3 class="font-editorial italic font-medium text-2xl sm:text-[1.75rem] lg:text-[2rem] text-[#F5F9F5] leading-snug mb-2 text-center md:text-left">
-                    {{ $slide['tagline'] ?? 'Green, Creamy, Cold' }}
-                </h3>
-                <p class="font-body text-xs sm:text-[13px] text-[#C8D6C9]/80 leading-relaxed max-w-[315px] text-center md:text-left">
-                    {{ $slide['tagline_sub'] ?? 'Cocok untuk menemani sore hari. Rasakan perpaduan pahit lembut matcha dan manisnya krim.' }}
+                <!-- Grounded ambient glass shadow -->
+                <div class="hero-matcha-shadow" aria-hidden="true"></div>
+            </div>
+        </div>
+
+        <!-- Bottom-Left Product Label & Pill CTA (Exact Mockup Composition) -->
+        <div class="hero-product-info absolute max-md:bottom-[122px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
+            <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
+                <p class="text-[10px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-white/75">
+                    {{ $slide['label'] ?? '02 / ICED MATCHA LATTE' }}
                 </p>
+                <span class="hidden sm:block w-16 lg:w-[96px] h-[1px] bg-white/25" aria-hidden="true"></span>
             </div>
 
+            <div>
+                <a href="{{ $slide['cta_primary']['url'] ?? '#menu' }}"
+                   class="inline-flex items-center gap-2 font-semibold text-xs sm:text-sm lg:text-[14px] uppercase tracking-wider px-5 sm:px-7 lg:px-[28px] py-2.5 sm:py-3.5 lg:py-[14px] rounded-full bg-white text-[#0D2114] hover:bg-[#ECF4EE] transition-all duration-200 active:scale-95 shadow-[0_12px_28px_rgba(0,0,0,0.38)] group/btn cursor-pointer">
+                    <span>{{ $slide['cta_primary']['text'] ?? 'Lihat Menu' }}</span>
+                    <span class="material-symbols-outlined text-base lg:text-[16px] transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
+                </a>
+            </div>
         </div>
 
     </div>
