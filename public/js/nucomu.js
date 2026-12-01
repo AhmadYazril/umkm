@@ -227,9 +227,10 @@ const SLIDE_INTERVAL = 7000;
  * [2] Slide 2 (Sweet Moment)     -> #1A1A1A (Dark Slate)
  */
 const HERO_BG_COLORS = [
-    '#242424',
+    '#140E0A',
     '#141414',
-    '#1A1A1A'
+    '#1A1113',
+    '#121212'
 ];
 
 let heroCurrentIndex = 0;
@@ -474,6 +475,149 @@ function fallbackCopyText(text) {
     document.body.removeChild(textarea);
 }
 
+let heroCoffeeVariants = [];
+let heroCoffeeVariantIndex = 0;
+let heroCoffeeSwapOutTimer = null;
+let heroCoffeeSwapInTimer = null;
+let heroOrderFeedbackTimer = null;
+
+function initHeroCoffeeShowcase() {
+    const showcase = document.getElementById('hero-coffee-showcase');
+    if (!showcase) return false;
+
+    try {
+        heroCoffeeVariants = JSON.parse(showcase.getAttribute('data-variants') || '[]');
+    } catch (e) {
+        heroCoffeeVariants = [];
+    }
+
+    if (!Array.isArray(heroCoffeeVariants) || !heroCoffeeVariants.length) return false;
+
+    // Preload all variant cup images so clicking any thumbnail animates without image lag
+    heroCoffeeVariants.forEach((variant) => {
+        if (variant && variant.image_url) {
+            const preloadImg = new Image();
+            preloadImg.src = variant.image_url;
+        }
+    });
+
+    return true;
+}
+
+window.selectHeroCoffeeVariant = function(index) {
+    if (!Array.isArray(heroCoffeeVariants) || !heroCoffeeVariants.length) return;
+    if (index < 0 || index >= heroCoffeeVariants.length || index === heroCoffeeVariantIndex) return;
+
+    const showcase = document.getElementById('hero-coffee-showcase');
+    if (!showcase) return;
+
+    heroCoffeeVariantIndex = index;
+    const variant = heroCoffeeVariants[index];
+    resetHeroTimerIfActive();
+
+    // Update thumbnail active border/glow state immediately
+    showcase.querySelectorAll('.hero-variant-thumb').forEach((btn, idx) => {
+        const isActive = idx === index;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    const cupImg = document.getElementById('hero-variant-cup-img');
+    const watermarkEl = document.getElementById('hero-variant-watermark');
+    const titleEl = document.getElementById('hero-variant-title');
+    const descEl = document.getElementById('hero-variant-desc');
+    const priceEl = document.getElementById('hero-variant-price');
+    const taglineEl = document.getElementById('hero-variant-tagline');
+    const taglineSubEl = document.getElementById('hero-variant-tagline-sub');
+    const spotlightEl = document.getElementById('hero-variant-spotlight');
+    const heroSection = document.getElementById('home');
+    const heroOffset = document.getElementById('hero-navbar-offset');
+    const slideZero = document.getElementById('hero-slide-0');
+    const textAnimBlocks = showcase.querySelectorAll('.hero-glace-text-anim');
+
+    const applyVariantContent = () => {
+        if (cupImg) {
+            cupImg.src = variant.image_url;
+            cupImg.alt = variant.name;
+        }
+        if (watermarkEl) watermarkEl.textContent = variant.watermark;
+        if (titleEl) titleEl.innerHTML = variant.title_html;
+        if (descEl) descEl.textContent = variant.description;
+        if (priceEl) priceEl.textContent = variant.price_formatted;
+        if (taglineEl) taglineEl.textContent = variant.tagline;
+        if (taglineSubEl) taglineSubEl.textContent = variant.tagline_sub;
+
+        if (spotlightEl && variant.spotlight_color) {
+            spotlightEl.style.background = `radial-gradient(circle 440px at 50% 56%, ${variant.spotlight_color} 0%, rgba(90, 48, 24, 0.12) 45%, transparent 74%)`;
+        }
+        if (variant.bg_color) {
+            if (slideZero) slideZero.setAttribute('data-bg-color', variant.bg_color);
+            if (heroSection) heroSection.style.backgroundColor = variant.bg_color;
+            if (heroOffset) heroOffset.style.backgroundColor = variant.bg_color;
+            document.documentElement.style.setProperty('--hero-bg-color', variant.bg_color);
+            if (typeof window.updateNavbarTheme === 'function') {
+                window.updateNavbarTheme();
+            }
+        }
+    };
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+        applyVariantContent();
+        return;
+    }
+
+    if (heroCoffeeSwapOutTimer) clearTimeout(heroCoffeeSwapOutTimer);
+    if (heroCoffeeSwapInTimer) clearTimeout(heroCoffeeSwapInTimer);
+
+    const animTargets = [cupImg, watermarkEl, ...textAnimBlocks].filter(Boolean);
+    animTargets.forEach((el) => {
+        el.classList.remove('is-swapping-in');
+        el.classList.add('is-swapping-out');
+    });
+
+    heroCoffeeSwapOutTimer = setTimeout(() => {
+        applyVariantContent();
+
+        animTargets.forEach((el) => {
+            el.classList.remove('is-swapping-out');
+            void el.offsetWidth;
+            el.classList.add('is-swapping-in');
+        });
+
+        heroCoffeeSwapInTimer = setTimeout(() => {
+            animTargets.forEach((el) => el.classList.remove('is-swapping-in'));
+        }, 560);
+    }, 170);
+};
+
+window.orderActiveHeroCoffee = function() {
+    const variant = heroCoffeeVariants[heroCoffeeVariantIndex];
+    if (!variant) {
+        const menuSection = document.getElementById('menu');
+        if (menuSection) menuSection.scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+
+    if (typeof window.addToCart === 'function') {
+        window.addToCart(variant.id, variant.name, variant.price, [], variant.image_url);
+        const labelEl = document.getElementById('hero-variant-order-label');
+        const btnEl = document.getElementById('hero-variant-order-btn');
+        if (labelEl && btnEl) {
+            labelEl.textContent = 'Masuk Keranjang ✓';
+            btnEl.classList.add('!bg-white', '!text-[#140E0A]', '!border-white');
+            if (heroOrderFeedbackTimer) clearTimeout(heroOrderFeedbackTimer);
+            heroOrderFeedbackTimer = setTimeout(() => {
+                labelEl.textContent = 'Pesan Sekarang';
+                btnEl.classList.remove('!bg-white', '!text-[#140E0A]', '!border-white');
+            }, 1600);
+        }
+    } else {
+        const menuSection = document.getElementById('menu');
+        if (menuSection) menuSection.scrollIntoView({ behavior: 'smooth' });
+    }
+};
+
 function initHeroSlider() {
     const heroSection = document.getElementById('home');
     if (!heroSection) return;
@@ -482,6 +626,9 @@ function initHeroSlider() {
 
     // Load desktop banner media if screen width >= 768px
     loadDesktopBannerMedia();
+
+    // Initialize click-only coffee variants showcase inside Slide 1
+    initHeroCoffeeShowcase();
 
     // Listen for screen resize across mobile/desktop breakpoint
     const mql = window.matchMedia('(min-width: 768px)');

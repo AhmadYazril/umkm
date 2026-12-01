@@ -1241,6 +1241,151 @@ p {
     pointer-events: none;
 }
 
+/* ==========================================================================
+   GLACE-INSPIRED INTERACTIVE COFFEE VARIANTS HERO (CLICK-ONLY SWITCHER)
+   ========================================================================== */
+.hero-glace-canvas {
+    background: radial-gradient(ellipse 85% 80% at 50% 52%, #23160F 0%, #140E0A 55%, #0B0705 100%);
+}
+
+.hero-glace-grain {
+    background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+    );
+    opacity: 0.75;
+}
+
+.hero-glace-spotlight {
+    transition: background 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
+}
+
+.hero-glace-cup-halo {
+    position: absolute;
+    bottom: 6%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78%;
+    height: 70%;
+    background: radial-gradient(circle at 50% 55%, rgba(220, 165, 110, 0.18) 0%, rgba(160, 100, 50, 0.06) 45%, transparent 72%);
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-glace-cup-img {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.78));
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+}
+
+.hero-glace-cup-img.is-swapping-out {
+    opacity: 0;
+    transform: translateY(22px) scale(0.94);
+}
+
+.hero-glace-cup-img.is-swapping-in {
+    animation: heroGlaceCupEnter 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroGlaceCupEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(34px) scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.hero-glace-watermark {
+    transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+}
+
+.hero-glace-watermark.is-swapping-out {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+}
+
+.hero-glace-watermark.is-swapping-in {
+    animation: heroGlaceWatermarkEnter 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroGlaceWatermarkEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(1.03);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.hero-glace-text-anim {
+    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+}
+
+.hero-glace-text-anim.is-swapping-out {
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+.hero-glace-text-anim.is-swapping-in {
+    animation: heroGlaceTextEnter 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroGlaceTextEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 4 Small Rounded-Square Thumbnail Selector Boxes */
+.hero-variant-thumb {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+}
+
+.hero-variant-thumb:hover {
+    border-color: rgba(230, 197, 158, 0.48);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
+    transform: translateY(-2px);
+}
+
+.hero-variant-thumb.is-active {
+    border-color: rgba(218, 178, 125, 0.92);
+    background: radial-gradient(circle at 50% 45%, rgba(218, 178, 125, 0.22) 0%, rgba(255, 255, 255, 0.04) 76%);
+    box-shadow: 0 0 22px rgba(218, 178, 125, 0.28), inset 0 0 14px rgba(218, 178, 125, 0.16);
+    transform: translateY(-2px) scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-glace-cup-img,
+    .hero-glace-watermark,
+    .hero-glace-text-anim,
+    .hero-glace-spotlight,
+    .hero-variant-thumb {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
 /* Bottom Solid Pitch-Black Marquee Bar inside Slide 1 */
 .hero-marquee {
     position: absolute;
