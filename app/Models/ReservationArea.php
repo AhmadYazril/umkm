@@ -42,19 +42,21 @@ class ReservationArea extends Model
     }
 
     /**
-     * Check whether this area has ever been referenced by any reservation record.
+     * Check whether this area is currently referenced by any non-cancelled reservation record.
      */
     public function isUsedInReservations(): bool
     {
-        if ($this->reservations()->exists()) {
+        if ($this->reservations()->where('status', '!=', 'cancelled')->exists()) {
             return true;
         }
 
-        if (Reservation::where('area_name', $this->name)->exists()) {
+        if (Reservation::where('status', '!=', 'cancelled')->where('area_name', $this->name)->exists()) {
             return true;
         }
 
-        return Reservation::where('notes', 'like', "%Area: {$this->name}%")->exists();
+        return Reservation::where('status', '!=', 'cancelled')
+            ->where('notes', 'like', "%Area: {$this->name}%")
+            ->exists();
     }
 
     /**

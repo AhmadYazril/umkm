@@ -15,6 +15,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Reservation;
 use App\Models\ReservationArea;
+use App\Models\ReservationEventPackage;
 use App\Models\ReservationField;
 use App\Models\Setting;
 use App\Models\Testimonial;
@@ -124,6 +125,9 @@ class NucomuController extends Controller
         // Combine all Google Maps reviews and website-submitted reviews
         $dynamicReviews = $this->getCombinedReviews();
         $eventPackages = config('nucomu.event_packages', []);
+        $eventBundle = ReservationEventPackage::loadPublicBundle();
+        $reservationEventCategories = $eventBundle['categories'];
+        $reservationEventPackages = $eventBundle['packages'];
         // Active promotional banners scheduled for today
         $activeBanners = collect();
         try {
@@ -215,6 +219,8 @@ class NucomuController extends Controller
             'stories',
             'dynamicReviews',
             'eventPackages',
+            'reservationEventCategories',
+            'reservationEventPackages',
             'transactionMode',
             'zendoWhatsapp',
             'txSettings',

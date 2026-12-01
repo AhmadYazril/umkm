@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Reservation;
 use App\Models\ReservationArea;
+use App\Models\ReservationEventCategory;
+use App\Models\ReservationEventPackage;
 use App\Models\ReservationField;
 use App\Models\Setting;
 use App\Models\User;
@@ -850,5 +852,111 @@ class ReservationAdminTest extends TestCase
         $this->assertStringNotContainsString('{paket}', $urlEmpty);
         $this->assertStringNotContainsString('()', $urlEmpty);
         $this->assertStringNotContainsString('paket )', $urlEmpty);
+    }
+
+    public function test_cancelled_reservation_does_not_lock_area_as_sudah_dipakai(): void
+    {
+        $admin = $this->getAdminUser();
+        $indoor = ReservationArea::where('name', 'Indoor (AC & Working Space)')->firstOrFail();
+
+        Reservation::create([
+            'name' => 'Budi Santoso',
+            'phone' => '081298765432',
+            'date' => '2026-10-25',
+            'time' => '16:00',
+            'guests' => 4,
+            'notes' => 'Layanan: Birthday Treats | Area: Indoor (AC & Working Space) | Catatan: Dekat colokan',
+            'status' => 'cancelled',
+        ]);
+
+        $this->assertFalse($indoor->isUsedInReservations());
+
+        $resp = $this->actingAs($admin)->get(route('admin.reservations.index', ['tab' => 'pengaturan']));
+        $resp->assertStatus(200);
+        $resp->assertSee('aria-label="Hapus area Indoor (AC &amp; Working Space)"', false);
+        $resp->assertDontSee('>Sudah dipakai<', false);
+    }
+
+    public function test_admin_can_crud_event_categories_and_packages_and_sync_to_public_web(): void
+    {
+        $admin = $this->getAdminUser();
+
+        // 1. Admin index displays Paket acara list (categories & decoration packages)
+        $indexResp = $this->actingAs($admin)->get(route('admin.reservations.index', ['tab' => 'pengaturan']));
+        $indexResp->assertStatus(200);
+        $indexResp->assertSee('Daftar Paket Dekorasi');
+        $indexResp->assertSee('Paket Acara Bridal');
+        $indexResp->assertSee('Paket Acara Birthday');
+        $indexResp->assertSee('Paket Dekorasi A');
+        $indexResp->assertSee('Paket Dekorasi B');
+        $indexResp->assertSee('Paket Dekorasi C');
+
+        // 2. Admin adds a new category and a new package
+        $this->actingAs($admin)->post(route('admin.reservations.eventCategories.store'), [
+            'name' => 'Anniversary',
+            'title' => 'Paket Acara Anniversary',
+            'subtitle' => 'Momen Romantis Berdua',
+            'description' => 'Rayakan hari jadi spesial bersama pasangan di meja favorit.',
+            'icon' => 'star',
+        ])->assertRedirect(route('admin.reservations.index', ['tab' => 'pengaturan']));
+
+        $cat = ReservationEventCategory::where('name', 'Anniversary')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('admin.reservations.eventPackages.store'), [
+            'category_id' => '',
+            'code' => 'D',
+            'name' => 'Paket Dekorasi Eksklusif D',
+            'price' => 150000,
+            'price_label' => '150K',
+            'badge' => 'Signature',
+            'description' => 'Dekorasi bunga meja + 1 whole cake + 2 signature drinks',
+            'highlights_text' => "Bunga Meja Segar\n1 Whole Cake\n2 Signature Drinks",
+        ])->assertRedirect(route('admin.reservations.index', ['tab' => 'pengaturan']));
+
+        $pkg = ReservationEventPackage::where('name', 'Paket Dekorasi Eksklusif D')->firstOrFail();
+
+        // 3. Public homepage & standalone reservation page show new category and package
+        $homeResp = $this->get(route('home'));
+        $homeResp->assertStatus(200);
+        $homeResp->assertSee('Paket Acara Anniversary');
+        $homeResp->assertSee('Paket Dekorasi Eksklusif D');
+        $homeResp->assertSee('150K');
+
+        $resPageResp = $this->get(route('reservation'));
+        $resPageResp->assertStatus(200);
+        $resPageResp->assertSee('Paket Acara Anniversary');
+        $resPageResp->assertSee('Paket Dekorasi Eksklusif D');
+        $resPageResp->assertSee('150K');
+
+        // 4. Admin updates package price & name
+        $this->actingAs($admin)->put(route('admin.reservations.eventPackages.update', $pkg), [
+            'category_id' => $cat->id,
+            'code' => 'D',
+            'name' => 'Paket Romantic VIP',
+            'price' => 175000,
+            'price_label' => '175K',
+            'badge' => 'VIP',
+            'description' => 'Paket spesial anniversary meja private',
+            'highlights_text' => "Meja Private\nWhole Cake",
+        ])->assertRedirect(route('admin.reservations.index', ['tab' => 'pengaturan']));
+
+        $homeUpdated = $this->get(route('home'));
+        $homeUpdated->assertSee('Paket Romantic VIP');
+        $homeUpdated->assertSee('175K');
+
+        // 5. Admin toggles inactive -> disappears from public web
+        $this->actingAs($admin)->post(route('admin.reservations.eventPackages.toggle', $pkg))
+            ->assertRedirect(route('admin.reservations.index', ['tab' => 'pengaturan']));
+        $this->get(route('home'))->assertDontSee('Paket Romantic VIP');
+
+        // 6. Admin deletes package and category -> removed from DB & public web
+        $this->actingAs($admin)->delete(route('admin.reservations.eventPackages.destroy', $pkg))
+            ->assertRedirect(route('admin.reservations.index', ['tab' => 'pengaturan']));
+        $this->actingAs($admin)->delete(route('admin.reservations.eventCategories.destroy', $cat))
+            ->assertRedirect(route('admin.reservations.index', ['tab' => 'pengaturan']));
+
+        $this->assertDatabaseMissing('reservation_event_packages', ['id' => $pkg->id]);
+        $this->assertDatabaseMissing('reservation_event_categories', ['id' => $cat->id]);
+        $this->get(route('reservation'))->assertDontSee('Paket Acara Anniversary');
     }
 }

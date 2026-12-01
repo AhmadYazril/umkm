@@ -2759,60 +2759,40 @@ window.closeServiceDetailModal = function() {
 let currentLayananCategory = 'Bridal';
 
 window.selectLayananCategoryChip = function(category) {
+    const targetSlug = (category || '').toLowerCase();
     currentLayananCategory = category;
-    const btnBridal = document.getElementById('layanan-chip-bridal');
-    const btnBirthday = document.getElementById('layanan-chip-birthday');
-    const descBridal = document.getElementById('layanan-desc-bridal');
-    const descBirthday = document.getElementById('layanan-desc-birthday');
 
     const activeClasses = 'layanan-chip w-full min-h-[36px] sm:min-h-[38px] px-1 sm:px-2 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] xl:text-xs font-semibold tracking-tight sm:tracking-normal uppercase transition-all duration-200 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)] inline-flex items-center justify-center text-center whitespace-nowrap';
     const inactiveClasses = 'layanan-chip w-full min-h-[36px] sm:min-h-[38px] px-1 sm:px-2 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] xl:text-xs font-semibold tracking-tight sm:tracking-normal uppercase transition-all duration-200 bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)] inline-flex items-center justify-center text-center whitespace-nowrap';
 
-    if (category === 'Bridal') {
-        if (btnBridal) {
-            btnBridal.setAttribute('aria-selected', 'true');
-            btnBridal.className = activeClasses;
+    document.querySelectorAll('.layanan-chip[data-layanan-cat]').forEach((btn) => {
+        const isMatch = (btn.dataset.layananCat || '').toLowerCase() === targetSlug;
+        btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        btn.className = isMatch ? activeClasses : inactiveClasses;
+    });
+
+    document.querySelectorAll('.layanan-cat-desc[data-layanan-desc]').forEach((desc) => {
+        const isMatch = (desc.dataset.layananDesc || '').toLowerCase() === targetSlug;
+        if (isMatch) {
+            desc.classList.remove('hidden', 'opacity-0');
+            desc.classList.add('opacity-100');
+        } else {
+            desc.classList.add('hidden', 'opacity-0');
+            desc.classList.remove('opacity-100');
         }
-        if (btnBirthday) {
-            btnBirthday.setAttribute('aria-selected', 'false');
-            btnBirthday.className = inactiveClasses;
-        }
-        if (descBridal) {
-            descBridal.classList.remove('hidden', 'opacity-0');
-            descBridal.classList.add('opacity-100');
-        }
-        if (descBirthday) {
-            descBirthday.classList.add('hidden', 'opacity-0');
-            descBirthday.classList.remove('opacity-100');
-        }
-    } else {
-        if (btnBirthday) {
-            btnBirthday.setAttribute('aria-selected', 'true');
-            btnBirthday.className = activeClasses;
-        }
-        if (btnBridal) {
-            btnBridal.setAttribute('aria-selected', 'false');
-            btnBridal.className = inactiveClasses;
-        }
-        if (descBirthday) {
-            descBirthday.classList.remove('hidden', 'opacity-0');
-            descBirthday.classList.add('opacity-100');
-        }
-        if (descBridal) {
-            descBridal.classList.add('hidden', 'opacity-0');
-            descBridal.classList.remove('opacity-100');
-        }
-    }
+    });
 };
 
 window.toggleLayananPackagePreview = window.selectLayananCategoryChip;
 
 // Dukungan tombol panah / toggle cepat antar paket
 window.toggleLayananCategory = function() {
-    if (currentLayananCategory === 'Bridal') {
-        window.selectLayananCategoryChip('Birthday');
-    } else {
-        window.selectLayananCategoryChip('Bridal');
+    const chips = Array.from(document.querySelectorAll('.layanan-chip[data-layanan-cat]'));
+    if (chips.length === 0) return;
+    const currentIdx = chips.findIndex((c) => (c.dataset.layananCat || '').toLowerCase() === (currentLayananCategory || '').toLowerCase());
+    const nextChip = chips[(currentIdx + 1) % chips.length];
+    if (nextChip) {
+        window.selectLayananCategoryChip(nextChip.dataset.layananName || nextChip.dataset.layananCat);
     }
 };
 
@@ -3141,72 +3121,29 @@ function teardownReservationFocusTrap(modal) {
 window.resetReservationEventCategory = function() {
     const promptEl = document.getElementById('res-empty-category-prompt');
     const summaryBar = document.getElementById('res-package-summary-bar');
-    const bridalSec = document.getElementById('res-section-bridal');
-    const birthdaySec = document.getElementById('res-section-birthday');
-    const btnBridal = document.getElementById('btn-choose-bridal');
-    const btnBirthday = document.getElementById('btn-choose-birthday');
-    const iconBoxBridal = document.getElementById('icon-box-bridal');
-    const iconBoxBirthday = document.getElementById('icon-box-birthday');
-    const labelBridal = document.getElementById('label-cat-bridal');
-    const labelBirthday = document.getElementById('label-cat-birthday');
-    const titleBridal = document.getElementById('title-cat-bridal');
-    const titleBirthday = document.getElementById('title-cat-birthday');
-    const subBridal = document.getElementById('sub-cat-bridal');
-    const subBirthday = document.getElementById('sub-cat-birthday');
-    const checkBridal = document.getElementById('check-cat-bridal');
-    const checkBirthday = document.getElementById('check-cat-birthday');
 
     if (promptEl) promptEl.classList.remove('hidden');
     if (summaryBar) {
         summaryBar.classList.add('hidden');
         summaryBar.classList.remove('flex');
     }
-    if (bridalSec) {
-        bridalSec.classList.add('hidden');
-        bridalSec.classList.remove('is-entered');
-    }
-    if (birthdaySec) {
-        birthdaySec.classList.add('hidden');
-        birthdaySec.classList.remove('is-entered');
-    }
 
-    if (btnBridal) {
-        btnBridal.className = 'res-section-tab-btn group text-left rounded-2xl p-4 border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] transition-all duration-200 flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]';
-    }
-    if (iconBoxBridal) {
-        iconBoxBridal.className = 'w-11 h-11 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0 transition-colors';
-    }
-    if (labelBridal) {
-        labelBridal.className = 'text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] block transition-colors';
-    }
-    if (titleBridal) {
-        titleBridal.className = 'font-sans text-base sm:text-lg font-semibold text-[var(--text)] block leading-tight transition-colors';
-    }
-    if (subBridal) {
-        subBridal.className = 'text-[11px] text-[var(--text-muted)] block mt-0.5 transition-colors';
-    }
-    if (checkBridal) {
-        checkBridal.className = 'w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent transition-all shrink-0';
-    }
+    document.querySelectorAll('.res-package-section[data-package-section]').forEach((sec) => {
+        sec.classList.add('hidden');
+        sec.classList.remove('is-entered');
+    });
 
-    if (btnBirthday) {
-        btnBirthday.className = 'res-section-tab-btn group text-left rounded-2xl p-4 border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] transition-all duration-200 flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]';
-    }
-    if (iconBoxBirthday) {
-        iconBoxBirthday.className = 'w-11 h-11 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0 transition-colors';
-    }
-    if (labelBirthday) {
-        labelBirthday.className = 'text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] block transition-colors';
-    }
-    if (titleBirthday) {
-        titleBirthday.className = 'font-sans text-base sm:text-lg font-semibold text-[var(--text)] block leading-tight transition-colors';
-    }
-    if (subBirthday) {
-        subBirthday.className = 'text-[11px] text-[var(--text-muted)] block mt-0.5 transition-colors';
-    }
-    if (checkBirthday) {
-        checkBirthday.className = 'w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent transition-all shrink-0';
-    }
+    document.querySelectorAll('.res-section-tab-btn[data-section-tab]').forEach((btn) => {
+        btn.className = 'res-section-tab-btn group text-left rounded-2xl p-4 border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] transition-all duration-200 flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]';
+        const iconBox = btn.querySelector('[data-cat-icon-box]');
+        const checkEl = btn.querySelector('[data-cat-check]');
+        if (iconBox) {
+            iconBox.className = 'w-11 h-11 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0 transition-colors';
+        }
+        if (checkEl) {
+            checkEl.className = 'w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent transition-all shrink-0';
+        }
+    });
 
     const serviceInput = document.getElementById('res-service-type');
     const sectionInput = document.getElementById('res-event-section');
@@ -3220,20 +3157,6 @@ window.chooseReservationEventCategory = function(categoryKey) {
     const key = (categoryKey || '').toLowerCase();
     const promptEl = document.getElementById('res-empty-category-prompt');
     const summaryBar = document.getElementById('res-package-summary-bar');
-    const bridalSec = document.getElementById('res-section-bridal');
-    const birthdaySec = document.getElementById('res-section-birthday');
-    const btnBridal = document.getElementById('btn-choose-bridal');
-    const btnBirthday = document.getElementById('btn-choose-birthday');
-    const iconBoxBridal = document.getElementById('icon-box-bridal');
-    const iconBoxBirthday = document.getElementById('icon-box-birthday');
-    const labelBridal = document.getElementById('label-cat-bridal');
-    const labelBirthday = document.getElementById('label-cat-birthday');
-    const titleBridal = document.getElementById('title-cat-bridal');
-    const titleBirthday = document.getElementById('title-cat-birthday');
-    const subBridal = document.getElementById('sub-cat-bridal');
-    const subBirthday = document.getElementById('sub-cat-birthday');
-    const checkBridal = document.getElementById('check-cat-bridal');
-    const checkBirthday = document.getElementById('check-cat-birthday');
 
     if (promptEl) promptEl.classList.add('hidden');
     if (summaryBar) {
@@ -3241,138 +3164,58 @@ window.chooseReservationEventCategory = function(categoryKey) {
         summaryBar.classList.add('flex');
     }
 
-    if (key === 'bridal') {
-        if (birthdaySec) {
-            birthdaySec.classList.add('hidden');
-            birthdaySec.classList.remove('is-entered');
-        }
-        if (bridalSec) {
-            bridalSec.classList.remove('hidden');
-            bridalSec.classList.add('is-entering');
+    document.querySelectorAll('.res-package-section[data-package-section]').forEach((sec) => {
+        const isMatch = (sec.dataset.packageSection || '').toLowerCase() === key;
+        if (isMatch) {
+            sec.classList.remove('hidden');
+            sec.classList.add('is-entering');
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    bridalSec.classList.remove('is-entering');
-                    bridalSec.classList.add('is-entered');
+                    sec.classList.remove('is-entering');
+                    sec.classList.add('is-entered');
                 });
             });
+        } else {
+            sec.classList.add('hidden');
+            sec.classList.remove('is-entered');
         }
+    });
 
-        // Active Bridal Button
-        if (btnBridal) {
-            btnBridal.className = 'res-section-tab-btn group text-left rounded-2xl p-4 border-2 border-[var(--accent-solid)] ring-2 ring-[var(--field-ring)] bg-[var(--surface-strong)] text-[var(--text)] transition-all duration-200 flex items-center justify-between gap-3 shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]';
+    let matchedCategoryName = categoryKey;
+    document.querySelectorAll('.res-section-tab-btn[data-section-tab]').forEach((btn) => {
+        const isMatch = (btn.dataset.sectionTab || '').toLowerCase() === key;
+        if (isMatch && btn.dataset.categoryName) {
+            matchedCategoryName = btn.dataset.categoryName;
         }
-        if (iconBoxBridal) {
-            iconBoxBridal.className = 'w-11 h-11 rounded-xl bg-[var(--accent-solid)] border border-[var(--accent-solid)] text-[var(--accent-solid-text)] flex items-center justify-center shrink-0 transition-colors';
-        }
-        if (labelBridal) {
-            labelBridal.className = 'text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] block transition-colors';
-        }
-        if (titleBridal) {
-            titleBridal.className = 'font-sans text-base sm:text-lg font-semibold text-[var(--text)] block leading-tight transition-colors';
-        }
-        if (subBridal) {
-            subBridal.className = 'text-[11px] text-[var(--text-muted)] block mt-0.5 transition-colors';
-        }
-        if (checkBridal) {
-            checkBridal.className = 'w-6 h-6 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] border border-[var(--accent-solid)] flex items-center justify-center text-xs font-bold transition-all shrink-0 res-check-pop';
-        }
+        btn.className = isMatch
+            ? 'res-section-tab-btn group text-left rounded-2xl p-4 border-2 border-[var(--accent-solid)] ring-2 ring-[var(--field-ring)] bg-[var(--surface-strong)] text-[var(--text)] transition-all duration-200 flex items-center justify-between gap-3 shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]'
+            : 'res-section-tab-btn group text-left rounded-2xl p-4 border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] transition-all duration-200 flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]';
 
-        // Inactive Birthday Button
-        if (btnBirthday) {
-            btnBirthday.className = 'res-section-tab-btn group text-left rounded-2xl p-4 border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] transition-all duration-200 flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]';
+        const iconBox = btn.querySelector('[data-cat-icon-box]');
+        const checkEl = btn.querySelector('[data-cat-check]');
+        if (iconBox) {
+            iconBox.className = isMatch
+                ? 'w-11 h-11 rounded-xl bg-[var(--accent-solid)] border border-[var(--accent-solid)] text-[var(--accent-solid-text)] flex items-center justify-center shrink-0 transition-colors'
+                : 'w-11 h-11 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0 transition-colors';
         }
-        if (iconBoxBirthday) {
-            iconBoxBirthday.className = 'w-11 h-11 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0 transition-colors';
+        if (checkEl) {
+            checkEl.className = isMatch
+                ? 'w-6 h-6 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] border border-[var(--accent-solid)] flex items-center justify-center text-xs font-bold transition-all shrink-0 res-check-pop'
+                : 'w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent transition-all shrink-0';
         }
-        if (labelBirthday) {
-            labelBirthday.className = 'text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] block transition-colors';
-        }
-        if (titleBirthday) {
-            titleBirthday.className = 'font-sans text-base sm:text-lg font-semibold text-[var(--text)] block leading-tight transition-colors';
-        }
-        if (subBirthday) {
-            subBirthday.className = 'text-[11px] text-[var(--text-muted)] block mt-0.5 transition-colors';
-        }
-        if (checkBirthday) {
-            checkBirthday.className = 'w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent transition-all shrink-0';
-        }
+    });
 
-        const firstBridalCard = document.querySelector('.res-pkg-card[data-section="Bridal"][data-pkg-code="A"]');
-        if (firstBridalCard) {
-            window.selectReservationPackage(
-                'Bridal',
-                'Paket Dekorasi A',
-                '35K',
-                'Dekorasi meja, lilin, dipinjami korek, lettering ucapan',
-                firstBridalCard
-            );
-        }
-    } else if (key === 'birthday') {
-        if (bridalSec) {
-            bridalSec.classList.add('hidden');
-            bridalSec.classList.remove('is-entered');
-        }
-        if (birthdaySec) {
-            birthdaySec.classList.remove('hidden');
-            birthdaySec.classList.add('is-entering');
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    birthdaySec.classList.remove('is-entering');
-                    birthdaySec.classList.add('is-entered');
-                });
-            });
-        }
-
-        // Active Birthday Button
-        if (btnBirthday) {
-            btnBirthday.className = 'res-section-tab-btn group text-left rounded-2xl p-4 border-2 border-[var(--accent-solid)] ring-2 ring-[var(--field-ring)] bg-[var(--surface-strong)] text-[var(--text)] transition-all duration-200 flex items-center justify-between gap-3 shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]';
-        }
-        if (iconBoxBirthday) {
-            iconBoxBirthday.className = 'w-11 h-11 rounded-xl bg-[var(--accent-solid)] border border-[var(--accent-solid)] text-[var(--accent-solid-text)] flex items-center justify-center shrink-0 transition-colors';
-        }
-        if (labelBirthday) {
-            labelBirthday.className = 'text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] block transition-colors';
-        }
-        if (titleBirthday) {
-            titleBirthday.className = 'font-sans text-base sm:text-lg font-semibold text-[var(--text)] block leading-tight transition-colors';
-        }
-        if (subBirthday) {
-            subBirthday.className = 'text-[11px] text-[var(--text-muted)] block mt-0.5 transition-colors';
-        }
-        if (checkBirthday) {
-            checkBirthday.className = 'w-6 h-6 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] border border-[var(--accent-solid)] flex items-center justify-center text-xs font-bold transition-all shrink-0 res-check-pop';
-        }
-
-        // Inactive Bridal Button
-        if (btnBridal) {
-            btnBridal.className = 'res-section-tab-btn group text-left rounded-2xl p-4 border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] transition-all duration-200 flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[var(--field-ring)]';
-        }
-        if (iconBoxBridal) {
-            iconBoxBridal.className = 'w-11 h-11 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0 transition-colors';
-        }
-        if (labelBridal) {
-            labelBridal.className = 'text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] block transition-colors';
-        }
-        if (titleBridal) {
-            titleBridal.className = 'font-sans text-base sm:text-lg font-semibold text-[var(--text)] block leading-tight transition-colors';
-        }
-        if (subBridal) {
-            subBridal.className = 'text-[11px] text-[var(--text-muted)] block mt-0.5 transition-colors';
-        }
-        if (checkBridal) {
-            checkBridal.className = 'w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent transition-all shrink-0';
-        }
-
-        const firstBirthdayCard = document.querySelector('.res-pkg-card[data-section="Birthday"][data-pkg-code="A"]');
-        if (firstBirthdayCard) {
-            window.selectReservationPackage(
-                'Birthday',
-                'Paket Dekorasi A',
-                '35K',
-                'Dekorasi meja, lilin, dipinjami korek, lettering ucapan',
-                firstBirthdayCard
-            );
-        }
+    const targetSection = document.querySelector(`.res-package-section[data-package-section="${CSS.escape(key)}"]`)
+        || document.querySelector(`.res-package-section[data-package-section="${key}"]`);
+    const firstCard = targetSection ? targetSection.querySelector('.res-pkg-card') : null;
+    if (firstCard) {
+        window.selectReservationPackage(
+            firstCard.dataset.section || matchedCategoryName,
+            firstCard.dataset.pkgName || 'Paket Acara',
+            firstCard.dataset.pkgPrice || '',
+            firstCard.dataset.pkgDesc || '',
+            firstCard
+        );
     }
 };
 
@@ -3389,7 +3232,18 @@ window.openReservationModal = function(preferredService = '', triggerEl = null) 
     }
 
     const lower = (preferredService || '').toLowerCase();
-    if (lower === 'birthday' || lower.includes('ulang tahun') || lower.includes('paket birthday')) {
+    const tabBtns = Array.from(document.querySelectorAll('.res-section-tab-btn[data-section-tab]'));
+    const matchedBtn = lower
+        ? tabBtns.find((b) => {
+            const tabSlug = (b.dataset.sectionTab || '').toLowerCase();
+            const catName = (b.dataset.categoryName || '').toLowerCase();
+            return lower === tabSlug || lower === catName || lower.includes(tabSlug) || (catName && lower.includes(catName));
+        })
+        : null;
+
+    if (matchedBtn) {
+        window.chooseReservationEventCategory(matchedBtn.dataset.sectionTab);
+    } else if (lower === 'birthday' || lower.includes('ulang tahun') || lower.includes('paket birthday')) {
         window.chooseReservationEventCategory('birthday');
     } else if (lower === 'bridal' || lower.includes('paket bridal')) {
         window.chooseReservationEventCategory('bridal');

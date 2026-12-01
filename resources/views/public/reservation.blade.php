@@ -45,35 +45,11 @@
             $formFields = $fields ?? $reservationFields ?? \App\Models\ReservationField::active()->get();
             $publicAreas = $areas ?? (\Illuminate\Support\Facades\Schema::hasTable('reservation_areas') ? \App\Models\ReservationArea::active()->get() : collect());
             $pageAreaRendered = false;
-            $packageOptions = [
-                [
-                    'code' => 'A',
-                    'name' => 'Paket Dekorasi A',
-                    'price' => '35K',
-                    'badge' => 'Essential',
-                    'badge_style' => 'bg-[var(--badge-bg)] text-[var(--text-secondary)] border-[var(--border)]',
-                    'desc' => 'Dekorasi meja, lilin, dipinjami korek, lettering ucapan',
-                    'highlights' => ['Dekorasi Meja', 'Lilin & Korek', 'Lettering Ucapan'],
-                ],
-                [
-                    'code' => 'B',
-                    'name' => 'Paket Dekorasi B',
-                    'price' => '60K',
-                    'badge' => 'Populer',
-                    'badge_style' => 'bg-[var(--surface-strong)] text-[var(--text)] border-[var(--border-strong)]',
-                    'desc' => 'Paket 35K + cheesecake slice 1',
-                    'highlights' => ['Semua Paket 35K', '+ 1 Cheesecake Slice'],
-                ],
-                [
-                    'code' => 'C',
-                    'name' => 'Paket Dekorasi C',
-                    'price' => '100K',
-                    'badge' => 'Best Value',
-                    'badge_style' => 'bg-[var(--accent-solid)] text-[var(--accent-solid-text)] border-[var(--accent-solid)]',
-                    'desc' => 'Paket 35K + 1 whole cheesecake diameter 10cm + 1 minuman nucomu coffee',
-                    'highlights' => ['Semua Paket 35K', '+ 1 Whole Cheesecake Ø 10cm', '+ 1 Minuman Nucomu Coffee'],
-                ],
-            ];
+            $pageEventBundle = isset($eventCategories)
+                ? ['categories' => $eventCategories, 'packages' => $eventPackages ?? collect()]
+                : \App\Models\ReservationEventPackage::loadPublicBundle();
+            $pageEventCategories = $pageEventBundle['categories'] ?? collect();
+            $pageAllPackages = $pageEventBundle['packages'] ?? collect();
         @endphp
 
         <div class="nu-glass-card bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-[var(--shadow)]">
@@ -220,56 +196,50 @@
                     @endif
                 </div>
 
-                <!-- PAKET ACARA: BRIDAL & BIRTHDAY (OPSIONAL TAMBAHAN) -->
+                <input type="hidden" id="page-serviceType" name="serviceType" value="">
+                <input type="hidden" id="page-eventSection" name="eventSection" value="">
+                <input type="hidden" id="page-eventPackage" name="eventPackage" value="">
+
+                @if($pageEventCategories->isNotEmpty() && $pageAllPackages->isNotEmpty())
+                <!-- PAKET ACARA: DINAMIS DARI ADMIN (OPSIONAL TAMBAHAN) -->
                 <div class="rounded-2xl bg-[var(--badge-bg)] border border-[var(--border)] p-5 space-y-5">
                     <div>
                         <h3 class="text-sm font-bold uppercase tracking-wider text-[var(--text)]">
                             Paket Dekorasi Acara Spesial (Opsional)
                         </h3>
                         <p class="text-xs text-[var(--text-muted)] mt-0.5">
-                            Jika Anda ingin merayakan momen spesial (Bridal Shower atau Ulang Tahun), silakan pilih paket dekorasi di bawah ini:
+                            Jika Anda ingin merayakan momen spesial, silakan pilih kategori &amp; paket dekorasi di bawah ini:
                         </p>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <button type="button"
-                                id="page-btn-cat-bridal"
-                                onclick="choosePageEventCategory('bridal')"
-                                class="text-left rounded-2xl p-4 border-2 border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface-solid)] transition-all flex items-center justify-between gap-3 shadow-2xs">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-2xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-xl">favorite</span>
+                        @foreach($pageEventCategories as $cat)
+                            @php
+                                $catSlug = $cat->slug;
+                                $catNum = str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT);
+                            @endphp
+                            <button type="button"
+                                    id="page-btn-cat-{{ $catSlug }}"
+                                    data-page-cat-btn="{{ $catSlug }}"
+                                    data-page-cat-name="{{ $cat->name }}"
+                                    onclick="choosePageEventCategory('{{ $catSlug }}')"
+                                    class="page-cat-btn text-left rounded-2xl p-4 border-2 border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface-solid)] transition-all flex items-center justify-between gap-3 shadow-2xs">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-2xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-xl">{{ $cat->icon ?: 'celebration' }}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] block">Kategori {{ $catNum }}</span>
+                                        <span class="font-editorial text-lg font-bold text-[var(--text)] block">{{ $cat->title }}</span>
+                                        @if($cat->subtitle)
+                                            <span class="text-[11px] text-[var(--text-muted)] block">{{ $cat->subtitle }}</span>
+                                        @endif
+                                    </div>
                                 </div>
-                                <div>
-                                    <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] block">Kategori 01</span>
-                                    <span class="font-editorial text-lg font-bold text-[var(--text)] block">Paket Acara Bridal</span>
-                                    <span class="text-[11px] text-[var(--text-muted)] block">Bridal Shower &amp; Party</span>
-                                </div>
-                            </div>
-                            <span id="page-check-cat-bridal" class="w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent shrink-0">✓</span>
-                        </button>
-
-                        <button type="button"
-                                id="page-btn-cat-birthday"
-                                onclick="choosePageEventCategory('birthday')"
-                                class="text-left rounded-2xl p-4 border-2 border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface-solid)] transition-all flex items-center justify-between gap-3 shadow-2xs">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-2xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-xl">cake</span>
-                                </div>
-                                <div>
-                                    <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] block">Kategori 02</span>
-                                    <span class="font-editorial text-lg font-bold text-[var(--text)] block">Paket Acara Birthday</span>
-                                    <span class="text-[11px] text-[var(--text-muted)] block">Birthday Celebration</span>
-                                </div>
-                            </div>
-                            <span id="page-check-cat-birthday" class="w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent shrink-0">✓</span>
-                        </button>
+                                <span data-page-cat-check id="page-check-cat-{{ $catSlug }}" class="w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent shrink-0">✓</span>
+                            </button>
+                        @endforeach
                     </div>
-
-                    <input type="hidden" id="page-serviceType" name="serviceType" value="">
-                    <input type="hidden" id="page-eventSection" name="eventSection" value="">
-                    <input type="hidden" id="page-eventPackage" name="eventPackage" value="">
 
                     <div id="page-empty-cat-prompt" class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-solid)] px-4 py-4 text-center">
                         <span class="material-symbols-outlined text-[var(--text)] text-xl mb-1 block">touch_app</span>
@@ -278,77 +248,72 @@
                         </p>
                     </div>
 
-                    <!-- SECTION 1: BRIDAL -->
-                    <div id="page-sec-bridal" class="hidden rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 sm:p-5">
-                        <div class="flex items-center gap-2.5 mb-3.5">
-                            <div class="w-9 h-9 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center">
-                                <span class="material-symbols-outlined text-lg">favorite</span>
-                            </div>
-                            <div>
-                                <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] block">Pilihan Paket Dekorasi Bridal</span>
-                                <h4 class="font-editorial text-xl font-bold text-[var(--text)]">Paket Acara Bridal</h4>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            @foreach($packageOptions as $idx => $pkg)
-                                <div onclick="selectPagePackage('Bridal', '{{ $pkg['name'] }}', '{{ $pkg['price'] }}', '{{ $pkg['desc'] }}', this)"
-                                     data-page-sec="Bridal"
-                                     data-page-code="{{ $pkg['code'] }}"
-                                     class="page-pkg-card cursor-pointer rounded-xl p-4 border border-[var(--border)] bg-[var(--surface-solid)] hover:border-[var(--border-strong)] transition-all duration-200 flex flex-col justify-between">
-                                    <div>
-                                        <div class="flex items-center justify-between mb-2">
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $pkg['badge_style'] }}">{{ $pkg['badge'] }}</span>
-                                            <span class="text-sm font-extrabold text-[var(--text)] tabular-nums">{{ $pkg['price'] }}</span>
-                                        </div>
-                                        <h5 class="text-xs font-bold text-[var(--text)] mb-1">{{ $pkg['name'] }}</h5>
-                                        <p class="text-[11px] text-[var(--text-muted)] leading-snug mb-3">{{ $pkg['desc'] }}</p>
-                                    </div>
-                                    <div class="pt-2 border-t border-[var(--border-soft)] flex flex-wrap gap-1">
-                                        @foreach($pkg['highlights'] as $hl)
-                                            <span class="text-[10px] px-2 py-0.5 rounded bg-[var(--badge-bg)] text-[var(--text-secondary)] font-medium">{{ $hl }}</span>
-                                        @endforeach
-                                    </div>
+                    @foreach($pageEventCategories as $cat)
+                        @php
+                            $catSlug = $cat->slug;
+                            $catPackages = $cat->relationLoaded('applicablePackages')
+                                ? $cat->getRelation('applicablePackages')
+                                : $cat->filterApplicablePackages($pageAllPackages);
+                        @endphp
+                        <div id="page-sec-{{ $catSlug }}"
+                             data-page-sec-box="{{ $catSlug }}"
+                             class="page-package-section hidden rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 sm:p-5">
+                            <div class="flex items-center gap-2.5 mb-3.5">
+                                <div class="w-9 h-9 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-lg">{{ $cat->icon ?: 'celebration' }}</span>
                                 </div>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- SECTION 2: BIRTHDAY -->
-                    <div id="page-sec-birthday" class="hidden rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 sm:p-5">
-                        <div class="flex items-center gap-2.5 mb-3.5">
-                            <div class="w-9 h-9 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text)] flex items-center justify-center">
-                                <span class="material-symbols-outlined text-lg">cake</span>
-                            </div>
-                            <div>
-                                <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] block">Pilihan Paket Dekorasi Birthday</span>
-                                <h4 class="font-editorial text-xl font-bold text-[var(--text)]">Paket Acara Birthday</h4>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            @foreach($packageOptions as $pkg)
-                                <div onclick="selectPagePackage('Birthday', '{{ $pkg['name'] }}', '{{ $pkg['price'] }}', '{{ $pkg['desc'] }}', this)"
-                                     data-page-sec="Birthday"
-                                     data-page-code="{{ $pkg['code'] }}"
-                                     class="page-pkg-card cursor-pointer rounded-xl p-4 border border-[var(--border)] bg-[var(--surface-solid)] hover:border-[var(--border-strong)] transition-all duration-200 flex flex-col justify-between">
-                                    <div>
-                                        <div class="flex items-center justify-between mb-2">
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $pkg['badge_style'] }}">{{ $pkg['badge'] }}</span>
-                                            <span class="text-sm font-extrabold text-[var(--text)] tabular-nums">{{ $pkg['price'] }}</span>
-                                        </div>
-                                        <h5 class="text-xs font-bold text-[var(--text)] mb-1">{{ $pkg['name'] }}</h5>
-                                        <p class="text-[11px] text-[var(--text-muted)] leading-snug mb-3">{{ $pkg['desc'] }}</p>
-                                    </div>
-                                    <div class="pt-2 border-t border-[var(--border-soft)] flex flex-wrap gap-1">
-                                        @foreach($pkg['highlights'] as $hl)
-                                            <span class="text-[10px] px-2 py-0.5 rounded bg-[var(--badge-bg)] text-[var(--text-secondary)] font-medium">{{ $hl }}</span>
-                                        @endforeach
-                                    </div>
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] block">Pilihan Paket Dekorasi {{ $cat->name }}</span>
+                                    <h4 class="font-editorial text-xl font-bold text-[var(--text)]">{{ $cat->title }}</h4>
                                 </div>
-                            @endforeach
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                @foreach($catPackages as $pkg)
+                                    @php
+                                        $pkgPrice = $pkg->display_price;
+                                        $pkgDesc = $pkg->description ?: '';
+                                        $pkgCode = $pkg->code ?: (string) $loop->iteration;
+                                        $badgeLower = strtolower((string) $pkg->badge);
+                                        $badgeStyle = str_contains($badgeLower, 'best')
+                                            ? 'bg-[var(--accent-solid)] text-[var(--accent-solid-text)] border-[var(--accent-solid)]'
+                                            : (str_contains($badgeLower, 'populer')
+                                                ? 'bg-[var(--surface-strong)] text-[var(--text)] border-[var(--border-strong)]'
+                                                : 'bg-[var(--badge-bg)] text-[var(--text-secondary)] border-[var(--border)]');
+                                    @endphp
+                                    <div onclick="selectPagePackage('{{ addslashes($cat->name) }}', '{{ addslashes($pkg->name) }}', '{{ addslashes($pkgPrice) }}', '{{ addslashes($pkgDesc) }}', this)"
+                                         data-page-sec="{{ $cat->name }}"
+                                         data-page-code="{{ $pkgCode }}"
+                                         data-page-pkg-name="{{ $pkg->name }}"
+                                         data-page-pkg-price="{{ $pkgPrice }}"
+                                         data-page-pkg-desc="{{ $pkgDesc }}"
+                                         class="page-pkg-card cursor-pointer rounded-xl p-4 border border-[var(--border)] bg-[var(--surface-solid)] hover:border-[var(--border-strong)] transition-all duration-200 flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex items-center justify-between mb-2">
+                                                @if($pkg->badge)
+                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $badgeStyle }}">{{ $pkg->badge }}</span>
+                                                @else
+                                                    <span></span>
+                                                @endif
+                                                <span class="text-sm font-extrabold text-[var(--text)] tabular-nums">{{ $pkgPrice }}</span>
+                                            </div>
+                                            <h5 class="text-xs font-bold text-[var(--text)] mb-1">{{ $pkg->name }}</h5>
+                                            @if($pkgDesc !== '')
+                                                <p class="text-[11px] text-[var(--text-muted)] leading-snug mb-3">{{ $pkgDesc }}</p>
+                                            @endif
+                                        </div>
+                                        @if(!empty($pkg->highlight_list))
+                                            <div class="pt-2 border-t border-[var(--border-soft)] flex flex-wrap gap-1">
+                                                @foreach($pkg->highlight_list as $hl)
+                                                    <span class="text-[10px] px-2 py-0.5 rounded bg-[var(--badge-bg)] text-[var(--text-secondary)] font-medium">{{ $hl }}</span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
-                    </div>
+                    @endforeach
 
                     <div id="page-summary-bar" class="hidden rounded-xl bg-[var(--surface-solid)] border border-[var(--border)] text-[var(--text)] px-4 py-3 flex-wrap items-center justify-between gap-2 text-xs">
                         <div>
@@ -358,6 +323,7 @@
                         <span id="page-selected-desc" class="text-[11px] text-[var(--text-muted)] italic"></span>
                     </div>
                 </div>
+                @endif
 
                 <div class="pt-2">
                     <button type="submit" id="public-res-submit-btn" class="w-full min-h-[48px] bg-[#1F6B4A] hover:bg-[#185339] text-white font-bold text-sm tracking-wide py-3.5 px-4 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2">
@@ -390,12 +356,6 @@
         const key = (categoryKey || '').toLowerCase();
         const promptEl = document.getElementById('page-empty-cat-prompt');
         const summaryBar = document.getElementById('page-summary-bar');
-        const secBridal = document.getElementById('page-sec-bridal');
-        const secBirthday = document.getElementById('page-sec-birthday');
-        const btnBridal = document.getElementById('page-btn-cat-bridal');
-        const btnBirthday = document.getElementById('page-btn-cat-birthday');
-        const checkBridal = document.getElementById('page-check-cat-bridal');
-        const checkBirthday = document.getElementById('page-check-cat-birthday');
 
         if (promptEl) promptEl.classList.add('hidden');
         if (summaryBar) {
@@ -403,26 +363,40 @@
             summaryBar.classList.add('flex');
         }
 
-        if (key === 'bridal') {
-            if (secBridal) secBridal.classList.remove('hidden');
-            if (secBirthday) secBirthday.classList.add('hidden');
-            if (btnBridal) btnBridal.className = 'text-left rounded-2xl p-4 border-2 border-[var(--accent-solid)] ring-2 ring-[var(--field-ring)] bg-[var(--surface-strong)] transition-all flex items-center justify-between gap-3 shadow-md';
-            if (btnBirthday) btnBirthday.className = 'text-left rounded-2xl p-4 border-2 border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface-solid)] transition-all flex items-center justify-between gap-3 shadow-2xs';
-            if (checkBridal) checkBridal.className = 'w-6 h-6 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] flex items-center justify-center text-xs font-bold shrink-0';
-            if (checkBirthday) checkBirthday.className = 'w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent shrink-0';
+        document.querySelectorAll('.page-package-section[data-page-sec-box]').forEach((sec) => {
+            const isMatch = (sec.dataset.pageSecBox || '').toLowerCase() === key;
+            sec.classList.toggle('hidden', !isMatch);
+        });
 
-            const firstCard = document.querySelector('.page-pkg-card[data-page-sec="Bridal"][data-page-code="A"]');
-            selectPagePackage('Bridal', 'Paket Dekorasi A', '35K', 'Dekorasi meja, lilin, dipinjami korek, lettering ucapan', firstCard);
-        } else {
-            if (secBirthday) secBirthday.classList.remove('hidden');
-            if (secBridal) secBridal.classList.add('hidden');
-            if (btnBirthday) btnBirthday.className = 'text-left rounded-2xl p-4 border-2 border-[var(--accent-solid)] ring-2 ring-[var(--field-ring)] bg-[var(--surface-strong)] transition-all flex items-center justify-between gap-3 shadow-md';
-            if (btnBridal) btnBridal.className = 'text-left rounded-2xl p-4 border-2 border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface-solid)] transition-all flex items-center justify-between gap-3 shadow-2xs';
-            if (checkBirthday) checkBirthday.className = 'w-6 h-6 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] flex items-center justify-center text-xs font-bold shrink-0';
-            if (checkBridal) checkBridal.className = 'w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent shrink-0';
+        let matchedCatName = categoryKey;
+        document.querySelectorAll('.page-cat-btn[data-page-cat-btn]').forEach((btn) => {
+            const isMatch = (btn.dataset.pageCatBtn || '').toLowerCase() === key;
+            if (isMatch && btn.dataset.pageCatName) {
+                matchedCatName = btn.dataset.pageCatName;
+            }
+            btn.className = isMatch
+                ? 'page-cat-btn text-left rounded-2xl p-4 border-2 border-[var(--accent-solid)] ring-2 ring-[var(--field-ring)] bg-[var(--surface-strong)] transition-all flex items-center justify-between gap-3 shadow-md'
+                : 'page-cat-btn text-left rounded-2xl p-4 border-2 border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface-solid)] transition-all flex items-center justify-between gap-3 shadow-2xs';
 
-            const firstCard = document.querySelector('.page-pkg-card[data-page-sec="Birthday"][data-page-code="A"]');
-            selectPagePackage('Birthday', 'Paket Dekorasi A', '35K', 'Dekorasi meja, lilin, dipinjami korek, lettering ucapan', firstCard);
+            const checkEl = btn.querySelector('[data-page-cat-check]');
+            if (checkEl) {
+                checkEl.className = isMatch
+                    ? 'w-6 h-6 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] flex items-center justify-center text-xs font-bold shrink-0'
+                    : 'w-6 h-6 rounded-full border border-[var(--border)] bg-transparent flex items-center justify-center text-xs font-bold text-transparent shrink-0';
+            }
+        });
+
+        const targetSection = document.querySelector(`.page-package-section[data-page-sec-box="${CSS.escape(key)}"]`)
+            || document.querySelector(`.page-package-section[data-page-sec-box="${key}"]`);
+        const firstCard = targetSection ? targetSection.querySelector('.page-pkg-card') : null;
+        if (firstCard) {
+            selectPagePackage(
+                firstCard.dataset.pageSec || matchedCatName,
+                firstCard.dataset.pagePkgName || 'Paket Acara',
+                firstCard.dataset.pagePkgPrice || '',
+                firstCard.dataset.pagePkgDesc || '',
+                firstCard
+            );
         }
     }
 
