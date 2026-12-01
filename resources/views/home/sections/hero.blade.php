@@ -219,7 +219,7 @@
             'type' => 'product',
             'label' => '04 / ARTISANAL PASTRY',
             'giant_headline' => 'PISTACHIO',
-            'giant_headline_size' => 'text-[clamp(3.2rem,11.5vw,9.8rem)] tracking-tight',
+            'giant_headline_size' => 'text-[clamp(3.8rem,15.5vw,15.2rem)] tracking-[-0.02em]',
             'giant_headline_class' => 'hero-giant-headline-text',
             'subtext' => null,
             'cta_primary' => [
@@ -841,7 +841,7 @@
 
                     <!-- 1. Giant Headline Behind Product: PISTACHIO (z-10) -->
                     <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 transition-transform duration-300">
-                        <span class="font-sans font-extrabold uppercase text-[clamp(3.1rem,11.8vw,9.8rem)] leading-none tracking-[0.02em] text-center whitespace-nowrap hero-giant-headline-text select-none">
+                        <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(3.8rem,15.5vw,15.2rem)] tracking-[-0.02em]' }} leading-[0.88] text-center whitespace-nowrap hero-giant-headline-text select-none">
                             PISTACHIO
                         </span>
                     </div>
