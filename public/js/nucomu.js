@@ -228,7 +228,7 @@ const SLIDE_INTERVAL = 7000;
  */
 const HERO_BG_COLORS = [
     '#140E0A',
-    '#141414',
+    '#FFFFFF',
     '#1A1113',
     '#121212'
 ];

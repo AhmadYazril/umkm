@@ -107,101 +107,69 @@
             'theme' => 'dark',
         ],
         [
-            'id' => 'fresh-brew',
+            'id' => 'nasi-goreng',
             'type' => 'product',
-            'label' => '02 / DAILY SIGNATURE DRINK',
-            'giant_headline' => 'FRESH BREW',
-            'giant_headline_size' => 'text-[clamp(51.2px,11.5vw,156.8px)] tracking-tight',
-            'giant_headline_class' => 'hero-giant-headline-text',
-            'subtext' => null,
-            'cta_primary' => [
-                'text' => 'Lihat Menu',
-                'url' => route('home') . '#menu',
+            'label' => "02 / CHEF'S SIGNATURE MEAL",
+            'giant_headline' => 'NASI GORENG',
+            'title_main' => 'Nasi Goreng',
+            'title_italic' => 'Kampung Nucomu',
+            'description' => 'Nasi goreng bumbu rempah klasik dengan potongan ayam gurih, kacang polong, jagung manis, dan sayuran segar pilihan.',
+            'tagline' => 'Wok-Fired to Order',
+            'notes' => [
+                'Bumbu Rempah Tradisional',
+                'Ayam Gurih & Sayuran Segar',
+                'Disajikan Hangat Setiap Pesanan',
             ],
-            'product_image' => 'images/hero/drink.webp',
-            'product_name' => 'Signature Iced Coffee Drink with Whole Coffee Beans',
-            'img_width' => 900,
-            'img_height' => 1157,
-            'aspect_ratio' => 'auto',
-            'img_class' => 'w-auto max-h-[250px] sm:max-h-[340px] lg:max-h-[410px] xl:max-h-[430px] object-contain relative z-20 hero-float-idle',
-            'bg_color' => $isDarkTheme ? '#141414' : '#EDEDED',
-            'theme' => $isDarkTheme ? 'dark' : 'light',
-            'has_ambient_glow' => false,
+            'product_image' => 'images/hero/nasi-goreng.webp',
+            'product_name' => 'Nasi Goreng Signature Nucomu Cafe',
+            'img_width' => 1024,
+            'img_height' => 759,
+            'bg_color' => '#FFFFFF',
+            'theme' => 'light',
             'floaters' => [
+                // 1. Subtle blurred foreground basil leaf (top-left edge bokeh)
                 [
-                    'src' => 'images/hero/bean-1.png',
-                    'wrapper_class' => 'absolute -left-16 sm:-left-28 lg:-left-36 top-4 sm:top-8 w-9 sm:w-12 lg:w-14 z-25 hero-bean-anim-1 drop-shadow-[0_8px_16px_rgba(0,0,0,0.22)]',
-                    'img_class' => 'w-full h-auto object-contain transform -rotate-35',
-                    'depth' => 24,
-                ],
-                [
-                    'src' => 'images/hero/bean-2.png',
-                    'wrapper_class' => 'absolute -left-10 sm:-left-16 lg:-left-20 top-12 sm:top-16 w-8 sm:w-10 lg:w-12 z-25 hero-bean-anim-3 drop-shadow-[0_6px_12px_rgba(0,0,0,0.25)]',
-                    'img_class' => 'w-full h-auto object-contain transform -rotate-20',
-                    'depth' => 18,
-                ],
-                [
-                    'src' => 'images/hero/bean-4.png',
-                    'wrapper_class' => 'absolute -left-2 sm:-left-4 -top-6 sm:-top-8 w-6 sm:w-8 lg:w-9 z-30 hero-bean-anim-2 drop-shadow-[0_6px_10px_rgba(0,0,0,0.22)]',
-                    'img_class' => 'w-full h-auto object-contain transform rotate-45',
+                    'src' => 'images/hero/garnish-leaf.webp',
+                    'wrapper_class' => 'absolute -left-10 sm:-left-16 lg:-left-20 -top-4 sm:-top-6 w-8 sm:w-10 lg:w-12 z-25 hero-bean-anim-1 opacity-90 blur-[1.2px] drop-shadow-[0_12px_18px_rgba(20,16,12,0.18)]',
+                    'img_class' => 'w-full h-auto object-contain transform -rotate-25',
                     'depth' => 28,
                 ],
+                // 2. Crisp mid-left red chili ring
                 [
-                    'src' => 'images/hero/bean-5.png',
-                    'wrapper_class' => 'absolute left-1/2 translate-x-8 sm:translate-x-12 -top-10 sm:-top-14 w-7 sm:w-9 lg:w-11 z-25 hero-bean-anim-4 drop-shadow-[0_8px_14px_rgba(0,0,0,0.2)]',
-                    'img_class' => 'w-full h-auto object-contain transform -rotate-15',
-                    'depth' => 22,
-                ],
-                [
-                    'src' => 'images/hero/bean-2.png',
-                    'wrapper_class' => 'absolute -right-8 sm:-right-14 lg:-right-18 top-16 sm:top-20 w-9 sm:w-11 lg:w-13 z-25 hero-bean-anim-1 drop-shadow-[0_8px_14px_rgba(0,0,0,0.25)]',
-                    'img_class' => 'w-full h-auto object-contain transform rotate-35',
+                    'src' => 'images/hero/garnish-chili.webp',
+                    'wrapper_class' => 'absolute -left-4 sm:-left-10 lg:-left-12 top-16 sm:top-20 w-5 sm:w-6 lg:w-7 z-25 hero-bean-anim-3 drop-shadow-[0_8px_14px_rgba(20,16,12,0.18)]',
+                    'img_class' => 'w-full h-auto object-contain transform rotate-18',
                     'depth' => 20,
                 ],
+                // 3. Crisp top-right scallion ring
                 [
-                    'src' => 'images/hero/bean-6.png',
-                    'wrapper_class' => 'absolute -right-16 sm:-right-26 lg:-right-34 top-28 sm:top-36 w-8 sm:w-10 lg:w-12 z-25 hero-bean-anim-3 drop-shadow-[0_6px_12px_rgba(0,0,0,0.2)]',
-                    'img_class' => 'w-full h-auto object-contain transform -rotate-25',
-                    'depth' => 16,
-                ],
-                [
-                    'src' => 'images/hero/bean-1.png',
-                    'wrapper_class' => 'absolute -right-10 sm:-right-16 lg:-right-22 top-1/2 w-7 sm:w-9 lg:w-11 z-25 hero-bean-anim-2 drop-shadow-[0_6px_12px_rgba(0,0,0,0.22)]',
-                    'img_class' => 'w-full h-auto object-contain transform rotate-60',
-                    'depth' => 25,
-                ],
-                [
-                    'src' => 'images/hero/bean-3.png',
-                    'wrapper_class' => 'absolute right-2 sm:right-6 -bottom-3 sm:-bottom-5 w-8 sm:w-10 lg:w-12 z-25 hero-bean-anim-2 drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]',
-                    'img_class' => 'w-full h-auto object-contain transform rotate-15',
-                    'depth' => 14,
-                ],
-                [
-                    'src' => 'images/hero/bean-4.png',
-                    'wrapper_class' => 'absolute -right-12 sm:-right-20 lg:-right-28 -bottom-10 sm:-bottom-14 w-9 sm:w-12 lg:w-14 z-20 hero-bean-anim-4 drop-shadow-[0_8px_16px_rgba(0,0,0,0.22)]',
-                    'img_class' => 'w-full h-auto object-contain transform rotate-40',
-                    'depth' => 19,
-                ],
-                [
-                    'src' => 'images/hero/bean-3.png',
-                    'wrapper_class' => 'absolute -left-12 sm:-left-20 lg:-left-26 bottom-24 sm:bottom-32 w-8 sm:w-10 lg:w-12 z-25 hero-bean-anim-1 drop-shadow-[0_8px_14px_rgba(0,0,0,0.22)]',
-                    'img_class' => 'w-full h-auto object-contain transform -rotate-50',
+                    'src' => 'images/hero/garnish-scallion.webp',
+                    'wrapper_class' => 'absolute right-6 sm:right-10 -top-6 sm:-top-8 w-5 sm:w-6 lg:w-7 z-25 hero-bean-anim-2 drop-shadow-[0_8px_14px_rgba(20,16,12,0.18)]',
+                    'img_class' => 'w-full h-auto object-contain transform rotate-35',
                     'depth' => 22,
                 ],
+                // 4. Crisp mid-right basil leaf
                 [
-                    'src' => 'images/hero/bean-5.png',
-                    'wrapper_class' => 'absolute -left-6 sm:-left-12 lg:-left-16 -bottom-4 sm:-bottom-7 w-7 sm:w-9 lg:w-11 z-25 hero-bean-anim-3 drop-shadow-[0_6px_12px_rgba(0,0,0,0.25)]',
-                    'img_class' => 'w-full h-auto object-contain transform rotate-20',
+                    'src' => 'images/hero/garnish-leaf.webp',
+                    'wrapper_class' => 'absolute -right-6 sm:-right-12 lg:-right-16 top-14 sm:top-16 w-6 sm:w-7 lg:w-8 z-25 hero-bean-anim-4 drop-shadow-[0_8px_16px_rgba(20,16,12,0.18)]',
+                    'img_class' => 'w-full h-auto object-contain transform rotate-45',
+                    'depth' => 18,
+                ],
+                // 5. Soft blurred foreground chili ring (bottom-right bokeh)
+                [
+                    'src' => 'images/hero/garnish-chili.webp',
+                    'wrapper_class' => 'absolute -right-8 sm:-right-14 lg:-right-18 -bottom-6 sm:-bottom-8 w-8 sm:w-9 lg:w-11 z-30 hero-bean-anim-1 opacity-90 blur-[1.4px] drop-shadow-[0_14px_20px_rgba(20,16,12,0.20)]',
+                    'img_class' => 'w-full h-auto object-contain transform -rotate-20',
+                    'depth' => 30,
+                ],
+                // 6. Crisp lower-left scallion ring
+                [
+                    'src' => 'images/hero/garnish-scallion.webp',
+                    'wrapper_class' => 'absolute left-4 sm:left-8 -bottom-5 sm:-bottom-7 w-5 sm:w-6 lg:w-7 z-25 hero-bean-anim-3 drop-shadow-[0_8px_14px_rgba(20,16,12,0.18)]',
+                    'img_class' => 'w-full h-auto object-contain transform -rotate-18',
                     'depth' => 17,
                 ],
-                [
-                    'src' => 'images/hero/bean-6.png',
-                    'wrapper_class' => 'absolute -left-20 sm:-left-36 lg:-left-44 bottom-6 sm:bottom-10 w-11 sm:w-14 lg:w-16 z-30 hero-bean-anim-4 drop-shadow-[0_12px_24px_rgba(0,0,0,0.3)] filter blur-[0.6px] opacity-90',
-                    'img_class' => 'w-full h-auto object-contain transform -rotate-15',
-                    'depth' => 32,
-                ],
             ],
-            'has_float_rotate' => false,
         ],
         [
             'id' => 'sweet-moment',
@@ -542,7 +510,7 @@
                             <!-- 3-Column Editorial Stage: Left Info — Center Cup — Right Variant Boxes -->
                             <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
 
-                                <!-- LEFT COLUMN: Active Variant Title, Description & Order CTA -->
+                                <!-- LEFT COLUMN: Active Variant Title & Description (Display Only) -->
                                 <div class="hero-glace-text-anim md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">
                                     <h1 id="hero-variant-title"
                                         class="font-editorial font-semibold text-white text-[2rem] sm:text-[2.5rem] lg:text-[3.1rem] leading-[1.06] tracking-[-0.015em] mb-3.5">
@@ -550,22 +518,9 @@
                                     </h1>
 
                                     <p id="hero-variant-desc"
-                                       class="font-body text-xs sm:text-[13.5px] text-[#D7CCC2]/85 leading-relaxed max-w-[330px] mb-5 sm:mb-6">
+                                       class="font-body text-xs sm:text-[13.5px] text-[#D7CCC2]/85 leading-relaxed max-w-[330px]">
                                         {{ $initialVariant['description'] }}
                                     </p>
-
-                                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-4">
-                                        <button type="button"
-                                                id="hero-variant-order-btn"
-                                                onclick="orderActiveHeroCoffee()"
-                                                class="font-body inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.04] hover:bg-white hover:text-[#140E0A] text-white px-7 py-2.5 text-xs sm:text-[13px] font-medium tracking-wide transition-all duration-300 active:scale-95 cursor-pointer shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
-                                            <span id="hero-variant-order-label">Pesan Sekarang</span>
-                                        </button>
-                                        <span id="hero-variant-price"
-                                              class="font-body text-xs sm:text-[13px] font-semibold tracking-wide text-[#E6C59E]/90 tabular-nums">
-                                            {{ $initialVariant['price_formatted'] }}
-                                        </span>
-                                    </div>
                                 </div>
 
                                 <!-- CENTER COLUMN: Tall Isolated Iced Coffee Cup Anchored at Bottom -->
@@ -849,64 +804,123 @@
 
                     @else
                         <!-- -----------------------------------------------------------------
-                             SLIDE 2: DAILY SIGNATURE DRINK - FRESH BREW (ADAPTIVE EDITORIAL POSTER)
+                             SLIDE 2: CHEF'S SIGNATURE MEAL - NASI GORENG (PURE WHITE GALLERY EDITORIAL)
                              ----------------------------------------------------------------- -->
-                        <div class="relative w-full h-full flex items-center justify-center overflow-hidden"
-                             style="background: {{ $isDarkTheme ? 'linear-gradient(145deg, #181818 0%, #101010 55%, #0B0B0B 100%)' : 'linear-gradient(145deg, #F5F5F5 0%, #EDEDED 55%, #E4E4E4 100%)' }};">
-                            <div class="absolute inset-0 pointer-events-none z-5" style="background: {{ $isDarkTheme ? 'radial-gradient(circle 420px at 50% 48%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 72%)' : 'radial-gradient(circle 420px at 50% 48%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.25) 45%, transparent 72%)' }};" aria-hidden="true"></div>
+                        <div class="hero-bistro-canvas relative w-full h-full flex items-center justify-center overflow-hidden select-none">
 
-                            <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 sm:px-8 transition-transform duration-300">
-                                <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(3.2rem,11.5vw,9.8rem)]' }} leading-none tracking-tight text-center whitespace-nowrap {{ $isDarkTheme ? ($slide['giant_headline_class'] ?? 'hero-giant-headline-text') : 'text-[#1C1C1C]/12' }} select-none">
+                            <!-- Soft Warm White Studio Spotlight -->
+                            <div class="absolute inset-0 pointer-events-none z-5"
+                                 style="background: radial-gradient(circle 480px at 50% 48%, rgba(255, 255, 255, 0.95) 0%, rgba(235, 224, 210, 0.25) 48%, transparent 76%);"
+                                 aria-hidden="true"></div>
+
+                            <!-- Subtle Warm Champagne Sweeping Culinary Arc -->
+                            <svg class="hero-golden-swoosh absolute inset-0 w-full h-full pointer-events-none z-8 opacity-40 select-none"
+                                 viewBox="0 0 1440 620"
+                                 fill="none"
+                                 xmlns="http://www.w3.org/2000/svg"
+                                 aria-hidden="true"
+                                 preserveAspectRatio="none">
+                                <path d="M -80 465 C 240 410, 520 500, 820 440 C 1100 385, 1280 215, 1520 155"
+                                      stroke="url(#bistroGoldArc)" stroke-width="1.2" stroke-linecap="round" />
+                                <defs>
+                                    <linearGradient id="bistroGoldArc" x1="0" y1="0.8" x2="1" y2="0.2">
+                                        <stop offset="0%" stop-color="#B89364" stop-opacity="0.05" />
+                                        <stop offset="30%" stop-color="#A67E4E" stop-opacity="0.55" />
+                                        <stop offset="70%" stop-color="#8B683E" stop-opacity="0.6" />
+                                        <stop offset="100%" stop-color="#B89364" stop-opacity="0.05" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+
+                            <!-- Giant Editorial Serif Backdrop: NASI GORENG (z-10) -->
+                            <div class="hero-giant-headline absolute inset-x-0 top-[24%] sm:top-[28%] md:top-[44%] -translate-y-1/2 flex flex-col items-center justify-center z-10 pointer-events-none select-none px-4 transition-transform duration-300">
+                                <span class="hidden sm:block font-body text-[10px] uppercase tracking-[0.42em] text-[#1A1A1A]/40 mb-2">
+                                    SIGNATURE KITCHEN · NUCOMU CAFE
+                                </span>
+                                <span class="font-editorial font-semibold uppercase text-[clamp(3.3rem,12vw,11.2rem)] leading-[0.92] tracking-[-0.02em] text-center whitespace-nowrap text-[#1A1A1A]/[0.06] select-none">
                                     {{ $slide['giant_headline'] }}
                                 </span>
                             </div>
 
-                            <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-24 max-md:-mt-6">
-                                @if(file_exists(public_path($slide['product_image'])))
-                                    <div class="relative flex items-center justify-center">
-                                        @if(!empty($slide['floaters']))
-                                            @foreach($slide['floaters'] as $floater)
-                                                @if(file_exists(public_path($floater['src'])))
-                                                    <div class="hero-floater {{ $floater['wrapper_class'] ?? '' }} pointer-events-none select-none"
-                                                         data-depth="{{ $floater['depth'] ?? 18 }}"
-                                                         aria-hidden="true">
-                                                        <img src="{{ asset($floater['src']) }}"
-                                                             alt=""
-                                                             loading="eager"
-                                                             decoding="async"
-                                                             class="{{ $floater['img_class'] ?? 'w-full h-auto object-contain' }}">
-                                                    </div>
-                                                @endif
-                                            @endforeach
-                                        @endif
+                            <!-- 3-Column Balanced Editorial Stage (Display Only) -->
+                            <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
 
-                                        <img src="{{ asset($slide['product_image']) }}"
-                                             alt="{{ $slide['product_name'] }}"
-                                             width="{{ $slide['img_width'] ?? 420 }}"
-                                             height="{{ $slide['img_height'] ?? 420 }}"
-                                             loading="lazy"
-                                             decoding="async"
-                                             class="{{ $slide['img_class'] ?? 'w-full h-auto object-contain relative z-20 hero-float-idle' }}">
-
-                                        <div class="hero-product-shadow opacity-40" aria-hidden="true"></div>
+                                <!-- LEFT COLUMN: Culinary Title & Story -->
+                                <div class="hero-product-info md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">
+                                    <div class="flex items-center gap-2.5 mb-3">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#8B6F47]"></span>
+                                        <p class="font-body text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7E6340]">
+                                            {{ $slide['label'] }}
+                                        </p>
                                     </div>
-                                @endif
-                            </div>
 
-                            <div class="hero-product-info absolute max-md:bottom-[92px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
-                                <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
-                                    <p class="text-[10px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] {{ $isDarkTheme ? 'text-white/70' : 'text-[#4A4A4A]' }}">
-                                        {{ $slide['label'] }}
+                                    <h2 class="font-editorial font-semibold text-[#161616] text-[2rem] sm:text-[2.5rem] lg:text-[3.05rem] leading-[1.06] tracking-[-0.015em] mb-3">
+                                        {{ $slide['title_main'] }}<br>
+                                        <span class="italic font-medium text-[#7A5B34]">{{ $slide['title_italic'] }}</span>
+                                    </h2>
+
+                                    <p class="font-body text-xs sm:text-[13.5px] text-[#4A4A4A] leading-relaxed max-w-[330px]">
+                                        {{ $slide['description'] }}
                                     </p>
-                                    <span class="hidden sm:block w-16 lg:w-[96px] h-[1px] {{ $isDarkTheme ? 'bg-white/20' : 'bg-black/20' }}"></span>
                                 </div>
-                                <div>
-                                    <a href="{{ $slide['cta_primary']['url'] }}"
-                                       class="inline-flex items-center gap-2 font-semibold text-xs sm:text-sm lg:text-[14px] uppercase tracking-wider px-5 sm:px-7 lg:px-[28px] py-2.5 sm:py-3.5 lg:py-[14px] rounded-full {{ $isDarkTheme ? 'bg-white text-[#1C1C1C] hover:bg-neutral-100' : 'bg-[#1C1C1C] text-white hover:bg-[#333333]' }} transition-all duration-200 active:scale-95 shadow-lg group/btn cursor-pointer">
-                                        <span>{{ $slide['cta_primary']['text'] }}</span>
-                                        <span class="material-symbols-outlined text-base lg:text-[16px] transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
-                                    </a>
+
+                                <!-- CENTER COLUMN: Floating Nasi Goreng Plate + Subtle Steam + Refined Garnishes -->
+                                <div class="hero-product-layer md:col-span-5 z-20 order-1 md:order-2 flex items-center justify-center px-2 transition-transform duration-300">
+                                    @if(file_exists(public_path($slide['product_image'])))
+                                        <div class="relative flex items-center justify-center">
+                                            <!-- Soft Rising Warm Culinary Steam Wisps -->
+                                            <div class="hero-bistro-steam pointer-events-none select-none" aria-hidden="true">
+                                                <span class="hero-steam-wisp hero-steam-wisp-1"></span>
+                                                <span class="hero-steam-wisp hero-steam-wisp-2"></span>
+                                                <span class="hero-steam-wisp hero-steam-wisp-3"></span>
+                                            </div>
+
+                                            <!-- Refined Floating Garnishes -->
+                                            @if(!empty($slide['floaters']))
+                                                @foreach($slide['floaters'] as $floater)
+                                                    @if(file_exists(public_path($floater['src'])))
+                                                        <div class="hero-floater {{ $floater['wrapper_class'] ?? '' }} pointer-events-none select-none"
+                                                             data-depth="{{ $floater['depth'] ?? 18 }}"
+                                                             aria-hidden="true">
+                                                            <img src="{{ asset($floater['src']) }}"
+                                                                 alt=""
+                                                                 loading="eager"
+                                                                 decoding="async"
+                                                                 class="{{ $floater['img_class'] ?? 'w-full h-auto object-contain' }}">
+                                                        </div>
+                                                    @endif
+                                                @endforeach
+                                            @endif
+
+                                            <img src="{{ asset($slide['product_image']) }}"
+                                                 alt="{{ $slide['product_name'] }}"
+                                                 width="{{ $slide['img_width'] ?? 1024 }}"
+                                                 height="{{ $slide['img_height'] ?? 759 }}"
+                                                 loading="eager"
+                                                 decoding="async"
+                                                 class="w-auto max-h-[210px] sm:max-h-[285px] lg:max-h-[345px] xl:max-h-[375px] object-contain relative z-20 hero-float-idle drop-shadow-[0_24px_38px_rgba(25,20,15,0.22)]">
+
+                                            <div class="hero-bistro-shadow" aria-hidden="true"></div>
+                                        </div>
+                                    @endif
                                 </div>
+
+                                <!-- RIGHT COLUMN: Minimal Fine-Dining Tasting Notes (Desktop) -->
+                                <div class="hero-product-info hidden md:flex md:col-span-3 z-30 order-3 flex-col items-start justify-center pl-4 lg:pl-6">
+                                    <h3 class="font-editorial italic font-medium text-2xl lg:text-[1.7rem] text-[#161616] leading-snug">
+                                        {{ $slide['tagline'] }}
+                                    </h3>
+                                    <span class="w-10 h-px bg-[#8B6F47]/55 my-3.5" aria-hidden="true"></span>
+                                    <ul class="space-y-2.5 text-left">
+                                        @foreach($slide['notes'] as $note)
+                                            <li class="flex items-center gap-2.5 font-body text-xs lg:text-[13px] text-[#4A4A4A]">
+                                                <span class="w-1 h-1 rounded-full bg-[#8B6F47] shrink-0"></span>
+                                                <span>{{ $note }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+
                             </div>
                         </div>
                     @endif

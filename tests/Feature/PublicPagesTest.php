@@ -159,7 +159,8 @@ class PublicPagesTest extends TestCase
         $response->assertSee('images/hero/coffee-butterscloud.webp', false);
         $response->assertSee('images/hero/coffee-caramel.webp', false);
         $response->assertSee('images/hero/coffee-coldbrew.webp', false);
-        $response->assertSee('FRESH BREW');
+        $response->assertSee('NASI GORENG');
+        $response->assertSee('images/hero/nasi-goreng.webp', false);
         $response->assertSee('SWEET MOMENT');
         $response->assertSee('PISTACHIO');
         $response->assertSee('id="hero-pause-btn"', false);
