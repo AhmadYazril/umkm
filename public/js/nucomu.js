@@ -2201,11 +2201,35 @@ function updateBestCarousel() {
 /* ==========================================================================
    4.5 BEST MENU HERO DISH SWITCHER (Matching Reference Layout)
    ========================================================================== */
+let bestHeroOrderTimer = null;
+
+function resetBestHeroOrderButtonState() {
+    if (bestHeroOrderTimer) {
+        clearTimeout(bestHeroOrderTimer);
+        bestHeroOrderTimer = null;
+    }
+    const orderBtn = document.getElementById('best-hero-order-btn');
+    const defaultLabel = document.getElementById('best-hero-order-default');
+    const addedLabel = document.getElementById('best-hero-order-added');
+
+    if (orderBtn) {
+        orderBtn.classList.remove('is-added');
+    }
+    if (defaultLabel) {
+        defaultLabel.classList.remove('hidden');
+    }
+    if (addedLabel) {
+        addedLabel.classList.add('hidden');
+    }
+}
+
 window.switchBestMenuItem = function(index) {
     const items = window.nucomuBestMenuItems;
     if (!items || !items[index]) return;
     
     const item = items[index];
+    window.currentBestMenuIndex = index;
+    resetBestHeroOrderButtonState();
     
     const titleEl = document.getElementById('best-hero-title');
     const catEl = document.getElementById('best-hero-category');
@@ -2235,7 +2259,7 @@ window.switchBestMenuItem = function(index) {
         if (priceEl) priceEl.textContent = item.price_formatted;
         window.currentBestMenuIndex = index;
         if (orderBtn) {
-            orderBtn.setAttribute('href', 'javascript:void(0)');
+            orderBtn.setAttribute('aria-label', `Pesan ${item.name} ke Keranjang`);
         }
 
         const videoEl = document.getElementById('best-hero-video');
@@ -2297,6 +2321,60 @@ window.switchBestMenuItem = function(index) {
             dot.className = 'best-menu-dot w-1.5 h-1.5 bg-[var(--border-strong)] hover:bg-[var(--text-muted)] rounded-full transition-all duration-300';
         }
     });
+};
+
+window.orderCurrentBestMenuItem = function() {
+    const items = Array.isArray(window.nucomuBestMenuItems) ? window.nucomuBestMenuItems : [];
+    const parsedIndex = parseInt(window.currentBestMenuIndex, 10);
+    const activeIndex = Number.isNaN(parsedIndex) ? 0 : parsedIndex;
+    const activeItem = items[activeIndex] || items[0] || null;
+
+    const titleEl = document.getElementById('best-hero-title');
+    const priceEl = document.getElementById('best-hero-price');
+    const imgEl = document.getElementById('best-hero-img');
+    const orderBtn = document.getElementById('best-hero-order-btn');
+    const defaultLabel = document.getElementById('best-hero-order-default');
+    const addedLabel = document.getElementById('best-hero-order-added');
+
+    const name = (activeItem && activeItem.name)
+        ? String(activeItem.name).trim()
+        : (titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : 'Menu Nucomu');
+
+    const priceText = (activeItem && activeItem.price_formatted)
+        ? String(activeItem.price_formatted)
+        : (priceEl ? priceEl.textContent.trim() : '0');
+
+    const numericPrice = (activeItem && typeof activeItem.price === 'number' && !Number.isNaN(activeItem.price))
+        ? activeItem.price
+        : (parseInt(String((activeItem && activeItem.price) ?? priceText).replace(/[^0-9]/g, ''), 10) || 0);
+
+    const itemId = (activeItem && (activeItem.id || activeItem.menu_id))
+        ? String(activeItem.id || activeItem.menu_id)
+        : (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'best-menu-item');
+
+    const imgSrc = (activeItem && activeItem.image)
+        ? activeItem.image
+        : (imgEl ? (imgEl.currentSrc || imgEl.getAttribute('src') || '') : '');
+
+    if (typeof window.addToCart !== 'function') {
+        return;
+    }
+
+    window.addToCart(itemId, name, numericPrice, [], imgSrc);
+
+    if (orderBtn) {
+        orderBtn.classList.add('is-added');
+        if (defaultLabel && addedLabel) {
+            defaultLabel.classList.add('hidden');
+            addedLabel.classList.remove('hidden');
+        }
+        if (bestHeroOrderTimer) {
+            clearTimeout(bestHeroOrderTimer);
+        }
+        bestHeroOrderTimer = setTimeout(() => {
+            resetBestHeroOrderButtonState();
+        }, 1500);
+    }
 };
 
 /* ==========================================================================

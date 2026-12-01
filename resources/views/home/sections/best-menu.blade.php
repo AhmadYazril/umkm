@@ -87,10 +87,17 @@
                         <button id="best-hero-order-btn" 
                                 type="button" 
                                 onclick="orderCurrentBestMenuItem()" 
+                                aria-label="Pesan {{ $firstBestMenu['name'] }} ke Keranjang"
                                 class="nucomu-sans group px-7 sm:px-8 py-2.5 rounded-full bg-[var(--menu-ink)] hover:bg-[var(--menu-charcoal)] text-[var(--menu-btn-text)] font-semibold text-xs sm:text-[13px] uppercase tracking-[0.12em] flex items-center space-x-2 shadow-[var(--menu-cta-shadow)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer">
-                            <span id="best-hero-price" class="font-bold tabular-nums">{{ $firstBestMenu['price_formatted'] }}</span>
-                            <span class="font-semibold tracking-[0.14em]">ORDER</span>
-                            <span class="material-symbols-outlined text-sm transition-transform duration-200 group-hover:translate-x-0.5">chevron_right</span>
+                            <span id="best-hero-order-default" class="inline-flex items-center space-x-2">
+                                <span id="best-hero-price" class="font-bold tabular-nums">{{ $firstBestMenu['price_formatted'] }}</span>
+                                <span class="font-semibold tracking-[0.14em]">ORDER</span>
+                                <span class="material-symbols-outlined text-sm transition-transform duration-200 group-hover:translate-x-0.5">chevron_right</span>
+                            </span>
+                            <span id="best-hero-order-added" class="hidden inline-flex items-center space-x-1.5">
+                                <span class="material-symbols-outlined text-sm">check</span>
+                                <span class="font-semibold tracking-[0.1em]">Masuk Keranjang!</span>
+                            </span>
                         </button>
                     </div>
 
@@ -140,6 +147,7 @@
     <!-- Data Injection for Instant Reactive Switching -->
     <script>
         window.nucomuBestMenuItems = @json($bestMenu);
+        window.currentBestMenuIndex = 0;
     </script>
 
 
@@ -241,6 +249,10 @@
         }
         #menu .best-menu-dot.w-5 {
             background-color: var(--menu-ink) !important;
+        }
+        #menu #best-hero-order-btn.is-added {
+            background-color: #15803d !important;
+            color: #ffffff !important;
         }
 
         /* Editorial Food Gallery Heading: EXPLORE OUR / Menu */
