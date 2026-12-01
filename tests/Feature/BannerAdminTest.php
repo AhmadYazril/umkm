@@ -388,4 +388,131 @@ class BannerAdminTest extends TestCase
         $response->assertSee('data-layout-mode="overlay"', false);
         $response->assertSee('data-theme="dark"', false);
     }
+
+    public function test_unchecked_is_active_persists_false_and_shows_inactive_filter_chip(): void
+    {
+        $admin = $this->getAdminUser();
+        $file = UploadedFile::fake()->image('draft_banner.jpg', 1920, 1080);
+
+        $response = $this->actingAs($admin)->post(route('admin.banners.store'), [
+            'title' => 'Banner Draf Nonaktif',
+            'layout_mode' => 'poster',
+            'media_type' => 'image',
+            'media_file' => $file,
+            'start_time' => Carbon::now(Banner::TZ)->format('Y-m-d\TH:i'),
+            'end_time' => Carbon::now(Banner::TZ)->addDays(3)->format('Y-m-d\TH:i'),
+            'button_link' => 'layanan',
+            'is_active' => '0',
+        ]);
+
+        $response->assertRedirect(route('admin.banners.index'));
+
+        $banner = Banner::where('title', 'Banner Draf Nonaktif')->first();
+        $this->assertNotNull($banner);
+        $this->assertFalse($banner->is_active);
+        $this->assertEquals('#layanan', $banner->button_link);
+
+        // Inactive chip appears in index
+        $indexRes = $this->actingAs($admin)->get(route('admin.banners.index', ['status' => 'inactive']));
+        $indexRes->assertStatus(200);
+        $indexRes->assertSee('Dinonaktifkan (1)');
+        $indexRes->assertSee('Banner Draf Nonaktif');
+
+        // Also updating back to inactive via '0' works
+        $this->actingAs($admin)->post(route('admin.banners.toggle', $banner));
+        $banner->refresh();
+        $this->assertTrue($banner->is_active);
+
+        $this->actingAs($admin)->put(route('admin.banners.update', $banner), [
+            'title' => 'Banner Draf Nonaktif',
+            'layout_mode' => 'poster',
+            'media_type' => 'image',
+            'start_time' => Carbon::now(Banner::TZ)->format('Y-m-d\TH:i'),
+            'end_time' => Carbon::now(Banner::TZ)->addDays(3)->format('Y-m-d\TH:i'),
+            'is_active' => '0',
+        ]);
+        $banner->refresh();
+        $this->assertFalse($banner->is_active);
+
+        // Clean up fake uploaded file
+        $path = public_path('uploads/banners/'.$banner->media_path);
+        if (file_exists($path)) {
+            @unlink($path);
+        }
+    }
+
+    public function test_admin_can_manage_builtin_website_banners_and_combine_mode_syncs_with_home(): void
+    {
+        $admin = $this->getAdminUser();
+
+        // Admin index shows the 4 existing Nucomu Cafe website hero banners
+        $indexRes = $this->actingAs($admin)->get(route('admin.banners.index'));
+        $indexRes->assertStatus(200);
+        $indexRes->assertSee('Banner Bawaan Website Nucomu Cafe');
+        $indexRes->assertSee('DISKON 20%');
+        $indexRes->assertSee('FRESH BREW');
+        $indexRes->assertSee('SWEET MOMENT');
+        $indexRes->assertSee('PISTACHIO');
+
+        // Create an active scheduled promo banner
+        Banner::create([
+            'title' => 'Promo Akhir Pekan Gabungan',
+            'layout_mode' => 'poster',
+            'media_type' => 'image',
+            'media_path' => 'banner_combined_test.jpg',
+            'start_time' => Carbon::now()->subHour(),
+            'end_time' => Carbon::now()->addDays(2),
+            'is_active' => true,
+        ]);
+
+        // By default combine is ON: home renders BOTH the scheduled banner and built-in slides on desktop
+        $homeCombined = $this->get('/');
+        $homeCombined->assertStatus(200);
+        $homeCombined->assertSee('Promo Akhir Pekan Gabungan');
+        $homeCombined->assertSee('DISKON 20%');
+        $homeCombined->assertSee('FRESH BREW');
+
+        // Hide built-in 'pistachio' slide from admin
+        $this->actingAs($admin)->post(route('admin.banners.toggleBuiltIn', 'pistachio'))
+            ->assertRedirect();
+
+        $homeWithoutPistachio = $this->get('/');
+        $homeWithoutPistachio->assertStatus(200);
+        $homeWithoutPistachio->assertSee('FRESH BREW');
+        $homeWithoutPistachio->assertDontSee('PISTACHIO');
+
+        // Turn OFF combine mode -> desktop only shows scheduled promo banner
+        $this->actingAs($admin)->post(route('admin.banners.toggleCombine'))
+            ->assertRedirect();
+
+        $homePromoOnly = $this->get('/');
+        $homePromoOnly->assertStatus(200);
+        $homePromoOnly->assertSee('Promo Akhir Pekan Gabungan');
+        $homePromoOnly->assertDontSee('FRESH BREW');
+    }
+
+    public function test_create_form_prefills_wib_time_and_notifications_ignore_inactive_expiring_banner(): void
+    {
+        $admin = $this->getAdminUser();
+
+        $expectedHour = Carbon::now(Banner::TZ)->format('Y-m-d\TH:i');
+        $createRes = $this->actingAs($admin)->get(route('admin.banners.create'));
+        $createRes->assertStatus(200);
+        $createRes->assertSee('value="'.$expectedHour.'"', false);
+
+        // Disabled banner expiring in 10 minutes should NOT trigger expiring notification
+        Banner::create([
+            'title' => 'Banner Nonaktif Jangan Alert',
+            'layout_mode' => 'poster',
+            'media_type' => 'image',
+            'media_path' => 'banner_silent.jpg',
+            'start_time' => Carbon::now()->subHour(),
+            'end_time' => Carbon::now()->addMinutes(10),
+            'is_active' => false,
+        ]);
+
+        $notifRes = $this->actingAs($admin)->get(route('admin.notifications.index', ['filter' => 'banner']));
+        $notifRes->assertStatus(200);
+        $notifRes->assertDontSee('Banner Segera Habis: Banner Nonaktif Jangan Alert');
+    }
 }

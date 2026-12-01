@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
+use App\Models\Setting;
 use App\Support\FileUploadHelper;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -49,7 +50,12 @@ class BannerController extends Controller
         $totalCount = Banner::count();
         $activeCount = Banner::activeNow()->count();
         $expiringCount = Banner::expiringSoon()->count();
+        $upcomingCount = Banner::where('is_active', true)->where('start_time', '>', $now)->count();
+        $inactiveCount = Banner::where('is_active', false)->count();
         $expiredCount = Banner::where('end_time', '<', $now)->count();
+
+        $builtInSlides = Banner::getBuiltInHeroSlides();
+        $combineWithBuiltIn = Banner::shouldCombineWithBuiltIn();
 
         return view('admin.banners.index', compact(
             'banners',
@@ -57,7 +63,11 @@ class BannerController extends Controller
             'totalCount',
             'activeCount',
             'expiringCount',
-            'expiredCount'
+            'upcomingCount',
+            'inactiveCount',
+            'expiredCount',
+            'builtInSlides',
+            'combineWithBuiltIn'
         ));
     }
 
@@ -66,8 +76,9 @@ class BannerController extends Controller
      */
     public function create(): View
     {
-        $defaultStartTime = Carbon::now()->format('Y-m-d\TH:i');
-        $defaultEndTime = Carbon::now()->addDays(7)->format('Y-m-d\TH:i');
+        $nowWib = Carbon::now(Banner::TZ);
+        $defaultStartTime = $nowWib->format('Y-m-d\TH:i');
+        $defaultEndTime = $nowWib->copy()->addDays(7)->format('Y-m-d\TH:i');
 
         return view('admin.banners.create', compact('defaultStartTime', 'defaultEndTime'));
     }
@@ -147,6 +158,9 @@ class BannerController extends Controller
                 ->withErrors(['media_file' => 'Gagal menyimpan file banner ke server: '.$e->getMessage().'. Periksa kapasitas penyimpanan atau izin folder.']);
         }
 
+        $startUtc = Carbon::parse($validated['start_time'], Banner::TZ)->timezone(config('app.timezone'));
+        $endUtc = Carbon::parse($validated['end_time'], Banner::TZ)->timezone(config('app.timezone'));
+
         Banner::create([
             'title' => $validated['title'],
             'layout_mode' => $validated['layout_mode'] ?? 'poster',
@@ -154,10 +168,10 @@ class BannerController extends Controller
             'description' => $validated['description'] ?? null,
             'media_type' => $validated['media_type'],
             'media_path' => $fileName,
-            'start_time' => Carbon::parse($validated['start_time']),
-            'end_time' => Carbon::parse($validated['end_time']),
+            'start_time' => $startUtc,
+            'end_time' => $endUtc,
             'button_text' => (! empty($validated['button_text'])) ? $validated['button_text'] : 'Pesan Sekarang',
-            'button_link' => (! empty($validated['button_link'])) ? $validated['button_link'] : '#menu',
+            'button_link' => Banner::normalizeButtonLink($validated['button_link'] ?? null),
             'is_active' => $request->boolean('is_active', true),
             'sort_order' => $validated['sort_order'] ?? 0,
         ]);
@@ -171,7 +185,10 @@ class BannerController extends Controller
      */
     public function edit(Banner $banner): View
     {
-        return view('admin.banners.edit', compact('banner'));
+        $startTimeWib = $banner->start_time->copy()->timezone(Banner::TZ)->format('Y-m-d\TH:i');
+        $endTimeWib = $banner->end_time->copy()->timezone(Banner::TZ)->format('Y-m-d\TH:i');
+
+        return view('admin.banners.edit', compact('banner', 'startTimeWib', 'endTimeWib'));
     }
 
     /**
@@ -258,6 +275,9 @@ class BannerController extends Controller
             }
         }
 
+        $startUtc = Carbon::parse($validated['start_time'], Banner::TZ)->timezone(config('app.timezone'));
+        $endUtc = Carbon::parse($validated['end_time'], Banner::TZ)->timezone(config('app.timezone'));
+
         $banner->update([
             'title' => $validated['title'],
             'layout_mode' => $validated['layout_mode'] ?? $banner->layout_mode ?? 'poster',
@@ -265,10 +285,10 @@ class BannerController extends Controller
             'description' => $validated['description'] ?? null,
             'media_type' => $validated['media_type'],
             'media_path' => $fileName,
-            'start_time' => Carbon::parse($validated['start_time']),
-            'end_time' => Carbon::parse($validated['end_time']),
+            'start_time' => $startUtc,
+            'end_time' => $endUtc,
             'button_text' => (! empty($validated['button_text'])) ? $validated['button_text'] : 'Pesan Sekarang',
-            'button_link' => (! empty($validated['button_link'])) ? $validated['button_link'] : '#menu',
+            'button_link' => Banner::normalizeButtonLink($validated['button_link'] ?? null),
             'is_active' => $request->boolean('is_active', true),
             'sort_order' => $validated['sort_order'] ?? 0,
         ]);
@@ -306,7 +326,7 @@ class BannerController extends Controller
             : Carbon::now();
 
         if (! empty($customEndTime)) {
-            $newEndTime = Carbon::parse($customEndTime);
+            $newEndTime = Carbon::parse($customEndTime, Banner::TZ)->timezone(config('app.timezone'));
         } else {
             $newEndTime = match ($addition) {
                 '30_minutes' => $baseTime->copy()->addMinutes(30),
@@ -324,7 +344,8 @@ class BannerController extends Controller
             'is_active' => true,
         ]);
 
-        $message = 'Durasi banner "'.$banner->title.'" berhasil diperpanjang hingga '.$newEndTime->translatedFormat('d M Y, H:i').' WIB.';
+        $wibFormatted = $newEndTime->copy()->timezone(Banner::TZ)->translatedFormat('d M Y, H:i');
+        $message = 'Durasi banner "'.$banner->title.'" berhasil diperpanjang hingga '.$wibFormatted.' WIB.';
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -370,7 +391,7 @@ class BannerController extends Controller
                     'media_url' => $banner->media_url,
                     'remaining_minutes' => $diffMinutes,
                     'remaining_human' => $diffMinutes.' menit lagi',
-                    'end_time_formatted' => $banner->end_time->translatedFormat('H:i').' WIB',
+                    'end_time_formatted' => $banner->end_time->copy()->timezone(Banner::TZ)->translatedFormat('H:i').' WIB',
                     'extend_url' => route('admin.banners.extend', $banner),
                     'edit_url' => route('admin.banners.edit', $banner),
                 ];
@@ -380,6 +401,39 @@ class BannerController extends Controller
             'count' => $expiringBanners->count(),
             'banners' => $expiringBanners,
         ]);
+    }
+
+    /**
+     * Toggle visibility of a built-in website hero banner slide.
+     */
+    public function toggleBuiltIn(string $slideId): RedirectResponse
+    {
+        $statusMap = Banner::getBuiltInStatusMap();
+        if (! array_key_exists($slideId, $statusMap)) {
+            return back()->with('error', 'Banner bawaan website tidak ditemukan.');
+        }
+
+        $statusMap[$slideId] = ! $statusMap[$slideId];
+        Setting::set(Banner::SETTING_BUILTIN_STATUS, json_encode($statusMap));
+
+        $stateLabel = $statusMap[$slideId] ? 'ditampilkan kembali' : 'disembunyikan sementara';
+
+        return back()->with('success', 'Status banner bawaan website berhasil '.$stateLabel.'.');
+    }
+
+    /**
+     * Toggle whether active promo banners are combined with built-in hero banners on desktop.
+     */
+    public function toggleCombineBuiltIn(): RedirectResponse
+    {
+        $next = ! Banner::shouldCombineWithBuiltIn();
+        Setting::set(Banner::SETTING_COMBINE_BUILTIN, $next ? '1' : '0');
+
+        $message = $next
+            ? 'Banner promosi kini digabungkan dengan banner bawaan Nucomu Cafe di halaman depan.'
+            : 'Halaman depan desktop kini hanya menampilkan banner promosi terjadwal saat ada banner aktif.';
+
+        return back()->with('success', $message);
     }
 
     /**

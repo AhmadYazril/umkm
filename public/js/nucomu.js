@@ -389,10 +389,11 @@ function loadDesktopBannerMedia() {
     const desktopWrapper = document.getElementById('desktop-hero-banners-wrapper');
     if (!desktopWrapper) return;
 
-    // Load images only on desktop
+    // Load images only on desktop (avoid re-fetching when already loaded)
     desktopWrapper.querySelectorAll('img[data-desktop-src]').forEach(img => {
         const src = img.getAttribute('data-desktop-src');
-        if (src && img.src !== src) {
+        if (src && img.dataset.loadedDesktopSrc !== src) {
+            img.dataset.loadedDesktopSrc = src;
             img.src = src;
         }
         bindBannerTopSampler(img, 'complete', 'load');
@@ -402,7 +403,8 @@ function loadDesktopBannerMedia() {
     desktopWrapper.querySelectorAll('video[data-desktop-src]').forEach(video => {
         const src = video.getAttribute('data-desktop-src');
         const source = video.querySelector('source');
-        if (source && src && source.src !== src) {
+        if (source && src && source.dataset.loadedDesktopSrc !== src) {
+            source.dataset.loadedDesktopSrc = src;
             source.src = src;
             video.load();
         }
@@ -483,6 +485,27 @@ function initHeroSlider() {
     // Load desktop banner media if screen width >= 768px
     loadDesktopBannerMedia();
 
+    // Sync carousel control visibility per active viewport (desktop vs mobile)
+    const syncBreakpointControls = () => {
+        const activeSlides = getActiveHeroSlides();
+        const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+        const desktopArrows = heroSection.querySelectorAll('.hero-nav-arrow');
+        const desktopDots = document.getElementById('desktop-hero-dots');
+        const mobileDots = document.getElementById('mobile-hero-dots');
+        const defaultDots = document.getElementById('default-hero-dots');
+
+        if (desktopDots || mobileDots) {
+            const desktopHasMultiple = isDesktop && activeSlides.length > 1;
+            desktopArrows.forEach(arrow => arrow.style.display = desktopHasMultiple ? '' : 'none');
+            if (desktopDots) desktopDots.style.display = desktopHasMultiple ? '' : 'none';
+            if (mobileDots) mobileDots.style.display = (!isDesktop && activeSlides.length > 1) ? '' : 'none';
+        } else if (defaultDots) {
+            const hasMultiple = activeSlides.length > 1;
+            desktopArrows.forEach(arrow => arrow.style.display = hasMultiple ? '' : 'none');
+            defaultDots.style.display = hasMultiple ? '' : 'none';
+        }
+    };
+
     // Listen for screen resize across mobile/desktop breakpoint
     const mql = window.matchMedia('(min-width: 768px)');
     if (mql && mql.addEventListener) {
@@ -491,20 +514,15 @@ function initHeroSlider() {
             if (e.matches) {
                 loadDesktopBannerMedia();
             }
+            syncBreakpointControls();
             renderHeroSlide(heroCurrentIndex);
+            resetHeroTimerIfActive();
         });
     }
 
+    syncBreakpointControls();
     const slides = getActiveHeroSlides();
     if (!slides.length) return;
-
-    // Single slide condition: hide controls and disable autoplay
-    if (slides.length <= 1) {
-        const controls = heroSection.querySelectorAll('.hero-nav-arrow, .hero-controls-bar');
-        controls.forEach(ctrl => ctrl.style.display = 'none');
-        renderHeroSlide(0);
-        return;
-    }
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -583,7 +601,7 @@ function initHeroSlider() {
             const rect = heroSection.getBoundingClientRect();
             const x = (e.clientX - rect.left) / rect.width - 0.5;
             const y = (e.clientY - rect.top) / rect.height - 0.5;
-            const activeSlide = slides[heroCurrentIndex];
+            const activeSlide = getActiveHeroSlides()[heroCurrentIndex];
             if (!activeSlide) return;
 
             const productEl = activeSlide.querySelector('.hero-product-layer');
@@ -621,7 +639,7 @@ function initHeroSlider() {
         });
 
         heroSection.addEventListener('mouseleave', () => {
-            const activeSlide = slides[heroCurrentIndex];
+            const activeSlide = getActiveHeroSlides()[heroCurrentIndex];
             if (!activeSlide) return;
             const productEl = activeSlide.querySelector('.hero-product-layer');
             const headlineEl = activeSlide.querySelector('.hero-giant-headline');
@@ -717,7 +735,7 @@ function initHeroSlider() {
 
 function startHeroAutoSlide() {
     clearHeroAutoSlide();
-    const slides = document.querySelectorAll('.hero-slide-item');
+    const slides = getActiveHeroSlides();
     if (slides.length <= 1) return;
 
     heroTimerId = setInterval(() => {
@@ -733,18 +751,18 @@ function clearHeroAutoSlide() {
 }
 
 window.toggleHeroAutoplay = function() {
-    const pauseBtn = document.getElementById('hero-pause-btn');
-    const pauseIcon = document.getElementById('hero-pause-icon');
+    const pauseBtns = document.querySelectorAll('#hero-pause-btn, .hero-pause-btn');
+    const pauseIcons = document.querySelectorAll('#hero-pause-icon, .hero-pause-icon');
 
     if (heroIsPaused) {
         heroIsPaused = false;
-        if (pauseIcon) pauseIcon.textContent = 'pause';
-        if (pauseBtn) pauseBtn.setAttribute('aria-label', 'Jeda tayangan slide otomatis');
+        pauseIcons.forEach(icon => { icon.textContent = 'pause'; });
+        pauseBtns.forEach(btn => btn.setAttribute('aria-label', 'Jeda tayangan slide otomatis'));
         startHeroAutoSlide();
     } else {
         heroIsPaused = true;
-        if (pauseIcon) pauseIcon.textContent = 'play_arrow';
-        if (pauseBtn) pauseBtn.setAttribute('aria-label', 'Lanjutkan tayangan slide otomatis');
+        pauseIcons.forEach(icon => { icon.textContent = 'play_arrow'; });
+        pauseBtns.forEach(btn => btn.setAttribute('aria-label', 'Lanjutkan tayangan slide otomatis'));
         clearHeroAutoSlide();
     }
 };
