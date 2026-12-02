@@ -137,4 +137,40 @@ class ContactAdminTest extends TestCase
         $this->assertEquals('https://food.grab.com/id/id/restaurant/nucomu-sync-test', $contact['grabfood_url']);
         $this->assertEquals('6289988776655', $contact['zendo_whatsapp']);
     }
+
+    public function test_contact_section_and_page_render_real_google_maps_iframe_instead_of_3d_video(): void
+    {
+        $expectedEmbed = config('nucomu.contact.google_maps_embed');
+        $this->assertIsString($expectedEmbed);
+        $this->assertStringContainsString('https://www.google.com/maps/embed?pb=', $expectedEmbed);
+
+        foreach ([route('home'), route('contact')] as $url) {
+            $response = $this->get($url);
+            $response->assertStatus(200);
+            $response->assertSee('id="contact-google-map-iframe"', false);
+            $response->assertSee('nu-map-border-shell', false);
+            $response->assertSee('nu-map-backplate', false);
+            $response->assertDontSee('LOKASI / TULUNGAGUNG');
+            $response->assertSee($expectedEmbed, false);
+            $response->assertDontSee('id="contact-3d-video"', false);
+            $response->assertDontSee('openNucomuGoogleMaps', false);
+        }
+    }
+
+    public function test_resolve_google_maps_embed_url_handles_custom_iframe_and_non_embed_fallback(): void
+    {
+        $defaultEmbed = config('nucomu.contact.google_maps_embed');
+
+        // Custom embed iframe tag extracts src safely
+        $custom = NucomuController::resolveGoogleMapsEmbedUrl('<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1000"></iframe>');
+        $this->assertEquals('https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1000', $custom);
+
+        // Non-embeddable Google Maps short link falls back to the frameable official embed URL
+        $shortLinkFallback = NucomuController::resolveGoogleMapsEmbedUrl('https://maps.app.goo.gl/kgBscH5jTtSZnXtu7');
+        $this->assertEquals($defaultEmbed, $shortLinkFallback);
+
+        // Invalid or empty values fall back safely
+        $this->assertEquals($defaultEmbed, NucomuController::resolveGoogleMapsEmbedUrl(''));
+        $this->assertEquals($defaultEmbed, NucomuController::resolveGoogleMapsEmbedUrl('javascript:alert(1)'));
+    }
 }

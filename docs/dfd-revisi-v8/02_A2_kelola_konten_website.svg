@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 980" width="1640" height="980" font-family="'Segoe UI', Arial, sans-serif">
+<defs>
+    <filter id="shadow" x="-8%" y="-8%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arr-flow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-valid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-invalid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-ds" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+<rect width="1640" height="980" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1640" height="68" fill="#F8FAFC"/>
+<line x1="0" y1="68" x2="1640" y2="68" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="0" y="0" width="7" height="68" fill="#1E3A8A"/>
+<text x="24" y="30" font-size="19" font-weight="700" fill="#0F172A">Level 2 - Kelola Konten Website (Turunan Proses 2.0 Level 1)</text>
+<text x="24" y="52" font-size="12.5" font-weight="500" fill="#475569">Fitur A2 • Banner (+ Bawaan), 5 Media Tentang Kami (D18), Fasilitas, Galeri, Acara &amp; Jam Buka</text>
+<g transform="translate(1145, 13)">
+    <rect x="0" y="0" width="475" height="42" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="12" y="13" width="18" height="14" rx="2" fill="#EFF6FF" stroke="#1E293B" stroke-width="1.6"/>
+    <text x="36" y="24" font-size="11" font-weight="600" fill="#334155">Entitas</text>
+    <circle cx="96" cy="20" r="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+    <text x="110" y="24" font-size="11" font-weight="600" fill="#334155">Langkah</text>
+    <rect x="167" y="12" width="18" height="15" rx="3" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <ellipse cx="176" cy="13" rx="9" ry="3.2" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.3"/>
+    <text x="191" y="24" font-size="11" font-weight="600" fill="#334155">Data Store</text>
+    <line x1="258" y1="20" x2="282" y2="20" stroke="#15803D" stroke-width="2.2" marker-end="url(#arr-valid)"/>
+    <text x="288" y="24" font-size="11" font-weight="600" fill="#15803D">Valid</text>
+    <line x1="330" y1="20" x2="354" y2="20" stroke="#DC2626" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr-invalid)"/>
+    <text x="360" y="24" font-size="11" font-weight="600" fill="#B91C1C">Tidak Valid / Ulang</text>
+  </g>
+<path d="M 127.0 480.0 L 229.0 480.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 341.0 480.0 L 445.0 480.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 565.0 480.0 L 669.0 480.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 725.0 424.0 L 725.0 235.0 Q 725.0 225.0 735.0 225.0 L 887.0 225.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 781.0 480.0 L 938.0 480.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 725.0 536.0 L 725.0 705.0 Q 725.0 715.0 735.0 715.0 L 942.0 715.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 1003.0 225.0 L 1147.0 225.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 1205.0 283.0 L 1205.0 322.0 Q 1205.0 332.0 1195.0 332.0 L 955.0 332.0 Q 945.0 332.0 945.0 322.0 L 945.0 283.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-dasharray="6,4" marker-end="url(#arr-invalid)"/>
+<path d="M 1205.0 283.0 L 1250.7 301.3 Q 1260.0 305.0 1260.0 315.0 L 1260.0 420.0" fill="none" stroke="#15803D" stroke-width="2.1" marker-end="url(#arr-valid)"/>
+<path d="M 1062.0 480.0 L 1200.0 480.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 1058.0 715.0 L 1230.0 715.0 Q 1240.0 715.0 1240.0 705.0 L 1240.0 536.6" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 1260.0 540.0 L 1260.0 763.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 1260.0 887.0 L 1260.0 925.0 Q 1260.0 935.0 1250.0 935.0 L 78.0 935.0 Q 68.0 935.0 68.0 925.0 L 68.0 526.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 295.0 150.0 L 295.0 240.0 Q 295.0 250.0 305.0 250.0 L 462.0 250.0 Q 472.0 250.0 473.9 259.8 L 505.0 420.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 430.0 150.0 L 430.0 215.0 Q 430.0 225.0 440.0 225.0 L 482.0 225.0 Q 492.0 225.0 492.7 235.0 L 505.0 420.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 565.0 150.0 L 565.0 215.0 Q 565.0 225.0 555.0 225.0 L 528.0 225.0 Q 518.0 225.0 517.3 235.0 L 505.0 420.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 705.0 150.0 L 705.0 250.0 Q 705.0 260.0 695.0 260.0 L 548.0 260.0 Q 538.0 260.0 536.0 269.8 L 505.0 420.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 355.0 734.0 L 355.0 650.0 Q 355.0 640.0 365.0 640.0 L 472.0 640.0 Q 482.0 640.0 484.2 630.3 L 505.0 540.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 495.0 734.0 L 505.0 540.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 640.0 734.0 L 640.0 650.0 Q 640.0 640.0 630.0 640.0 L 538.0 640.0 Q 528.0 640.0 525.8 630.3 L 505.0 540.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 1302.8 438.0 L 1370.0 438.0 Q 1380.0 438.0 1380.0 428.0 L 1380.0 145.0 Q 1380.0 135.0 1390.0 135.0 L 1478.0 135.0" fill="none" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arr-ds)" marker-end="url(#arr-ds)"/>
+<path d="M 1313.1 452.0 L 1383.0 452.0 Q 1393.0 452.0 1393.0 442.0 L 1393.0 245.0 Q 1393.0 235.0 1403.0 235.0 L 1478.0 235.0" fill="none" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arr-ds)" marker-end="url(#arr-ds)"/>
+<path d="M 1318.3 466.0 L 1396.0 466.0 Q 1406.0 466.0 1406.0 456.0 L 1406.0 345.0 Q 1406.0 335.0 1416.0 335.0 L 1478.0 335.0" fill="none" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arr-ds)" marker-end="url(#arr-ds)"/>
+<path d="M 1320.0 480.0 L 1409.0 480.0 Q 1419.0 480.0 1419.0 470.0 L 1419.0 445.0 Q 1419.0 435.0 1429.0 435.0 L 1478.0 435.0" fill="none" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arr-ds)" marker-end="url(#arr-ds)"/>
+<path d="M 1318.3 494.0 L 1409.0 494.0 Q 1419.0 494.0 1419.0 504.0 L 1419.0 535.0 Q 1419.0 545.0 1429.0 545.0 L 1478.0 545.0" fill="none" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arr-ds)" marker-end="url(#arr-ds)"/>
+<path d="M 1313.1 508.0 L 1383.0 508.0 Q 1393.0 508.0 1393.0 518.0 L 1393.0 635.0 Q 1393.0 645.0 1403.0 645.0 L 1478.0 645.0" fill="none" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arr-ds)" marker-end="url(#arr-ds)"/>
+<path d="M 1302.8 522.0 L 1370.0 522.0 Q 1380.0 522.0 1380.0 532.0 L 1380.0 735.0 Q 1380.0 745.0 1390.0 745.0 L 1478.0 745.0" fill="none" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arr-ds)" marker-end="url(#arr-ds)"/>
+<g filter="url(#shadow)">
+        <rect x="9" y="434" width="118" height="92" rx="6" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.4"/>
+        <rect x="9" y="434" width="118" height="23" rx="5" fill="#1E293B"/>
+        <rect x="9" y="450" width="118" height="7" fill="#1E293B"/>
+        <text x="68" y="449.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.8">AKTOR EKSTERNAL</text>
+        <text x="68" y="491" font-size="16" font-weight="700" fill="#0F172A" text-anchor="middle">Admin</text>
+        <text x="68" y="509" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">Sudah Login</text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="285" cy="480" r="56" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="258" y="446" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="285" y="458" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2.1</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="285" y="483.0">Pilih Jenis</tspan><tspan x="285" y="497.5">Konten Website</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="505" cy="480" r="60" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="478" y="440" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="505" y="452" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2.2</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="505" y="476.0">Tampilkan</tspan><tspan x="505" y="490.5">Daftar Konten</tspan><tspan x="505" y="505.0">Terpilih</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="725" cy="480" r="56" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="698" y="446" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="725" y="458" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2.3</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="725" y="483.0">Pilih Aksi</tspan><tspan x="725" y="497.5">Pengelolaan</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="945" cy="225" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="918" y="185" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="945" y="197" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2.4</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="945" y="221.0">Isi / Ubah</tspan><tspan x="945" y="235.5">Data &amp; Unggah</tspan><tspan x="945" y="250.0">Foto / Video</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1205" cy="225" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="1178" y="185" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1205" y="197" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2.5</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1205" y="221.0">Cek Data,</tspan><tspan x="1205" y="235.5">Jadwal &amp; File</tspan><tspan x="1205" y="250.0">Media</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1000" cy="480" r="62" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="973" y="440" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1000" y="452" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2.6</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1000" y="476.0">Atur Status,</tspan><tspan x="1000" y="490.5">Urutan, Durasi</tspan><tspan x="1000" y="505.0">&amp; Bawaan</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1000" cy="715" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="973" y="675" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1000" y="687" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2.7</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1000" y="711.0">Hapus File</tspan><tspan x="1000" y="725.5">Lama / Reset</tspan><tspan x="1000" y="740.0">Slot Media</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1260" cy="480" r="60" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="1233" y="440" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1260" y="452" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2.8</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1260" y="476.0">Simpan / Ubah /</tspan><tspan x="1260" y="490.5">Hapus Data</tspan><tspan x="1260" y="505.0">Konten</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1260" cy="825" r="62" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="1233" y="785" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1260" y="797" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">2.9</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1260" y="821.0">Tampilkan</tspan><tspan x="1260" y="835.5">Konten yang</tspan><tspan x="1260" y="850.0">Sudah Dikelola</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 237 107 L 237 141 A 58 9 0 0 0 353 141 L 353 107 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="295" cy="107" rx="58" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="295" y="129" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D10</text>
+        <text x="295" y="144" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">banners</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 372 107 L 372 141 A 58 9 0 0 0 488 141 L 488 107 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="430" cy="107" rx="58" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="430" y="129" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D11</text>
+        <text x="430" y="144" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">facilities</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 502 107 L 502 141 A 63 9 0 0 0 628 141 L 628 107 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="565" cy="107" rx="63" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="565" y="129" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D12</text>
+        <text x="565" y="144" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">gallery_items</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 642 107 L 642 141 A 63 9 0 0 0 768 141 L 768 107 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="705" cy="107" rx="63" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="705" y="129" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D18</text>
+        <text x="705" y="144" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">about_media</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 297 743 L 297 777 A 58 9 0 0 0 413 777 L 413 743 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="355" cy="743" rx="58" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="355" y="765" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D14</text>
+        <text x="355" y="780" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">events</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 428 743 L 428 777 A 67 9 0 0 0 562 777 L 562 743 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="495" cy="743" rx="67" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="495" y="765" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D15</text>
+        <text x="495" y="780" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">operating_hours</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 582 743 L 582 777 A 58 9 0 0 0 698 777 L 698 743 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="640" cy="743" rx="58" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="640" y="765" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D16</text>
+        <text x="640" y="780" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">settings</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1478 120 L 1478 150 A 67 9 0 0 0 1612 150 L 1612 120 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1545" cy="120" rx="67" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1545" y="140" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D10</text>
+        <text x="1545" y="155" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">banners</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1478 220 L 1478 250 A 67 9 0 0 0 1612 250 L 1612 220 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1545" cy="220" rx="67" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1545" y="240" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D11</text>
+        <text x="1545" y="255" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">facilities</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1478 320 L 1478 350 A 67 9 0 0 0 1612 350 L 1612 320 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1545" cy="320" rx="67" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1545" y="340" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D12</text>
+        <text x="1545" y="355" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">gallery_items</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1478 420 L 1478 450 A 67 9 0 0 0 1612 450 L 1612 420 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1545" cy="420" rx="67" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1545" y="440" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D18</text>
+        <text x="1545" y="455" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">about_media</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1478 530 L 1478 560 A 67 9 0 0 0 1612 560 L 1612 530 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1545" cy="530" rx="67" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1545" y="550" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D14</text>
+        <text x="1545" y="565" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">events</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1478 630 L 1478 660 A 67 9 0 0 0 1612 660 L 1612 630 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1545" cy="630" rx="67" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1545" y="650" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D15</text>
+        <text x="1545" y="665" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">operating_hours</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1478 730 L 1478 760 A 67 9 0 0 0 1612 760 L 1612 730 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1545" cy="730" rx="67" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1545" y="750" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D16</text>
+        <text x="1545" y="765" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">settings</text>
+      </g>
+<g>
+      <rect x="124.5" y="435.5" width="111" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="180" y="449.0">Buka menu konten</tspan></text>
+    </g>
+<g>
+      <rect x="348.5" y="435.0" width="87" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="392" y="448.5">Jenis konten</tspan><tspan x="392" y="461.5">&amp; pencarian</tspan></text>
+    </g>
+<g>
+      <rect x="550.5" y="447.5" width="129" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="615" y="461.0">Daftar konten aktif</tspan></text>
+    </g>
+<g>
+      <rect x="732.5" y="194.5" width="135" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="800" y="208.0">Tambah / Ubah konten</tspan></text>
+    </g>
+<g>
+      <rect x="792.5" y="433.0" width="135" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="860" y="446.5">Aktifkan / Urutkan /</tspan><tspan x="860" y="459.5">Durasi / Bawaan</tspan></text>
+    </g>
+<g>
+      <rect x="780.5" y="684.5" width="123" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="842" y="698.0">Hapus / Reset item</tspan></text>
+    </g>
+<g>
+      <rect x="1013.5" y="191.5" width="123" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1075" y="205.0">Kirim isian &amp; file</tspan></text>
+    </g>
+<g>
+      <rect x="1001.5" y="315.0" width="147" height="34" rx="5" fill="#FEF2F2" fill-opacity="0.96" stroke="#FCA5A5" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#991B1B" text-anchor="middle"><tspan x="1075" y="328.5">[Tidak lengkap / salah</tspan><tspan x="1075" y="341.5">-&gt; ulang]</tspan></text>
+    </g>
+<g>
+      <rect x="1194.5" y="338.0" width="141" height="34" rx="5" fill="#F0FDF4" fill-opacity="0.96" stroke="#86EFAC" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#14532D" text-anchor="middle"><tspan x="1265" y="351.5">[Sesuai] Data &amp; media</tspan><tspan x="1265" y="364.5">siap</tspan></text>
+    </g>
+<g>
+      <rect x="1050.5" y="439.0" width="159" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1130" y="452.5">Status / urutan / durasi</tspan><tspan x="1130" y="465.5">baru</tspan></text>
+    </g>
+<g>
+      <rect x="1093.5" y="678.0" width="129" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1158" y="691.5">Data siap dihapus /</tspan><tspan x="1158" y="704.5">reset</tspan></text>
+    </g>
+<g>
+      <rect x="1266.5" y="634.5" width="117" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1325" y="648.0">Berhasil disimpan</tspan></text>
+    </g>
+<g>
+      <rect x="586.5" y="918.0" width="147" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="660" y="931.5">Tampilan daftar konten</tspan><tspan x="660" y="944.5">yang sudah dikelola</tspan></text>
+    </g>
+<g>
+      <rect x="251.5" y="193.5" width="87" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="295" y="207.0">Baca: banner</tspan></text>
+    </g>
+<g>
+      <rect x="375.5" y="185.5" width="105" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="428" y="199.0">Baca: fasilitas</tspan></text>
+    </g>
+<g>
+      <rect x="524.5" y="185.5" width="87" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="568" y="199.0">Baca: galeri</tspan></text>
+    </g>
+<g>
+      <rect x="633.5" y="163.5" width="123" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="695" y="177.0">Baca: 5 slot about</tspan></text>
+    </g>
+<g>
+      <rect x="314.5" y="671.5" width="81" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="355" y="685.0">Baca: acara</tspan></text>
+    </g>
+<g>
+      <rect x="450.5" y="621.5" width="99" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="500" y="635.0">Baca: jam buka</tspan></text>
+    </g>
+<g>
+      <rect x="578.5" y="671.5" width="123" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="640" y="685.0">Baca: kontak/about</tspan></text>
+    </g>
+<g>
+      <rect x="1390.0" y="124.5" width="68" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#93C5FD" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="middle"><tspan x="1424" y="138.0">Baca/Ubah</tspan></text>
+    </g>
+<g>
+      <rect x="1394.0" y="224.5" width="68" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#93C5FD" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="middle"><tspan x="1428" y="238.0">Baca/Ubah</tspan></text>
+    </g>
+<g>
+      <rect x="1398.0" y="324.5" width="68" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#93C5FD" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="middle"><tspan x="1432" y="338.0">Baca/Ubah</tspan></text>
+    </g>
+<g>
+      <rect x="1402.0" y="424.5" width="68" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#93C5FD" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="middle"><tspan x="1436" y="438.0">Baca/Ubah</tspan></text>
+    </g>
+<g>
+      <rect x="1402.0" y="534.5" width="68" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#93C5FD" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="middle"><tspan x="1436" y="548.0">Baca/Ubah</tspan></text>
+    </g>
+<g>
+      <rect x="1394.0" y="634.5" width="68" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#93C5FD" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="middle"><tspan x="1428" y="648.0">Baca/Ubah</tspan></text>
+    </g>
+<g>
+      <rect x="1390.0" y="734.5" width="68" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#93C5FD" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="middle"><tspan x="1424" y="748.0">Baca/Ubah</tspan></text>
+    </g>
+</svg>

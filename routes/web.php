@@ -141,12 +141,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/banner', [BannerController::class, 'index'])->name('banners.index');
         Route::get('/banner/tambah', [BannerController::class, 'create'])->name('banners.create');
         Route::post('/banner', [BannerController::class, 'store'])->name('banners.store');
+        Route::post('/banner/bawaan/gabung', [BannerController::class, 'toggleCombineBuiltIn'])->name('banners.toggleCombine');
+        Route::post('/banner/bawaan/{slideId}/toggle', [BannerController::class, 'toggleBuiltIn'])->name('banners.toggleBuiltIn');
+        Route::get('/banner/expiring-check', [BannerController::class, 'checkExpiring'])->name('banners.checkExpiring');
         Route::get('/banner/{banner}/edit', [BannerController::class, 'edit'])->name('banners.edit');
         Route::put('/banner/{banner}', [BannerController::class, 'update'])->name('banners.update');
         Route::delete('/banner/{banner}', [BannerController::class, 'destroy'])->name('banners.destroy');
         Route::post('/banner/{banner}/perpanjang', [BannerController::class, 'extendDuration'])->name('banners.extend');
         Route::post('/banner/{banner}/toggle', [BannerController::class, 'toggleActive'])->name('banners.toggle');
-        Route::get('/banner/expiring-check', [BannerController::class, 'checkExpiring'])->name('banners.checkExpiring');
         Route::get('/preview-desain', [BannerController::class, 'previewDesign'])->name('preview.design');
         Route::get('/preview-judul', [BannerController::class, 'previewDesign'])->name('preview.judul');
 
@@ -222,6 +224,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('/fields/{field}', [AdminReservationController::class, 'updateField'])->name('fields.update');
             Route::delete('/fields/{field}', [AdminReservationController::class, 'destroyField'])->name('fields.destroy');
             Route::match(['post', 'patch'], '/fields/{field}/toggle', [AdminReservationController::class, 'toggleField'])->name('fields.toggle');
+
+            // Paket Acara (Kategori & Paket Dekorasi) Routes
+            Route::post('/event-categories', [AdminReservationController::class, 'storeEventCategory'])->name('eventCategories.store');
+            Route::put('/event-categories/{category}', [AdminReservationController::class, 'updateEventCategory'])->name('eventCategories.update');
+            Route::delete('/event-categories/{category}', [AdminReservationController::class, 'destroyEventCategory'])->name('eventCategories.destroy');
+            Route::match(['post', 'patch'], '/event-categories/{category}/toggle', [AdminReservationController::class, 'toggleEventCategory'])->name('eventCategories.toggle');
+
+            Route::post('/event-packages', [AdminReservationController::class, 'storeEventPackage'])->name('eventPackages.store');
+            Route::put('/event-packages/{package}', [AdminReservationController::class, 'updateEventPackage'])->name('eventPackages.update');
+            Route::delete('/event-packages/{package}', [AdminReservationController::class, 'destroyEventPackage'])->name('eventPackages.destroy');
+            Route::match(['post', 'patch'], '/event-packages/{package}/toggle', [AdminReservationController::class, 'toggleEventPackage'])->name('eventPackages.toggle');
+            Route::post('/event-packages/{package}/move', [AdminReservationController::class, 'moveEventPackage'])->name('eventPackages.move');
 
             Route::post('/{reservation}/status', [AdminReservationController::class, 'updateStatus'])->name('updateStatus');
             Route::delete('/{reservation}', [AdminReservationController::class, 'destroy'])->name('destroy');

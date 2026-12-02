@@ -8,6 +8,7 @@ use App\Models\GalleryItem;
 use App\Models\OperatingHour;
 use App\Models\Reservation;
 use App\Models\ReservationArea;
+use App\Models\ReservationEventPackage;
 use App\Models\ReservationField;
 use App\Models\Setting;
 use Illuminate\Http\Request;
@@ -50,8 +51,11 @@ class PageController extends Controller
         $hours = OperatingHour::orderBy('day_of_week')->get();
         $fields = ReservationField::active()->get();
         $areas = ReservationArea::active()->get();
+        $eventBundle = ReservationEventPackage::loadPublicBundle();
+        $eventCategories = $eventBundle['categories'];
+        $eventPackages = $eventBundle['packages'];
 
-        return view('public.reservation', compact('hours', 'fields', 'areas'));
+        return view('public.reservation', compact('hours', 'fields', 'areas', 'eventCategories', 'eventPackages'));
     }
 
     public function storeReservation(Request $request)

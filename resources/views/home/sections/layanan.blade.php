@@ -308,48 +308,62 @@
                         </div>
 
                         <!-- KOLOM 2: PILIHAN KATEGORI ACARA & CHECKLIST -->
+                        @php
+                            $layananEventBundle = isset($reservationEventCategories)
+                                ? ['categories' => $reservationEventCategories, 'packages' => $reservationEventPackages ?? collect()]
+                                : \App\Models\ReservationEventPackage::loadPublicBundle();
+                            $layananEventCategories = $layananEventBundle['categories'] ?? collect();
+                            $layananAllPackages = $layananEventBundle['packages'] ?? collect();
+                            $layananPkgList = $layananAllPackages->map(fn ($p) => $p->name . ' (' . $p->display_price . ')')->values();
+                        @endphp
                         <div class="lg:col-span-3 space-y-3 pt-6 md:pt-0 px-0 md:px-4 lg:px-3.5 xl:px-5 lg:border-r lg:border-[var(--border-soft)]">
                             <div>
                                 <span class="text-[10px] sm:text-[10.5px] font-semibold text-[var(--text-muted)] uppercase tracking-[0.16em] font-body block mb-2">
                                     PILIHAN KATEGORI ACARA
                                 </span>
-                                
-                                <div class="grid grid-cols-2 gap-1.5 sm:gap-2 mb-2.5" role="tablist" aria-label="Pilihan Kategori Acara">
-                                    <button type="button"
-                                            id="layanan-chip-bridal"
-                                            role="tab"
-                                            aria-selected="true"
-                                            aria-controls="layanan-desc-bridal"
-                                            onclick="selectLayananCategoryChip('Bridal')"
-                                            class="layanan-chip w-full min-h-[2.25rem] sm:min-h-[2.375rem] px-1 sm:px-2 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] xl:text-xs font-semibold tracking-tight sm:tracking-normal uppercase transition-all duration-200 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)] inline-flex items-center justify-center text-center whitespace-nowrap">
-                                        Paket Bridal
-                                    </button>
-                                    <button type="button"
-                                            id="layanan-chip-birthday"
-                                            role="tab"
-                                            aria-selected="false"
-                                            aria-controls="layanan-desc-birthday"
-                                            onclick="selectLayananCategoryChip('Birthday')"
-                                            class="layanan-chip w-full min-h-[2.25rem] sm:min-h-[2.375rem] px-1 sm:px-2 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] xl:text-xs font-semibold tracking-tight sm:tracking-normal uppercase transition-all duration-200 bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--card-hover-border)] hover:text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)] inline-flex items-center justify-center text-center whitespace-nowrap">
-                                        Paket Birthday
-                                    </button>
-                                </div>
 
-                                <div class="rounded-xl bg-[var(--badge-bg)] border border-[var(--border-soft)] p-2.5 sm:p-3 transition-all duration-300 mb-2.5">
-                                    <div id="layanan-desc-bridal" class="transition-opacity duration-300">
-                                        <p class="text-[11px] sm:text-xs text-[var(--text-secondary)] font-body leading-snug">
-                                             Momen manis bersama sahabat menjelang hari bahagia. Tersedia opsi penataan meja khusus, lilin perayaan, serta sajian personal hangat.
-                                        </p>
+                                @if($layananEventCategories->isNotEmpty())
+                                    <div class="grid grid-cols-2 gap-1.5 sm:gap-2 mb-2.5" role="tablist" aria-label="Pilihan Kategori Acara">
+                                        @foreach($layananEventCategories as $cat)
+                                            @php
+                                                $catSlug = $cat->slug;
+                                                $isFirstCat = $loop->first;
+                                            @endphp
+                                            <button type="button"
+                                                    id="layanan-chip-{{ $catSlug }}"
+                                                    data-layanan-cat="{{ $catSlug }}"
+                                                    data-layanan-name="{{ $cat->name }}"
+                                                    role="tab"
+                                                    aria-selected="{{ $isFirstCat ? 'true' : 'false' }}"
+                                                    aria-controls="layanan-desc-{{ $catSlug }}"
+                                                    onclick="selectLayananCategoryChip('{{ $catSlug }}')"
+                                                    class="layanan-chip w-full min-h-[2.25rem] sm:min-h-[2.375rem] px-1 sm:px-2 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] xl:text-xs font-semibold tracking-tight sm:tracking-normal uppercase transition-all duration-200 {{ $isFirstCat ? 'bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs' : 'bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--card-hover-border)] hover:text-[var(--text)]' }} focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--surface-solid)] inline-flex items-center justify-center text-center whitespace-nowrap">
+                                                Paket {{ $cat->name }}
+                                            </button>
+                                        @endforeach
                                     </div>
-                                    <div id="layanan-desc-birthday" class="hidden opacity-0 transition-opacity duration-300">
-                                        <p class="text-[11px] sm:text-xs text-[var(--text-secondary)] font-body leading-snug">
-                                            Perayaan ulang tahun intim dan berkesan di Nucomu. Tersedia penataan meja perayaan, lilin kejutan, hingga sajian cake artisanal spesial.
-                                        </p>
+
+                                    <div class="rounded-xl bg-[var(--badge-bg)] border border-[var(--border-soft)] p-2.5 sm:p-3 transition-all duration-300 mb-2.5">
+                                        @foreach($layananEventCategories as $cat)
+                                            @php
+                                                $catSlug = $cat->slug;
+                                                $isFirstCat = $loop->first;
+                                            @endphp
+                                            <div id="layanan-desc-{{ $catSlug }}"
+                                                 data-layanan-desc="{{ $catSlug }}"
+                                                 class="layanan-cat-desc transition-opacity duration-300 {{ $isFirstCat ? '' : 'hidden opacity-0' }}">
+                                                <p class="text-[11px] sm:text-xs text-[var(--text-secondary)] font-body leading-snug">
+                                                    {{ $cat->description ?: ($cat->subtitle ?: $cat->title) }}
+                                                </p>
+                                            </div>
+                                        @endforeach
+                                        @if($layananPkgList->isNotEmpty())
+                                            <span class="block text-[10px] text-[var(--text-muted)] font-body mt-1.5">
+                                                Rincian dan pilihan {{ $layananPkgList->implode(', ') }} dapat dipilih langsung di formulir reservasi.
+                                            </span>
+                                        @endif
                                     </div>
-                                    <span class="block text-[10px] text-[var(--text-muted)] font-body mt-1.5">
-                                        Rincian dan pilihan Paket Dekorasi A, B, &amp; C dapat dipilih langsung di formulir reservasi.
-                                    </span>
-                                </div>
+                                @endif
 
                                 <ul class="space-y-2 text-[11px] sm:text-xs text-[var(--text-secondary)] font-body" aria-label="Keunggulan Reservasi">
                                     <li class="flex items-center gap-2">

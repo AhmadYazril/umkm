@@ -1166,6 +1166,7 @@ p {
 .hero-slide-item.active .hero-product-info > *:nth-child(1) { transition-delay: 200ms; }
 .hero-slide-item.active .hero-product-info > *:nth-child(2) { transition-delay: 280ms; }
 .hero-slide-item.active .hero-product-info > *:nth-child(3) { transition-delay: 360ms; }
+.hero-slide-item.active .hero-product-info > *:nth-child(4) { transition-delay: 420ms; }
 
 /* ==========================================================================
    SLIDE 1: SPECIALTY ROASTERY - PROMO KOPI PACK (EXACT MOCKUP COMPOSITION)
@@ -1239,6 +1240,230 @@ p {
     background: radial-gradient(ellipse at center, rgba(255, 215, 135, 0.85) 0%, rgba(255, 195, 95, 0.25) 60%, transparent 100%);
     filter: drop-shadow(0 0 9px rgba(255, 200, 100, 0.75));
     pointer-events: none;
+}
+
+/* ==========================================================================
+   GLACE-INSPIRED INTERACTIVE COFFEE VARIANTS HERO (CLICK-ONLY SWITCHER)
+   ========================================================================== */
+.hero-glace-canvas {
+    background: radial-gradient(ellipse 85% 80% at 50% 52%, #23160F 0%, #140E0A 55%, #0B0705 100%);
+}
+
+.hero-glace-grain {
+    background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+    );
+    opacity: 0.75;
+}
+
+.hero-glace-spotlight {
+    transition: background 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
+}
+
+.hero-glace-cup-halo {
+    position: absolute;
+    bottom: 6%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78%;
+    height: 70%;
+    background: radial-gradient(circle at 50% 55%, rgba(220, 165, 110, 0.18) 0%, rgba(160, 100, 50, 0.06) 45%, transparent 72%);
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-glace-cup-img {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.78));
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+}
+
+.hero-glace-cup-img.is-swapping-out {
+    opacity: 0;
+    transform: translateY(22px) scale(0.94);
+}
+
+.hero-glace-cup-img.is-swapping-in {
+    animation: heroGlaceCupEnter 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroGlaceCupEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(34px) scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.hero-glace-watermark {
+    transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+}
+
+.hero-glace-watermark.is-swapping-out {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+}
+
+.hero-glace-watermark.is-swapping-in {
+    animation: heroGlaceWatermarkEnter 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroGlaceWatermarkEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(1.03);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.hero-glace-text-anim {
+    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+}
+
+.hero-glace-text-anim.is-swapping-out {
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+.hero-glace-text-anim.is-swapping-in {
+    animation: heroGlaceTextEnter 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroGlaceTextEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 4 Small Rounded-Square Thumbnail Selector Boxes */
+.hero-variant-thumb {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+}
+
+.hero-variant-thumb:hover {
+    border-color: rgba(230, 197, 158, 0.48);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
+    transform: translateY(-2px);
+}
+
+.hero-variant-thumb.is-active {
+    border-color: rgba(218, 178, 125, 0.92);
+    background: radial-gradient(circle at 50% 45%, rgba(218, 178, 125, 0.22) 0%, rgba(255, 255, 255, 0.04) 76%);
+    box-shadow: 0 0 22px rgba(218, 178, 125, 0.28), inset 0 0 14px rgba(218, 178, 125, 0.16);
+    transform: translateY(-2px) scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-glace-cup-img,
+    .hero-glace-watermark,
+    .hero-glace-text-anim,
+    .hero-glace-spotlight,
+    .hero-variant-thumb,
+    .hero-steam-wisp {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* ==========================================================================
+   SLIDE 2: NASI GORENG PURE WHITE GALLERY CANVAS, STEAM WISPS & PLATE SHADOW
+   ========================================================================== */
+.hero-bistro-canvas {
+    background: radial-gradient(ellipse 85% 80% at 50% 48%, #FFFFFF 0%, #FAF9F7 58%, #F2EFEA 100%);
+}
+
+.hero-bistro-shadow {
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72%;
+    height: 28px;
+    background: radial-gradient(ellipse at center, rgba(25, 20, 15, 0.22) 0%, rgba(25, 20, 15, 0) 72%);
+    border-radius: 50%;
+    filter: blur(8px);
+    z-index: 15;
+    animation: heroWarmShadowPulse 5.5s ease-in-out infinite alternate;
+}
+
+.hero-bistro-steam {
+    position: absolute;
+    top: -18%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 115px;
+    z-index: 25;
+}
+
+.hero-steam-wisp {
+    position: absolute;
+    bottom: 0;
+    width: 26px;
+    height: 85px;
+    border-radius: 9999px;
+    background: radial-gradient(ellipse at 50% 60%, rgba(196, 175, 148, 0.26) 0%, rgba(215, 198, 175, 0.10) 48%, transparent 78%);
+    filter: blur(11px);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.hero-steam-wisp-1 {
+    left: 26%;
+    animation: heroSteamRise 4.8s ease-in-out infinite;
+}
+
+.hero-steam-wisp-2 {
+    left: 48%;
+    height: 98px;
+    animation: heroSteamRise 5.4s ease-in-out 1.4s infinite;
+}
+
+.hero-steam-wisp-3 {
+    left: 68%;
+    height: 78px;
+    animation: heroSteamRise 4.5s ease-in-out 2.6s infinite;
+}
+
+@keyframes heroSteamRise {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scaleX(0.85);
+    }
+    30% {
+        opacity: 0.72;
+    }
+    70% {
+        opacity: 0.48;
+        transform: translate3d(9px, -28px, 0) scaleX(1.25);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(-6px, -60px, 0) scaleX(1.45);
+    }
 }
 
 /* Bottom Solid Pitch-Black Marquee Bar inside Slide 1 */
@@ -1702,6 +1927,7 @@ p {
     .hero-pack-3d,
     .hero-product-shadow,
     .hero-pack-shadow-warm,
+    .hero-matcha-shadow,
     .hero-golden-swoosh,
     .hero-silk-ribbons,
     .hero-silk-wave-thick,
@@ -1718,6 +1944,9 @@ p {
     .vortex-bean-node,
     .vortex-bean-img,
     .hero-giant-headline-text,
+    .hero-matcha-glass,
+    .hero-matcha-leaf,
+    .hero-matcha-speck,
     .hero-float-cake,
     .marquee-track-hero {
         animation: none !important;
@@ -3094,4 +3323,174 @@ html.nucomu-intro-play .intro-text {
         animation: none !important;
     }
 }
+
+/* ==========================================================================
+   SLIDE MATCHA: ICED MATCHA LATTE (CEREMONIAL EMERALD STUDIO + 3D LEAF PHYSICS)
+   ========================================================================== */
+.hero-matcha-canvas {
+    background:
+        radial-gradient(ellipse 68% 72% at 50% 48%, rgba(36, 114, 56, 0.62) 0%, rgba(16, 62, 30, 0.38) 46%, rgba(4, 18, 8, 0.92) 86%),
+        radial-gradient(circle at 18% 22%, rgba(22, 72, 36, 0.36) 0%, transparent 45%),
+        radial-gradient(circle at 82% 76%, rgba(18, 62, 30, 0.34) 0%, transparent 48%),
+        linear-gradient(155deg, #092412 0%, #071D0E 52%, #041208 100%);
+}
+
+.hero-glow-matcha {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 68vmin;
+    height: 68vmin;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(146, 212, 98, 0.28) 0%, rgba(68, 148, 72, 0.14) 44%, transparent 72%);
+    filter: blur(22px);
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* Satin studio-lit giant MATCHA headline behind the glass */
+.hero-matcha-headline-text {
+    display: inline-block;
+    color: #FFFFFF;
+    background: linear-gradient(
+        180deg,
+        #FFFFFF 0%,
+        #F8FBF9 48%,
+        #E4EDE6 80%,
+        #CDD8CF 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 18px 36px rgba(2, 12, 5, 0.56)) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.38));
+}
+
+/* Central Iced Matcha Latte Glass levitation */
+.hero-matcha-glass {
+    filter: drop-shadow(0 28px 46px rgba(2, 12, 5, 0.72)) drop-shadow(0 10px 22px rgba(96, 168, 72, 0.16));
+    animation: heroMatchaGlassFloat 6.2s ease-in-out infinite alternate;
+    will-change: transform;
+    transform-origin: 50% 60%;
+}
+
+@keyframes heroMatchaGlassFloat {
+    0% {
+        transform: translate3d(0, 2px, 0) rotate(-0.35deg);
+    }
+    50% {
+        transform: translate3d(0, -8px, 0) rotate(0.25deg);
+    }
+    100% {
+        transform: translate3d(0, 3px, 0) rotate(-0.2deg);
+    }
+}
+
+.hero-matcha-shadow {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72%;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(2, 10, 4, 0.72) 0%, rgba(2, 10, 4, 0) 72%);
+    filter: blur(8px);
+    z-index: 15;
+    animation: hero-shadow-pulse 6.2s ease-in-out infinite alternate;
+}
+
+/* 3D Leaf Pose & Organic Aerodynamic Drift Animations */
+.hero-matcha-leaf-pose {
+    transform-style: preserve-3d;
+}
+
+.hero-matcha-leaf {
+    transform-style: preserve-3d;
+    transform-origin: 50% 50%;
+    will-change: transform;
+}
+
+@keyframes heroLeafDrift1 {
+    0%   { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    25%  { transform: perspective(650px) translate3d(6px, -9px, 10px) rotateX(9deg) rotateY(-12deg) rotateZ(4deg); }
+    55%  { transform: perspective(650px) translate3d(-4px, -15px, 6px) rotateX(-6deg) rotateY(10deg) rotateZ(-5deg); }
+    80%  { transform: perspective(650px) translate3d(-7px, -4px, -4px) rotateX(7deg) rotateY(6deg) rotateZ(2deg); }
+    100% { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+}
+
+@keyframes heroLeafDrift2 {
+    0%   { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    30%  { transform: perspective(650px) translate3d(-5px, -11px, 14px) rotateX(-11deg) rotateY(14deg) rotateZ(-6deg); }
+    60%  { transform: perspective(650px) translate3d(5px, -6px, 8px) rotateX(8deg) rotateY(-10deg) rotateZ(5deg); }
+    85%  { transform: perspective(650px) translate3d(3px, 5px, -4px) rotateX(-4deg) rotateY(6deg) rotateZ(2deg); }
+    100% { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+}
+
+@keyframes heroLeafDrift3 {
+    0%   { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    28%  { transform: perspective(650px) translate3d(8px, 6px, 12px) rotateX(10deg) rotateY(14deg) rotateZ(6deg); }
+    58%  { transform: perspective(650px) translate3d(12px, -9px, 18px) rotateX(-8deg) rotateY(-12deg) rotateZ(-4deg); }
+    82%  { transform: perspective(650px) translate3d(3px, -5px, 6px) rotateX(5deg) rotateY(8deg) rotateZ(3deg); }
+    100% { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+}
+
+@keyframes heroLeafDrift4 {
+    0%   { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    33%  { transform: perspective(650px) translate3d(-7px, 8px, -8px) rotateX(-9deg) rotateY(-14deg) rotateZ(-7deg); }
+    66%  { transform: perspective(650px) translate3d(4px, -10px, 10px) rotateX(11deg) rotateY(9deg) rotateZ(5deg); }
+    100% { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+}
+
+@keyframes heroLeafDrift5 {
+    0%   { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    25%  { transform: perspective(650px) translate3d(11px, -7px, 22px) rotateX(7deg) rotateY(10deg) rotateZ(3deg); }
+    55%  { transform: perspective(650px) translate3d(16px, 5px, 12px) rotateX(-8deg) rotateY(-11deg) rotateZ(-4deg); }
+    80%  { transform: perspective(650px) translate3d(5px, 9px, 4px) rotateX(4deg) rotateY(6deg) rotateZ(2deg); }
+    100% { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+}
+
+@keyframes heroLeafDrift6 {
+    0%   { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    35%  { transform: perspective(650px) translate3d(-6px, -12px, 8px) rotateX(12deg) rotateY(-16deg) rotateZ(8deg); }
+    70%  { transform: perspective(650px) translate3d(6px, -4px, -6px) rotateX(-9deg) rotateY(12deg) rotateZ(-5deg); }
+    100% { transform: perspective(650px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+}
+
+.hero-leaf-anim-1 { animation: heroLeafDrift1 6.8s cubic-bezier(0.37, 0, 0.63, 1) -1.2s infinite; }
+.hero-leaf-anim-2 { animation: heroLeafDrift2 7.6s cubic-bezier(0.37, 0, 0.63, 1) -2.7s infinite; }
+.hero-leaf-anim-3 { animation: heroLeafDrift3 6.2s cubic-bezier(0.37, 0, 0.63, 1) -0.8s infinite; }
+.hero-leaf-anim-4 { animation: heroLeafDrift4 8.4s cubic-bezier(0.37, 0, 0.63, 1) -3.5s infinite; }
+.hero-leaf-anim-5 { animation: heroLeafDrift5 7.2s cubic-bezier(0.37, 0, 0.63, 1) -1.9s infinite; }
+.hero-leaf-anim-6 { animation: heroLeafDrift6 9.0s cubic-bezier(0.37, 0, 0.63, 1) -4.1s infinite; }
+
+/* Subtle ambient matcha bokeh dust particles */
+.hero-matcha-speck {
+    position: absolute;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(190, 238, 138, 0.72) 0%, rgba(132, 198, 92, 0.15) 60%, transparent 100%);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.hero-matcha-speck-1 { left: 14%; top: 24%; width: 4px; height: 4px; opacity: 0.35; animation: heroMatchaSpeckFloat 9.2s ease-in-out -1s infinite alternate; }
+.hero-matcha-speck-2 { left: 26%; top: 76%; width: 3px; height: 3px; opacity: 0.28; animation: heroMatchaSpeckFloat 11.4s ease-in-out -3.2s infinite alternate; }
+.hero-matcha-speck-3 { left: 68%; top: 18%; width: 5px; height: 5px; opacity: 0.24; filter: blur(0.8px); animation: heroMatchaSpeckFloat 10.6s ease-in-out -2.1s infinite alternate; }
+.hero-matcha-speck-4 { left: 86%; top: 38%; width: 3px; height: 3px; opacity: 0.32; animation: heroMatchaSpeckFloat 8.8s ease-in-out -4.5s infinite alternate; }
+.hero-matcha-speck-5 { left: 81%; top: 79%; width: 4px; height: 4px; opacity: 0.26; filter: blur(0.6px); animation: heroMatchaSpeckFloat 12.1s ease-in-out -1.7s infinite alternate; }
+.hero-matcha-speck-6 { left: 42%; top: 13%; width: 3px; height: 3px; opacity: 0.22; animation: heroMatchaSpeckFloat 10.0s ease-in-out -5.3s infinite alternate; }
+
+@keyframes heroMatchaSpeckFloat {
+    0%   { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.18; }
+    50%  { transform: translate3d(8px, -14px, 0) scale(1.15); opacity: 0.42; }
+    100% { transform: translate3d(-6px, -24px, 0) scale(0.95); opacity: 0.22; }
+}
+
+@media (max-width: 767px) {
+    .hero-matcha-headline-text {
+        filter: drop-shadow(0 8px 16px rgba(2, 12, 5, 0.55));
+    }
+    .hero-matcha-leaf {
+        will-change: auto;
+    }
+}
+
 

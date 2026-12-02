@@ -534,7 +534,7 @@
 </div>
 
 <aside id="cart-drawer-panel" 
-       class="fixed top-0 right-0 h-full w-full max-w-[26.25rem] bg-[var(--surface-solid)] z-50 shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out border-l border-[var(--border)]"
+       class="fixed top-0 right-0 h-full max-h-[100dvh] w-full max-w-[26.25rem] bg-[var(--surface-solid)] z-50 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out border-l border-[var(--border)]"
        role="dialog"
        aria-modal="true"
        aria-labelledby="drawer-cart-title">
@@ -586,9 +586,9 @@
     <!-- =========================================================================
          VIEW 1: CART ITEMS LIST
          ========================================================================= -->
-    <div id="cart-view-items" class="flex flex-col flex-grow overflow-hidden">
+    <div id="cart-view-items" class="flex flex-col flex-1 min-h-0 overflow-hidden">
         <!-- Scrollable Items Area -->
-        <div class="flex-grow overflow-y-auto p-4 sm:p-5 space-y-3 drawer-scroll" id="cart-scroll-area">
+        <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 drawer-scroll" id="cart-scroll-area">
             
             <!-- Empty State -->
             <div id="cart-empty-state" class="py-16 text-center">
@@ -662,10 +662,10 @@
     <!-- =========================================================================
          VIEW 2: IN-DRAWER CHECKOUT FORM
          ========================================================================= -->
-    <div id="cart-view-checkout" class="hidden flex-col flex-grow overflow-hidden">
-        <form id="drawer-checkout-form" onsubmit="submitDrawerCheckout(event)" class="flex flex-col flex-grow overflow-hidden">
+    <div id="cart-view-checkout" class="hidden flex-col flex-1 min-h-0 overflow-hidden">
+        <form id="drawer-checkout-form" onsubmit="submitDrawerCheckout(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             <!-- Scrollable Form Body -->
-            <div class="flex-grow overflow-y-auto p-4 sm:p-5 space-y-4 drawer-scroll">
+            <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 drawer-scroll">
                 
                 <!-- 1. METODE PROSES TRANSAKSI (Kasir vs Zendo Courier) -->
                 @if($orderModeDineIn || $orderModeZendo)
@@ -870,7 +870,7 @@
     <!-- =========================================================================
          VIEW 3: SUCCESS & ORDER SLIP QR
          ========================================================================= -->
-    <div id="cart-view-success" class="hidden flex-col flex-grow overflow-hidden p-5 sm:p-6 text-center space-y-4 drawer-scroll overflow-y-auto">
+    <div id="cart-view-success" class="hidden flex-col flex-1 min-h-0 p-5 sm:p-6 text-center space-y-4 drawer-scroll overflow-y-auto">
         <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
             <span class="material-symbols-outlined text-3xl">check_circle</span>
         </div>
@@ -1836,13 +1836,19 @@
         const headCheckout = document.getElementById('cart-header-checkout');
         const headSuccess = document.getElementById('cart-header-success');
 
-        if (viewItems) viewItems.classList.toggle('hidden', viewName !== 'items');
-        if (viewCheckout) viewCheckout.classList.toggle('hidden', viewName !== 'checkout');
-        if (viewSuccess) viewSuccess.classList.toggle('hidden', viewName !== 'success');
+        const toggleFlexSection = (el, show) => {
+            if (!el) return;
+            el.classList.toggle('hidden', !show);
+            el.classList.toggle('flex', show);
+        };
 
-        if (headItems) headItems.classList.toggle('hidden', viewName !== 'items');
-        if (headCheckout) headCheckout.classList.toggle('hidden', viewName !== 'checkout');
-        if (headSuccess) headSuccess.classList.toggle('hidden', viewName !== 'success');
+        toggleFlexSection(viewItems, viewName === 'items');
+        toggleFlexSection(viewCheckout, viewName === 'checkout');
+        toggleFlexSection(viewSuccess, viewName === 'success');
+
+        toggleFlexSection(headItems, viewName === 'items');
+        toggleFlexSection(headCheckout, viewName === 'checkout');
+        toggleFlexSection(headSuccess, viewName === 'success');
     };
 
     window.selectDrawerBarcodeType = function(type) {

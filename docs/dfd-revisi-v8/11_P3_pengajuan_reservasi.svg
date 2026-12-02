@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 900" width="1620" height="900" font-family="'Segoe UI', Arial, sans-serif">
+<defs>
+    <filter id="shadow" x="-8%" y="-8%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arr-flow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-valid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-invalid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-ds" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+<rect width="1620" height="900" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1620" height="68" fill="#F8FAFC"/>
+<line x1="0" y1="68" x2="1620" y2="68" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="0" y="0" width="7" height="68" fill="#1E3A8A"/>
+<text x="24" y="30" font-size="19" font-weight="700" fill="#0F172A">Level 2 - Pengajuan Reservasi Meja &amp; Paket Acara (Turunan Proses 11.0 Level 1)</text>
+<text x="24" y="52" font-size="12.5" font-weight="500" fill="#475569">Fitur P3 • Cakupan: Pilih Area &amp; Cek Batas Tamu (D19), Kategori/Paket Acara (D20/D21), Form Dinamis (D9) -&gt; Tautan WA Admin • Langkah: 11.1–11.6</text>
+<g transform="translate(1125, 13)">
+    <rect x="0" y="0" width="475" height="42" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="12" y="13" width="18" height="14" rx="2" fill="#EFF6FF" stroke="#1E293B" stroke-width="1.6"/>
+    <text x="36" y="24" font-size="11" font-weight="600" fill="#334155">Entitas</text>
+    <circle cx="96" cy="20" r="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+    <text x="110" y="24" font-size="11" font-weight="600" fill="#334155">Langkah</text>
+    <rect x="167" y="12" width="18" height="15" rx="3" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <ellipse cx="176" cy="13" rx="9" ry="3.2" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.3"/>
+    <text x="191" y="24" font-size="11" font-weight="600" fill="#334155">Data Store</text>
+    <line x1="258" y1="20" x2="282" y2="20" stroke="#15803D" stroke-width="2.2" marker-end="url(#arr-valid)"/>
+    <text x="288" y="24" font-size="11" font-weight="600" fill="#15803D">Valid</text>
+    <line x1="330" y1="20" x2="354" y2="20" stroke="#DC2626" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr-invalid)"/>
+    <text x="360" y="24" font-size="11" font-weight="600" fill="#B91C1C">Tidak Valid / Ulang</text>
+  </g>
+<path d="M 160.0 295.0 L 320.0 295.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 440.0 295.0 L 738.0 295.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 862.0 295.0 L 1183.0 295.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 1245.0 357.0 L 1245.0 550.0" fill="none" stroke="#15803D" stroke-width="2.1" marker-end="url(#arr-valid)"/>
+<path d="M 1217.0 350.3 L 1217.0 428.0 Q 1217.0 438.0 1207.0 438.0 L 834.0 438.0 Q 824.0 438.0 824.0 428.0 L 824.0 352.2" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-dasharray="6,4" marker-end="url(#arr-invalid)"/>
+<path d="M 1185.0 610.0 L 860.0 610.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 740.0 610.0 L 440.0 610.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 320.0 610.0 L 106.0 610.0 Q 96.0 610.0 96.0 600.0 L 96.0 338.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 155.0 141.0 L 155.0 195.0 Q 155.0 205.0 165.0 205.0 L 334.0 205.0 Q 344.0 205.0 351.7 211.4 L 380.0 235.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 312.0 141.0 L 312.0 178.0 Q 312.0 188.0 322.0 188.0 L 358.0 188.0 Q 368.0 188.0 370.5 197.7 L 380.0 235.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 500.0 141.0 L 500.0 178.0 Q 500.0 188.0 490.0 188.0 L 402.0 188.0 Q 392.0 188.0 389.5 197.7 L 380.0 235.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 715.0 141.0 L 715.0 195.0 Q 715.0 205.0 705.0 205.0 L 426.0 205.0 Q 416.0 205.0 408.3 211.4 L 380.0 235.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 1160.0 141.0 L 1164.0 180.1 Q 1165.0 190.0 1175.0 190.0 L 1215.0 190.0 Q 1225.0 190.0 1229.2 199.1 L 1245.0 233.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 1330.0 141.0 L 1326.0 180.1 Q 1325.0 190.0 1315.0 190.0 L 1275.0 190.0 Q 1265.0 190.0 1260.8 199.1 L 1245.0 233.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 1245.0 670.0 L 1245.0 768.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 715.0 768.0 L 715.0 728.0 Q 715.0 718.0 725.0 718.0 L 768.0 718.0 Q 778.0 718.0 782.2 708.9 L 800.0 670.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 885.0 768.0 L 885.0 728.0 Q 885.0 718.0 875.0 718.0 L 832.0 718.0 Q 822.0 718.0 817.8 708.9 L 800.0 670.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<g filter="url(#shadow)">
+        <rect x="32" y="252" width="128" height="86" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.4"/>
+        <rect x="32" y="252" width="128" height="23" rx="5" fill="#1D4ED8"/>
+        <rect x="32" y="268" width="128" height="7" fill="#1D4ED8"/>
+        <text x="96" y="267.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.8">AKTOR EKSTERNAL</text>
+        <text x="96" y="306" font-size="16" font-weight="700" fill="#1E3A8A" text-anchor="middle">Pelanggan</text>
+        <text x="96" y="324" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">Tanpa Login</text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="380" cy="295" r="60" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="353" y="255" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="380" y="267" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">11.1</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="380" y="291.0">Muat Area,</tspan><tspan x="380" y="305.5">Form Dinamis &amp;</tspan><tspan x="380" y="320.0">Paket Acara</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="800" cy="295" r="62" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="773" y="255" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="800" y="267" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">11.2</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="800" y="291.0">Pilih Area,</tspan><tspan x="800" y="305.5">Paket, Isi Data</tspan><tspan x="800" y="320.0">&amp; Lampiran</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1245" cy="295" r="62" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="1218" y="255" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1245" y="267" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">11.3</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1245" y="291.0">Cek Isian,</tspan><tspan x="1245" y="305.5">Batas Tamu Area</tspan><tspan x="1245" y="320.0">&amp; File</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1245" cy="610" r="60" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="1218" y="570" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1245" y="582" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">11.4</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1245" y="606.0">Simpan Lampiran</tspan><tspan x="1245" y="620.5">&amp; Data</tspan><tspan x="1245" y="635.0">Reservasi</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="800" cy="610" r="60" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="773" y="570" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="800" y="582" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">11.5</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="800" y="606.0">Susun Pesan &amp;</tspan><tspan x="800" y="620.5">Tautan WA</tspan><tspan x="800" y="635.0">Admin</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="380" cy="610" r="60" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="353" y="570" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="380" y="582" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">11.6</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="380" y="606.0">Tampilkan</tspan><tspan x="380" y="620.5">Konfirmasi &amp;</tspan><tspan x="380" y="635.0">Tombol WA</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 84 98 L 84 132 A 71 9 0 0 0 226 132 L 226 98 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="155" cy="98" rx="71" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="155" y="120" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D19</text>
+        <text x="155" y="135" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">reservation_areas</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 241 98 L 241 132 A 71 9 0 0 0 383 132 L 383 98 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="312" cy="98" rx="71" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="312" y="120" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D9</text>
+        <text x="312" y="135" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">reservation_fields</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 402 98 L 402 132 A 98 9 0 0 0 598 132 L 598 98 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="500" cy="98" rx="98" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="500" y="120" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D20</text>
+        <text x="500" y="135" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">reservation_event_categories</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 619 98 L 619 132 A 96 9 0 0 0 811 132 L 811 98 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="715" cy="98" rx="96" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="715" y="120" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D21</text>
+        <text x="715" y="135" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">reservation_event_packages</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1088 98 L 1088 132 A 72 9 0 0 0 1232 132 L 1232 98 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1160" cy="98" rx="72" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1160" y="120" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D9</text>
+        <text x="1160" y="135" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">reservation_fields</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1258 98 L 1258 132 A 72 9 0 0 0 1402 132 L 1402 98 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1330" cy="98" rx="72" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1330" y="120" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D19</text>
+        <text x="1330" y="135" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">reservation_areas</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1177 777 L 1177 813 A 68 9 0 0 0 1313 813 L 1313 777 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1245" cy="777" rx="68" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1245" y="800" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D8</text>
+        <text x="1245" y="815" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">reservations</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 650 777 L 650 813 A 65 9 0 0 0 780 813 L 780 777 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="715" cy="777" rx="65" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="715" y="800" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D8</text>
+        <text x="715" y="815" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">reservations</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 820 777 L 820 813 A 65 9 0 0 0 950 813 L 950 777 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="885" cy="777" rx="65" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="885" y="800" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D16</text>
+        <text x="885" y="815" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">settings</text>
+      </g>
+<g>
+      <rect x="173.5" y="259.5" width="129" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="238" y="273.0">Buka form reservasi</tspan></text>
+    </g>
+<g>
+      <rect x="522.5" y="253.0" width="135" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="590" y="266.5">Area, form dinamis &amp;</tspan><tspan x="590" y="279.5">paket acara</tspan></text>
+    </g>
+<g>
+      <rect x="967.5" y="253.0" width="105" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1020" y="266.5">Kirim pengajuan</tspan><tspan x="1020" y="279.5">reservasi</tspan></text>
+    </g>
+<g>
+      <rect x="1264.5" y="428.5" width="141" height="47" rx="5" fill="#F0FDF4" fill-opacity="0.96" stroke="#86EFAC" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#14532D" text-anchor="middle"><tspan x="1335" y="442.0">[Sah]</tspan><tspan x="1335" y="455.0">Area, tamu &amp; lampiran</tspan><tspan x="1335" y="468.0">valid</tspan></text>
+    </g>
+<g>
+      <rect x="931.5" y="414.5" width="147" height="47" rx="5" fill="#FEF2F2" fill-opacity="0.96" stroke="#FCA5A5" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#991B1B" text-anchor="middle"><tspan x="1005" y="428.0">[Melebihi batas tamu /</tspan><tspan x="1005" y="441.0">isian salah -&gt; ulang]</tspan><tspan x="1005" y="454.0">Pesan perbaikan isian</tspan></text>
+    </g>
+<g>
+      <rect x="940.5" y="575.5" width="159" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1020" y="589.0">Data reservasi tersimpan</tspan></text>
+    </g>
+<g>
+      <rect x="513.5" y="575.5" width="153" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="590" y="589.0">Pesan &amp; tautan WA Admin</tspan></text>
+    </g>
+<g>
+      <rect x="58.5" y="483.0" width="147" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="132" y="496.5">Konfirmasi tersimpan &amp;</tspan><tspan x="132" y="509.5">tombol WhatsApp Admin</tspan></text>
+    </g>
+<g>
+      <rect x="86.5" y="167.5" width="147" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="160" y="181.0">Baca: area &amp; maks tamu</tspan></text>
+    </g>
+<g>
+      <rect x="256.5" y="157.5" width="111" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="312" y="171.0">Baca: kolom form</tspan></text>
+    </g>
+<g>
+      <rect x="445.5" y="157.5" width="99" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="495" y="171.0">Baca: kategori</tspan></text>
+    </g>
+<g>
+      <rect x="664.5" y="167.5" width="81" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="705" y="181.0">Baca: paket</tspan></text>
+    </g>
+<g>
+      <rect x="1090.5" y="163.5" width="123" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="1152" y="177.0">Baca: aturan field</tspan></text>
+    </g>
+<g>
+      <rect x="1285.5" y="163.5" width="105" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="1338" y="177.0">Baca: maks tamu</tspan></text>
+    </g>
+<g>
+      <rect x="1177.5" y="698.0" width="135" height="34" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="1245" y="711.5">Simpan: area, data &amp;</tspan><tspan x="1245" y="724.5">status baru</tspan></text>
+    </g>
+<g>
+      <rect x="630.5" y="715.5" width="129" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="695" y="729.0">Baca: jadwal &amp; area</tspan></text>
+    </g>
+<g>
+      <rect x="856.5" y="709.0" width="111" height="34" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="912" y="722.5">Baca: nomor WA &amp;</tspan><tspan x="912" y="735.5">template</tspan></text>
+    </g>
+</svg>

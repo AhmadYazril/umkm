@@ -77,8 +77,8 @@
         </style>
     </noscript>
 
-    <!-- LCP Preload for First Hero Slide -->
-    <link rel="preload" as="image" href="{{ asset('images/hero/coffee-pack.webp') }}" type="image/webp" fetchpriority="high">
+    <!-- LCP Preload for First Hero Coffee Variant -->
+    <link rel="preload" as="image" href="{{ asset('images/hero/drink.webp') }}" type="image/webp" fetchpriority="high">
     @endif
 
     <!-- Google Fonts: Unified Landing Page Typography (Cormorant Garamond + DM Sans + Manrope fallback) -->

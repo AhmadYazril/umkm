@@ -106,29 +106,36 @@
             <span>Semua ({{ $totalCount }})</span>
         </a>
 
-            <a href="{{ route('admin.banners.index', ['status' => 'active']) }}" 
-               class="admin-chip-filter btn-press {{ $statusFilter === 'active' ? 'is-active' : '' }}">
-                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: {{ $statusFilter === 'active' ? '#FFFFFF' : 'var(--admin-status-active-bg-solid)' }};"></span>
-                <span>Sedang Tampil ({{ $activeCount }})</span>
-            </a>
+        <a href="{{ route('admin.banners.index', ['status' => 'active']) }}" 
+           class="admin-chip-filter btn-press {{ $statusFilter === 'active' ? 'is-active' : '' }}">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: {{ $statusFilter === 'active' ? '#FFFFFF' : 'var(--admin-status-active-bg-solid)' }};"></span>
+            <span>Sedang Tampil ({{ $activeCount }})</span>
+        </a>
 
-            @if($expiringCount > 0 || $statusFilter === 'expiring')
-                <a href="{{ route('admin.banners.index', ['status' => 'expiring']) }}" 
-                   class="admin-chip-filter btn-press {{ $statusFilter === 'expiring' ? 'is-active' : '' }}">
-                    <i class="fa-solid fa-clock text-xs"></i>
-                    <span>Segera Berakhir ({{ $expiringCount }})</span>
-                </a>
-            @endif
-
-            <a href="{{ route('admin.banners.index', ['status' => 'upcoming']) }}" 
-               class="admin-chip-filter btn-press {{ $statusFilter === 'upcoming' ? 'is-active' : '' }}">
-                <span>Akan Tampil</span>
+        @if($expiringCount > 0 || $statusFilter === 'expiring')
+            <a href="{{ route('admin.banners.index', ['status' => 'expiring']) }}" 
+               class="admin-chip-filter btn-press {{ $statusFilter === 'expiring' ? 'is-active' : '' }}">
+                <i class="fa-solid fa-clock text-xs"></i>
+                <span>Segera Berakhir ({{ $expiringCount }})</span>
             </a>
+        @endif
 
-            <a href="{{ route('admin.banners.index', ['status' => 'expired']) }}" 
-               class="admin-chip-filter btn-press {{ $statusFilter === 'expired' ? 'is-active' : '' }}">
-                <span>Sudah Berakhir ({{ $expiredCount }})</span>
+        <a href="{{ route('admin.banners.index', ['status' => 'upcoming']) }}" 
+           class="admin-chip-filter btn-press {{ $statusFilter === 'upcoming' ? 'is-active' : '' }}">
+            <span>Akan Tampil ({{ $upcomingCount ?? 0 }})</span>
+        </a>
+
+        @if(($inactiveCount ?? 0) > 0 || $statusFilter === 'inactive')
+            <a href="{{ route('admin.banners.index', ['status' => 'inactive']) }}" 
+               class="admin-chip-filter btn-press {{ $statusFilter === 'inactive' ? 'is-active' : '' }}">
+                <span>Dinonaktifkan ({{ $inactiveCount ?? 0 }})</span>
             </a>
+        @endif
+
+        <a href="{{ route('admin.banners.index', ['status' => 'expired']) }}" 
+           class="admin-chip-filter btn-press {{ $statusFilter === 'expired' ? 'is-active' : '' }}">
+            <span>Sudah Berakhir ({{ $expiredCount }})</span>
+        </a>
     </div>
 
     {{-- Daftar Banner (Grid 2 Kolom di Layar Lebar, Desain Kartu Adaptif Bersih) --}}
@@ -225,6 +232,13 @@
                                     {{ $banner->description }}
                                 </p>
                             @endif
+
+                            @if($banner->button_link)
+                                <div class="pt-0.5 flex items-center gap-1.5 text-[11.5px]" style="color: var(--admin-text-muted);">
+                                    <i class="fa-solid fa-link text-[10px]"></i>
+                                    <span class="truncate">Tujuan: <strong class="font-semibold" style="color: var(--admin-text-sub);">{{ $banner->button_link }}</strong></span>
+                                </div>
+                            @endif
                         </div>
 
                         {{-- Jadwal & Bar Progres Waktu --}}
@@ -232,7 +246,7 @@
                             <div class="flex items-center justify-between text-[12px]">
                                 <span class="inline-flex items-center gap-1.5 truncate" style="color: var(--admin-text-muted);">
                                     <i class="fa-regular fa-calendar text-[11px]" style="color: var(--admin-text-muted);"></i>
-                                    <span class="truncate">{{ $banner->schedule_human }}</span>
+                                    <span class="truncate">{{ $banner->schedule_wib }}</span>
                                 </span>
                                 <span class="font-semibold text-[11.5px] sm:text-[12px] shrink-0 ml-2" 
                                       style="color: {{ $isExpiring ? 'var(--admin-status-expiring-text)' : ($status === 'active' ? 'var(--admin-status-active-text)' : 'var(--admin-text-muted)') }};">
@@ -257,7 +271,7 @@
                                 </a>
 
                                 {{-- Perpanjang Waktu --}}
-                                <button type="button" onclick="openExtendModal('{{ $banner->id }}', '{{ addslashes($banner->title) }}', '{{ $banner->end_time->format('Y-m-d\TH:i') }}')"
+                                <button type="button" onclick="openExtendModal('{{ $banner->id }}', '{{ addslashes($banner->title) }}', '{{ $banner->end_time->copy()->timezone(\App\Models\Banner::TZ)->format('Y-m-d\TH:i') }}')"
                                         class="admin-btn-secondary shadow-xs btn-press !h-[32px] !min-h-[44px] sm:!min-h-[32px] !px-2.5 !rounded-lg !text-[12.5px]"
                                         title="Perpanjang waktu tayang banner ini">
                                     <i class="fa-regular fa-clock text-[12px]" style="color: var(--admin-text-muted);"></i>
@@ -345,9 +359,105 @@
         </div>
     @endif
 
+    {{-- Banner Bawaan Website Nucomu Cafe (Tersambung Langsung dengan Beranda /) --}}
+    @if(!empty($builtInSlides))
+        <div class="admin-card p-5 sm:p-6 space-y-4 mt-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b" style="border-color: var(--admin-border-card);">
+                <div class="space-y-0.5">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base font-bold" style="color: var(--admin-text-main);">
+                            Banner Bawaan Website Nucomu Cafe ({{ count($builtInSlides) }} Slide)
+                        </h2>
+                        <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold border"
+                              style="background-color: var(--admin-bg-active); border-color: var(--admin-border-card); color: var(--admin-text-sub);">
+                            Terhubung ke Beranda
+                        </span>
+                    </div>
+                    <p class="text-[12.5px]" style="color: var(--admin-text-sub);">
+                        Slide hero utama yang sudah ada di website. Atur mana yang ditampilkan atau gabungkan dengan banner promosi terjadwal di atas.
+                    </p>
+                </div>
+
+                <form action="{{ route('admin.banners.toggleCombine') }}" method="POST" class="shrink-0">
+                    @csrf
+                    <button type="submit"
+                            class="btn-press min-h-[38px] px-3.5 py-2 rounded-xl border text-[12.5px] font-semibold flex items-center gap-2 transition"
+                            style="background-color: {{ ($combineWithBuiltIn ?? true) ? 'var(--admin-bg-active)' : 'var(--admin-bg-page)' }}; border-color: {{ ($combineWithBuiltIn ?? true) ? 'var(--admin-btn-primary-bg)' : 'var(--admin-border-card)' }}; color: var(--admin-text-main);"
+                            title="Atur apakah banner bawaan tetap tampil setelah banner promosi terjadwal">
+                        <i class="fa-solid {{ ($combineWithBuiltIn ?? true) ? 'fa-link text-emerald-700' : 'fa-link-slash text-zinc-500' }} text-xs"></i>
+                        <span>{{ ($combineWithBuiltIn ?? true) ? 'Gabung dengan Promo: Aktif' : 'Gabung dengan Promo: Nonaktif' }}</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 {{ count($builtInSlides) >= 5 ? 'xl:grid-cols-5' : 'xl:grid-cols-4' }} gap-3.5">
+                @foreach($builtInSlides as $bSlide)
+                    <div class="p-3.5 rounded-xl border flex flex-col justify-between gap-3 transition {{ empty($bSlide['is_enabled']) ? 'opacity-70' : '' }}"
+                         style="background-color: var(--admin-bg-page); border-color: var(--admin-border-card);">
+                        <div class="flex items-center gap-3">
+                            <div class="w-16 h-16 rounded-xl overflow-hidden border shrink-0 flex items-center justify-center p-1.5"
+                                 style="background-color: {{ $bSlide['bg_color'] ?? '#141414' }}; border-color: var(--admin-border-card);">
+                                <img src="{{ asset($bSlide['product_image']) }}"
+                                     alt="{{ $bSlide['admin_title'] ?? $bSlide['giant_headline'] }}"
+                                     class="w-full h-full object-contain">
+                            </div>
+                            <div class="min-w-0 flex-1 space-y-0.5">
+                                <span class="block text-[10px] font-semibold uppercase tracking-wider truncate" style="color: var(--admin-text-muted);">
+                                    {{ $bSlide['label'] }}
+                                </span>
+                                <h3 class="text-[14px] font-bold truncate" style="color: var(--admin-text-main);">
+                                    {{ $bSlide['admin_title'] ?? $bSlide['giant_headline'] }}
+                                </h3>
+                                <span class="inline-flex items-center gap-1 text-[11px]" style="color: var(--admin-text-sub);">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                    <span class="truncate">{{ $bSlide['cta_primary']['text'] ?? 'Lihat Menu' }} ({{ $bSlide['cta_primary']['url'] ?? '#menu' }})</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2.5 border-t flex items-center justify-between gap-2" style="border-top-color: var(--admin-border-card);">
+                            @if(!empty($bSlide['is_enabled']))
+                                <span class="admin-status-badge status-active">
+                                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--admin-status-active-bg-solid);"></span>
+                                    <span>Tampil di Web</span>
+                                </span>
+                            @else
+                                <span class="admin-status-badge status-expired">
+                                    <span>Disembunyikan</span>
+                                </span>
+                            @endif
+
+                            <form action="{{ route('admin.banners.toggleBuiltIn', $bSlide['id']) }}" method="POST">
+                                @csrf
+                                <button type="submit"
+                                        class="admin-btn-secondary btn-press !h-[30px] !min-h-[30px] !px-2.5 !rounded-lg !text-[11.5px]">
+                                    <i class="fa-solid {{ !empty($bSlide['is_enabled']) ? 'fa-eye-slash' : 'fa-eye' }} text-[10.5px]"></i>
+                                    <span>{{ !empty($bSlide['is_enabled']) ? 'Sembunyikan' : 'Tampilkan' }}</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
 </div>
 
 {{-- Modal Quick Extend Duration --}}
+<style>
+    .extend-duration-pill {
+        background-color: var(--admin-bg-page);
+        border-color: var(--admin-border-card);
+        color: var(--admin-text-main);
+    }
+    .peer:checked ~ .extend-duration-pill {
+        border-color: var(--admin-btn-primary-bg, #2F6B4F) !important;
+        background-color: var(--admin-bg-active, #EEF5F0) !important;
+        color: var(--admin-btn-primary-bg, #2F6B4F) !important;
+        font-weight: 700;
+    }
+</style>
 <div id="modalExtendDuration" class="fixed inset-0 z-[80] bg-black/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
     <div class="admin-card p-6 sm:p-7 max-w-md w-full shadow-dropdown anim-fade-up">
         <div class="flex items-center justify-between pb-3.5 border-b mb-4" style="border-bottom-color: var(--admin-border-card);">
@@ -382,8 +492,7 @@
                         ] as $val => $lbl)
                             <label class="cursor-pointer">
                                 <input type="radio" name="extend_by" value="{{ $val }}" {{ $val === '1_hour' ? 'checked' : '' }} class="peer sr-only">
-                                <div class="min-h-[40px] p-2 rounded-xl border text-center font-medium text-[12.5px] transition flex items-center justify-center peer-checked:font-bold"
-                                     style="background-color: var(--admin-bg-page); border-color: var(--admin-border-card); color: var(--admin-text-main);">
+                                <div class="extend-duration-pill min-h-[40px] p-2 rounded-xl border text-center font-medium text-[12.5px] transition flex items-center justify-center">
                                     {{ $lbl }}
                                 </div>
                             </label>

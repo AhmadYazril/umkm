@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="'Segoe UI', Arial, sans-serif">
+<defs>
+    <filter id="sh0" x="-4%" y="-4%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arr0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1E293B"/>
+    </marker>
+  </defs>
+<rect width="1600" height="1000" fill="#FFFFFF"/>
+<text x="800" y="38" font-size="22" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="0.3">DFD LEVEL 0 — DIAGRAM KONTEKS SISTEM INFORMASI UMKM NUCOMU CAFE</text>
+<text x="800" y="62" font-size="13" font-weight="500" fill="#475569" text-anchor="middle">Gambaran Batas Sistem Terkini (Revisi v8) • 3 Pengguna Utama: Pelanggan, Admin, dan Kasir • Bahasa Mudah Dipahami</text>
+<rect x="1365" y="18" width="195" height="28" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+<text x="1462.5" y="36" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">Yourdon-DeMarco • Revisi v8</text>
+<line x1="40" y1="80" x2="1560" y2="80" stroke="#E2E8F0" stroke-width="1.3"/>
+<g filter="url(#sh0)">
+    <rect x="680" y="102" width="240" height="102" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.4"/>
+    <text x="800" y="138" font-size="19" font-weight="800" fill="#1E3A8A" text-anchor="middle">Admin</text>
+    <text x="800" y="160" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">Pengelola Kafe (Masuk dengan Akun)</text>
+    <text x="800" y="178" font-size="11" font-weight="500" fill="#475569" text-anchor="middle">Pemilik nomor WhatsApp penerima reservasi</text>
+  </g>
+<g filter="url(#sh0)">
+    <rect x="50" y="365" width="240" height="190" rx="10" fill="#FAF5FF" stroke="#6D28D9" stroke-width="2.4"/>
+    <text x="170" y="452" font-size="19" font-weight="800" fill="#5B21B6" text-anchor="middle">Pelanggan</text>
+    <text x="170" y="476" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">Pengunjung Website (Tanpa Login)</text>
+    <text x="170" y="496" font-size="11" font-weight="500" fill="#475569" text-anchor="middle">Pesan Cafe / Zendo, Reservasi &amp; Ulasan</text>
+  </g>
+<g filter="url(#sh0)">
+    <rect x="1310" y="365" width="240" height="190" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.4"/>
+    <text x="1430" y="452" font-size="19" font-weight="800" fill="#115E59" text-anchor="middle">Kasir</text>
+    <text x="1430" y="476" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">Petugas POS Kasir (Masuk dengan Akun)</text>
+    <text x="1430" y="496" font-size="11" font-weight="500" fill="#475569" text-anchor="middle">Layani Transaksi, Antrean, Stok &amp; Struk</text>
+  </g>
+<g filter="url(#sh0)">
+    <circle cx="800" cy="460" r="136" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="800" cy="460" r="129" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="800" y="424" font-size="22" font-weight="800" fill="#1E3A8A" text-anchor="middle">0.</text>
+    <text x="800" y="454" font-size="17" font-weight="800" fill="#0F172A" text-anchor="middle">Mengelola Sistem</text>
+    <text x="800" y="478" font-size="17" font-weight="800" fill="#0F172A" text-anchor="middle">Informasi UMKM</text>
+    <text x="800" y="502" font-size="17" font-weight="800" fill="#0F172A" text-anchor="middle">Nucomu Cafe</text>
+  </g>
+<line x1="720" y1="204" x2="720" y2="346" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="708" y="240" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="end">Login Admin, kelola konten web</text>
+<text x="708" y="255" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="end">(5 media About), menu &amp; stok</text>
+<line x1="765" y1="204" x2="765" y2="325" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="708" y="286" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="end">Atur mode pesan, QRIS, Zendo,</text>
+<text x="708" y="301" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="end">area/paket reservasi &amp; minta rekap</text>
+<line x1="835" y1="329" x2="835" y2="208" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="892" y="240" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="start">Dasbor, notifikasi, riwayat</text>
+<text x="892" y="255" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="start">lunas &amp; daftar reservasi</text>
+<line x1="880" y1="350" x2="880" y2="208" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="892" y="286" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="start">Laporan penjualan (PDF/Excel/Cetak)</text>
+<text x="892" y="301" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="start">&amp; konfirmasi status simpan</text>
+<line x1="290" y1="390" x2="680" y2="390" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="475" y="366" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">Permintaan info kafe, menu, galeri &amp; jam buka</text>
+<line x1="290" y1="435" x2="662" y2="435" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="475" y="412" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">Pesanan (Di Tempat/Bawa Pulang/Zendo), reservasi &amp; ulasan</text>
+<line x1="666" y1="485" x2="294" y2="485" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="475" y="464" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">Halaman web, daftar menu, area tempat &amp; paket acara</text>
+<line x1="684" y1="530" x2="294" y2="530" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="475" y="548" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">Slip QR / Barcode Garis (Kasir), ringkasan Zendo / lacak</text>
+<text x="475" y="563" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">&amp; tombol WhatsApp Admin / Zendo</text>
+<line x1="1310" y1="390" x2="920" y2="390" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="1125" y="366" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">Data masuk (Login) petugas Kasir</text>
+<line x1="1310" y1="435" x2="938" y2="435" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="1125" y="412" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">Scan QR/Barcode Garis, input pesan, antrean &amp; ubah stok</text>
+<line x1="934" y1="485" x2="1306" y2="485" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="1125" y="464" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">Menu &amp; stok aktif, status jam buka (+10 mnt) &amp; antrean</text>
+<line x1="916" y1="530" x2="1306" y2="530" stroke="#1E293B" stroke-width="2" marker-end="url(#arr0)"/>
+<text x="1125" y="548" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">Struk belanja, hitung kembalian tunai, rekap Excel</text>
+<text x="1125" y="563" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">&amp; status berhasil masuk Kasir</text>
+<rect x="50" y="655" width="1500" height="252" rx="12" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.5"/>
+<text x="74" y="688" font-size="13.5" font-weight="800" fill="#1E3A8A">CATATAN BATASAN SISTEM &amp; PENJELASAN MUDAH DIPAHAMI (DFD LEVEL 0)</text>
+<line x1="74" y1="700" x2="1526" y2="700" stroke="#CBD5E1" stroke-width="1"/>
+<circle cx="82" cy="720" r="3.5" fill="#2563EB"/>
+<text x="96" y="724" font-size="12" font-weight="700" fill="#0F172A">1. Alur Layanan Pengantaran Kurir Zendo:</text>
+<text x="96" y="742" font-size="11.5" font-weight="400" fill="#334155">Pelanggan memesan lewat website lalu diarahkan ke WhatsApp Zendo (atau mendapat halaman lacak jika Admin menyalakan Mode Pelacakan Kurir).</text>
+<text x="96" y="759" font-size="11.5" font-weight="400" fill="#334155">Pembayaran pesanan Zendo tidak diproses otomatis di web — pesanan masuk ke antrean Kasir untuk diselesaikan saat kurir mengambil pesanan.</text>
+<circle cx="82" cy="780" r="3.5" fill="#2563EB"/>
+<text x="96" y="784" font-size="12" font-weight="700" fill="#0F172A">2. Alur Reservasi Meja &amp; Paket Acara:</text>
+<text x="96" y="802" font-size="11.5" font-weight="400" fill="#334155">Pelanggan memilih area tempat (beserta pengecekan batas maksimal tamu), kategori &amp; paket acara, lalu mengisi formulir reservasi yang disimpan di sistem.</text>
+<text x="96" y="819" font-size="11.5" font-weight="400" fill="#334155">Setelah tersimpan, sistem menyiapkan tautan langsung menuju WhatsApp resmi Admin agar konfirmasi lanjut berjalan lebih cepat.</text>
+<circle cx="82" cy="840" r="3.5" fill="#2563EB"/>
+<text x="96" y="844" font-size="12" font-weight="700" fill="#0F172A">3. Keseimbangan Diagram &amp; Data Store (D1–D21):</text>
+<text x="96" y="862" font-size="11.5" font-weight="400" fill="#334155">Seluruh aliran masuk dan keluar pada Level 0 seimbang 100% dengan 12 fitur utama pada DFD Level 1 (proses 1.0–12.0) dan seluruh alur rinci Level 2,</text>
+<text x="96" y="879" font-size="11.5" font-weight="400" fill="#334155">tanpa aliran langsung antarpengguna maupun antardata, serta mendukung 21 tempat penyimpanan data (D1–D21) sesuai sistem terkini.</text>
+<rect x="520" y="928" width="560" height="46" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+<rect x="546" y="942" width="32" height="18" rx="3" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8"/>
+<text x="588" y="955" font-size="12" font-weight="600" fill="#334155">Pengguna Sistem</text>
+<circle cx="728" cy="951" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+<text x="748" y="955" font-size="12" font-weight="600" fill="#334155">Sistem Utama (0.)</text>
+<rect x="895" y="943" width="28" height="16" rx="3" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+<ellipse cx="909" cy="944" rx="14" ry="4" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/>
+<text x="932" y="955" font-size="12" font-weight="600" fill="#334155">Data Store (Silinder Biru)</text>
+</svg>

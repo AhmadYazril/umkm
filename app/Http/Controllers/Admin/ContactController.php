@@ -44,7 +44,7 @@ class ContactController extends Controller
                 : '',
             'cafe_maps_url' => ! $isPlaceholder($settings['cafe_maps_url'] ?? null)
                 ? (string) $settings['cafe_maps_url']
-                : (string) config('nucomu.contact.google_maps_url', 'https://maps.google.com/?q=Nucomu+Cafe+Tulungagung'),
+                : (string) config('nucomu.contact.google_maps_url', 'https://maps.app.goo.gl/kgBscH5jTtSZnXtu7'),
             'cafe_maps_embed' => ! $isPlaceholder($settings['cafe_maps_embed'] ?? null)
                 ? (string) $settings['cafe_maps_embed']
                 : '',
@@ -124,7 +124,7 @@ class ContactController extends Controller
 
         // Maps embed: if user pasted full <iframe>, extract src URL or store clean
         $embed = trim((string) $request->input('cafe_maps_embed', ''));
-        if (preg_match('/src="([^"]+)"/i', $embed, $matches)) {
+        if (preg_match('/src=["\']([^"\']+)["\']/i', $embed, $matches)) {
             $embed = $matches[1];
         }
         Setting::set('cafe_maps_embed', $embed);

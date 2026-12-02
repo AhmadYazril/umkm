@@ -140,20 +140,39 @@ class PublicPagesTest extends TestCase
         $response->assertSee('navbar--over-hero navbar--flush-hero', false);
         $response->assertSee("document.documentElement.style.setProperty('--hero-bg-color', \"#140E0A\")", false);
         $response->assertSee('data-navbar-theme="dark"', false);
-        $response->assertSee('hero-promo-glass-card', false);
-        $response->assertSee('hero-glass-edge-right', false);
-        $response->assertSee('01 / PROMO PENGGUNA BARU');
-        $response->assertSee('DISKON 20%');
-        $response->assertSee('Pesan Pertamamu<br>Lebih Hemat', false);
-        $response->assertSee('NUCOMU20');
-        $response->assertSee('Klaim Diskon');
-        $response->assertSee('id="hero-promo-countdown"', false);
-        $response->assertSee('copyHeroPromoCode', false);
-        $response->assertSee('images/hero/coffee-pack.webp', false);
-        $response->assertSee('DISKON 20% UNTUK PENGGUNA BARU');
-        $response->assertSee('marquee-track-hero', false);
-        $response->assertSee('FRESH BREW');
+        $response->assertDontSee('hero-promo-glass-card', false);
+        $response->assertDontSee('hero-glass-edge-right', false);
+        $response->assertDontSee('01 / PROMO PENGGUNA BARU');
+        $response->assertDontSee('DISKON 20%');
+        $response->assertSee('id="hero-coffee-showcase"', false);
+        $response->assertSee('hero-variant-thumb', false);
+        $response->assertSee('selectHeroCoffeeVariant(0)', false);
+        $response->assertSee('selectHeroCoffeeVariant(1)', false);
+        $response->assertSee('selectHeroCoffeeVariant(2)', false);
+        $response->assertSee('selectHeroCoffeeVariant(3)', false);
+        $response->assertSee('Nucomu Coffee');
+        $response->assertSee('Butterscloud');
+        $response->assertSee('Caramel Latte');
+        $response->assertSee('Cold Brew');
+        $response->assertSee('Slow Brewed, Served Cold');
+        $response->assertSee('images/hero/drink.webp', false);
+        $response->assertSee('images/hero/coffee-butterscloud.webp', false);
+        $response->assertSee('images/hero/coffee-caramel.webp', false);
+        $response->assertSee('images/hero/coffee-coldbrew.webp', false);
+        $response->assertSee('NASI GORENG');
+        $response->assertSee('MATCHA');
+        $response->assertSee('ICED MATCHA LATTE');
+        $response->assertSee('images/hero/iced-matcha.webp', false);
+        $response->assertSee('images/hero/matcha-leaf-1.webp', false);
+        $response->assertSee('images/hero/matcha-leaf-2.webp', false);
+        $response->assertDontSee('Whipped Top');
+        $response->assertDontSee('Green, Creamy, Cold');
+        $response->assertSee('images/hero/nasi-goreng.webp', false);
         $response->assertSee('SWEET MOMENT');
+        $response->assertSee('PISTACHIO');
+        $response->assertSee('id="hero-pause-btn"', false);
+        $response->assertSee('prevHeroSlide()', false);
+        $response->assertSee('nextHeroSlide()', false);
         $response->assertDontSee('hero-jam-stream', false);
         $response->assertDontSee('hero-jam-drop', false);
     }
@@ -258,5 +277,17 @@ class PublicPagesTest extends TestCase
             $response->assertSee('aria-label="Logo Midnight Team"', false);
             $response->assertSee('Midnight Team');
         }
+    }
+
+    public function test_cart_drawer_checkout_maintains_flex_scroll_layout_and_submit_button(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('id="cart-view-checkout" class="hidden flex-col flex-1 min-h-0 overflow-hidden"', false);
+        $response->assertSee('id="drawer-checkout-form" onsubmit="submitDrawerCheckout(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden"', false);
+        $response->assertSee('id="drawer-submit-btn"', false);
+        $response->assertSee('Konfirmasi Pesanan');
+        $response->assertSee("el.classList.toggle('flex', show);", false);
     }
 }

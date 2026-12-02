@@ -139,9 +139,10 @@ class NotificationController extends Controller
                     continue;
                 }
                 $endTime = Carbon::parse($b->end_time);
+                $endWib = $endTime->copy()->timezone(Banner::TZ);
 
-                // Expiring within 30 minutes
-                if ($endTime->isFuture() && $now->diffInMinutes($endTime, false) <= 30) {
+                // Expiring within 30 minutes (only alert if banner is currently active)
+                if ($b->is_active && $endTime->isFuture() && $now->diffInMinutes($endTime, false) <= 30) {
                     $key = 'banner_exp_'.$b->id;
                     $mins = max(1, (int) $now->diffInMinutes($endTime));
                     $notifications[] = [
@@ -165,7 +166,7 @@ class NotificationController extends Controller
                         'type' => 'banner',
                         'type_label' => 'Banner Kedaluwarsa',
                         'title' => "Banner Telah Berakhir: {$b->title}",
-                        'message' => "Durasi tayang telah habis pada {$endTime->isoFormat('D MMM, HH:mm')} WIB.",
+                        'message' => "Durasi tayang telah habis pada {$endWib->isoFormat('D MMM, HH:mm')} WIB.",
                         'time' => $endTime,
                         'time_ago' => $endTime->diffForHumans(),
                         'status_color' => 'rose',
