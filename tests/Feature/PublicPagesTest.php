@@ -278,4 +278,16 @@ class PublicPagesTest extends TestCase
             $response->assertSee('Midnight Team');
         }
     }
+
+    public function test_cart_drawer_checkout_maintains_flex_scroll_layout_and_submit_button(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('id="cart-view-checkout" class="hidden flex-col flex-1 min-h-0 overflow-hidden"', false);
+        $response->assertSee('id="drawer-checkout-form" onsubmit="submitDrawerCheckout(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden"', false);
+        $response->assertSee('id="drawer-submit-btn"', false);
+        $response->assertSee('Konfirmasi Pesanan');
+        $response->assertSee("el.classList.toggle('flex', show);", false);
+    }
 }

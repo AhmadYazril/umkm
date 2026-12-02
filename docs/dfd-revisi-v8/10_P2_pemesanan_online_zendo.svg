@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 940" width="1620" height="940" font-family="'Segoe UI', Arial, sans-serif">
+<defs>
+    <filter id="shadow" x="-8%" y="-8%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arr-flow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-valid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-invalid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-ds" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+<rect width="1620" height="940" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1620" height="68" fill="#F8FAFC"/>
+<line x1="0" y1="68" x2="1620" y2="68" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="0" y="0" width="7" height="68" fill="#1E3A8A"/>
+<text x="24" y="30" font-size="19" font-weight="700" fill="#0F172A">Level 2 - Pemesanan Online via Kurir Zendo (Turunan Proses 10.0 Level 1)</text>
+<text x="24" y="52" font-size="12.5" font-weight="500" fill="#475569">Fitur P2 • Aktor: Pelanggan • Cakupan: Keranjang, Ongkir, Mode Pelacakan (D17) atau Chat WA Zendo (+ Opsi GrabFood) • Langkah: 10.1–10.9</text>
+<g transform="translate(1125, 13)">
+    <rect x="0" y="0" width="475" height="42" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="12" y="13" width="18" height="14" rx="2" fill="#EFF6FF" stroke="#1E293B" stroke-width="1.6"/>
+    <text x="36" y="24" font-size="11" font-weight="600" fill="#334155">Entitas</text>
+    <circle cx="96" cy="20" r="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+    <text x="110" y="24" font-size="11" font-weight="600" fill="#334155">Langkah</text>
+    <rect x="167" y="12" width="18" height="15" rx="3" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <ellipse cx="176" cy="13" rx="9" ry="3.2" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.3"/>
+    <text x="191" y="24" font-size="11" font-weight="600" fill="#334155">Data Store</text>
+    <line x1="258" y1="20" x2="282" y2="20" stroke="#15803D" stroke-width="2.2" marker-end="url(#arr-valid)"/>
+    <text x="288" y="24" font-size="11" font-weight="600" fill="#15803D">Valid</text>
+    <line x1="330" y1="20" x2="354" y2="20" stroke="#DC2626" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr-invalid)"/>
+    <text x="360" y="24" font-size="11" font-weight="600" fill="#B91C1C">Tidak Valid / Ulang</text>
+  </g>
+<path d="M 134.0 290.0 L 247.0 290.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 363.0 290.0 L 507.0 290.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 623.0 290.0 L 777.0 290.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 893.0 290.0 L 1047.0 290.0" fill="none" stroke="#15803D" stroke-width="2.1" marker-end="url(#arr-valid)"/>
+<path d="M 835.0 348.0 L 835.0 402.0 Q 835.0 412.0 825.0 412.0 L 575.0 412.0 Q 565.0 412.0 565.0 402.0 L 565.0 348.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-dasharray="6,4" marker-end="url(#arr-invalid)"/>
+<path d="M 1163.0 290.0 L 1327.0 290.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 1385.0 348.0 L 1385.0 552.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 1359.0 558.2 L 1359.0 478.0 Q 1359.0 468.0 1349.0 468.0 L 1115.0 468.0 Q 1105.0 468.0 1105.0 458.0 L 1105.0 348.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-dasharray="6,4" marker-end="url(#arr-invalid)"/>
+<path d="M 1327.0 610.0 L 1080.0 610.0" fill="none" stroke="#15803D" stroke-width="2.1" marker-end="url(#arr-valid)"/>
+<path d="M 960.0 610.0 L 723.0 610.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 607.0 610.0 L 370.0 610.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 250.0 610.0 L 84.0 610.0 Q 74.0 610.0 74.0 600.0 L 74.0 333.0" fill="none" stroke="#334155" stroke-width="1.9" marker-end="url(#arr-flow)"/>
+<path d="M 225.0 137.0 L 225.0 182.0 Q 225.0 192.0 235.0 192.0 L 265.0 192.0 Q 275.0 192.0 281.0 200.0 L 305.0 232.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 365.0 137.0 L 365.0 182.0 Q 365.0 192.0 355.0 192.0 L 325.0 192.0 Q 315.0 192.0 312.6 201.7 L 305.0 232.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 835.0 137.0 L 835.0 232.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 1105.0 137.0 L 1105.0 232.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 1385.0 774.0 L 1385.0 668.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 1020.0 670.0 L 990.7 711.8 Q 985.0 720.0 975.0 720.0 L 900.0 720.0 Q 890.0 720.0 890.0 730.0 L 890.0 774.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 1020.0 670.0 L 1020.0 717.7 Q 1020.0 720.0 1022.3 720.0 L 1022.7 720.0 Q 1025.0 720.0 1025.0 722.3 L 1025.0 774.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 1020.0 670.0 L 1049.3 711.8 Q 1055.0 720.0 1065.0 720.0 L 1160.0 720.0 Q 1170.0 720.0 1170.0 730.0 L 1170.0 774.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 665.0 668.0 L 650.4 708.6 Q 647.0 718.0 637.0 718.0 L 605.0 718.0 Q 595.0 718.0 595.0 728.0 L 595.0 774.0" fill="none" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arr-ds)" marker-end="url(#arr-ds)"/>
+<path d="M 665.0 668.0 L 679.6 708.6 Q 683.0 718.0 693.0 718.0 L 725.0 718.0 Q 735.0 718.0 735.0 728.0 L 735.0 774.0" fill="none" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arr-ds)" marker-end="url(#arr-ds)"/>
+<path d="M 245.0 774.0 L 245.0 732.0 Q 245.0 722.0 255.0 722.0 L 280.0 722.0 Q 290.0 722.0 293.6 712.7 L 310.0 670.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<path d="M 380.0 774.0 L 380.0 732.0 Q 380.0 722.0 370.0 722.0 L 340.0 722.0 Q 330.0 722.0 326.4 712.7 L 310.0 670.0" fill="none" stroke="#1D4ED8" stroke-width="1.9" marker-end="url(#arr-ds)"/>
+<g filter="url(#shadow)">
+        <rect x="14" y="247" width="120" height="86" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.4"/>
+        <rect x="14" y="247" width="120" height="23" rx="5" fill="#1D4ED8"/>
+        <rect x="14" y="263" width="120" height="7" fill="#1D4ED8"/>
+        <text x="74" y="262.5" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.8">AKTOR EKSTERNAL</text>
+        <text x="74" y="301" font-size="16" font-weight="700" fill="#1E3A8A" text-anchor="middle">Pelanggan</text>
+        <text x="74" y="319" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">Tanpa Login</text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="305" cy="290" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="278" y="256" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="305" y="268" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">10.1</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="305" y="293.0">Pilih Menu &amp;</tspan><tspan x="305" y="307.5">Opsi Varian</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="565" cy="290" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="538" y="256" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="565" y="268" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">10.2</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="565" y="293.0">Isi Keranjang (+</tspan><tspan x="565" y="307.5">Qty &amp; Varian)</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="835" cy="290" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="808" y="256" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="835" y="268" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">10.3</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="835" y="293.0">Cek Stok &amp;</tspan><tspan x="835" y="307.5">Ketersediaan</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1105" cy="290" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="1078" y="250" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1105" y="262" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">10.4</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1105" y="286.0">Isi Alamat,</tspan><tspan x="1105" y="300.5">Titik Peta &amp;</tspan><tspan x="1105" y="315.0">Cek Ongkir</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1385" cy="290" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="1358" y="256" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1385" y="268" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">10.5</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1385" y="293.0">Hitung Total (+</tspan><tspan x="1385" y="307.5">Ongkir Zendo)</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1385" cy="610" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="1358" y="570" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1385" y="582" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">10.6</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1385" y="606.0">Cek Data,</tspan><tspan x="1385" y="620.5">Alamat &amp; Mode</tspan><tspan x="1385" y="635.0">Zendo</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="1020" cy="610" r="60" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="993" y="570" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="1020" y="582" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">10.7</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1020" y="606.0">Simpan Order</tspan><tspan x="1020" y="620.5">Zendo (&amp; Data</tspan><tspan x="1020" y="635.0">Lacak Kurir)</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="665" cy="610" r="58" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="638" y="570" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="665" y="582" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">10.8</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="665" y="606.0">Potong Stok &amp;</tspan><tspan x="665" y="620.5">Sinkron Layar</tspan><tspan x="665" y="635.0">Kasir</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <circle cx="310" cy="610" r="60" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+        <rect x="283" y="570" width="54" height="17" rx="8.5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+        <text x="310" y="582" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">10.9</text>
+        <text font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="310" y="606.0">Susun Pesan,</tspan><tspan x="310" y="620.5">Link Lacak &amp;</tspan><tspan x="310" y="635.0">WA Zendo</tspan></text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 169 96 L 169 128 A 56 9 0 0 0 281 128 L 281 96 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="225" cy="96" rx="56" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="225" y="117" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D3</text>
+        <text x="225" y="132" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">menus</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 305 96 L 305 128 A 60 9 0 0 0 425 128 L 425 96 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="365" cy="96" rx="60" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="365" y="117" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D4</text>
+        <text x="365" y="132" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">menu_options</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 778 96 L 778 128 A 57 9 0 0 0 892 128 L 892 96 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="835" cy="96" rx="57" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="835" y="117" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D3</text>
+        <text x="835" y="132" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">menus</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1046 96 L 1046 128 A 59 9 0 0 0 1164 128 L 1164 96 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1105" cy="96" rx="59" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1105" y="117" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D16</text>
+        <text x="1105" y="132" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">settings</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1326 783 L 1326 817 A 59 9 0 0 0 1444 817 L 1444 783 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1385" cy="783" rx="59" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1385" y="805" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D16</text>
+        <text x="1385" y="820" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">settings</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 834 783 L 834 817 A 56 9 0 0 0 946 817 L 946 783 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="890" cy="783" rx="56" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="890" y="805" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D6</text>
+        <text x="890" y="820" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">orders</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 967 783 L 967 817 A 58 9 0 0 0 1083 817 L 1083 783 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1025" cy="783" rx="58" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1025" y="805" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D7</text>
+        <text x="1025" y="820" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">order_items</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 1106 783 L 1106 817 A 64 9 0 0 0 1234 817 L 1234 783 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="1170" cy="783" rx="64" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="1170" y="805" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D17</text>
+        <text x="1170" y="820" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">zendo_deliveries</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 538 783 L 538 817 A 57 9 0 0 0 652 817 L 652 783 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="595" cy="783" rx="57" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="595" y="805" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D3</text>
+        <text x="595" y="820" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">menus</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 677 783 L 677 817 A 58 9 0 0 0 793 817 L 793 783 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="735" cy="783" rx="58" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="735" y="805" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D16</text>
+        <text x="735" y="820" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">settings</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 187 783 L 187 817 A 58 9 0 0 0 303 817 L 303 783 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="245" cy="783" rx="58" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="245" y="805" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D16</text>
+        <text x="245" y="820" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">settings</text>
+      </g>
+<g filter="url(#shadow)">
+        <path d="M 318 783 L 318 817 A 62 9 0 0 0 442 817 L 442 783 Z" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+        <ellipse cx="380" cy="783" rx="62" ry="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+        <text x="380" y="805" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">D17</text>
+        <text x="380" y="820" font-size="11" font-weight="600" fill="#1E40AF" text-anchor="middle">zendo_deliveries</text>
+      </g>
+<g>
+      <rect x="131.5" y="257.5" width="129" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="196" y="271.0">Buka beranda / menu</tspan></text>
+    </g>
+<g>
+      <rect x="368.5" y="257.5" width="123" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="430" y="271.0">Menu &amp; opsi varian</tspan></text>
+    </g>
+<g>
+      <rect x="626.5" y="257.5" width="147" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="700" y="271.0">Keranjang + Qty/varian</tspan></text>
+    </g>
+<g>
+      <rect x="926.5" y="257.5" width="87" height="21" rx="5" fill="#F0FDF4" fill-opacity="0.96" stroke="#86EFAC" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#14532D" text-anchor="middle"><tspan x="970" y="271.0">[Stok cukup]</tspan></text>
+    </g>
+<g>
+      <rect x="629.5" y="395.0" width="141" height="34" rx="5" fill="#FEF2F2" fill-opacity="0.96" stroke="#FCA5A5" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#991B1B" text-anchor="middle"><tspan x="700" y="408.5">[Stok habis -&gt; ulang]</tspan><tspan x="700" y="421.5">Ubah item / Qty</tspan></text>
+    </g>
+<g>
+      <rect x="1171.5" y="257.5" width="147" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1245" y="271.0">Alamat, jarak &amp; ongkir</tspan></text>
+    </g>
+<g>
+      <rect x="1400.5" y="433.0" width="129" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1465" y="446.5">Grand total &amp; kirim</tspan><tspan x="1465" y="459.5">pesan</tspan></text>
+    </g>
+<g>
+      <rect x="1131.5" y="444.5" width="147" height="47" rx="5" fill="#FEF2F2" fill-opacity="0.96" stroke="#FCA5A5" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#991B1B" text-anchor="middle"><tspan x="1205" y="458.0">[Data kurang / Zendo</tspan><tspan x="1205" y="471.0">mati -&gt; ulang]</tspan><tspan x="1205" y="484.0">Lengkapi alamat / data</tspan></text>
+    </g>
+<g>
+      <rect x="1137.5" y="568.0" width="129" height="34" rx="5" fill="#F0FDF4" fill-opacity="0.96" stroke="#86EFAC" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#14532D" text-anchor="middle"><tspan x="1202" y="581.5">[Sah]</tspan><tspan x="1202" y="594.5">Pesanan Zendo valid</tspan></text>
+    </g>
+<g>
+      <rect x="777.5" y="570.0" width="129" height="34" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="842" y="583.5">Order #NCM-* (masuk</tspan><tspan x="842" y="596.5">antrean)</tspan></text>
+    </g>
+<g>
+      <rect x="420.5" y="576.5" width="135" height="21" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="488" y="590.0">Kode order &amp; rincian</tspan></text>
+    </g>
+<g>
+      <rect x="35.5" y="481.5" width="153" height="47" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="112" y="495.0">Ringkasan, Link Lacak</tspan><tspan x="112" y="508.0">(jika aktif)</tspan><tspan x="112" y="521.0">&amp; Tautan WA Kurir Zendo</tspan></text>
+    </g>
+<g>
+      <rect x="172.5" y="164.5" width="75" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="210" y="178.0">Baca: menu</tspan></text>
+    </g>
+<g>
+      <rect x="341.5" y="164.5" width="87" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="385" y="178.0">Baca: varian</tspan></text>
+    </g>
+<g>
+      <rect x="764.5" y="175.5" width="141" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="835" y="189.0">Baca: stok &amp; tersedia</tspan></text>
+    </g>
+<g>
+      <rect x="1037.5" y="169.0" width="135" height="34" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="1105" y="182.5">Baca: tarif, kurir &amp;</tspan><tspan x="1105" y="195.5">titik</tspan></text>
+    </g>
+<g>
+      <rect x="1311.5" y="704.5" width="147" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="1385" y="718.0">Baca: mode Zendo aktif</tspan></text>
+    </g>
+<g>
+      <rect x="831.5" y="725.5" width="93" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="878" y="739.0">Simpan: order</tspan></text>
+    </g>
+<g>
+      <rect x="981.5" y="694.5" width="87" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="1025" y="708.0">Simpan: item</tspan></text>
+    </g>
+<g>
+      <rect x="1105.5" y="725.5" width="153" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="1182" y="739.0">Tulis: lacak (opsional)</tspan></text>
+    </g>
+<g>
+      <rect x="524.5" y="717.5" width="87" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#93C5FD" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="middle"><tspan x="568" y="731.0">Kurangi stok</tspan></text>
+    </g>
+<g>
+      <rect x="718.5" y="717.5" width="93" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#93C5FD" stroke-width="1"/>
+      <text font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="middle"><tspan x="765" y="731.0">Sinkron kasir</tspan></text>
+    </g>
+<g>
+      <rect x="160.5" y="719.5" width="129" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="225" y="733.0">Baca: WA &amp; template</tspan></text>
+    </g>
+<g>
+      <rect x="342.5" y="719.5" width="111" height="21" rx="5" fill="#EFF6FF" fill-opacity="0.96" stroke="#BFDBFE" stroke-width="1"/>
+      <text font-size="10" font-weight="600" fill="#1E3A8A" text-anchor="middle"><tspan x="398" y="733.0">Baca: link lacak</tspan></text>
+    </g>
+</svg>
