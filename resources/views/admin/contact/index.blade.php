@@ -419,6 +419,15 @@
                             </details>
                         </div>
                     @endif
+
+                    <div class="pt-2 border-t border-hairline/60 flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-muted-text">Ingin mengubah jadwal buka/tutup kasir &amp; website?</span>
+                        <a href="{{ route('admin.settings.index') }}#jam-operasional"
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warm-stone hover:bg-hairline text-ink-black text-[11px] font-bold transition shrink-0">
+                            <i class="fa-regular fa-clock text-[10px]"></i>
+                            <span>Atur Jam Operasional 7 Hari</span>
+                        </a>
+                    </div>
                 </div>
 
                 {{-- Submit Action Bar --}}

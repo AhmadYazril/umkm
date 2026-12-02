@@ -1,7 +1,57 @@
 @extends('layouts.app')
 
-@section('title', 'Nucomu Cafe — Tempat Kembali, Rasa yang Dirindukan | Tulungagung')
-@section('meta_description', 'Nucomu Cafe Tulungagung — Ruang santai monokrom hangat untuk menikmati seduhan kopi single origin, dessert artisanal, dan obrolan bermakna.')
+@section('title', 'Nucomu Cafe (Nucomu) — Coffee & Dessert Tulungagung | Website Resmi')
+@section('meta_description', 'Nucomu (Nucomu Cafe) Tulungagung — Website resmi ruang santai monokrom hangat untuk menikmati seduhan kopi single origin, dessert artisanal, daftar menu, dan reservasi meja di Plosokandang, Tulungagung.')
+
+@push('seo_schema')
+@php
+    $schemaBrandName = $brand['name'] ?? config('nucomu.brand.name', 'Nucomu Cafe');
+    $schemaAddress = $contact['address'] ?? config('nucomu.contact.address', '');
+    $schemaPhone = $contact['whatsapp_clean'] ?? config('nucomu.contact.whatsapp_number', '');
+    $schemaSameAs = array_values(array_filter([
+        $contact['instagram_url'] ?? null,
+        $contact['tiktok_url'] ?? null,
+    ]));
+    $cafeSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'WebSite',
+                'name' => $schemaBrandName,
+                'alternateName' => ['Nucomu', 'Nucomu Cafe Tulungagung'],
+                'url' => url('/'),
+            ],
+            [
+                '@type' => 'CafeOrCoffeeShop',
+                'name' => $schemaBrandName,
+                'alternateName' => ['Nucomu', 'Nucomu Coffee', 'Nucomu Cafe Tulungagung'],
+                'description' => 'Nucomu (Nucomu Cafe) adalah kafe bernuansa monokrom hangat di Plosokandang, Tulungagung untuk menikmati seduhan kopi single origin, dessert artisanal, dan obrolan bermakna.',
+                'url' => url('/'),
+                'hasMenu' => url('/daftar-menu'),
+                'image' => asset('images/nucomu/hero_flatlay_bg.jpg'),
+                'telephone' => $schemaPhone !== '' ? '+'.ltrim((string) $schemaPhone, '+') : null,
+                'servesCuisine' => ['Coffee', 'Dessert', 'Indonesian'],
+                'priceRange' => '$',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => $schemaAddress,
+                    'addressLocality' => 'Tulungagung',
+                    'addressRegion' => 'Jawa Timur',
+                    'postalCode' => '66221',
+                    'addressCountry' => 'ID',
+                ],
+                'geo' => [
+                    '@type' => 'GeoCoordinates',
+                    'latitude' => (float) config('nucomu.contact.cafe_lat', -8.0765099),
+                    'longitude' => (float) config('nucomu.contact.cafe_lng', 111.918712),
+                ],
+                'sameAs' => $schemaSameAs,
+            ],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($cafeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
     {{-- =====================================================================

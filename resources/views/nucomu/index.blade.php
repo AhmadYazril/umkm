@@ -8,7 +8,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="{{ $activeTheme }}">
-    <title>Nucomu Cafe - Story &amp; Review Experience</title>
+    <title>Nucomu — Cerita, Suasana &amp; Ulasan Pengunjung Nucomu Cafe Tulungagung</title>
+    <meta name="description" content="Cerita, suasana ruang santai, dan ulasan pengunjung Nucomu (Nucomu Cafe) di Plosokandang, Tulungagung.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="{{ $brand['name'] ?? 'Nucomu Cafe' }}">
+    <meta property="og:title" content="Nucomu — Cerita, Suasana &amp; Ulasan Pengunjung Nucomu Cafe Tulungagung">
+    <meta property="og:description" content="Cerita, suasana ruang santai, dan ulasan pengunjung Nucomu (Nucomu Cafe) di Plosokandang, Tulungagung.">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/nucomu/hero_flatlay_bg.jpg') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

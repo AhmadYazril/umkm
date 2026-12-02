@@ -1,5 +1,10 @@
 @extends('layouts.app')
 @section('title', $menu->name . ' — Nucomu Cafe')
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) ($menu->description ?: ($menu->name . ' di Nucomu Cafe Tulungagung.'))), 155))
+@section('og_type', 'product')
+@if($menu->image)
+@section('og_image', $menu->image_url)
+@endif
 
 @section('content')
 <section class="py-12 min-h-screen relative">

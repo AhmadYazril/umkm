@@ -252,6 +252,157 @@
                 </form>
             </div>
 
+            {{-- Operating Hours Card (Kasir & Website 7-Day Schedule) --}}
+            @php
+                $scheduleDaysMap = $operatingSchedule['days'] ?? [];
+                $orderedDayIndexes = [1, 2, 3, 4, 5, 6, 0];
+                $fallbackDayNames = [
+                    0 => 'Minggu',
+                    1 => 'Senin',
+                    2 => 'Selasa',
+                    3 => 'Rabu',
+                    4 => 'Kamis',
+                    5 => 'Jumat',
+                    6 => 'Sabtu',
+                ];
+                $opStatus = $cafeOperatingStatus ?? [];
+                $opIsOpen = (bool) ($opStatus['is_open'] ?? false);
+                $opIsGrace = (bool) ($opStatus['is_grace_period'] ?? false);
+                $todayDow = (int) ($opStatus['day_of_week'] ?? now('Asia/Jakarta')->dayOfWeek);
+            @endphp
+            <div id="jam-operasional" class="bg-pure-white rounded-2xl border border-hairline p-5 sm:p-6 shadow-xs space-y-5 scroll-mt-24">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-hairline">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0">
+                            <i class="fa-regular fa-clock"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-ink-black">Jam Operasional Kafe &amp; Kasir (7 Hari)</h2>
+                            <p class="text-[11px] text-muted-text">Mengatur waktu buka/tutup kasir (/kasir), masa toleransi 10 menit, serta status di website.</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold border shrink-0 {{ $opIsOpen ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : ($opIsGrace ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-800 border-rose-200') }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $opIsOpen ? 'bg-emerald-500 animate-pulse' : ($opIsGrace ? 'bg-amber-500 animate-pulse' : 'bg-rose-500') }}"></span>
+                        <span>
+                            @if($opIsOpen)
+                                Buka ({{ $opStatus['open_time'] ?? '11:00' }} – {{ $opStatus['close_time'] ?? '21:00' }} WIB)
+                            @elseif($opIsGrace)
+                                Toleransi s.d. {{ $opStatus['grace_end_time'] ?? '' }} WIB
+                            @else
+                                Tutup Saat Ini (WIB)
+                            @endif
+                        </span>
+                    </span>
+                </div>
+
+                <div class="p-3 rounded-xl bg-warm-canvas/60 border border-hairline text-[11px] text-muted-text flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
+                    <p class="leading-relaxed">
+                        Semua waktu menggunakan zona <strong class="text-ink-black">WIB (Asia/Jakarta)</strong>. Di luar jam buka, transaksi baru di kasir otomatis dikunci (dengan masa toleransi <strong class="text-ink-black">10 menit</strong> setelah jam tutup untuk menyelesaikan pesanan aktif).
+                    </p>
+                </div>
+
+                <form action="{{ route('admin.settings.hours') }}" method="POST" id="operatingHoursForm" class="space-y-3">
+                    @csrf
+
+                    <div class="divide-y divide-hairline rounded-xl border border-hairline overflow-hidden bg-warm-canvas/30">
+                        @foreach($orderedDayIndexes as $dow)
+                            @php
+                                $dayCfg = $scheduleDaysMap[$dow] ?? [];
+                                $dayName = (string) ($dayCfg['day_name'] ?? $fallbackDayNames[$dow]);
+                                $defaultOpen = '11:00';
+                                $defaultClose = $dow === 0 ? '22:00' : '21:00';
+
+                                $hasOldHours = is_array(old('hours'));
+                                $isClosed = $hasOldHours
+                                    ? in_array((string) old("hours.{$dow}.is_closed", '0'), ['1', 'true', 'on', 'yes'], true)
+                                    : (bool) ($dayCfg['is_closed'] ?? false);
+
+                                $openValue = (string) old("hours.{$dow}.open_time", $dayCfg['open_time'] ?? $defaultOpen);
+                                $closeValue = (string) old("hours.{$dow}.close_time", $dayCfg['close_time'] ?? $defaultClose);
+                                if ($openValue === '') {
+                                    $openValue = $defaultOpen;
+                                }
+                                if ($closeValue === '') {
+                                    $closeValue = $defaultClose;
+                                }
+                            @endphp
+                            <div class="p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors {{ $isClosed ? 'bg-rose-50/35' : 'bg-pure-white' }}" data-hours-row="{{ $dow }}">
+                                <div class="flex items-center justify-between sm:justify-start gap-2.5 min-w-[130px]">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-bold text-ink-black">{{ $dayName }}</span>
+                                        @if($dow === $todayDow)
+                                            <span class="px-1.5 py-0.5 rounded-md bg-ink-black text-white text-[9px] font-bold uppercase tracking-wider">Hari Ini</span>
+                                        @endif
+                                    </div>
+                                    <span data-hours-status-badge class="sm:hidden px-2 py-0.5 rounded-full text-[10px] font-bold {{ $isClosed ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200' }}">
+                                        {{ $isClosed ? 'Libur' : 'Buka' }}
+                                    </span>
+                                </div>
+
+                                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 flex-1 justify-end">
+                                    <div class="flex items-center gap-1.5">
+                                        <label for="hours_open_{{ $dow }}" class="text-[10.5px] font-semibold text-muted-text">Buka</label>
+                                        <input type="time"
+                                               id="hours_open_{{ $dow }}"
+                                               name="hours[{{ $dow }}][open_time]"
+                                               value="{{ $openValue }}"
+                                               data-default-time="{{ $defaultOpen }}"
+                                               data-hours-time="open"
+                                               {{ $isClosed ? 'disabled' : '' }}
+                                               class="px-2.5 py-1.5 rounded-lg border border-hairline bg-pure-white text-xs font-mono font-semibold text-ink-black focus:outline-none focus:ring-2 focus:ring-ink-black/20 focus:border-ink-black disabled:bg-warm-stone/70 disabled:text-muted-text disabled:cursor-not-allowed">
+                                    </div>
+
+                                    <span class="text-muted-text text-xs font-bold">&ndash;</span>
+
+                                    <div class="flex items-center gap-1.5">
+                                        <label for="hours_close_{{ $dow }}" class="text-[10.5px] font-semibold text-muted-text">Tutup</label>
+                                        <input type="time"
+                                               id="hours_close_{{ $dow }}"
+                                               name="hours[{{ $dow }}][close_time]"
+                                               value="{{ $closeValue }}"
+                                               data-default-time="{{ $defaultClose }}"
+                                               data-hours-time="close"
+                                               {{ $isClosed ? 'disabled' : '' }}
+                                               class="px-2.5 py-1.5 rounded-lg border border-hairline bg-pure-white text-xs font-mono font-semibold text-ink-black focus:outline-none focus:ring-2 focus:ring-ink-black/20 focus:border-ink-black disabled:bg-warm-stone/70 disabled:text-muted-text disabled:cursor-not-allowed">
+                                    </div>
+
+                                    <div class="pl-1 sm:pl-2 sm:border-l border-hairline flex items-center">
+                                        <input type="hidden" name="hours[{{ $dow }}][is_closed]" value="0">
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg border border-hairline bg-warm-canvas/60 hover:bg-warm-stone/70 transition text-[11px] font-bold text-charcoal">
+                                            <input type="checkbox"
+                                                   name="hours[{{ $dow }}][is_closed]"
+                                                   value="1"
+                                                   data-hours-closed-toggle
+                                                   {{ $isClosed ? 'checked' : '' }}
+                                                   class="rounded border-hairline text-rose-600 focus:ring-rose-500">
+                                            <span>Libur</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            @if($errors->has("hours.{$dow}.open_time") || $errors->has("hours.{$dow}.close_time"))
+                                <div class="px-4 py-1.5 bg-rose-50 text-[11px] text-rose-700 font-semibold">
+                                    {{ $errors->first("hours.{$dow}.open_time") ?: $errors->first("hours.{$dow}.close_time") }}
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+
+                    <div class="pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="text-[11px] text-muted-text">
+                            Perubahan langsung berlaku di halaman <strong class="text-ink-black">/kasir</strong> dan beranda website.
+                        </p>
+                        <button type="submit"
+                                id="btnSaveOperatingHours"
+                                class="px-5 py-2.5 rounded-xl bg-ink-black hover:bg-charcoal text-white text-xs font-bold uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 btn-press cursor-pointer shrink-0">
+                            <i class="fa-solid fa-floppy-disk text-xs"></i>
+                            <span>Simpan Jam Operasional</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
             {{-- System & Environment Info Card --}}
             <div class="bg-pure-white rounded-2xl border border-hairline p-5 shadow-xs space-y-3">
                 <span class="text-xs font-bold text-ink-black flex items-center gap-2">
@@ -881,6 +1032,32 @@
             });
         });
     }
+
+    // Operating hours "Libur" toggle handler
+    document.querySelectorAll('[data-hours-closed-toggle]').forEach(function(checkbox) {
+        checkbox.addEventListener('change', function() {
+            var row = checkbox.closest('[data-hours-row]');
+            if (!row) return;
+            var isClosed = checkbox.checked;
+            row.classList.toggle('bg-rose-50/35', isClosed);
+            row.classList.toggle('bg-pure-white', !isClosed);
+
+            row.querySelectorAll('[data-hours-time]').forEach(function(input) {
+                input.disabled = isClosed;
+                if (!isClosed && !input.value) {
+                    input.value = input.getAttribute('data-default-time') || '11:00';
+                }
+            });
+
+            var badge = row.querySelector('[data-hours-status-badge]');
+            if (badge) {
+                badge.textContent = isClosed ? 'Libur' : 'Buka';
+                badge.className = isClosed
+                    ? 'sm:hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200'
+                    : 'sm:hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+            }
+        });
+    });
 })();
 </script>
 @endpush

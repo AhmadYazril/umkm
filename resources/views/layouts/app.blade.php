@@ -19,10 +19,26 @@
         @media (min-width:1024px){html{font-size:80%;}}
     </style>
     <title>@yield('title', $layoutBrandName . ' — Tempat Kembali, Rasa yang Dirindukan | Tulungagung')</title>
-    <meta name="description" content="@yield('meta_description', $layoutBrandName . ' — Kafe bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan waktu yang tenang.')">
+    <meta name="description" content="@yield('meta_description', $layoutBrandName . ' (Nucomu) — Kafe bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan waktu yang tenang.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'nucomu, nucomu cafe, nucomu tulungagung, kopi nucomu, menu nucomu, cafe plosokandang tulungagung')">
+    <meta name="application-name" content="{{ $layoutBrandName }}">
+    <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large')">
+    <link rel="canonical" href="@yield('canonical_url', url()->current())">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="{{ $layoutBrandName }}">
+    <meta property="og:title" content="@yield('title', $layoutBrandName . ' — Tempat Kembali, Rasa yang Dirindukan | Tulungagung')">
+    <meta property="og:description" content="@yield('meta_description', $layoutBrandName . ' — Kafe bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan waktu yang tenang.')">
+    <meta property="og:url" content="@yield('canonical_url', url()->current())">
+    <meta property="og:image" content="@yield('og_image', asset('images/nucomu/hero_flatlay_bg.jpg'))">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', $layoutBrandName . ' — Tempat Kembali, Rasa yang Dirindukan | Tulungagung')">
+    <meta name="twitter:description" content="@yield('meta_description', $layoutBrandName . ' — Kafe bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan waktu yang tenang.')">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/nucomu/hero_flatlay_bg.jpg'))">
     @if(!empty($layoutBrand['favicon_url']))
         <link rel="icon" href="{{ $layoutBrand['favicon_url'] }}">
     @endif
+    @stack('seo_schema')
 
     <!-- Anti-flicker Early State Resolver for Nucomu Opening Intro (Main Page Only) -->
     @if(request()->routeIs('home') || request()->is('/'))

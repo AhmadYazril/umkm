@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Keranjang Pesanan — Nucomu Cafe')
+@section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 <section class="py-12 min-h-screen relative">

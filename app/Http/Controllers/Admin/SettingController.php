@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\KasirController;
 use App\Http\Controllers\NucomuController;
 use App\Models\Event;
 use App\Models\Facility;
@@ -14,9 +15,11 @@ use App\Models\Setting;
 use App\Models\Testimonial;
 use App\Models\ZendoDelivery;
 use App\Support\FileUploadHelper;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 
 class SettingController extends Controller
 {
@@ -35,10 +38,20 @@ class SettingController extends Controller
         }
 
         $operatingHours = $hours;
+        $operatingSchedule = NucomuController::getOperatingHoursSchedule();
+        $cafeOperatingStatus = KasirController::getCafeOperatingStatus();
         $nucomu = app(NucomuController::class);
         $couriers = $nucomu->getCouriersWithLiveTracking();
 
-        return view('admin.settings.index', compact('settings', 'hours', 'operatingHours', 'facilities', 'couriers'));
+        return view('admin.settings.index', compact(
+            'settings',
+            'hours',
+            'operatingHours',
+            'operatingSchedule',
+            'cafeOperatingStatus',
+            'facilities',
+            'couriers'
+        ));
     }
 
     /**
@@ -731,21 +744,81 @@ class SettingController extends Controller
         return $digits;
     }
 
-    public function updateHours(Request $request)
+    /**
+     * Update weekly 7-day cafe and cashier operating hours.
+     */
+    public function updateHours(Request $request): RedirectResponse
     {
-        $days = $request->input('hours', []);
-        foreach ($days as $dayOfWeek => $data) {
+        $dayNames = [
+            0 => 'Minggu',
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+        ];
+
+        $rawDays = $request->input('hours', []);
+        if (! is_array($rawDays) || $rawDays === []) {
+            return back()->withErrors(['hours' => 'Data jam operasional tidak valid.']);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'hours' => ['required', 'array'],
+            'hours.*.open_time' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/'],
+            'hours.*.close_time' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/'],
+            'hours.*.is_closed' => ['nullable'],
+        ], [
+            'hours.*.open_time.regex' => 'Format jam buka harus HH:MM (contoh: 11:00).',
+            'hours.*.close_time.regex' => 'Format jam tutup harus HH:MM (contoh: 21:00).',
+        ]);
+
+        $validator->after(function ($validator) use ($rawDays, $dayNames): void {
+            foreach ($rawDays as $dayOfWeek => $data) {
+                $dow = is_numeric($dayOfWeek) ? (int) $dayOfWeek : -1;
+                if (! array_key_exists($dow, $dayNames) || ! is_array($data)) {
+                    $validator->errors()->add('hours', 'Hari operasional tidak dikenali.');
+
+                    continue;
+                }
+
+                $isClosed = in_array((string) ($data['is_closed'] ?? '0'), ['1', 'true', 'on', 'yes'], true);
+                if (! $isClosed) {
+                    if (empty($data['open_time'])) {
+                        $validator->errors()->add("hours.{$dow}.open_time", "Jam buka hari {$dayNames[$dow]} wajib diisi jika tidak libur.");
+                    }
+                    if (empty($data['close_time'])) {
+                        $validator->errors()->add("hours.{$dow}.close_time", "Jam tutup hari {$dayNames[$dow]} wajib diisi jika tidak libur.");
+                    }
+                }
+            }
+        });
+
+        $validator->validate();
+
+        foreach ($rawDays as $dayOfWeek => $data) {
+            $dow = (int) $dayOfWeek;
+            if (! array_key_exists($dow, $dayNames)) {
+                continue;
+            }
+
+            $isClosed = in_array((string) ($data['is_closed'] ?? '0'), ['1', 'true', 'on', 'yes'], true);
+            $openTime = $isClosed ? null : substr(trim((string) $data['open_time']), 0, 5);
+            $closeTime = $isClosed ? null : substr(trim((string) $data['close_time']), 0, 5);
+
             OperatingHour::updateOrCreate(
-                ['day_of_week' => $dayOfWeek],
+                ['day_of_week' => $dow],
                 [
-                    'open_time' => $data['is_closed'] ?? false ? null : ($data['open_time'] ?? null),
-                    'close_time' => $data['is_closed'] ?? false ? null : ($data['close_time'] ?? null),
-                    'is_closed' => isset($data['is_closed']),
+                    'day_name' => $dayNames[$dow],
+                    'open_time' => $openTime,
+                    'close_time' => $closeTime,
+                    'is_closed' => $isClosed,
                 ]
             );
         }
 
-        return back()->with('success', 'Jam operasional berhasil diperbarui.');
+        return back()->with('success', 'Jam operasional kafe & kasir berhasil diperbarui.');
     }
 
     // ── Reservasi ──────────────────────────────────────

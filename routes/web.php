@@ -21,9 +21,16 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\NucomuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteThemeController;
 use App\Http\Controllers\ZendoTrackingController;
 use Illuminate\Support\Facades\Route;
+
+// ─────────────────────────────────────────────
+//  SEO & SITEMAP ROUTES
+// ─────────────────────────────────────────────
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.xml');
+Route::get('/sitemap-nucomu.xml', [SitemapController::class, 'index'])->name('sitemap.nucomu');
 
 // ─────────────────────────────────────────────
 //  PUBLIC ROUTES — NUCOMU CAFE (MATCHING NYOBA)

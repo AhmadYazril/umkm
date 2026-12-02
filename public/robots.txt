@@ -1,2 +1,11 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /kasir
+Disallow: /zendo
+Disallow: /keranjang
+Disallow: /checkout
+Disallow: /api/
+
+Sitemap: https://nucomu.midverse.my.id/sitemap.xml
+Sitemap: https://nucomu.midverse.my.id/sitemap-nucomu.xml

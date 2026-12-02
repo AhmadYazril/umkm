@@ -583,9 +583,9 @@
                                 </span>
 
                                 <!-- Two-Line Bold Heading -->
-                                <h1 class="font-editorial text-[1.625rem] sm:text-[1.8125rem] lg:text-[2rem] font-bold text-white leading-[1.12] tracking-tight mb-4">
+                                <h2 class="font-editorial text-[1.625rem] sm:text-[1.8125rem] lg:text-[2rem] font-bold text-white leading-[1.12] tracking-tight mb-4">
                                     Pesan Pertamamu<br>Lebih Hemat
-                                </h1>
+                                </h2>
 
                                 <!-- Promo Code Pill (Click to Copy) -->
                                 <div class="mb-3.5 sm:mb-4">
