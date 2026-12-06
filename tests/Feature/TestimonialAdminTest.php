@@ -114,4 +114,39 @@ class TestimonialAdminTest extends TestCase
         $homeResponse->assertSee('Pelanggan Baru');
         $homeResponse->assertSee('Dya slma');
     }
+
+    public function test_admin_destroy_testimonial_deletes_uploaded_review_image_and_escapes_confirm_attribute(): void
+    {
+        $admin = $this->getAdminUser();
+
+        $uploadDir = public_path('uploads/reviews');
+        if (! is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+        $filename = 'test_review_cleanup_'.uniqid().'.jpg';
+        $fullPath = $uploadDir.DIRECTORY_SEPARATOR.$filename;
+        file_put_contents($fullPath, 'dummy');
+
+        try {
+            $testi = Testimonial::create([
+                'name' => "O'Connor Test",
+                'content' => 'Ulasan dengan foto unggahan.',
+                'rating' => 5,
+                'review_image' => $filename,
+                'is_active' => true,
+            ]);
+
+            $indexResponse = $this->actingAs($admin)->get(route('admin.testimonials.index'));
+            $indexResponse->assertStatus(200);
+            $indexResponse->assertSee('data-confirm="Hapus ulasan dari O&#039;Connor Test?"', false);
+
+            $deleteResponse = $this->actingAs($admin)->delete(route('admin.testimonials.destroy', $testi->id));
+            $deleteResponse->assertSessionHas('success');
+
+            $this->assertDatabaseMissing('testimonials', ['id' => $testi->id]);
+            $this->assertFileDoesNotExist($fullPath);
+        } finally {
+            @unlink($fullPath);
+        }
+    }
 }

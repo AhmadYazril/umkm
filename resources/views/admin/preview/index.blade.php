@@ -1273,7 +1273,7 @@
                         <!-- Foto di Kiri -->
                         <div class="w-full md:w-[200px] md:min-w-[200px] md:max-w-[200px] aspect-video rounded-[12px] overflow-hidden relative shrink-0 border"
                              style="border-color: var(--p-border-card); background-color: var(--p-bg-page);">
-                            <img src="{{ asset('images/nucomu/nucomu_hero.jpg') }}" alt="Banner 2" class="w-full h-full object-cover">
+                            <img src="{{ asset('images/nucomu/hero_flatlay_bg.jpg') }}" alt="Banner 2" class="w-full h-full object-cover">
                             
                             <!-- Badge Status "Segera Berakhir" di Atas Foto -->
                             <div class="absolute top-2 left-2 z-10">

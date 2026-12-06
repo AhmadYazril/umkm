@@ -318,8 +318,15 @@ class BannerController extends Controller
      */
     public function extendDuration(Request $request, Banner $banner): JsonResponse|RedirectResponse
     {
-        $addition = $request->input('extend_by', '1_hour');
-        $customEndTime = $request->input('new_end_time');
+        $validated = $request->validate([
+            'extend_by' => ['nullable', 'string', 'in:30_minutes,1_hour,6_hours,1_day,3_days,7_days'],
+            'new_end_time' => ['nullable', 'date'],
+        ], [
+            'new_end_time.date' => 'Format tanggal/waktu perpanjangan banner tidak valid.',
+        ]);
+
+        $addition = $validated['extend_by'] ?? '1_hour';
+        $customEndTime = $validated['new_end_time'] ?? null;
 
         $baseTime = $banner->end_time && $banner->end_time->isFuture()
             ? $banner->end_time

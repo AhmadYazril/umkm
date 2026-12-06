@@ -895,6 +895,7 @@ class SettingController extends Controller
 
     public function destroyTestimonial(Testimonial $testimonial)
     {
+        $testimonial->deleteReviewImageFile();
         $testimonial->delete();
 
         return back()->with('success', 'Testimoni berhasil dihapus.');
@@ -902,8 +903,12 @@ class SettingController extends Controller
 
     public function deleteSampleTestimonials()
     {
-        $count = Testimonial::where('is_sample', true)->count();
-        Testimonial::where('is_sample', true)->delete();
+        $samples = Testimonial::where('is_sample', true)->get();
+        $count = $samples->count();
+        foreach ($samples as $sample) {
+            $sample->deleteReviewImageFile();
+            $sample->delete();
+        }
 
         return back()->with('success', "$count testimoni data contoh berhasil dihapus.");
     }

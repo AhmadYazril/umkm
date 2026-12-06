@@ -92,7 +92,7 @@
                             </td>
 
                             <td class="px-6 py-4 text-right">
-                                <form action="{{ route('admin.events.destroy', $event->id) }}" method="POST" onsubmit="return confirm('Hapus agenda event {{ $event->title }}?')">
+                                <form action="{{ route('admin.events.destroy', $event->id) }}" method="POST" data-confirm="Hapus agenda event {{ $event->title }}?" onsubmit="return confirm(this.dataset.confirm)">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-2 rounded-lg bg-warm-stone hover:bg-rose-50 text-muted-text hover:text-rose-700 transition btn-press" title="Hapus Event">

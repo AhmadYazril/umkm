@@ -516,4 +516,26 @@ class BannerAdminTest extends TestCase
         $notifRes->assertStatus(200);
         $notifRes->assertDontSee('Banner Segera Habis: Banner Nonaktif Jangan Alert');
     }
+
+    public function test_extend_duration_validates_invalid_custom_end_time(): void
+    {
+        $admin = $this->getAdminUser();
+
+        $banner = Banner::create([
+            'title' => 'Banner Uji Perpanjangan',
+            'layout_mode' => 'poster',
+            'media_type' => 'image',
+            'media_path' => 'banner_extend.jpg',
+            'start_time' => Carbon::now()->subHour(),
+            'end_time' => Carbon::now()->addHour(),
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($admin)->postJson(route('admin.banners.extend', $banner), [
+            'new_end_time' => 'bukan-tanggal-valid',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['new_end_time']);
+    }
 }

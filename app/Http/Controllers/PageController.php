@@ -6,12 +6,10 @@ use App\Models\Event;
 use App\Models\Facility;
 use App\Models\GalleryItem;
 use App\Models\OperatingHour;
-use App\Models\Reservation;
 use App\Models\ReservationArea;
 use App\Models\ReservationEventPackage;
 use App\Models\ReservationField;
 use App\Models\Setting;
-use Illuminate\Http\Request;
 
 class PageController extends Controller
 {
@@ -56,34 +54,6 @@ class PageController extends Controller
         $eventPackages = $eventBundle['packages'];
 
         return view('public.reservation', compact('hours', 'fields', 'areas', 'eventCategories', 'eventPackages'));
-    }
-
-    public function storeReservation(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:100',
-            'phone' => 'required|string|max:20',
-            'date' => 'required|date|after:today',
-            'time' => 'required',
-            'guests' => 'required|integer|min:1|max:50',
-            'notes' => 'nullable|string|max:500',
-        ]);
-
-        Reservation::create([
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'date' => $request->date,
-            'time' => $request->time,
-            'guests' => $request->guests,
-            'notes' => $request->notes,
-            'status' => 'pending',
-        ]);
-
-        $whatsapp = Setting::get('cafe_whatsapp', '');
-        $message = urlencode("Halo Nucomu Cafe, saya {$request->name} ingin konfirmasi reservasi untuk {$request->guests} orang pada {$request->date} pukul {$request->time}. Terima kasih!");
-        $waUrl = $whatsapp ? "https://wa.me/{$whatsapp}?text={$message}" : null;
-
-        return view('public.reservation-success', compact('waUrl'));
     }
 
     public function contact()
