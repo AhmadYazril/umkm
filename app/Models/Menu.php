@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
 
 class Menu extends Model
 {
@@ -52,27 +53,27 @@ class Menu extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function scopeAvailable($query)
+    public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('is_available', true)
-            ->where(function ($q): void {
+            ->where(function (Builder $q): void {
                 $q->whereNull('stock')->orWhere('stock', '>', 0);
             });
     }
 
-    public function scopeFeatured($query)
+    public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true);
     }
 
-    public function scopeBestSeller($query)
+    public function scopeBestSeller(Builder $query): Builder
     {
         return $query->where('is_best_seller', true);
     }
 
     public function getFormattedPriceAttribute(): string
     {
-        return 'Rp '.number_format($this->price, 0, ',', '.');
+        return 'Rp ' . number_format($this->price, 0, ',', '.');
     }
 
     /**
@@ -88,19 +89,19 @@ class Menu extends Model
             return $this->image;
         }
 
-        if (file_exists(public_path('uploads/menus/'.$this->image))) {
-            return asset('uploads/menus/'.$this->image);
+        if (file_exists(public_path('uploads/menus/' . $this->image))) {
+            return asset('uploads/menus/' . $this->image);
         }
 
-        if (file_exists(public_path('storage/'.$this->image))) {
-            return asset('storage/'.$this->image);
+        if (file_exists(public_path('storage/' . $this->image))) {
+            return asset('storage/' . $this->image);
         }
 
         if (file_exists(public_path($this->image))) {
             return asset($this->image);
         }
 
-        return asset('uploads/menus/'.$this->image);
+        return asset('uploads/menus/' . $this->image);
     }
 
     /**
@@ -112,12 +113,12 @@ class Menu extends Model
             return;
         }
 
-        $uploadFile = public_path('uploads/menus/'.$this->image);
+        $uploadFile = public_path('uploads/menus/' . $this->image);
         if (file_exists($uploadFile)) {
             @unlink($uploadFile);
         }
 
-        $storageFile = public_path('storage/'.$this->image);
+        $storageFile = public_path('storage/' . $this->image);
         if (file_exists($storageFile)) {
             @unlink($storageFile);
         }

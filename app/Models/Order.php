@@ -13,6 +13,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * @method static Builder forChannels(array<int, string> $allowedChannels)
+ * @method static Builder forChannel(string $channel)
+ */
 class Order extends Model
 {
     use HasFactory;

@@ -793,23 +793,23 @@ class KasirController extends Controller
         $newOrdersCount = 0;
 
         try {
-            $recentOrders = Order::forChannels($kasirChannels)
+            $recentOrders = Order::query()->forChannels($kasirChannels)
                 ->with(['items', 'table', 'zendoDelivery'])
                 ->latest()
                 ->take(200)
                 ->get();
             $recentOrdersPayload = $recentOrders->map(fn (Order $o): array => $this->formatOrderForKasir($o))->values()->all();
             $tables = Table::orderBy('number')->get();
-            $todayOrdersCount = Order::forChannels($kasirChannels)
+            $todayOrdersCount = Order::query()->forChannels($kasirChannels)
                 ->whereDate('created_at', today())
                 ->where('status', '!=', 'cancelled')
                 ->count();
-            $todayRevenue = (int) Order::forChannels($kasirChannels)
+            $todayRevenue = (int) Order::query()->forChannels($kasirChannels)
                 ->whereDate('created_at', today())
                 ->where('status', '!=', 'cancelled')
                 ->sum('total');
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
-            $newOrdersCount = Order::forChannels($kasirChannels)
+            $newOrdersCount = Order::query()->forChannels($kasirChannels)
                 ->where('status', 'pending')
                 ->whereDate('created_at', today())
                 ->count();
@@ -1404,10 +1404,10 @@ class KasirController extends Controller
         $updatedStocks = (array) $txResult['updated_stocks'];
 
         $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
-        $todayOrdersCount = Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
-        $todayRevenue = (int) Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->sum('total');
+        $todayOrdersCount = Order::query()->forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
+        $todayRevenue = (int) Order::query()->forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->sum('total');
         $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
-        $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
+        $newOrdersCount = Order::query()->forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
 
         $host = $request->getHost();
         $port = $request->getPort();
@@ -1553,14 +1553,14 @@ class KasirController extends Controller
         $recentOrders = [];
 
         try {
-            $todayOrdersCount = Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
-            $todayRevenue = (int) Order::forChannels($kasirChannels)->whereDate('created_at', today())
+            $todayOrdersCount = Order::query()->forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
+            $todayRevenue = (int) Order::query()->forChannels($kasirChannels)->whereDate('created_at', today())
                 ->where('status', '!=', 'cancelled')
                 ->sum('total');
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
-            $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
+            $newOrdersCount = Order::query()->forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
 
-            $recentOrders = Order::forChannels($kasirChannels)
+            $recentOrders = Order::query()->forChannels($kasirChannels)
                 ->with(['items', 'table', 'zendoDelivery'])
                 ->latest()
                 ->take(200)
@@ -2022,7 +2022,7 @@ class KasirController extends Controller
         self::ensureDatabaseSchemaAndSync();
 
         $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
-        $query = Order::forChannels($kasirChannels)->with(['items', 'table', 'zendoDelivery']);
+        $query = Order::query()->forChannels($kasirChannels)->with(['items', 'table', 'zendoDelivery']);
 
         $period = strtolower(trim((string) $request->query('period', 'semua')));
         if ($period === 'hari_ini') {
