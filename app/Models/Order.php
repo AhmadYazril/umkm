@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -137,11 +136,6 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function zendoDelivery(): HasOne
-    {
-        return $this->hasOne(ZendoDelivery::class);
-    }
-
     /**
      * Scope query to a specific transaction channel: 'direct', 'zendo', or 'grab'.
      */
@@ -254,13 +248,14 @@ class Order extends Model
             $dbSettings = Setting::pluck('value', 'key');
             $dineIn = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
 
-            $hasTrackingSetting = isset($dbSettings['order_mode_zendo_tracking']);
             $hasChatSetting = isset($dbSettings['order_mode_zendo_chat']);
-            if ($hasTrackingSetting || $hasChatSetting) {
-                $zendo = in_array((string) ($dbSettings['order_mode_zendo_tracking'] ?? '0'), ['1', 'true', 'yes'], true)
-                    || in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true);
+            $hasLegacyZendoSetting = isset($dbSettings['order_mode_zendo']);
+            if ($hasChatSetting) {
+                $zendo = in_array((string) $dbSettings['order_mode_zendo_chat'], ['1', 'true', 'yes'], true);
+            } elseif ($hasLegacyZendoSetting) {
+                $zendo = in_array((string) $dbSettings['order_mode_zendo'], ['1', 'true', 'yes'], true);
             } else {
-                $zendo = in_array((string) ($dbSettings['order_mode_zendo'] ?? '1'), ['1', 'true', 'yes'], true);
+                $zendo = true;
             }
 
             $grab = in_array((string) ($dbSettings['order_mode_grabfood'] ?? '1'), ['1', 'true', 'yes'], true);
@@ -347,7 +342,7 @@ class Order extends Model
     }
 
     /**
-     * Determine granular transaction kind: 'dine_in', 'zendo_tracking', 'zendo_chat', 'zendo_kasir', or 'grab'.
+     * Determine granular transaction kind: 'dine_in', 'zendo_chat', 'zendo_kasir', or 'grab'.
      */
     public function getKindAttribute(): string
     {
@@ -362,15 +357,6 @@ class Order extends Model
         }
 
         $notes = (string) ($this->notes ?? '');
-        $hasTrackingMarkers = str_contains($notes, 'Pin:')
-            || str_contains($notes, 'Tahap_Zendo:')
-            || ! empty(data_get($this->form_data, 'customer_lat'))
-            || ($this->relationLoaded('zendoDelivery') ? ($this->zendoDelivery !== null) : $this->zendoDelivery()->exists());
-
-        if ($hasTrackingMarkers) {
-            return 'zendo_tracking';
-        }
-
         if (data_get($this->form_data, 'source') === 'kasir' || str_contains($notes, '[KASIR ZENDO]')) {
             return 'zendo_kasir';
         }
@@ -382,7 +368,6 @@ class Order extends Model
     {
         return match ($this->kind) {
             'grab' => 'GrabFood (Kasir)',
-            'zendo_tracking' => 'Antar Zendo (Pelacakan)',
             'zendo_kasir' => 'Zendo (Kasir)',
             'zendo_chat' => 'Chat Zendo (WA)',
             default => 'Di Tempat (Barcode)',
@@ -391,7 +376,7 @@ class Order extends Model
 
     public function isZendo(): bool
     {
-        return in_array($this->kind, ['zendo_tracking', 'zendo_chat'], true);
+        return $this->channel === self::CHANNEL_ZENDO;
     }
 
     public function getServiceTypeAttribute(?string $value): ?string
@@ -452,17 +437,8 @@ class Order extends Model
     public function getEffectiveDeliveryAddressAttribute(): ?string
     {
         $direct = trim((string) ($this->delivery_address ?? ''));
-        if ($direct !== '') {
-            return $direct;
-        }
 
-        if ($this->relationLoaded('zendoDelivery') && $this->zendoDelivery) {
-            $zendoAddr = trim((string) ($this->zendoDelivery->delivery_address ?? ''));
-
-            return $zendoAddr !== '' ? $zendoAddr : null;
-        }
-
-        return null;
+        return $direct !== '' ? $direct : null;
     }
 
     public function getCafePayableAmountAttribute(): int

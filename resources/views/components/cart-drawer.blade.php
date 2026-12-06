@@ -14,9 +14,8 @@
 @php
     $txSettings = $txSettings ?? (class_exists(\App\Http\Controllers\NucomuController::class) ? (new \App\Http\Controllers\NucomuController())->getTransactionSettings() : []);
     $orderModeDineIn = (bool) ($txSettings['order_mode_dine_in'] ?? true);
-    $orderModeZendoTracking = (bool) ($txSettings['order_mode_zendo_tracking'] ?? false);
-    $orderModeZendoChat = (bool) ($txSettings['order_mode_zendo_chat'] ?? false);
-    $orderModeZendo = $orderModeZendoTracking || $orderModeZendoChat;
+    $orderModeZendoChat = (bool) ($txSettings['order_mode_zendo_chat'] ?? ($txSettings['order_mode_zendo'] ?? false));
+    $orderModeZendo = $orderModeZendoChat;
     $orderModeGrabfood = (bool) ($txSettings['order_mode_grabfood'] ?? false);
     $grabfoodUrl = trim((string) ($txSettings['grabfood_url'] ?? config('nucomu.contact.grabfood_url', '')));
     $isAnyOrderModeActive = (bool) ($txSettings['is_any_mode_active'] ?? ($orderModeDineIn || $orderModeZendo || $orderModeGrabfood));
@@ -39,7 +38,6 @@
         ['index' => 1, 'name' => 'Kurir Zendo 1', 'phone' => $zendoWhatsapp, 'clean_phone' => $zendoWhatsapp]
     ];
     $initialProcessMethod = ($orderModeDineIn) ? 'kasir' : ($orderModeZendo ? 'zendo' : 'kasir');
-    $hideLiveTracking = (bool) ($txSettings['hide_live_tracking'] ?? false);
 @endphp
 
 <style>

@@ -1,7 +1,7 @@
 <!-- SECTION 7: LAYANAN & PEMESANAN (MODERN ELEGANT MONOCHROME EDITORIAL) -->
 @php
     $txSettings = $txSettings ?? (class_exists(\App\Http\Controllers\NucomuController::class) ? (new \App\Http\Controllers\NucomuController())->getTransactionSettings() : []);
-    $orderModeZendo = (bool) ($txSettings['order_mode_zendo'] ?? (($txSettings['order_mode_zendo_tracking'] ?? false) || ($txSettings['order_mode_zendo_chat'] ?? false)));
+    $orderModeZendo = (bool) ($txSettings['order_mode_zendo'] ?? ($txSettings['order_mode_zendo_chat'] ?? false));
     $orderModeGrabfood = (bool) ($txSettings['order_mode_grabfood'] ?? false);
     $rawGrabfoodUrl = $contact['grabfood_url'] ?? ($txSettings['grabfood_url'] ?? config('nucomu.contact.grabfood_url', ''));
     $layananGrabfoodUrl = !empty(trim((string) $rawGrabfoodUrl)) ? trim((string) $rawGrabfoodUrl) : 'https://food.grab.com';

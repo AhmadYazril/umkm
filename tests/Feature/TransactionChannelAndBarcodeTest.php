@@ -100,7 +100,6 @@ class TransactionChannelAndBarcodeTest extends TestCase
     public function test_zendo_and_grab_orders_have_no_barcode_and_cannot_open_barcode_slip(): void
     {
         Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('order_mode_zendo_tracking', '0');
         $menu = $this->createSampleMenu();
 
         $zendoRes = $this->postJson(route('nucomu.order.store'), [

@@ -87,7 +87,6 @@ class KasirZendoAndEditOrderTest extends TestCase
     {
         Setting::set('order_mode_dine_in', '1');
         Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('order_mode_zendo_tracking', '0');
         Setting::set('zendo_tier_0_3', '10000');
 
         $menus = $this->seedSampleMenus();

@@ -94,8 +94,10 @@ class DashboardController extends Controller
         // ── 7. Stock alerts ──
         $stockAlerts = $this->getStockAlerts();
 
-        // ── 8. Channel settings (for "Nonaktif" labels) ──
+        // ── 8. Channel settings & dashboard lock state ──
         $channelSettings = $this->getChannelSettings();
+        $isTxCurrentlyActive = $channelSettings['dine_in'] || $channelSettings['zendo'];
+        $isDashboardLocked = $this->isPeriodLocked($period, $dateFrom, $dateTo, $nowWib, $isTxCurrentlyActive);
 
         // ── 9. Greeting ──
         $greeting = $this->buildGreeting($nowWib);
@@ -142,6 +144,8 @@ class DashboardController extends Controller
             'busyHours',
             'stockAlerts',
             'channelSettings',
+            'isTxCurrentlyActive',
+            'isDashboardLocked',
             'greeting',
             'adminName',
             'currentDateFormatted',
@@ -157,6 +161,167 @@ class DashboardController extends Controller
             'hideDashboardChart',
             'financialChart'
         ));
+    }
+
+    /**
+     * Record a timestamped transition whenever transaction modes are switched ON or OFF.
+     */
+    public static function recordTransactionModeHistory(bool $isActive, ?Carbon $at = null): void
+    {
+        try {
+            $raw = Setting::get('transaction_mode_history', '[]');
+            $history = json_decode((string) $raw, true);
+            if (! is_array($history)) {
+                $history = [];
+            }
+
+            $nowWib = ($at ?? Carbon::now(self::TZ))->copy()->timezone(self::TZ);
+
+            if (! empty($history)) {
+                usort($history, function (array $a, array $b): int {
+                    return strcmp((string) ($a['at'] ?? ''), (string) ($b['at'] ?? ''));
+                });
+                $last = end($history);
+                if (is_array($last) && (bool) ($last['active'] ?? false) === $isActive) {
+                    return;
+                }
+            }
+
+            $history[] = [
+                'active' => $isActive,
+                'date' => $nowWib->toDateString(),
+                'at' => $nowWib->toIso8601String(),
+            ];
+
+            Setting::set('transaction_mode_history', json_encode(array_values($history)));
+        } catch (\Throwable) {
+            // Skip logging cleanly if settings table is unavailable
+        }
+    }
+
+    /**
+     * Determine whether dashboard cards should be locked for the selected period/date range.
+     */
+    protected function isPeriodLocked(
+        string $period,
+        Carbon $dateFrom,
+        Carbon $dateTo,
+        Carbon $nowWib,
+        bool $isTxCurrentlyActive
+    ): bool {
+        $todayStr = $nowWib->toDateString();
+        $fromWib = $dateFrom->copy()->timezone(self::TZ)->startOfDay();
+        $toWib = $dateTo->copy()->timezone(self::TZ)->endOfDay();
+
+        // Single view for "Hari Ini" directly reflects whether transaction modes are currently active
+        if ($period === 'today' || ($fromWib->toDateString() === $todayStr && $toWib->toDateString() === $todayStr)) {
+            return ! $isTxCurrentlyActive;
+        }
+
+        $raw = Setting::get('transaction_mode_history', '[]');
+        $history = json_decode((string) $raw, true);
+        if (! is_array($history)) {
+            $history = [];
+        }
+
+        // Parse & sort transition events ascending by WIB timestamp
+        $events = [];
+        foreach ($history as $entry) {
+            if (! is_array($entry) || empty($entry['at'])) {
+                continue;
+            }
+            try {
+                $events[] = [
+                    'active' => (bool) ($entry['active'] ?? false),
+                    'at' => Carbon::parse((string) $entry['at'], self::TZ)->timezone(self::TZ),
+                ];
+            } catch (\Throwable) {
+            }
+        }
+        usort($events, fn (array $a, array $b): int => $a['at']->timestamp <=> $b['at']->timestamp);
+
+        $firstEvent = $events[0] ?? null;
+        $rangeEnd = $toWib->copy()->min($nowWib->copy()->endOfDay());
+        if ($rangeEnd->lt($fromWib)) {
+            return ! $isTxCurrentlyActive;
+        }
+
+        $uncoveredPastStart = null;
+        $uncoveredPastEnd = null;
+        $cursor = $fromWib->copy()->startOfDay();
+
+        while ($cursor->lte($rangeEnd)) {
+            $dayStart = $cursor->copy()->startOfDay();
+            $dayEnd = $cursor->copy()->endOfDay();
+
+            if ($cursor->toDateString() === $todayStr) {
+                if ($isTxCurrentlyActive) {
+                    return false;
+                }
+                $cursor->addDay();
+
+                continue;
+            }
+
+            if ($firstEvent !== null && $dayEnd->gte($firstEvent['at'])) {
+                // Determine state entering this day from the latest event at or before $dayStart
+                $stateAtStart = null;
+                $hadActiveDuringDay = false;
+                foreach ($events as $ev) {
+                    if ($ev['at']->lte($dayStart)) {
+                        $stateAtStart = $ev['active'];
+                    } elseif ($ev['at']->lte($dayEnd) && $ev['active']) {
+                        $hadActiveDuringDay = true;
+                    }
+                }
+
+                // If dayStart is before firstEvent while dayEnd >= firstEvent:
+                // check if firstEvent was turning OFF a previously active day or turning ON
+                if ($stateAtStart === null) {
+                    if ($hadActiveDuringDay) {
+                        return false;
+                    }
+                    // Feature was disabled starting during this day; check if this day had recorded orders
+                    if ($uncoveredPastStart === null) {
+                        $uncoveredPastStart = $dayStart->copy();
+                    }
+                    $uncoveredPastEnd = $dayEnd->copy();
+                } elseif ($stateAtStart || $hadActiveDuringDay) {
+                    return false;
+                }
+            } else {
+                // Day strictly precedes the earliest logged transition (or no history exists yet)
+                if ($isTxCurrentlyActive && ($firstEvent === null || ! $firstEvent['active'])) {
+                    return false;
+                }
+                if ($uncoveredPastStart === null) {
+                    $uncoveredPastStart = $dayStart->copy();
+                }
+                $uncoveredPastEnd = $dayEnd->copy();
+            }
+
+            $cursor->addDay();
+        }
+
+        // For historical dates prior to any logged OFF toggle, unlock if paid Cafe/Zendo orders existed then
+        if ($uncoveredPastStart !== null && $uncoveredPastEnd !== null) {
+            $hasHistoricalOrders = Order::query()
+                ->where('created_at', '>=', $uncoveredPastStart->copy()->utc())
+                ->where('created_at', '<=', $uncoveredPastEnd->copy()->utc())
+                ->where('status', '!=', 'cancelled')
+                ->where('payment_status', 'paid')
+                ->where(function ($q): void {
+                    $q->whereIn('order_channel', [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO])
+                        ->orWhereNull('order_channel');
+                })
+                ->exists();
+
+            if ($hasHistoricalOrders) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -994,8 +1159,7 @@ class DashboardController extends Controller
 
         $dbSettings = Setting::pluck('value', 'key');
         $dineInActive = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
-        $zendoActive = in_array((string) ($dbSettings['order_mode_zendo_tracking'] ?? '0'), ['1', 'true', 'yes'], true)
-            || in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true)
+        $zendoActive = in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true)
             || in_array((string) ($dbSettings['order_mode_zendo'] ?? '0'), ['1', 'true', 'yes'], true);
 
         return [
@@ -1204,9 +1368,8 @@ class DashboardController extends Controller
         $dbSettings = Setting::pluck('value', 'key');
 
         $dineIn = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
-        $zendoTracking = in_array((string) ($dbSettings['order_mode_zendo_tracking'] ?? '0'), ['1', 'true', 'yes'], true);
         $zendoChat = in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true);
-        $zendo = $zendoTracking || $zendoChat
+        $zendo = $zendoChat
             || in_array((string) ($dbSettings['order_mode_zendo'] ?? '0'), ['1', 'true', 'yes'], true);
 
         return [

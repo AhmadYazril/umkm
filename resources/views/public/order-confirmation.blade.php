@@ -28,9 +28,7 @@
                 <span class="text-2xl sm:text-3xl font-black text-white tracking-wider font-mono select-all">
                     {{ $order->code }}
                 </span>
-                @if(! ($hideLiveTracking ?? false))
-                    <p class="text-[11px] text-zinc-400 mt-1">Simpan kode ini untuk pelacakan status pesanan.</p>
-                @endif
+                <p class="text-[11px] text-zinc-400 mt-1">Simpan kode ini untuk memeriksa status pesanan Anda.</p>
             </div>
 
             {{-- Summary Details --}}
@@ -92,15 +90,13 @@
                     </a>
                 @endif
 
-                @if(! ($hideLiveTracking ?? false))
-                    <a href="{{ route('order.track', ['code' => $order->code]) }}" class="w-full sm:w-auto bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs uppercase tracking-wider px-6 py-4 rounded-2xl transition-all border border-zinc-700 flex items-center justify-center space-x-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                        </svg>
-                        <span>Lacak Status</span>
-                    </a>
-                @endif
+                <a href="{{ route('order.track', ['code' => $order->code]) }}" class="w-full sm:w-auto bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs uppercase tracking-wider px-6 py-4 rounded-2xl transition-all border border-zinc-700 flex items-center justify-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                    <span>Lacak Status</span>
+                </a>
             </div>
 
         </div>

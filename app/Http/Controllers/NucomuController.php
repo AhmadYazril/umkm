@@ -19,7 +19,6 @@ use App\Models\ReservationEventPackage;
 use App\Models\ReservationField;
 use App\Models\Setting;
 use App\Models\Testimonial;
-use App\Models\ZendoDelivery;
 use App\Support\FileUploadHelper;
 use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
@@ -999,7 +998,6 @@ class NucomuController extends Controller
         $zendoChatTemplate = OrderController::DEFAULT_ZENDO_TEMPLATE;
 
         $orderModeDineIn = true;
-        $orderModeZendoTracking = false;
         $orderModeZendoChat = true;
         $orderDineInCash = true;
         $orderDineInQris = true;
@@ -1025,30 +1023,19 @@ class NucomuController extends Controller
                 $mode = $dbMode;
             }
 
-            $hideLiveTracking = in_array((string) ($dbSettings['hide_live_tracking'] ?? '0'), ['1', 'true', 'yes'], true);
-
-            // Backward-compatible reading of the 3 transaction modes
+            // Reading of active transaction modes (Makan di Cafe & Hanya Chat ke Zendo)
             if (isset($dbSettings['order_mode_dine_in'])) {
                 $orderModeDineIn = in_array((string) $dbSettings['order_mode_dine_in'], ['1', 'true', 'yes'], true);
             } else {
                 $orderModeDineIn = in_array($mode, ['kasir', 'both'], true);
             }
 
-            if (isset($dbSettings['order_mode_zendo_tracking'])) {
-                $orderModeZendoTracking = in_array((string) $dbSettings['order_mode_zendo_tracking'], ['1', 'true', 'yes'], true);
-            } else {
-                $orderModeZendoTracking = in_array($mode, ['zendo', 'both'], true) && ! $hideLiveTracking;
-            }
-
             if (isset($dbSettings['order_mode_zendo_chat'])) {
                 $orderModeZendoChat = in_array((string) $dbSettings['order_mode_zendo_chat'], ['1', 'true', 'yes'], true);
+            } elseif (isset($dbSettings['order_mode_zendo'])) {
+                $orderModeZendoChat = in_array((string) $dbSettings['order_mode_zendo'], ['1', 'true', 'yes'], true);
             } else {
-                $orderModeZendoChat = in_array($mode, ['zendo', 'both'], true) && $hideLiveTracking;
-            }
-
-            // Normalisasi saling mengunci jika di DB keduanya bernilai true: pelacakan menang, chat nonaktif
-            if ($orderModeZendoTracking && $orderModeZendoChat) {
-                $orderModeZendoChat = false;
+                $orderModeZendoChat = in_array($mode, ['zendo', 'both'], true);
             }
 
             // Sub-pengaturan Mode 1
@@ -1057,8 +1044,7 @@ class NucomuController extends Controller
             $qrisImage = $dbSettings['qris_image'] ?? null;
 
             // Pemetaan nilai turunan untuk legacy consumer
-            $orderModeZendo = $orderModeZendoTracking || $orderModeZendoChat;
-            $hideLiveTracking = $orderModeZendoChat && ! $orderModeZendoTracking;
+            $orderModeZendo = $orderModeZendoChat;
 
             if ($orderModeDineIn && $orderModeZendo) {
                 $mode = 'both';
@@ -1087,9 +1073,6 @@ class NucomuController extends Controller
 
             if (in_array($dbSettings['zendo_send_mode'] ?? null, ['auto_direct', 'wa_redirect'], true)) {
                 $zendoSendMode = $dbSettings['zendo_send_mode'];
-            }
-            if (! empty($dbSettings['zendo_public_url'])) {
-                $zendoPublicUrl = trim((string) $dbSettings['zendo_public_url']);
             }
             if (! empty($dbSettings['zendo_wa_api_url'])) {
                 $zendoApiUrl = $dbSettings['zendo_wa_api_url'];
@@ -1151,18 +1134,16 @@ class NucomuController extends Controller
         $primaryPhone = (! empty($couriers[0]['phone'])) ? $couriers[0]['phone'] : (string) $zendoWa;
         $primaryClean = (! empty($couriers[0]['clean_phone'])) ? $couriers[0]['clean_phone'] : $this->normalizeWhatsappNumber((string) $zendoWa);
 
-        $isAnyModeActive = $orderModeDineIn || $orderModeZendoTracking || $orderModeZendoChat || $orderModeGrabfood;
+        $isAnyModeActive = $orderModeDineIn || $orderModeZendoChat || $orderModeGrabfood;
 
         return [
             'order_mode_dine_in' => $orderModeDineIn,
-            'order_mode_zendo_tracking' => $orderModeZendoTracking,
             'order_mode_zendo_chat' => $orderModeZendoChat,
             'is_any_mode_active' => $isAnyModeActive,
             'order_dine_in_cash' => $orderDineInCash,
             'order_dine_in_qris' => $orderDineInQris,
             'qris_image' => $qrisImage,
             'transaction_mode' => $mode,
-            'hide_live_tracking' => $hideLiveTracking,
             'order_mode_zendo' => $orderModeZendo,
             'order_mode_grabfood' => $orderModeGrabfood,
             'grabfood_url' => $grabfoodUrl,
@@ -1172,7 +1153,6 @@ class NucomuController extends Controller
             'zendo_courier_count' => $courierCount,
             'zendo_couriers' => $couriers,
             'zendo_send_mode' => $zendoSendMode,
-            'zendo_public_url' => $zendoPublicUrl,
             'zendo_wa_api_url' => $zendoApiUrl,
             'zendo_wa_api_token' => $zendoApiToken,
             'cafe_lat' => $cafeLat,
@@ -1182,106 +1162,20 @@ class NucomuController extends Controller
     }
 
     /**
-     * Parse structured metadata from an Order's notes field for Zendo tracking.
-     *
-     * @return array{
-     *     is_zendo: bool,
-     *     courier_name: string|null,
-     *     courier_index: int|null,
-     *     courier_phone: string|null,
-     *     zendo_stage: string,
-     *     delivery_address: string|null,
-     *     distance_km: float|null,
-     *     delivery_fee_text: string|null,
-     *     pin: string|null,
-     *     maps_url: string|null,
-     *     customer_notes: string|null
-     * }
-     */
-    public function parseZendoOrderNotes(?string $notes): array
-    {
-        $raw = (string) $notes;
-        $isZendo = str_starts_with($raw, '[KURIR ZENDO]');
-
-        $result = [
-            'is_zendo' => $isZendo,
-            'courier_name' => null,
-            'courier_index' => null,
-            'courier_phone' => null,
-            'zendo_stage' => 'delivering',
-            'delivery_address' => null,
-            'distance_km' => null,
-            'delivery_fee_text' => null,
-            'pin' => null,
-            'maps_url' => null,
-            'customer_notes' => $isZendo ? null : ($raw !== '' ? $raw : null),
-        ];
-
-        if (! $isZendo) {
-            return $result;
-        }
-
-        $segments = explode(' | ', $raw);
-        foreach ($segments as $seg) {
-            $seg = trim($seg);
-            if (str_starts_with($seg, '[KURIR ZENDO] Kurir:')) {
-                $courierPart = trim(substr($seg, strlen('[KURIR ZENDO] Kurir:')));
-                if (preg_match('/^(.*?)\s*\(#(\d+)\)/', $courierPart, $m)) {
-                    $result['courier_name'] = trim($m[1]);
-                    $result['courier_index'] = (int) $m[2];
-                } elseif (preg_match('/^(.*?)\s*\(\+?([0-9]+)\)/', $courierPart, $m)) {
-                    $result['courier_name'] = trim($m[1]);
-                    $result['courier_phone'] = $this->normalizeWhatsappNumber($m[2]);
-                } else {
-                    $result['courier_name'] = $courierPart;
-                }
-            } elseif (str_starts_with($seg, '[KURIR ZENDO] Alamat:')) {
-                $result['delivery_address'] = trim(substr($seg, strlen('[KURIR ZENDO] Alamat:')));
-            } elseif (str_starts_with($seg, 'HP_Kurir:')) {
-                $result['courier_phone'] = $this->normalizeWhatsappNumber(trim(substr($seg, strlen('HP_Kurir:'))));
-            } elseif (str_starts_with($seg, 'Tahap_Zendo:')) {
-                $stage = strtolower(trim(substr($seg, strlen('Tahap_Zendo:'))));
-                if (in_array($stage, ['delivering', 'almost_done', 'completed'], true)) {
-                    $result['zendo_stage'] = $stage;
-                }
-            } elseif (str_starts_with($seg, 'Alamat:')) {
-                $result['delivery_address'] = trim(substr($seg, strlen('Alamat:')));
-            } elseif (str_starts_with($seg, 'Jarak:')) {
-                $result['distance_km'] = (float) preg_replace('/[^0-9\.]/', '', substr($seg, strlen('Jarak:')));
-            } elseif (str_starts_with($seg, 'Ongkir:')) {
-                $result['delivery_fee_text'] = trim(substr($seg, strlen('Ongkir:')));
-            } elseif (str_starts_with($seg, 'Pin:')) {
-                $pin = trim(substr($seg, strlen('Pin:')));
-                $result['pin'] = $pin;
-                $result['maps_url'] = "https://www.google.com/maps?q={$pin}";
-            } elseif (str_starts_with($seg, 'Catatan:')) {
-                $result['customer_notes'] = trim(substr($seg, strlen('Catatan:')));
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * Get all configured Zendo couriers enriched with their live deliveries and device connection status.
-     *
-     * Courier availability is fully driven by the courier's own actions on the courier link
-     * (ambil pesanan, GPS otomatis "hampir sampai", selesai diantar) — not by Admin toggles.
+     * Get configured Zendo couriers enriched with their active dispatch order counts.
      *
      * @return list<array<string, mixed>>
      */
-    public function getCouriersWithLiveTracking(): array
+    public function getCouriersForDispatch(): array
     {
         $txSettings = $this->getTransactionSettings();
         $couriers = $txSettings['zendo_couriers'];
 
-        $deliveries = collect();
+        $activeZendoOrders = collect();
         try {
-            $deliveries = ZendoDelivery::query()
-                ->where(function ($query) {
-                    $query->whereIn('status', ZendoDelivery::ACTIVE_STATUSES)
-                        ->orWhereDate('created_at', today());
-                })
+            $activeZendoOrders = Order::query()
+                ->where('order_channel', Order::CHANNEL_ZENDO)
+                ->whereIn('status', ['pending', 'processing', 'ready'])
                 ->latest()
                 ->limit(300)
                 ->get();
@@ -1294,42 +1188,31 @@ class NucomuController extends Controller
             $idx = (int) $courier['index'];
             $cleanPhone = (string) $courier['clean_phone'];
 
-            $courierDeliveries = $deliveries->filter(function (ZendoDelivery $delivery) use ($cleanPhone, $idx) {
-                return $cleanPhone !== ''
-                    ? $delivery->courier_phone === $cleanPhone
-                    : $delivery->courier_index === $idx;
+            $courierOrders = $activeZendoOrders->filter(function (Order $order) use ($cleanPhone, $idx) {
+                $orderPhone = (string) data_get($order->form_data, 'courier_phone', '');
+                $orderIdx = data_get($order->form_data, 'courier_index');
+                if ($cleanPhone !== '' && $orderPhone !== '') {
+                    return $orderPhone === $cleanPhone;
+                }
+                if ($orderIdx !== null) {
+                    return (int) $orderIdx === $idx;
+                }
+
+                return false;
             })->values();
 
-            $activeDeliveries = $courierDeliveries->filter(fn (ZendoDelivery $d) => $d->isActive())->values();
-            $completedTodayCount = $courierDeliveries
-                ->filter(fn (ZendoDelivery $d) => $d->status === 'completed' && $d->completed_at?->isToday())
-                ->count();
-
             $storedStatus = Setting::get("zendo_courier_{$idx}_status", 'idle');
-            if ($activeDeliveries->isEmpty()) {
+            if ($courierOrders->isEmpty()) {
                 $effectiveStatus = in_array($storedStatus, ['idle', 'almost_done', 'delivering'], true) ? $storedStatus : 'idle';
-            } elseif ($activeDeliveries->contains(fn (ZendoDelivery $d) => $d->status === 'almost_done') || $storedStatus === 'almost_done') {
+            } elseif ($storedStatus === 'almost_done') {
                 $effectiveStatus = 'almost_done';
             } else {
                 $effectiveStatus = 'delivering';
             }
 
-            $oldestActiveTimestamp = $activeDeliveries->isNotEmpty()
-                ? (int) $activeDeliveries->min(fn (ZendoDelivery $d) => $d->created_at?->timestamp ?? PHP_INT_MAX)
+            $oldestActiveTimestamp = $courierOrders->isNotEmpty()
+                ? (int) $courierOrders->min(fn (Order $o) => $o->created_at?->timestamp ?? PHP_INT_MAX)
                 : PHP_INT_MAX;
-
-            $connectedAt = null;
-            $lastPingAt = null;
-            if ($cleanPhone !== '') {
-                try {
-                    $connectedRaw = Setting::get("zendo_connected_at_{$cleanPhone}");
-                    $connectedAt = $connectedRaw ? Carbon::parse($connectedRaw) : null;
-                    $pingRaw = Setting::get("zendo_last_ping_{$cleanPhone}");
-                    $lastPingAt = $pingRaw ? Carbon::parse($pingRaw) : null;
-                } catch (\Throwable $e) {
-                    // Ignore malformed timestamps
-                }
-            }
 
             $enrichedCouriers[] = [
                 'index' => $idx,
@@ -1337,188 +1220,12 @@ class NucomuController extends Controller
                 'phone' => $courier['phone'],
                 'clean_phone' => $cleanPhone,
                 'effective_status' => $effectiveStatus,
-                'active_orders_count' => $activeDeliveries->count(),
-                'active_deliveries' => $activeDeliveries->all(),
-                'completed_today_count' => $completedTodayCount,
+                'active_orders_count' => $courierOrders->count(),
                 'oldest_active_timestamp' => $oldestActiveTimestamp,
-                'is_connected' => $connectedAt !== null,
-                'connected_at' => $connectedAt,
-                'last_ping_at' => $lastPingAt,
-                'is_online' => $lastPingAt !== null && $lastPingAt->greaterThan(now()->subMinutes(3)),
             ];
         }
 
         return $enrichedCouriers;
-    }
-
-    /**
-     * Get the list of devices currently connected/bound as couriers.
-     */
-    public function getConnectedDevicesList(): array
-    {
-        $raw = Setting::get('zendo_connected_devices');
-        $devices = [];
-        if ($raw) {
-            $decoded = json_decode((string) $raw, true);
-            if (is_array($decoded)) {
-                $devices = $decoded;
-            }
-        }
-
-        // Check if any registered courier phone has an active device binding not in the JSON list yet
-        $couriers = $this->getTransactionSettings()['zendo_couriers'] ?? [];
-        foreach ($couriers as $courier) {
-            $phone = (string) ($courier['clean_phone'] ?? '');
-            if ($phone === '') {
-                continue;
-            }
-
-            $connectedAt = Setting::get("zendo_connected_at_{$phone}");
-            $deviceHash = Setting::get("zendo_device_{$phone}");
-            if ($connectedAt && $deviceHash) {
-                $alreadyExists = collect($devices)->contains(fn ($d) => ($d['courier_phone'] ?? '') === $phone);
-                if (! $alreadyExists) {
-                    $lastPing = Setting::get("zendo_last_ping_{$phone}") ?: $connectedAt;
-                    $devices[] = [
-                        'id' => 'dev_'.substr(md5($phone), 0, 12),
-                        'token_hash' => (string) $deviceHash,
-                        'token_preview' => substr((string) $deviceHash, 0, 8).'...',
-                        'courier_phone' => $phone,
-                        'courier_name' => $courier['name'] ?? 'Kurir Zendo',
-                        'device_name' => 'Perangkat Kurir (Browser / HP)',
-                        'ip_address' => '-',
-                        'user_agent' => '',
-                        'connected_at' => (string) $connectedAt,
-                        'last_active_at' => (string) $lastPing,
-                    ];
-                }
-            }
-        }
-
-        // Enrich with live online status and formatted timestamps
-        foreach ($devices as &$dev) {
-            $lastActive = ! empty($dev['last_active_at']) ? Carbon::parse($dev['last_active_at']) : null;
-            $dev['is_online'] = $lastActive !== null && $lastActive->greaterThan(now()->subMinutes(3));
-            $dev['last_active_diff'] = $lastActive ? $lastActive->diffForHumans() : 'Belum ada aktivitas';
-            $dev['connected_at_formatted'] = ! empty($dev['connected_at']) ? Carbon::parse($dev['connected_at'])->format('d M Y, H:i') : '-';
-        }
-        unset($dev);
-
-        return $devices;
-    }
-
-    /**
-     * Record or update a connected courier device in the persistent list.
-     */
-    public function recordConnectedDevice(ZendoDelivery $delivery, string $deviceToken): void
-    {
-        $devices = $this->getConnectedDevicesList();
-        $tokenHash = hash('sha256', $deviceToken);
-        $userAgent = (string) (request()->userAgent() ?? '');
-        $ip = (string) (request()->ip() ?? '');
-        $deviceName = $this->parseDeviceName($userAgent);
-
-        $found = false;
-        foreach ($devices as &$dev) {
-            if (($dev['token_hash'] ?? '') === $tokenHash) {
-                $dev['token_hash'] = $tokenHash;
-                $dev['token_preview'] = substr($deviceToken, 0, 8).'...';
-                $dev['courier_phone'] = $delivery->courier_phone;
-                $dev['courier_name'] = $delivery->courier_name;
-                $dev['last_active_at'] = now()->toDateTimeString();
-                $dev['ip_address'] = $ip;
-                $dev['user_agent'] = $userAgent;
-                $dev['device_name'] = $deviceName;
-                $found = true;
-                break;
-            }
-        }
-        unset($dev);
-
-        if (! $found) {
-            array_unshift($devices, [
-                'id' => 'dev_'.Str::random(12),
-                'token_hash' => $tokenHash,
-                'token_preview' => substr($deviceToken, 0, 8).'...',
-                'courier_phone' => $delivery->courier_phone,
-                'courier_name' => $delivery->courier_name,
-                'device_name' => $deviceName,
-                'ip_address' => $ip,
-                'user_agent' => $userAgent,
-                'connected_at' => now()->toDateTimeString(),
-                'last_active_at' => now()->toDateTimeString(),
-            ]);
-        }
-
-        // Clean up formatting attributes before storing raw data
-        $cleanDevices = array_map(function ($d) {
-            return [
-                'id' => $d['id'] ?? 'dev_'.Str::random(12),
-                'token_hash' => $d['token_hash'] ?? '',
-                'token_preview' => $d['token_preview'] ?? '',
-                'courier_phone' => $d['courier_phone'] ?? '',
-                'courier_name' => $d['courier_name'] ?? '',
-                'device_name' => $d['device_name'] ?? 'Perangkat Kurir',
-                'ip_address' => $d['ip_address'] ?? '-',
-                'user_agent' => $d['user_agent'] ?? '',
-                'connected_at' => $d['connected_at'] ?? now()->toDateTimeString(),
-                'last_active_at' => $d['last_active_at'] ?? now()->toDateTimeString(),
-            ];
-        }, array_slice($devices, 0, 50));
-
-        Setting::set('zendo_connected_devices', json_encode($cleanDevices, JSON_UNESCAPED_UNICODE));
-    }
-
-    /**
-     * Parse User-Agent string to a human-readable device name.
-     */
-    public function parseDeviceName(?string $userAgent): string
-    {
-        if (empty($userAgent)) {
-            return 'Perangkat Kurir (Web Browser)';
-        }
-
-        $platform = 'Perangkat Lain';
-        if (stripos($userAgent, 'Android') !== false) {
-            $platform = 'Android';
-            if (stripos($userAgent, 'Samsung') !== false) {
-                $platform = 'Android (Samsung)';
-            } elseif (stripos($userAgent, 'Xiaomi') !== false || stripos($userAgent, 'Redmi') !== false) {
-                $platform = 'Android (Xiaomi)';
-            } elseif (stripos($userAgent, 'OPPO') !== false) {
-                $platform = 'Android (OPPO)';
-            } elseif (stripos($userAgent, 'vivo') !== false) {
-                $platform = 'Android (Vivo)';
-            }
-        } elseif (stripos($userAgent, 'iPhone') !== false) {
-            $platform = 'iPhone (iOS)';
-        } elseif (stripos($userAgent, 'iPad') !== false) {
-            $platform = 'iPad (iPadOS)';
-        } elseif (stripos($userAgent, 'Windows') !== false) {
-            $platform = 'Windows PC';
-        } elseif (stripos($userAgent, 'Macintosh') !== false || stripos($userAgent, 'Mac OS') !== false) {
-            $platform = 'Mac';
-        } elseif (stripos($userAgent, 'Linux') !== false) {
-            $platform = 'Linux';
-        }
-
-        $browser = 'Browser';
-        if (stripos($userAgent, 'Chrome') !== false && stripos($userAgent, 'Edg') === false) {
-            $browser = 'Chrome';
-        } elseif (stripos($userAgent, 'Safari') !== false && stripos($userAgent, 'Chrome') === false) {
-            $browser = 'Safari';
-        } elseif (stripos($userAgent, 'Firefox') !== false) {
-            $browser = 'Firefox';
-        } elseif (stripos($userAgent, 'Edg') !== false) {
-            $browser = 'Edge';
-        } elseif (stripos($userAgent, 'Opera') !== false || stripos($userAgent, 'OPR') !== false) {
-            $browser = 'Opera';
-        }
-
-        $isMobile = stripos($userAgent, 'Mobile') !== false;
-        $mobileSuffix = $isMobile ? ' Mobile' : '';
-
-        return "{$platform} • {$browser}{$mobileSuffix}";
     }
 
     /**
@@ -1530,7 +1237,7 @@ class NucomuController extends Controller
     public function selectAutoDispatchedCourier(): array
     {
         $txSettings = $this->getTransactionSettings();
-        $couriers = collect($this->getCouriersWithLiveTracking())
+        $couriers = collect($this->getCouriersForDispatch())
             ->filter(fn (array $c) => ! empty($c['clean_phone']))
             ->values();
 
@@ -1740,9 +1447,7 @@ class NucomuController extends Controller
         int $subtotal,
         int $deliveryFee,
         int $grandTotal,
-        ?string $notes = null,
-        ?string $trackingUrl = null,
-        bool $hideLiveTracking = true
+        ?string $notes = null
     ): string {
         $orderList = [];
         foreach (array_values($items) as $idx => $item) {
@@ -1765,11 +1470,7 @@ class NucomuController extends Controller
         $template = Setting::get('zendo_chat_template') ?: OrderController::DEFAULT_ZENDO_TEMPLATE;
         // Normalize placeholders to avoid double "Rp Rp" if template has "Rp {total}"
         $template = preg_replace('/Rp\s*(\{total\}|\{subtotal\}|\{ongkir\})/i', '$1', $template);
-
-        if ($hideLiveTracking) {
-            // Sesuaikan label ongkir di mode chat Zendo jika template lama masih memakai label ongkir standar
-            $template = preg_replace('/•\s*Ongkir:\s*\{ongkir\}/i', '• Ongkir (perkiraan, final dikonfirmasi kurir): {ongkir}', $template);
-        }
+        $template = preg_replace('/•\s*Ongkir:\s*\{ongkir\}/i', '• Ongkir (perkiraan, final dikonfirmasi kurir): {ongkir}', $template);
 
         $replacements = [
             '{kode_pesanan}' => $orderCode,
@@ -1781,25 +1482,16 @@ class NucomuController extends Controller
             '{ongkir}' => 'Rp '.number_format($deliveryFee, 0, ',', '.'),
             '{total}' => 'Rp '.number_format($grandTotal, 0, ',', '.'),
             '{catatan}' => (! empty($notes) && $notes !== '-') ? $notes : '-',
+            '{link_pelacakan}' => '',
         ];
 
         $message = str_replace(array_keys($replacements), array_values($replacements), $template);
-
-        if (! $hideLiveTracking && ! empty($trackingUrl)) {
-            if (str_contains($message, '{link_pelacakan}')) {
-                $message = str_replace('{link_pelacakan}', $trackingUrl, $message);
-            } else {
-                $message .= "\n\n📍 *Link Pelacakan:*\n".$trackingUrl;
-            }
-        } else {
-            $message = str_replace('{link_pelacakan}', '', $message);
-        }
 
         return trim($message);
     }
 
     /**
-     * Build compact receipt-style WhatsApp message text (Client Mode: No tracking link, struk format).
+     * Build compact receipt-style WhatsApp message text (WhatsApp Chat mode).
      */
     protected function buildZendoReceiptText(
         string $orderCode,
@@ -1821,9 +1513,7 @@ class NucomuController extends Controller
             $subtotal,
             $deliveryFee,
             $grandTotal,
-            $notes,
-            null,
-            true
+            $notes
         );
     }
 
@@ -1839,14 +1529,7 @@ class NucomuController extends Controller
         int $subtotal,
         int $deliveryFee,
         int $grandTotal,
-        ?float $distanceKm,
-        ?float $customerLat,
-        ?float $customerLng,
-        ?string $notes,
-        ?string $courierName = null,
-        ?string $courierUrl = null,
-        ?string $trackingUrl = null,
-        bool $hideLiveTracking = false
+        ?string $notes = null
     ): string {
         return $this->formatZendoChatMessage(
             $orderCode,
@@ -1857,9 +1540,7 @@ class NucomuController extends Controller
             $subtotal,
             $deliveryFee,
             $grandTotal,
-            $notes,
-            $trackingUrl,
-            $hideLiveTracking
+            $notes
         );
     }
 
@@ -1875,12 +1556,7 @@ class NucomuController extends Controller
         array $items,
         int $subtotal,
         ?string $notes,
-        int $deliveryFee = 0,
-        ?float $distanceKm = null,
-        ?float $customerLat = null,
-        ?float $customerLng = null,
-        ?string $courierName = null,
-        bool $hideLiveTracking = false
+        int $deliveryFee = 0
     ): string {
         $grandTotal = $subtotal + $deliveryFee;
         $message = $this->buildZendoMessageText(
@@ -1892,14 +1568,7 @@ class NucomuController extends Controller
             $subtotal,
             $deliveryFee,
             $grandTotal,
-            $distanceKm,
-            $customerLat,
-            $customerLng,
-            $notes,
-            $courierName,
-            null,
-            null,
-            $hideLiveTracking
+            $notes
         );
 
         return 'https://wa.me/'.$zendoWaClean.'?text='.rawurlencode($message);
@@ -2029,9 +1698,8 @@ class NucomuController extends Controller
         $txSettings = $this->getTransactionSettings();
         $isAnyModeActive = (bool) ($txSettings['is_any_mode_active'] ?? true);
         $orderModeDineIn = (bool) ($txSettings['order_mode_dine_in'] ?? true);
-        $orderModeZendoTracking = (bool) ($txSettings['order_mode_zendo_tracking'] ?? false);
         $orderModeZendoChat = (bool) ($txSettings['order_mode_zendo_chat'] ?? false);
-        $orderModeZendo = $orderModeZendoTracking || $orderModeZendoChat;
+        $orderModeZendo = $orderModeZendoChat;
         $orderModeGrabfood = (bool) ($txSettings['order_mode_grabfood'] ?? false);
 
         if (! $isAnyModeActive) {
@@ -2281,28 +1949,11 @@ class NucomuController extends Controller
         }
         $storedNotes = count($kasirParts) > 0 ? implode(' | ', $kasirParts) : null;
 
-        $isTrackingMode = (bool) ($txSettings['order_mode_zendo_tracking'] ?? false);
-
         if ($processMethod === 'zendo') {
-            if ($isTrackingMode) {
-                $zendoParts = [
-                    "[KURIR ZENDO] Kurir: {$courierName} (#{$courierIndex})",
-                    "HP_Kurir: {$zendoWaClean}",
-                    'Tahap_Zendo: delivering',
-                    'Alamat: '.$deliveryAddress,
-                    'Jarak: '.number_format((float) $distanceKm, 1, '.', '').' km',
-                    'Ongkir: Rp '.number_format($deliveryFee, 0, ',', '.'),
-                ];
-                if ($customerLat !== null && $customerLng !== null) {
-                    $zendoParts[] = "Pin: {$customerLat},{$customerLng}";
-                }
-            } else {
-                // Mode 3: Hanya Chat ke Zendo (tanpa live tracking kurir)
-                $zendoParts = [
-                    '[KURIR ZENDO] Alamat: '.$deliveryAddress,
-                    'Ongkir: Rp '.number_format($deliveryFee, 0, ',', '.'),
-                ];
-            }
+            $zendoParts = [
+                '[KURIR ZENDO] Alamat: '.$deliveryAddress,
+                'Ongkir: Rp '.number_format($deliveryFee, 0, ',', '.'),
+            ];
             if ($rawNotes !== '') {
                 $zendoParts[] = 'Catatan: '.$rawNotes;
             }
@@ -2333,7 +1984,7 @@ class NucomuController extends Controller
             : null;
 
         try {
-            $order = DB::transaction(function () use ($request, $processMethod, $orderChannel, $barcodeType, $paymentMethod, $dineType, $customerPhone, $storedNotes, $subtotal, $grandTotal, $deliveryAddress, $deliveryFee, $distanceKm, $tableNo, $customerLat, $customerLng) {
+            $order = DB::transaction(function () use ($request, $processMethod, $orderChannel, $barcodeType, $paymentMethod, $dineType, $customerPhone, $storedNotes, $subtotal, $grandTotal, $deliveryAddress, $deliveryFee, $distanceKm, $tableNo, $customerLat, $customerLng, $courierIndex, $zendoWaClean) {
                 $date = Carbon::now()->format('Ymd');
                 $count = Order::whereDate('created_at', today())->count() + 1;
                 $code = 'NCM-'.$date.'-'.str_pad((string) $count, 3, '0', STR_PAD_LEFT);
@@ -2359,6 +2010,8 @@ class NucomuController extends Controller
                         'distance_km' => $distanceKm,
                         'table_no' => $tableNo,
                         'dine_type' => $dineType,
+                        'courier_index' => $processMethod === 'zendo' ? $courierIndex : null,
+                        'courier_phone' => $processMethod === 'zendo' ? $zendoWaClean : null,
                     ],
                     'notes' => $storedNotes,
                     'subtotal' => $subtotal,
@@ -2410,42 +2063,6 @@ class NucomuController extends Controller
                 }
             }
 
-            // Create live delivery tracking record (customer/admin tracking link + courier-only GPS link)
-            $trackingUrl = null;
-            $courierUrl = null;
-            $hideLiveTracking = ! $isTrackingMode || (bool) ($txSettings['hide_live_tracking'] ?? false);
-            if ($processMethod === 'zendo' && $isTrackingMode) {
-                try {
-                    $delivery = ZendoDelivery::create([
-                        'order_id' => $order->id,
-                        'order_code' => $order->code,
-                        'courier_index' => $courierIndex,
-                        'courier_name' => $courierName,
-                        'courier_phone' => $zendoWaClean,
-                        'tracking_token' => ZendoDelivery::generateToken(),
-                        'courier_token' => ZendoDelivery::generateToken(),
-                        'status' => 'assigned',
-                        'customer_name' => $request->customer_name,
-                        'delivery_address' => $deliveryAddress,
-                        'destination_lat' => $customerLat,
-                        'destination_lng' => $customerLng,
-                    ]);
-                    if (! $hideLiveTracking) {
-                        $customBase = trim((string) ($txSettings['zendo_public_url'] ?? ''));
-                        if ($customBase !== '') {
-                            $customBase = rtrim($customBase, '/');
-                            $trackingUrl = $customBase.route('zendo.track', $delivery->tracking_token, false);
-                            $courierUrl = $customBase.route('zendo.courier.show', $delivery->courier_token, false);
-                        } else {
-                            $trackingUrl = route('zendo.track', $delivery->tracking_token);
-                            $courierUrl = route('zendo.courier.show', $delivery->courier_token);
-                        }
-                    }
-                } catch (\Throwable $deliveryEx) {
-                    Log::warning('Gagal membuat data pelacakan Zendo: '.$deliveryEx->getMessage());
-                }
-            }
-
             $orderCode = $order->code;
             $messageText = $this->buildZendoMessageText(
                 $orderCode,
@@ -2456,27 +2073,13 @@ class NucomuController extends Controller
                 $subtotal,
                 $deliveryFee,
                 $grandTotal,
-                $distanceKm,
-                $customerLat,
-                $customerLng,
-                $rawNotes,
-                $courierName,
-                $courierUrl,
-                $trackingUrl,
-                $hideLiveTracking
+                $rawNotes
             );
             $whatsappUrl = 'https://wa.me/'.$zendoWaClean.'?text='.rawurlencode($messageText);
 
             $autoSent = false;
             if ($processMethod === 'zendo') {
                 $autoSent = $this->dispatchZendoWhatsappMessage($zendoWaClean, $messageText, $txSettings);
-
-                // Also send the tracking link to the customer's WhatsApp (when gateway is configured and live tracking is enabled)
-                if (! $hideLiveTracking && $autoSent && $trackingUrl && $customerPhone !== '') {
-                    $customerMessage = "Halo {$request->customer_name}, pesanan Nucomu Cafe #{$orderCode} sedang diproses oleh {$courierName}.\n\n"
-                        ."📍 Lacak posisi kurir secara langsung:\n{$trackingUrl}\n\nTerima kasih!";
-                    $this->dispatchZendoWhatsappMessage($this->normalizeWhatsappNumber($customerPhone), $customerMessage, $txSettings);
-                }
             }
 
             return response()->json([
@@ -2504,8 +2107,6 @@ class NucomuController extends Controller
                     'method' => 'kasir',
                     'barcode_mode' => $barcodeType ?? Order::BARCODE_QR,
                 ]) : null,
-                'tracking_url' => $hideLiveTracking ? null : $trackingUrl,
-                'hide_live_tracking' => $hideLiveTracking,
                 'whatsapp_url' => $whatsappUrl,
             ]);
         } catch (\Exception $e) {

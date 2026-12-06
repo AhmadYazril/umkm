@@ -113,10 +113,10 @@ class HelpController extends Controller
                 'id' => 'orders',
                 'name' => '8. Transaksi & Kasir',
                 'icon' => 'fa-solid fa-receipt',
-                'summary' => 'Manajemen transaksi kafe: makan di tempat (kasir), kurir Zendo tracking, dan chat WhatsApp.',
+                'summary' => 'Manajemen transaksi kafe: makan di tempat (kasir), chat WhatsApp Zendo, dan GrabFood.',
                 'steps' => [
-                    'Atur 3 cara transaksi melalui saklar ON/OFF: Makan di Cafe, Antar via Zendo (Pelacakan), atau Hanya Chat Zendo.',
-                    'Pelacakan kurir dan chat Zendo saling mengunci — memilih salah satu otomatis mematikan yang lain.',
+                    'Atur 3 cara transaksi melalui saklar ON/OFF: Makan di Cafe, Chat ke Zendo (WhatsApp), dan GrabFood.',
+                    'Sesuaikan nomor WhatsApp dan draf template pesan otomatis untuk pesanan lewat Zendo.',
                     'Untuk makan di kafe, aktifkan opsi pembayaran Tunai atau QRIS dan unggah gambar kode QRIS kafe.',
                     'Gunakan menu Buka Scanner QR untuk memindai slip barcode pesanan kasir pelanggan.',
                 ],

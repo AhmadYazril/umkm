@@ -44,7 +44,8 @@ class AdminOrdersTabTest extends TestCase
         $this->assertSame('pengaturan', $response->viewData('activeTab'));
         $response->assertSee('id="orderSettingsForm"', false);
         $response->assertSee('Makan di Cafe');
-        $response->assertSee('Antar via Zendo');
+        $response->assertDontSee('Antar via Zendo');
+        $response->assertSee('Hanya Chat ke Zendo');
     }
 
     public function test_unknown_tab_param_safely_defaults_to_riwayat(): void
@@ -115,10 +116,10 @@ class AdminOrdersTabTest extends TestCase
             'status' => 'completed',
         ]);
 
-        // Deprecated Chat Zendo order (no tracking GPS, no kasir markers)
-        Order::create([
-            'code' => 'NCM-CHAT-OLD',
-            'customer_name' => 'Pembeli Chat Lama',
+        // Active Chat Zendo order (paid) IS shown in riwayat
+        $chatOrder = Order::create([
+            'code' => 'NCM-CHAT-ACTIVE',
+            'customer_name' => 'Pembeli Chat Zendo',
             'customer_phone' => '081234567893',
             'order_type' => 'take_away',
             'order_channel' => Order::CHANNEL_ZENDO,
@@ -133,15 +134,15 @@ class AdminOrdersTabTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.orders.index'));
 
         $response->assertStatus(200);
-        // Only active order is in the orders collection
-        $this->assertCount(1, $response->viewData('orders'));
-        $this->assertSame('NCM-ACTIVE-01', $response->viewData('orders')->first()->code);
+        // Active orders (Direct + Chat Zendo) are in the orders collection
+        $this->assertCount(2, $response->viewData('orders'));
+        $this->assertTrue($response->viewData('orders')->contains('code', 'NCM-ACTIVE-01'));
+        $this->assertTrue($response->viewData('orders')->contains('code', 'NCM-CHAT-ACTIVE'));
 
-        // Deprecated orders count should be 2
-        $this->assertSame(2, $response->viewData('deprecatedOrdersCount'));
-        $response->assertSee('2 pesanan lama dari metode yang sudah tidak dipakai tidak ditampilkan');
+        // Deprecated GrabFood order count should be 1
+        $this->assertSame(1, $response->viewData('deprecatedOrdersCount'));
+        $response->assertSee('1 pesanan lama dari metode yang sudah tidak dipakai tidak ditampilkan');
         $response->assertDontSee('NCM-GRAB-OLD');
-        $response->assertDontSee('NCM-CHAT-OLD');
     }
 
     public function test_banner_metode_nonaktif_displayed_when_channel_is_disabled(): void
@@ -150,7 +151,7 @@ class AdminOrdersTabTest extends TestCase
 
         // Matikan Makan di Cafe
         Setting::set('order_mode_dine_in', '0');
-        Setting::set('order_mode_zendo_tracking', '1');
+        Setting::set('order_mode_zendo_chat', '1');
 
         $response = $this->actingAs($admin)->get(route('admin.orders.index'));
 

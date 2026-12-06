@@ -768,7 +768,7 @@ class KasirController extends Controller
         $rawCode = trim((string) $request->query('code', ''));
         if ($rawCode !== '') {
             $cleanCode = $this->extractOrderCode($rawCode);
-            $scannedOrder = Order::where('code', $cleanCode)->with(['items', 'table', 'zendoDelivery'])->first();
+            $scannedOrder = Order::where('code', $cleanCode)->with(['items', 'table'])->first();
             if ($scannedOrder) {
                 $scannedOrderPayload = $this->formatOrderForKasir($scannedOrder);
             }
@@ -783,8 +783,7 @@ class KasirController extends Controller
 
         $dbSettings = Setting::pluck('value', 'key');
         $orderModeDineIn = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
-        $orderModeZendo = in_array((string) ($dbSettings['order_mode_zendo_tracking'] ?? '0'), ['1', 'true', 'yes'], true)
-            || in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true)
+        $orderModeZendo = in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true)
             || in_array((string) ($dbSettings['order_mode_zendo'] ?? '0'), ['1', 'true', 'yes'], true);
         $orderModeGrabfood = false;
 
@@ -794,7 +793,7 @@ class KasirController extends Controller
 
         try {
             $recentOrders = Order::query()->forChannels($kasirChannels)
-                ->with(['items', 'table', 'zendoDelivery'])
+                ->with(['items', 'table'])
                 ->latest()
                 ->take(200)
                 ->get();
@@ -1252,7 +1251,7 @@ class KasirController extends Controller
                     }
 
                     $existingOrder->refresh();
-                    $order = $existingOrder->load(['items', 'table', 'zendoDelivery']);
+                    $order = $existingOrder->load(['items', 'table']);
                 } else {
                     $noteParts = [];
                     if ($orderChannel === Order::CHANNEL_ZENDO) {
@@ -1332,7 +1331,7 @@ class KasirController extends Controller
                     }
 
                     $order->refresh();
-                    $order->load(['items', 'table', 'zendoDelivery']);
+                    $order->load(['items', 'table']);
                 }
 
                 // Step 6: Atomically update stock on locked Menu rows (applying exact delta for scanned orders)
@@ -1561,7 +1560,7 @@ class KasirController extends Controller
             $newOrdersCount = Order::query()->forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
 
             $recentOrders = Order::query()->forChannels($kasirChannels)
-                ->with(['items', 'table', 'zendoDelivery'])
+                ->with(['items', 'table'])
                 ->latest()
                 ->take(200)
                 ->get()
@@ -1609,7 +1608,7 @@ class KasirController extends Controller
             return redirect()->route('kasir.index', ['tab' => 'transaksi']);
         }
 
-        $order = Order::where('code', $cleanCode)->with(['items', 'table', 'zendoDelivery'])->first();
+        $order = Order::where('code', $cleanCode)->with(['items', 'table'])->first();
 
         if (! $order) {
             if ($request->expectsJson()) {
@@ -1658,7 +1657,7 @@ class KasirController extends Controller
             ], 422);
         }
 
-        $order->load(['items', 'table', 'zendoDelivery']);
+        $order->load(['items', 'table']);
 
         if (! $order->canBeEditedAtKasir()) {
             return response()->json([
@@ -1810,7 +1809,7 @@ class KasirController extends Controller
         $updatedStocks = array_replace($restoredStocks, $deductedStocks);
 
         $order->refresh();
-        $order->load(['items', 'table', 'zendoDelivery']);
+        $order->load(['items', 'table']);
 
         $todayOrdersCount = Order::whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
         $todayRevenue = (int) Order::whereDate('created_at', today())->where('status', '!=', 'cancelled')->sum('total');
@@ -1862,7 +1861,7 @@ class KasirController extends Controller
             'cash_received' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $order->loadMissing(['items', 'table', 'zendoDelivery']);
+        $order->loadMissing(['items', 'table']);
         $previousStatus = $order->status;
         $targetStatus = $validated['status'];
 
@@ -1968,7 +1967,7 @@ class KasirController extends Controller
         }
 
         $order->refresh();
-        $order->load(['items', 'table', 'zendoDelivery']);
+        $order->load(['items', 'table']);
 
         if ($request->expectsJson()) {
             $activeChannels = Order::getActiveChannels();
@@ -2009,7 +2008,7 @@ class KasirController extends Controller
      */
     public function receipt(Order $order): View
     {
-        $order->load(['table', 'items', 'zendoDelivery']);
+        $order->load(['table', 'items']);
 
         return view('admin.orders.receipt', compact('order'));
     }
@@ -2022,7 +2021,7 @@ class KasirController extends Controller
         self::ensureDatabaseSchemaAndSync();
 
         $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
-        $query = Order::query()->forChannels($kasirChannels)->with(['items', 'table', 'zendoDelivery']);
+        $query = Order::query()->forChannels($kasirChannels)->with(['items', 'table']);
 
         $period = strtolower(trim((string) $request->query('period', 'semua')));
         if ($period === 'hari_ini') {
