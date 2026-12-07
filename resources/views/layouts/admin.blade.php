@@ -6,15 +6,24 @@
         $allAdminNotifs = class_exists(\App\Http\Controllers\Admin\NotificationController::class)
             ? \App\Http\Controllers\Admin\NotificationController::gatherAllNotifications()
             : [];
-        // Tab "Pesan": pesan dari customer (reservasi, pesanan, ulasan)
-        $notifMessages = array_values(array_filter($allAdminNotifs, fn ($n) => in_array($n['type'], ['reservation', 'order', 'review'])));
-        // Tab "Notifikasi": kabar sistem (banner promo hampir berakhir / kedaluwarsa)
-        $notifSystems = array_values(array_filter($allAdminNotifs, fn ($n) => $n['type'] === 'banner'));
+        $partitionedNotifs = class_exists(\App\Http\Controllers\Admin\NotificationController::class)
+            ? \App\Http\Controllers\Admin\NotificationController::partitionNotifications($allAdminNotifs)
+            : ['messages' => [], 'notifications' => []];
+        // Tab "Pesan": hanya notifikasi reservasi pelanggan
+        $notifMessages = $partitionedNotifs['messages'];
+        // Tab "Notifikasi": pesanan, ulasan, banner promo, dan notifikasi lain hari ini selain reservasi
+        $notifSystems = $partitionedNotifs['notifications'];
 
         $unreadMessagesCount = count(array_filter($notifMessages, fn ($n) => ! $n['is_read']));
         $unreadSystemCount = count(array_filter($notifSystems, fn ($n) => ! $n['is_read']));
         $unreadNotificationCount = $unreadMessagesCount + $unreadSystemCount;
         $pendingNotificationCount = $unreadNotificationCount;
+
+        $adminTxSettings = class_exists(\App\Http\Controllers\NucomuController::class)
+            ? (new \App\Http\Controllers\NucomuController())->getTransactionSettings()
+            : ['order_mode_dine_in' => true, 'order_mode_zendo' => true];
+        $adminShowPosKasir = (bool) (($adminTxSettings['order_mode_dine_in'] ?? true) || ($adminTxSettings['order_mode_zendo'] ?? false));
+        $adminShowScanQr = (bool) ($adminTxSettings['order_mode_dine_in'] ?? true);
     } catch (\Throwable $e) {
         $pendingReservationCount = 0;
         $pendingOrderCount = 0;
@@ -25,6 +34,8 @@
         $unreadSystemCount = 0;
         $unreadNotificationCount = 0;
         $pendingNotificationCount = 0;
+        $adminShowPosKasir = true;
+        $adminShowScanQr = true;
     }
 
     $routePageMap = [
@@ -40,7 +51,6 @@
         'admin.orders.scan*' => 'Scan Barcode Kasir',
         'admin.orders.*' => 'Daftar Pesanan',
         'admin.events.*' => 'Agenda & Event',
-        'admin.zendo.*' => 'Kurir Zendo',
         'admin.contact.*' => 'Kontak & Sosmed',
         'admin.settings.*' => 'Pengaturan Kafe',
         'admin.notifications.*' => 'Pusat Notifikasi',
@@ -389,7 +399,7 @@
                 </a>
 
                 {{-- Transaksi --}}
-                @php $isActive = request()->routeIs('admin.orders.*', 'admin.zendo.*'); @endphp
+                @php $isActive = request()->routeIs('admin.orders.*'); @endphp
                 <a href="{{ route('admin.orders.index', ['tab' => 'riwayat']) }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
                     <div class="flex items-center gap-[10px] min-w-0">
@@ -409,19 +419,21 @@
                     @endif
                 </a>
 
-                {{-- POS Kasir --}}
-                <a href="{{ route('kasir.index') }}" target="_blank"
-                   class="admin-sidebar-nav-item"
-                   title="Buka POS Kasir (/kasir)">
-                    <div class="flex items-center gap-[10px] min-w-0">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
-                            <rect width="20" height="14" x="2" y="5" rx="2"/>
-                            <line x1="2" x2="22" y1="10" y2="10"/>
-                        </svg>
-                        <span class="truncate">POS Kasir</span>
-                    </div>
-                    <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#E6E8E4] text-[#1B1F1D]">↗</span>
-                </a>
+                {{-- POS Kasir (disembunyikan ketika metode transaksi cafe & Zendo dinonaktifkan) --}}
+                @if($adminShowPosKasir)
+                    <a href="{{ route('kasir.index') }}" target="_blank"
+                       class="admin-sidebar-nav-item"
+                       title="Buka POS Kasir (/kasir)">
+                        <div class="flex items-center gap-[10px] min-w-0">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
+                                <rect width="20" height="14" x="2" y="5" rx="2"/>
+                                <line x1="2" x2="22" y1="10" y2="10"/>
+                            </svg>
+                            <span class="truncate">POS Kasir</span>
+                        </div>
+                        <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#E6E8E4] text-[#1B1F1D]">↗</span>
+                    </a>
+                @endif
 
                 {{-- Reservasi --}}
                 @php $isActive = request()->routeIs('admin.reservations.*'); @endphp
@@ -737,7 +749,7 @@
                             </button>
                         </div>
 
-                        <!-- Panel Tab 1: Pesan (Customer: Reservasi, Pesanan, Ulasan) -->
+                        <!-- Panel Tab 1: Pesan (Reservasi Pelanggan) -->
                         <div id="panelNotifPesan" class="notif-panel flex-1 overflow-y-auto divide-y p-0 max-h-[55vh]" style="border-color: var(--admin-border-header);">
                             @forelse($notifMessages as $msg)
                                 <div class="notif-item-row p-3 sm:p-3.5 transition-colors flex items-start gap-3 relative group {{ $msg['is_read'] ? 'opacity-70' : '' }}"
@@ -747,13 +759,7 @@
                                     <!-- Ikon Jenis -->
                                     <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 border"
                                          style="background-color: var(--admin-status-active-bg); color: var(--admin-status-active-text); border-color: var(--admin-status-active-border);">
-                                        @if($msg['type'] === 'reservation')
-                                            <i class="fa-regular fa-calendar-check text-sm"></i>
-                                        @elseif($msg['type'] === 'order')
-                                            <i class="fa-solid fa-receipt text-sm"></i>
-                                        @else
-                                            <i class="fa-regular fa-star text-sm"></i>
-                                        @endif
+                                        <i class="fa-regular fa-calendar-check text-sm"></i>
                                     </div>
 
                                     <!-- Teks Konten -->
@@ -781,15 +787,23 @@
                             @empty
                                 <div class="py-12 px-4 text-center" style="color: var(--admin-text-muted);">
                                     <i class="fa-regular fa-comments text-3xl mb-2 opacity-50 block"></i>
-                                    <p class="text-xs font-semibold" style="color: var(--admin-text-main);">Belum ada pesan baru</p>
-                                    <p class="text-[11px] mt-0.5">Semua reservasi, ulasan, dan pesanan pelanggan sudah dibaca.</p>
+                                    <p class="text-xs font-semibold" style="color: var(--admin-text-main);">Belum ada pesan reservasi baru</p>
+                                    <p class="text-[11px] mt-0.5">Semua pesan reservasi pelanggan sudah dibaca.</p>
                                 </div>
                             @endforelse
                         </div>
 
-                        <!-- Panel Tab 2: Notifikasi (Sistem: Banner Kedaluwarsa, dll.) -->
+                        <!-- Panel Tab 2: Notifikasi (Pesanan, Ulasan, Banner & Lainnya Hari Ini) -->
                         <div id="panelNotifSistem" class="notif-panel hidden flex-1 overflow-y-auto divide-y p-0 max-h-[55vh]" style="border-color: var(--admin-border-header);">
                             @forelse($notifSystems as $sys)
+                                @php
+                                    $sysIcon = match($sys['type'] ?? '') {
+                                        'order' => 'fa-solid fa-receipt',
+                                        'review' => 'fa-regular fa-star',
+                                        'banner' => 'fa-solid fa-bullhorn',
+                                        default => 'fa-regular fa-bell',
+                                    };
+                                @endphp
                                 <div class="notif-item-row p-3 sm:p-3.5 transition-colors flex items-start gap-3 relative group {{ $sys['is_read'] ? 'opacity-70' : '' }}"
                                      style="background-color: {{ $sys['is_read'] ? 'transparent' : 'var(--admin-bg-sidebar-hover)' }}; border-color: var(--admin-border-header);"
                                      data-notif-key="{{ $sys['key'] }}"
@@ -797,7 +811,7 @@
                                     <!-- Ikon Jenis -->
                                     <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 border"
                                          style="background-color: var(--admin-status-expiring-bg); color: var(--admin-status-expiring-text); border-color: var(--admin-status-expiring-border);">
-                                        <i class="fa-solid fa-bullhorn text-sm"></i>
+                                        <i class="{{ $sysIcon }} text-sm"></i>
                                     </div>
 
                                     <!-- Teks Konten -->
@@ -825,8 +839,8 @@
                             @empty
                                 <div class="py-12 px-4 text-center" style="color: var(--admin-text-muted);">
                                     <i class="fa-regular fa-bell-slash text-3xl mb-2 opacity-50 block"></i>
-                                    <p class="text-xs font-semibold" style="color: var(--admin-text-main);">Belum ada notifikasi baru</p>
-                                    <p class="text-[11px] mt-0.5">Seluruh banner promo dan kabar sistem kafe berjalan normal.</p>
+                                    <p class="text-xs font-semibold" style="color: var(--admin-text-main);">Belum ada notifikasi hari ini</p>
+                                    <p class="text-[11px] mt-0.5">Pesanan, ulasan, dan kabar sistem hari ini sudah dibaca.</p>
                                 </div>
                             @endforelse
                         </div>
@@ -897,7 +911,7 @@
              aria-label="Navigasi Bawah Admin">
             @php
                 $isNavDash = request()->routeIs('admin.dashboard');
-                $isNavOrders = request()->routeIs('admin.orders.index', 'admin.orders.show', 'admin.zendo.*');
+                $isNavOrders = request()->routeIs('admin.orders.index', 'admin.orders.show');
                 $isNavScan = request()->routeIs('admin.orders.scan*');
                 $isNavMenus = request()->routeIs('admin.menus.*', 'admin.categories.*');
             @endphp
@@ -923,15 +937,17 @@
                 <span class="text-[10px] leading-tight">Transaksi</span>
             </a>
 
-            <a href="{{ route('admin.orders.scan') }}"
-               class="flex flex-col items-center justify-center -mt-4 px-2"
-               aria-label="Scan QR Kasir">
-                <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-md transition-transform active:scale-95"
-                     style="background-color: var(--admin-btn-primary-bg); box-shadow: 0 6px 16px rgba(47, 107, 79, 0.28);">
-                    <i class="fa-solid fa-qrcode text-base"></i>
-                </div>
-                <span class="text-[9.5px] font-bold mt-0.5 leading-tight" style="color: {{ $isNavScan ? 'var(--admin-btn-primary-bg)' : 'var(--admin-text-sub)' }};">Scan QR</span>
-            </a>
+            @if($adminShowPosKasir && $adminShowScanQr)
+                <a href="{{ route('admin.orders.scan') }}"
+                   class="flex flex-col items-center justify-center -mt-4 px-2"
+                   aria-label="Scan QR Kasir">
+                    <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-md transition-transform active:scale-95"
+                         style="background-color: var(--admin-btn-primary-bg); box-shadow: 0 6px 16px rgba(47, 107, 79, 0.28);">
+                        <i class="fa-solid fa-qrcode text-base"></i>
+                    </div>
+                    <span class="text-[9.5px] font-bold mt-0.5 leading-tight" style="color: {{ $isNavScan ? 'var(--admin-btn-primary-bg)' : 'var(--admin-text-sub)' }};">Scan QR</span>
+                </a>
+            @endif
 
             <a href="{{ route('admin.menus.index') }}"
                class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors {{ $isNavMenus ? 'font-bold' : 'font-medium opacity-70' }}"

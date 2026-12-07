@@ -9,11 +9,9 @@ use App\Models\Event;
 use App\Models\Facility;
 use App\Models\GalleryItem;
 use App\Models\OperatingHour;
-use App\Models\Order;
 use App\Models\Reservation;
 use App\Models\Setting;
 use App\Models\Testimonial;
-use App\Models\ZendoDelivery;
 use App\Support\FileUploadHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,8 +38,6 @@ class SettingController extends Controller
         $operatingHours = $hours;
         $operatingSchedule = NucomuController::getOperatingHoursSchedule();
         $cafeOperatingStatus = KasirController::getCafeOperatingStatus();
-        $nucomu = app(NucomuController::class);
-        $couriers = $nucomu->getCouriersWithLiveTracking();
 
         return view('admin.settings.index', compact(
             'settings',
@@ -49,403 +45,8 @@ class SettingController extends Controller
             'operatingHours',
             'operatingSchedule',
             'cafeOperatingStatus',
-            'facilities',
-            'couriers'
+            'facilities'
         ));
-    }
-
-    /**
-     * Dedicated Zendo Courier Management & Live Order Monitoring page (/admin/zendo).
-     */
-    public function zendoIndex(Request $request)
-    {
-        $settings = collect();
-        try {
-            $settings = Setting::pluck('value', 'key');
-        } catch (\Throwable $e) {
-            // Fallback to empty collection
-        }
-
-        $nucomu = app(NucomuController::class);
-        $txSettings = $nucomu->getTransactionSettings();
-        $couriers = $nucomu->getCouriersWithLiveTracking();
-        $nextDispatchPreview = $nucomu->selectAutoDispatchedCourier();
-        $connectedDevices = $nucomu->getConnectedDevicesList();
-
-        // Filters
-        $filterPhone = trim((string) $request->query('courier_phone', ''));
-        $filterStatus = trim((string) $request->query('status', 'all'));
-        $searchQuery = trim((string) $request->query('q', ''));
-
-        // Query active and recent Zendo deliveries
-        $deliveriesQuery = ZendoDelivery::with('order.items')->latest();
-
-        if ($filterPhone !== '') {
-            $deliveriesQuery->where('courier_phone', $filterPhone);
-        }
-        if ($filterStatus !== 'all' && $filterStatus !== '') {
-            $deliveriesQuery->where('status', $filterStatus);
-        }
-        if ($searchQuery !== '') {
-            $deliveriesQuery->where(function ($q) use ($searchQuery) {
-                $q->where('order_code', 'like', "%{$searchQuery}%")
-                    ->orWhere('customer_name', 'like', "%{$searchQuery}%")
-                    ->orWhere('delivery_address', 'like', "%{$searchQuery}%")
-                    ->orWhere('courier_name', 'like', "%{$searchQuery}%")
-                    ->orWhere('courier_phone', 'like', "%{$searchQuery}%");
-            });
-        }
-
-        $deliveries = $deliveriesQuery->paginate(20)->withQueryString();
-
-        return view('admin.zendo.index', compact(
-            'settings',
-            'txSettings',
-            'couriers',
-            'connectedDevices',
-            'nextDispatchPreview',
-            'deliveries',
-            'filterPhone',
-            'filterStatus',
-            'searchQuery'
-        ));
-    }
-
-    /**
-     * Save multi-courier Zendo count, individual names, and individual WhatsApp phone numbers.
-     */
-    public function updateZendoCouriers(Request $request)
-    {
-        $request->validate([
-            'hide_live_tracking' => 'nullable|in:0,1',
-            'zendo_courier_pin' => ['nullable', 'regex:/^[0-9]+$/', 'min:4', 'max:12'],
-            'zendo_courier_count' => 'required|integer|min:1|max:50',
-            'zendo_couriers' => 'required|array|min:1',
-            'zendo_couriers.*.name' => 'nullable|string|max:100',
-            'zendo_couriers.*.phone' => 'required|string|max:30',
-            'zendo_couriers.*.status' => 'nullable|in:idle,delivering,almost_done',
-        ], [
-            'zendo_courier_pin.regex' => 'PIN akses kurir hanya boleh berupa angka (0-9).',
-            'zendo_courier_pin.min' => 'PIN akses kurir minimal 4 digit angka.',
-            'zendo_courier_pin.max' => 'PIN akses kurir maksimal 12 digit angka.',
-            'zendo_couriers.*.phone.required' => 'Nomor WhatsApp setiap kurir Zendo wajib diisi.',
-        ]);
-
-        if ($request->has('hide_live_tracking')) {
-            Setting::set('hide_live_tracking', $request->input('hide_live_tracking'));
-        }
-
-        if ($request->filled('zendo_courier_pin')) {
-            Setting::set('zendo_courier_pin', trim((string) $request->input('zendo_courier_pin')));
-        }
-
-        $submittedCouriers = array_values((array) $request->input('zendo_couriers', []));
-        $courierCount = max(1, min(50, (int) $request->input('zendo_courier_count', count($submittedCouriers) ?: 1)));
-
-        $normalizedCouriers = [];
-        for ($i = 0; $i < $courierCount; $i++) {
-            $idx = $i + 1;
-            $raw = $submittedCouriers[$i] ?? [];
-            $name = trim((string) ($raw['name'] ?? '')) ?: "Kurir Zendo {$idx}";
-            $phone = trim((string) ($raw['phone'] ?? ''));
-            if ($phone === '') {
-                $phone = (string) Setting::get("zendo_courier_{$idx}_phone", '');
-            }
-
-            $existingStatus = (string) Setting::get("zendo_courier_{$idx}_status", 'idle');
-            $status = in_array($raw['status'] ?? '', ['idle', 'delivering', 'almost_done'], true)
-                ? $raw['status']
-                : (in_array($existingStatus, ['idle', 'delivering', 'almost_done'], true) ? $existingStatus : 'idle');
-
-            $cleanPhone = $phone !== '' ? $this->normalizeWhatsappNumber($phone) : '';
-
-            Setting::set("zendo_courier_{$idx}_name", $name);
-            Setting::set("zendo_courier_{$idx}_phone", $phone);
-            Setting::set("zendo_courier_{$idx}_status", $status);
-
-            $normalizedCouriers[] = [
-                'index' => $idx,
-                'name' => $name,
-                'phone' => $phone,
-                'clean_phone' => $cleanPhone,
-                'status' => $status,
-            ];
-        }
-
-        Setting::set('zendo_courier_count', (string) $courierCount);
-        Setting::set('zendo_couriers', json_encode($normalizedCouriers, JSON_UNESCAPED_UNICODE));
-
-        if (! empty($normalizedCouriers[0]['phone'])) {
-            Setting::set('zendo_whatsapp', $normalizedCouriers[0]['phone']);
-        }
-
-        return back()->with('success', "Berhasil menyimpan {$courierCount} nomor WhatsApp Kurir Zendo secara terpisah.");
-    }
-
-    /**
-     * Quick 1-click update of a Zendo courier's live dispatch status (idle / delivering / almost_done).
-     */
-    public function updateZendoCourierStatus(Request $request, int $index)
-    {
-        $request->validate([
-            'status' => 'required|in:idle,delivering,almost_done',
-        ]);
-
-        $idx = max(1, min(50, $index));
-        $newStatus = (string) $request->input('status');
-        Setting::set("zendo_courier_{$idx}_status", $newStatus);
-
-        $courierPhone = $this->normalizeWhatsappNumber((string) Setting::get("zendo_courier_{$idx}_phone", ''));
-        $courierName = (string) Setting::get("zendo_courier_{$idx}_name", "Kurir Zendo {$idx}");
-
-        // Sync active orders belonging to this courier so order tracking matches the courier status
-        try {
-            $activeOrders = Order::where('notes', 'like', '[KURIR ZENDO]%')
-                ->whereNotIn('status', ['completed', 'cancelled'])
-                ->get();
-
-            $nucomu = app(NucomuController::class);
-            foreach ($activeOrders as $order) {
-                $meta = $nucomu->parseZendoOrderNotes($order->notes);
-                $matchesCourier = ($courierPhone !== '' && $meta['courier_phone'] === $courierPhone)
-                    || ((int) $meta['courier_index'] === $idx);
-
-                if ($matchesCourier) {
-                    if ($newStatus === 'idle') {
-                        $updatedNotes = $this->replaceZendoStageInNotes((string) $order->notes, 'completed');
-                        $order->update([
-                            'notes' => $updatedNotes,
-                            'status' => 'completed',
-                        ]);
-                    } elseif ($newStatus === 'almost_done') {
-                        $updatedNotes = $this->replaceZendoStageInNotes((string) $order->notes, 'almost_done');
-                        $order->update([
-                            'notes' => $updatedNotes,
-                            'status' => 'processing',
-                        ]);
-                    } elseif ($newStatus === 'delivering') {
-                        $updatedNotes = $this->replaceZendoStageInNotes((string) $order->notes, 'delivering');
-                        $order->update([
-                            'notes' => $updatedNotes,
-                            'status' => 'processing',
-                        ]);
-                    }
-                }
-            }
-        } catch (\Throwable $e) {
-            // Continue gracefully
-        }
-
-        $labels = [
-            'idle' => 'Standby / Belum Dapat Pesanan (Siap Terima Order Baru)',
-            'delivering' => 'Sedang Mengantar Pesanan',
-            'almost_done' => 'Hampir Selesai Pengiriman (Prioritas Order Berikutnya)',
-        ];
-
-        return back()->with('success', "Status {$courierName} diperbarui menjadi: ".($labels[$newStatus] ?? $newStatus));
-    }
-
-    /**
-     * Reset / disconnect a specific courier device so it exits Courier Mode.
-     */
-    public function resetZendoDevice(Request $request, string $id)
-    {
-        $nucomu = app(NucomuController::class);
-        $raw = Setting::get('zendo_connected_devices');
-        $devices = $raw ? (json_decode((string) $raw, true) ?: []) : [];
-
-        $target = null;
-        $remaining = [];
-        foreach ($devices as $dev) {
-            if (($dev['id'] ?? '') === $id) {
-                $target = $dev;
-            } else {
-                $remaining[] = $dev;
-            }
-        }
-
-        // Check fallback generated from registered couriers if not yet in JSON
-        if (! $target) {
-            $couriers = $nucomu->getTransactionSettings()['zendo_couriers'] ?? [];
-            foreach ($couriers as $courier) {
-                $phone = (string) ($courier['clean_phone'] ?? '');
-                if ($phone !== '' && 'dev_'.substr(md5($phone), 0, 12) === $id) {
-                    $target = [
-                        'id' => $id,
-                        'courier_phone' => $phone,
-                        'courier_name' => $courier['name'] ?? 'Kurir Zendo',
-                        'token_hash' => (string) Setting::get("zendo_device_{$phone}", ''),
-                        'device_name' => 'Perangkat Kurir',
-                    ];
-                    break;
-                }
-            }
-        }
-
-        if ($target) {
-            $phone = (string) ($target['courier_phone'] ?? '');
-            $tokenHash = (string) ($target['token_hash'] ?? '');
-
-            if ($phone !== '') {
-                Setting::forget("zendo_device_{$phone}");
-                Setting::forget("zendo_connected_at_{$phone}");
-                Setting::set("zendo_revoked_phone_{$phone}", now()->toDateTimeString());
-            }
-            if ($tokenHash !== '') {
-                Setting::set("zendo_revoked_{$tokenHash}", now()->toDateTimeString());
-            }
-
-            Setting::set('zendo_connected_devices', json_encode(array_values($remaining), JSON_UNESCAPED_UNICODE));
-
-            $name = $target['courier_name'] ?? 'Kurir';
-            $deviceName = $target['device_name'] ?? 'Perangkat';
-
-            return back()->with('success', "Perangkat {$deviceName} ({$name}) berhasil direset. Akses kurir telah dicabut dan dikeluarkan dari Mode Kurir.");
-        }
-
-        return back()->with('error', 'Perangkat kurir tidak ditemukan atau sudah direset sebelumnya.');
-    }
-
-    /**
-     * Reset ALL connected courier devices at once.
-     */
-    public function resetAllZendoDevices(Request $request)
-    {
-        $nucomu = app(NucomuController::class);
-        $couriers = $nucomu->getTransactionSettings()['zendo_couriers'] ?? [];
-
-        foreach ($couriers as $courier) {
-            $phone = (string) ($courier['clean_phone'] ?? '');
-            if ($phone !== '') {
-                Setting::forget("zendo_device_{$phone}");
-                Setting::forget("zendo_connected_at_{$phone}");
-            }
-        }
-
-        // Set session epoch to invalidate all existing cookies/tokens issued before now
-        Setting::set('zendo_courier_session_epoch', (string) now()->timestamp);
-        Setting::set('zendo_connected_devices', json_encode([], JSON_UNESCAPED_UNICODE));
-
-        return back()->with('success', 'Semua perangkat kurir berhasil direset. Seluruh kurir telah dikeluarkan dari Mode Kurir dan wajib memasukkan PIN baru.');
-    }
-
-    /**
-     * Update a specific Zendo order's delivery stage (delivering -> almost_done -> completed)
-     * and synchronize the assigned courier's availability status.
-     */
-    public function updateZendoOrderStage(Request $request, Order $order)
-    {
-        $request->validate([
-            'stage' => 'required|in:delivering,almost_done,completed',
-        ]);
-
-        $stage = (string) $request->input('stage');
-        $nucomu = app(NucomuController::class);
-        $meta = $nucomu->parseZendoOrderNotes($order->notes);
-
-        $updatedNotes = $this->replaceZendoStageInNotes((string) $order->notes, $stage);
-        $newOrderStatus = $stage === 'completed' ? 'completed' : 'processing';
-
-        $order->update([
-            'notes' => $updatedNotes,
-            'status' => $newOrderStatus,
-        ]);
-
-        // Synchronize courier status based on remaining active orders
-        $couriers = $nucomu->getTransactionSettings()['zendo_couriers'];
-        $matchedCourier = collect($couriers)->first(function (array $c) use ($meta) {
-            if (! empty($meta['courier_phone']) && ! empty($c['clean_phone']) && $meta['courier_phone'] === $c['clean_phone']) {
-                return true;
-            }
-            if (! empty($meta['courier_index']) && (int) $meta['courier_index'] === (int) $c['index']) {
-                return true;
-            }
-
-            return false;
-        });
-
-        if ($matchedCourier) {
-            $idx = (int) $matchedCourier['index'];
-            if ($stage === 'almost_done') {
-                Setting::set("zendo_courier_{$idx}_status", 'almost_done');
-            } elseif ($stage === 'delivering') {
-                Setting::set("zendo_courier_{$idx}_status", 'delivering');
-            } elseif ($stage === 'completed') {
-                $refreshed = collect($nucomu->getCouriersWithLiveTracking())->firstWhere('index', $idx);
-                if (! $refreshed || $refreshed['active_orders_count'] === 0) {
-                    Setting::set("zendo_courier_{$idx}_status", 'idle');
-                }
-            }
-        }
-
-        $stageLabels = [
-            'delivering' => 'Sedang Mengantar',
-            'almost_done' => 'Hampir Selesai Pengiriman',
-            'completed' => 'Selesai Diantar (Kurir Kembali Standby)',
-        ];
-
-        return back()->with('success', "Pesanan #{$order->code} diperbarui ke tahap: ".($stageLabels[$stage] ?? $stage));
-    }
-
-    /**
-     * Save Zendo distance tariff, cafe coordinates, and optional WhatsApp Gateway credentials.
-     */
-    public function updateZendoTariff(Request $request)
-    {
-        $request->validate([
-            'zendo_courier_pin' => ['nullable', 'regex:/^[0-9]+$/', 'min:4', 'max:12'],
-            'zendo_send_mode' => 'nullable|in:auto_direct,wa_redirect',
-            'zendo_public_url' => 'nullable|string|max:255',
-            'zendo_wa_api_url' => 'nullable|string|max:255',
-            'zendo_wa_api_token' => 'nullable|string|max:255',
-            'cafe_lat' => 'nullable|numeric',
-            'cafe_lng' => 'nullable|numeric',
-            'zendo_tier_0_3' => 'nullable|integer|min:0',
-            'zendo_tier_3_4' => 'nullable|integer|min:0',
-            'zendo_tier_4_5' => 'nullable|integer|min:0',
-            'zendo_tier_5_6' => 'nullable|integer|min:0',
-            'zendo_tier_6_7' => 'nullable|integer|min:0',
-            'zendo_extra_per_km' => 'nullable|integer|min:0',
-        ]);
-
-        $keys = [
-            'zendo_courier_pin',
-            'zendo_send_mode',
-            'zendo_public_url',
-            'zendo_wa_api_url',
-            'zendo_wa_api_token',
-            'cafe_lat',
-            'cafe_lng',
-            'zendo_tier_0_3',
-            'zendo_tier_3_4',
-            'zendo_tier_4_5',
-            'zendo_tier_5_6',
-            'zendo_tier_6_7',
-            'zendo_extra_per_km',
-        ];
-
-        foreach ($keys as $key) {
-            if ($request->has($key)) {
-                Setting::set($key, $request->input($key));
-            }
-        }
-
-        return back()->with('success', 'Tarif jarak Zendo & pengaturan pengiriman berhasil disimpan.');
-    }
-
-    /**
-     * Helper to update or insert Tahap_Zendo in an Order's notes string.
-     */
-    protected function replaceZendoStageInNotes(string $notes, string $stage): string
-    {
-        if (str_contains($notes, 'Tahap_Zendo:')) {
-            return (string) preg_replace('/Tahap_Zendo:\s*[a-zA-Z0-9_]+/', "Tahap_Zendo: {$stage}", $notes);
-        }
-
-        $parts = explode(' | ', $notes);
-        array_splice($parts, 1, 0, ["Tahap_Zendo: {$stage}"]);
-
-        return implode(' | ', $parts);
     }
 
     public function update(Request $request)
@@ -457,17 +58,14 @@ class SettingController extends Controller
             'cafe_favicon' => 'nullable|mimes:ico,png,webp,jpg,jpeg,svg|max:1024',
             'transaction_mode' => 'nullable|in:kasir,zendo,both',
             'order_mode_zendo' => 'nullable|in:0,1',
-            'hide_live_tracking' => 'nullable|in:0,1',
             'hide_dashboard_chart' => 'nullable|in:0,1',
             'show_dashboard_chart' => 'nullable|in:0,1',
-            'zendo_courier_pin' => ['nullable', 'regex:/^[0-9]+$/', 'min:4', 'max:12'],
             'zendo_whatsapp' => 'nullable|string|max:30',
             'zendo_courier_count' => 'nullable|integer|min:1|max:50',
             'zendo_couriers' => 'nullable|array',
             'zendo_couriers.*.name' => 'nullable|string|max:100',
             'zendo_couriers.*.phone' => 'nullable|string|max:30',
             'zendo_send_mode' => 'nullable|in:auto_direct,wa_redirect',
-            'zendo_public_url' => 'nullable|string|max:255',
             'zendo_wa_api_url' => 'nullable|string|max:255',
             'zendo_wa_api_token' => 'nullable|string|max:255',
             'cafe_lat' => 'nullable|numeric',
@@ -522,7 +120,7 @@ class SettingController extends Controller
             'cafe_badge_tag1', 'cafe_badge_tag2', 'cafe_badge_tag3',
             'services_reservasi_desc', 'services_delivery_desc', 'services_online_desc',
             'google_places_api_key', 'google_place_id',
-            'transaction_mode', 'hide_live_tracking', 'zendo_courier_pin', 'zendo_whatsapp', 'zendo_send_mode', 'zendo_public_url',
+            'transaction_mode', 'zendo_whatsapp', 'zendo_send_mode',
             'zendo_wa_api_url', 'zendo_wa_api_token',
             'cafe_lat', 'cafe_lng',
             'zendo_tier_0_3', 'zendo_tier_3_4', 'zendo_tier_4_5',
@@ -539,10 +137,9 @@ class SettingController extends Controller
             Setting::setSiteTheme((string) $request->input('theme'));
         }
 
-        // Synchronize transaction_mode & hide_live_tracking with order_mode_* keys when updated from General Settings
-        if ($request->has('transaction_mode') || $request->has('hide_live_tracking') || $request->has('order_mode_zendo')) {
+        // Synchronize transaction_mode with order_mode_* keys when updated from General Settings
+        if ($request->has('transaction_mode') || $request->has('order_mode_zendo')) {
             $txMode = (string) ($request->input('transaction_mode') ?? Setting::get('transaction_mode', 'both'));
-            $hideTracking = in_array((string) ($request->input('hide_live_tracking') ?? Setting::get('hide_live_tracking', '0')), ['1', 'true', 'yes'], true);
             if ($request->has('order_mode_zendo')) {
                 $zendoOn = in_array((string) $request->input('order_mode_zendo'), ['1', 'true', 'yes'], true);
                 $txMode = $zendoOn ? 'both' : 'kasir';
@@ -552,8 +149,8 @@ class SettingController extends Controller
             $zendoOn = in_array($txMode, ['zendo', 'both'], true);
             Setting::set('order_mode_dine_in', $dineInOn ? '1' : '0');
             Setting::set('order_mode_zendo', $zendoOn ? '1' : '0');
-            Setting::set('order_mode_zendo_tracking', ($zendoOn && ! $hideTracking) ? '1' : '0');
-            Setting::set('order_mode_zendo_chat', ($zendoOn && $hideTracking) ? '1' : '0');
+            Setting::set('order_mode_zendo_chat', $zendoOn ? '1' : '0');
+            DashboardController::recordTransactionModeHistory($dineInOn || $zendoOn);
         }
 
         // Synchronize dashboard financial chart visibility settings (hide_dashboard_chart & show_dashboard_chart)

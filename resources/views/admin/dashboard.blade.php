@@ -112,6 +112,90 @@
     </header>
 
     {{-- =========================================================================
+         LOCK BANNER JIKA DASHBOARD TERKUNCI PADA PERIODE INI
+         ========================================================================= --}}
+    @if(!empty($isDashboardLocked))
+        <div id="dashboardLockedNotice"
+             class="p-5 sm:p-6 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-300 text-amber-800 flex items-center justify-center shrink-0 text-base">
+                    <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-amber-950 m-0">Ringkasan Dashboard Terkunci</h2>
+                    <p class="text-xs sm:text-sm text-amber-900/90 mt-1 leading-relaxed m-0">
+                        Metode transaksi (<strong>Makan di Cafe</strong> &amp; <strong>Hanya Chat ke Zendo</strong>) sedang nonaktif pada periode <strong>{{ $periodLabel }}</strong>.
+                        Atur <strong>Pilih Tanggal</strong> ke hari saat transaksi aktif untuk melihat riwayat kartu, atau aktifkan kembali metode transaksi.
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('admin.orders.index', ['tab' => 'pengaturan']) }}"
+               class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1F6B4A] hover:bg-[#165238] text-white text-xs sm:text-sm font-bold transition shadow-xs inline-flex items-center justify-center gap-2 shrink-0 btn-press">
+                <i class="fa-solid fa-sliders text-xs" aria-hidden="true"></i>
+                <span>Atur Metode Transaksi</span>
+            </a>
+        </div>
+
+        {{-- Semua Kartu Dashboard dalam Status Terkunci --}}
+        <section aria-label="Ringkasan Utama Terkunci" class="space-y-4 select-none">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                @foreach([
+                    ['title' => 'Uang masuk', 'value' => 'Rp •••', 'icon' => 'fa-regular fa-money-bill-1'],
+                    ['title' => 'Jumlah pesanan', 'value' => '•••', 'icon' => 'fa-regular fa-clipboard-list'],
+                    ['title' => 'Rata-rata per pesanan', 'value' => 'Rp •••', 'icon' => 'fa-solid fa-scale-balanced'],
+                    ['title' => 'Tunai vs QRIS', 'value' => '•••', 'icon' => 'fa-regular fa-credit-card'],
+                ] as $lockedCard)
+                    <div class="bg-[#F5F7F6] border border-[#E5ECE8] rounded-2xl p-5 flex flex-col justify-between min-h-[128px] opacity-85">
+                        <div class="flex items-center justify-between text-[#5C7266]">
+                            <span class="text-sm font-semibold">{{ $lockedCard['title'] }}</span>
+                            <div class="w-8 h-8 rounded-lg bg-[#EAECEB] text-[#5C7266] flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="text-[24px] font-extrabold text-[#7A847E] tracking-tight">{{ $lockedCard['value'] }}</div>
+                            <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">
+                                <i class="fa-solid fa-lock text-[9px]" aria-hidden="true"></i>
+                                Terkunci
+                            </span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="bg-[#F5F7F6] border border-[#E5ECE8] rounded-2xl p-6 text-center space-y-2 opacity-85">
+                <div class="w-11 h-11 rounded-2xl bg-[#EAECEB] text-[#5C7266] flex items-center justify-center mx-auto text-base">
+                    <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                </div>
+                <div class="text-sm font-bold text-[#1B1F1D]">Grafik Uang Masuk Terkunci</div>
+                <p class="text-xs text-[#5C7266] max-w-md mx-auto">Grafik otomatis terbuka ketika tanggal berada pada hari saat fitur transaksi aktif.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-[#F5F7F6] border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 flex items-center justify-between opacity-85">
+                    <div>
+                        <h2 class="text-base font-bold text-[#1B1F1D] m-0">Cara pembelian</h2>
+                        <p class="text-xs text-[#5C7266] mt-1 mb-0">Terkunci — fitur transaksi nonaktif pada periode ini.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold shrink-0">
+                        <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i>
+                        Terkunci
+                    </span>
+                </div>
+                <div class="bg-[#F5F7F6] border border-[#E5ECE8] rounded-2xl p-5 sm:p-6 flex items-center justify-between opacity-85">
+                    <div>
+                        <h2 class="text-base font-bold text-[#1B1F1D] m-0">Menu paling banyak dibeli</h2>
+                        <p class="text-xs text-[#5C7266] mt-1 mb-0">Terkunci — fitur transaksi nonaktif pada periode ini.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold shrink-0">
+                        <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i>
+                        Terkunci
+                    </span>
+                </div>
+            </div>
+        </section>
+    @else
+    {{-- =========================================================================
          2. EMPAT KARTU ANGKA BESAR (Tinggi Seragam, 4 Kolom di Desktop, 2x2 di HP/Tablet)
          ========================================================================= --}}
     <section aria-label="Ringkasan Utama">
@@ -504,7 +588,7 @@
             </div>
 
             <div class="mt-4 pt-3 border-t border-[#F0F3F1] text-xs text-[#7A847E]">
-                <span>Makan di Cafe dan Antar Zendo yang tercatat {{ $periodSmallLabel }}.</span>
+                <span>Makan di Cafe dan Zendo yang tercatat {{ $periodSmallLabel }}.</span>
             </div>
         </div>
 
@@ -593,6 +677,7 @@
             @endforeach
         @endif
     </div>
+    @endif
 
 </div>
 

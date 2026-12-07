@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -255,7 +257,6 @@ class AdminDashboardRedesignTest extends TestCase
         // Admin turns off all modes
         $response = $this->actingAs($admin)->post(route('admin.orders.updateSettings'), [
             'order_mode_dine_in' => '0',
-            'order_mode_zendo_tracking' => '0',
             'order_mode_zendo_chat' => '0',
             'order_mode_grabfood' => '0',
         ]);
@@ -271,5 +272,109 @@ class AdminDashboardRedesignTest extends TestCase
 
         $kasirResponse->assertOk();
         $kasirResponse->assertSee('Belum ada metode transaksi aktif. Hubungi admin.');
+    }
+
+    public function test_pos_kasir_is_hidden_in_admin_when_transaction_modes_are_disabled(): void
+    {
+        $admin = $this->createAdmin();
+
+        // Active by default -> POS Kasir & Scan QR visible
+        $activeDash = $this->actingAs($admin)->get(route('admin.dashboard'));
+        $activeDash->assertOk();
+        $activeDash->assertSee('POS Kasir');
+        $activeDash->assertSee('Scan QR');
+
+        $activeOrders = $this->actingAs($admin)->get(route('admin.orders.index'));
+        $activeOrders->assertOk();
+        $activeOrders->assertSee('POS Kasir');
+        $activeOrders->assertSee('Scan QR');
+
+        // Turn off both Makan di Cafe and Chat Zendo -> POS Kasir & Scan QR removed in Admin
+        $this->actingAs($admin)->post(route('admin.orders.updateSettings'), [
+            'order_mode_dine_in' => '0',
+            'order_mode_zendo_chat' => '0',
+            'order_mode_grabfood' => '0',
+        ]);
+
+        $disabledDash = $this->actingAs($admin)->get(route('admin.dashboard'));
+        $disabledDash->assertOk();
+        $disabledDash->assertDontSee('POS Kasir');
+        $disabledDash->assertDontSee('Scan QR');
+
+        $disabledOrders = $this->actingAs($admin)->get(route('admin.orders.index'));
+        $disabledOrders->assertOk();
+        $disabledOrders->assertDontSee('POS Kasir');
+        $disabledOrders->assertDontSee('Scan QR');
+    }
+
+    public function test_dashboard_cards_lock_when_disabled_and_follow_active_status_across_dates(): void
+    {
+        $admin = $this->createAdmin();
+        $nowWib = Carbon::now('Asia/Jakarta');
+
+        // 1. Historical active order 4 days ago (before disabling today)
+        $fourDaysAgo = $nowWib->copy()->subDays(4);
+        $histOrder = Order::create([
+            'code' => 'NCM-ACTIVE-HIST',
+            'customer_name' => 'Pelanggan Aktif Lalu',
+            'customer_phone' => '081234500111',
+            'order_type' => 'dine_in',
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'service_type' => Order::SERVICE_DINE_IN,
+            'subtotal' => 75000,
+            'total' => 75000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'completed',
+        ]);
+        $histOrder->created_at = $fourDaysAgo->copy()->utc();
+        $histOrder->save();
+
+        // Record history: active 5 days ago -> disabled 2 days ago (covering yesterday/2d ago as disabled all day) -> re-enabled -> disabled today
+        DashboardController::recordTransactionModeHistory(true, $nowWib->copy()->subDays(5));
+        DashboardController::recordTransactionModeHistory(false, $nowWib->copy()->subDays(2)->startOfDay());
+
+        Setting::set('order_mode_dine_in', '0');
+        Setting::set('order_mode_zendo_chat', '0');
+        Setting::set('order_mode_grabfood', '0');
+
+        // 2. Today (currently disabled) -> Dashboard cards MUST be locked
+        $todayLocked = $this->actingAs($admin)->get(route('admin.dashboard', ['period' => 'today']));
+        $todayLocked->assertOk();
+        $todayLocked->assertViewHas('isDashboardLocked', true);
+        $todayLocked->assertSee('Ringkasan Dashboard Terkunci');
+        $todayLocked->assertSee('Rp •••');
+
+        // 3. Date set to 4 days ago (when transaction feature WAS active) -> Dashboard cards remain visible!
+        $pastActiveDate = $fourDaysAgo->toDateString();
+        $pastUnlocked = $this->actingAs($admin)->get(route('admin.dashboard', [
+            'period' => 'custom',
+            'from' => $pastActiveDate,
+            'to' => $pastActiveDate,
+        ]));
+        $pastUnlocked->assertOk();
+        $pastUnlocked->assertViewHas('isDashboardLocked', false);
+        $pastUnlocked->assertDontSee('Ringkasan Dashboard Terkunci');
+        $pastUnlocked->assertSee('Rp 75.000');
+
+        // 4. Date set to yesterday (disabled the entire day) -> even after turning modes ON today, yesterday remains locked!
+        $this->actingAs($admin)->post(route('admin.orders.updateSettings'), [
+            'order_mode_dine_in' => '1',
+            'order_mode_zendo_chat' => '0',
+        ]);
+
+        $todayUnlocked = $this->actingAs($admin)->get(route('admin.dashboard', ['period' => 'today']));
+        $todayUnlocked->assertOk();
+        $todayUnlocked->assertViewHas('isDashboardLocked', false);
+
+        $yesterdayStr = $nowWib->copy()->subDay()->toDateString();
+        $yesterdayLocked = $this->actingAs($admin)->get(route('admin.dashboard', [
+            'period' => 'custom',
+            'from' => $yesterdayStr,
+            'to' => $yesterdayStr,
+        ]));
+        $yesterdayLocked->assertOk();
+        $yesterdayLocked->assertViewHas('isDashboardLocked', true);
+        $yesterdayLocked->assertSee('Ringkasan Dashboard Terkunci');
     }
 }

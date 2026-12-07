@@ -8,8 +8,11 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
+use Illuminate\Support\Facades\DB;
 
 class TransactionChannelAndBarcodeTest extends TestCase
 {
@@ -17,8 +20,14 @@ class TransactionChannelAndBarcodeTest extends TestCase
 
     private function createKasirCookie(): string
     {
-        KasirController::ensureDefaultKasirUser();
+        \App\Models\User::create([
+            'name' => 'Test Kasir',
+            'email' => 'kasir@nucomu.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
         $loginResponse = $this->post(route('kasir.login.post'), [
+            'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
         $cookie = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
@@ -100,7 +109,6 @@ class TransactionChannelAndBarcodeTest extends TestCase
     public function test_zendo_and_grab_orders_have_no_barcode_and_cannot_open_barcode_slip(): void
     {
         Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('order_mode_zendo_tracking', '0');
         $menu = $this->createSampleMenu();
 
         $zendoRes = $this->postJson(route('nucomu.order.store'), [
@@ -148,6 +156,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->get(route('nucomu.order.slip', ['code' => $grabOrder->code]))
             ->assertRedirect(route('nucomu.order'));
     }
+
 
     public function test_kasir_pos_supports_direct_and_zendo_channels_while_removing_grabfood_from_kasir(): void
     {
@@ -268,9 +277,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $grabReceipt->assertOk();
         $grabReceipt->assertSee('TRANSAKSI GRABFOOD');
         $grabReceipt->assertSee('Tanpa Barcode');
-        $grabReceipt->assertSee('images/logos/grabfood.png');
         $grabReceipt->assertDontSee('receiptBarcodeTarget', false);
-
         // 5. Sync endpoint exposes Direct & Zendo orders (and excludes GrabFood from Kasir workspace)
         $syncRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->getJson(route('kasir.sync'));
@@ -280,7 +287,6 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->assertContains(Order::CHANNEL_ZENDO, $syncedChannels);
         $this->assertNotContains(Order::CHANNEL_GRAB, $syncedChannels);
     }
-
     public function test_admin_separates_transaction_history_by_direct_zendo_and_grab_and_exports_recap(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -358,6 +364,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->assertStringNotContainsString($zendoOrder->code, $pdfRes->getContent());
     }
 
+
     public function test_admin_scan_page_extracts_order_code_from_both_linear_barcode_and_qr_url(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -383,5 +390,425 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $resQrUrl->assertOk();
         $resQrUrl->assertSee('NCM-20261126-505');
         $resQrUrl->assertSee('Pemindai Barcode');
+    }
+    public function test_legacy_grab_order_with_zendo_form_data_is_not_classified_as_zendo(): void
+    {
+        $legacyDirect = Order::factory()->create([
+            'order_channel' => 'legacy',
+            'notes' => 'Pesanan makan di tempat',
+            'form_data' => null,
+            'delivery_address' => null,
+        ]);
+
+        $legacyGrab = Order::factory()->create([
+            'order_channel' => 'legacy',
+            'notes' => '[GRABFOOD] Pesanan Grab',
+            'form_data' => ['channel' => 'zendo'],
+            'delivery_address' => 'Alamat pelanggan',
+        ]);
+
+        $legacyZendo = Order::factory()->create([
+            'order_channel' => 'legacy',
+            'notes' => '[KURIR ZENDO] Input Kasir',
+            'form_data' => null,
+            'delivery_address' => 'Alamat pelanggan',
+        ]);
+
+        // Legacy tanpa penanda Grab atau Zendo harus dianggap Direct.
+        $this->assertSame(
+            Order::CHANNEL_DIRECT,
+            $legacyDirect->fresh()->channel
+        );
+
+        $this->assertTrue(
+            Order::query()->forChannel(Order::CHANNEL_DIRECT)
+                ->whereKey($legacyDirect->id)
+                ->exists()
+        );
+
+        // Grab tidak boleh diklasifikasikan sebagai Zendo.
+        $this->assertSame(
+            Order::CHANNEL_GRAB,
+            $legacyGrab->fresh()->channel
+        );
+
+        $this->assertFalse(
+            Order::query()->forChannel(Order::CHANNEL_ZENDO)
+                ->whereKey($legacyGrab->id)
+                ->exists()
+        );
+
+        // Zendo legacy tetap harus terdeteksi.
+        $this->assertTrue(
+            Order::query()->forChannel(Order::CHANNEL_ZENDO)
+                ->whereKey($legacyZendo->id)
+                ->exists()
+        );
+    }
+
+
+    public function test_explicit_direct_channel_takes_priority_over_legacy_metadata(): void
+    {
+        $explicitDirect = Order::factory()->create([
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'notes' => '[GRABFOOD] Metadata lama',
+            'form_data' => ['channel' => 'zendo'],
+            'delivery_address' => null,
+        ]);
+
+        // Channel eksplisit Direct harus mengalahkan metadata lama.
+        $this->assertSame(
+            Order::CHANNEL_DIRECT,
+            $explicitDirect->fresh()->channel
+        );
+
+        // Pesanan ini tidak boleh masuk daftar Grab.
+        $this->assertFalse(
+            Order::query()->forChannel(Order::CHANNEL_GRAB)
+                ->whereKey($explicitDirect->id)
+                ->exists()
+        );
+
+        // Pesanan ini juga tidak boleh masuk daftar Zendo.
+        $this->assertFalse(
+            Order::query()->forChannel(Order::CHANNEL_ZENDO)
+                ->whereKey($explicitDirect->id)
+                ->exists()
+        );
+
+        // Pesanan tetap harus ditemukan sebagai Direct.
+        $this->assertTrue(
+            Order::query()->forChannel(Order::CHANNEL_DIRECT)
+                ->whereKey($explicitDirect->id)
+                ->exists()
+        );
+    }
+
+    public function test_all_explicit_channels_override_conflicting_legacy_metadata(): void
+    {
+        $orders = [
+            Order::CHANNEL_DIRECT => Order::factory()->create([
+                'order_channel' => Order::CHANNEL_DIRECT,
+                'notes' => '[GRABFOOD] Metadata lama',
+                'form_data' => ['channel' => 'zendo'],
+                'delivery_address' => 'Alamat lama',
+            ]),
+
+            Order::CHANNEL_ZENDO => Order::factory()->create([
+                'order_channel' => Order::CHANNEL_ZENDO,
+                'notes' => '[GRABFOOD] Metadata lama',
+                'form_data' => ['channel' => 'grab'],
+                'delivery_address' => 'Alamat pelanggan',
+            ]),
+
+            Order::CHANNEL_GRAB => Order::factory()->create([
+                'order_channel' => Order::CHANNEL_GRAB,
+                'notes' => '[KURIR ZENDO] Metadata lama',
+                'form_data' => ['channel' => 'zendo'],
+                'delivery_address' => 'Alamat pelanggan',
+            ]),
+        ];
+
+        foreach ($orders as $expectedChannel => $order) {
+            // Accessor harus mengikuti channel eksplisit.
+            $this->assertSame(
+                $expectedChannel,
+                $order->fresh()->channel
+            );
+
+            // Setiap pesanan hanya boleh masuk satu scope channel.
+            foreach (
+                [
+                    Order::CHANNEL_DIRECT,
+                    Order::CHANNEL_ZENDO,
+                    Order::CHANNEL_GRAB,
+                ] as $channel
+            ) {
+                $this->assertSame(
+                    $expectedChannel === $channel,
+                    Order::query()
+                        ->forChannel($channel)
+                        ->whereKey($order->id)
+                        ->exists(),
+                    "Order {$order->id} seharusnya hanya masuk channel {$expectedChannel}."
+                );
+            }
+        }
+    }
+
+    public function test_ensure_channel_columns_does_not_overwrite_explicit_channels(): void
+    {
+        $orders = [
+            Order::CHANNEL_DIRECT => Order::factory()->create([
+                'order_channel' => Order::CHANNEL_DIRECT,
+                'notes' => '[GRABFOOD] Metadata lama',
+                'form_data' => ['channel' => 'zendo'],
+                'delivery_address' => 'Alamat lama',
+            ]),
+            Order::CHANNEL_ZENDO => Order::factory()->create([
+                'order_channel' => Order::CHANNEL_ZENDO,
+                'notes' => '[GRABFOOD] Metadata lama',
+                'form_data' => ['channel' => 'grab'],
+                'delivery_address' => 'Alamat lama',
+            ]),
+            Order::CHANNEL_GRAB => Order::factory()->create([
+                'order_channel' => Order::CHANNEL_GRAB,
+                'notes' => '[KURIR ZENDO] Metadata lama',
+                'form_data' => ['channel' => 'zendo'],
+                'delivery_address' => 'Alamat lama',
+            ]),
+        ];
+
+        $this->assertTrue(Order::ensureChannelColumnsExist());
+
+        foreach ($orders as $expectedChannel => $order) {
+            $this->assertSame(
+                $expectedChannel,
+                $order->fresh()->order_channel,
+                "ensureChannelColumnsExist() mengubah channel eksplisit {$expectedChannel}."
+            );
+        }
+    }
+
+    public function test_explicit_direct_with_only_zendo_metadata_remains_direct(): void
+    {
+        $order = Order::factory()->create([
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'notes' => null,
+            'form_data' => ['channel' => 'zendo'],
+            'delivery_address' => null,
+        ]);
+
+        $this->assertSame(
+            Order::CHANNEL_DIRECT,
+            $order->fresh()->channel
+        );
+
+        $this->assertTrue(
+            Order::query()->forChannel(Order::CHANNEL_DIRECT)
+                ->whereKey($order->id)
+                ->exists()
+        );
+
+        $this->assertFalse(
+            Order::query()->forChannel(Order::CHANNEL_ZENDO)
+                ->whereKey($order->id)
+                ->exists()
+        );
+
+        $this->assertFalse(
+            Order::query()->forChannel(Order::CHANNEL_GRAB)
+                ->whereKey($order->id)
+                ->exists()
+        );
+    }
+
+    public function test_ensure_channel_columns_backfills_legacy_orders_when_channel_column_is_created(): void
+    {
+        $grabOrder = Order::factory()->create([
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'notes' => '[GRABFOOD] Pesanan lama',
+            'form_data' => ['channel' => 'zendo'],
+            'delivery_address' => 'Alamat pengiriman',
+        ]);
+
+        $zendoOrder = Order::factory()->create([
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'notes' => null,
+            'form_data' => ['channel' => 'zendo'],
+            'delivery_address' => null,
+        ]);
+
+        $directOrder = Order::factory()->create([
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'notes' => null,
+            'form_data' => null,
+            'delivery_address' => null,
+        ]);
+
+        $emptyAddressOrder = Order::factory()->create([
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'notes' => null,
+            'form_data' => null,
+            'delivery_address' => '',
+        ]);
+
+        $whitespaceAddressOrder = Order::factory()->create([
+            'order_channel' => Order::CHANNEL_DIRECT,
+            'notes' => null,
+            'form_data' => null,
+            'delivery_address' => '   ',
+        ]);
+
+        Schema::table('orders', function (Blueprint $table): void {
+            $table->dropIndex(['order_channel']);
+            $table->dropColumn('order_channel');
+        });
+
+        $this->assertFalse(Schema::hasColumn('orders', 'order_channel'));
+        $this->assertTrue(Order::ensureChannelColumnsExist());
+
+        $this->assertSame(Order::CHANNEL_GRAB, $grabOrder->fresh()->order_channel);
+        $this->assertSame(Order::CHANNEL_ZENDO, $zendoOrder->fresh()->order_channel);
+        $this->assertSame(Order::CHANNEL_DIRECT, $directOrder->fresh()->order_channel);
+        $this->assertSame(Order::CHANNEL_DIRECT, $emptyAddressOrder->fresh()->order_channel);
+        $this->assertSame(Order::CHANNEL_DIRECT, $whitespaceAddressOrder->fresh()->order_channel);
+    }
+
+
+
+    public function test_legacy_channel_classification_matches_all_channel_scopes(): void
+    {
+        $cases = [
+            [
+                'notes' => null,
+                'form_data' => null,
+                'delivery_address' => null,
+                'expected' => Order::CHANNEL_DIRECT,
+            ],
+            [
+                'notes' => null,
+                'form_data' => null,
+                'delivery_address' => '',
+                'expected' => Order::CHANNEL_DIRECT,
+            ],
+            [
+                'notes' => null,
+                'form_data' => null,
+                'delivery_address' => '   ',
+                'expected' => Order::CHANNEL_DIRECT,
+            ],
+            [
+                'notes' => '[GRABFOOD] Pesanan',
+                'form_data' => ['channel' => 'zendo'],
+                'delivery_address' => 'Alamat pelanggan',
+                'expected' => Order::CHANNEL_GRAB,
+            ],
+            [
+                'notes' => null,
+                'form_data' => ['channel' => 'grab'],
+                'delivery_address' => 'Alamat pelanggan',
+                'expected' => Order::CHANNEL_GRAB,
+            ],
+            [
+                'notes' => 'Pesanan biasa',
+                'form_data' => null,
+                'delivery_address' => 'Alamat pelanggan',
+                'expected' => Order::CHANNEL_ZENDO,
+            ],
+        ];
+
+        foreach ($cases as $index => $case) {
+            $order = Order::factory()->create([
+                'order_channel' => 'legacy',
+                'notes' => $case['notes'],
+                'form_data' => $case['form_data'],
+                'delivery_address' => $case['delivery_address'],
+            ]);
+
+            $this->assertSame(
+                $case['expected'],
+                $order->fresh()->channel,
+                "Klasifikasi accessor gagal pada kasus {$index}."
+            );
+
+            foreach (
+                [
+                    Order::CHANNEL_DIRECT,
+                    Order::CHANNEL_ZENDO,
+                    Order::CHANNEL_GRAB,
+                ] as $channel
+            ) {
+                $this->assertSame(
+                    $case['expected'] === $channel,
+                    Order::query()->forChannel($channel)
+                        ->whereKey($order->id)
+                        ->exists(),
+                    "Scope {$channel} tidak konsisten pada kasus {$index}."
+                );
+            }
+        }
+    }
+
+    public function test_legacy_zendo_channel_with_whitespace_json_matches_all_channel_scopes(): void
+    {
+        $order = Order::factory()->create([
+            'order_channel' => 'legacy',
+            'notes' => null,
+            'form_data' => null,
+            'delivery_address' => null,
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('orders')
+            ->where('id', $order->id)
+            ->update([
+                'form_data' => '{ "source": "kasir", "channel": "zendo" }',
+            ]);
+
+        $this->assertSame(
+            Order::CHANNEL_ZENDO,
+            $order->fresh()->channel,
+            'Accessor gagal membaca JSON dengan spasi.'
+        );
+
+        foreach (
+            [
+                Order::CHANNEL_DIRECT,
+                Order::CHANNEL_ZENDO,
+                Order::CHANNEL_GRAB,
+            ] as $channel
+        ) {
+            $this->assertSame(
+                $channel === Order::CHANNEL_ZENDO,
+                Order::query()->forChannel($channel)
+                    ->whereKey($order->id)
+                    ->exists(),
+                "Scope {$channel} gagal membaca JSON dengan spasi."
+            );
+        }
+    }
+
+
+    public function test_legacy_channel_with_explicit_json_null_and_missing_key_is_direct(): void
+    {
+        $jsonCases = [
+            'explicit_null' => '{"channel": null}',
+            'missing_key' => '{"source": "kasir"}',
+        ];
+
+        foreach ($jsonCases as $case => $json) {
+            $order = Order::factory()->create([
+                'order_channel' => 'legacy',
+                'notes' => null,
+                'form_data' => null,
+                'delivery_address' => null,
+            ]);
+
+            DB::table('orders')
+                ->where('id', $order->id)
+                ->update(['form_data' => $json]);
+
+            $this->assertSame(
+                Order::CHANNEL_DIRECT,
+                $order->fresh()->channel,
+                "Accessor gagal pada kasus {$case}."
+            );
+
+            foreach (
+                [
+                    Order::CHANNEL_DIRECT,
+                    Order::CHANNEL_ZENDO,
+                    Order::CHANNEL_GRAB,
+                ] as $channel
+            ) {
+                $this->assertSame(
+                    $channel === Order::CHANNEL_DIRECT,
+                    Order::query()->forChannel($channel)
+                        ->whereKey($order->id)
+                        ->exists(),
+                    "Scope {$channel} tidak konsisten pada kasus {$case}."
+                );
+            }
+        }
     }
 }

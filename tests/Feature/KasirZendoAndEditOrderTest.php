@@ -16,8 +16,14 @@ class KasirZendoAndEditOrderTest extends TestCase
 
     private function loginAsKasirAndGetCookie(): string
     {
-        KasirController::ensureDefaultKasirUser();
+        \App\Models\User::create([
+            'name' => 'Test Kasir',
+            'email' => 'kasir@nucomu.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
         $loginResponse = $this->post(route('kasir.login.post'), [
+            'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
         $loginResponse->assertRedirect(route('kasir.index'));
@@ -87,7 +93,6 @@ class KasirZendoAndEditOrderTest extends TestCase
     {
         Setting::set('order_mode_dine_in', '1');
         Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('order_mode_zendo_tracking', '0');
         Setting::set('zendo_tier_0_3', '10000');
 
         $menus = $this->seedSampleMenus();
@@ -679,6 +684,7 @@ class KasirZendoAndEditOrderTest extends TestCase
             'customer_name' => 'Krucel Legacy',
             'customer_phone' => 'Via Zendo WA',
             'order_type' => 'take_away',
+            'order_channel' => Order::CHANNEL_ZENDO,
             'notes' => '[KURIR ZENDO] Alamat: Jl. Merdeka No. 3',
             'delivery_address' => 'Jl. Merdeka No. 3',
             'delivery_fee' => 0,

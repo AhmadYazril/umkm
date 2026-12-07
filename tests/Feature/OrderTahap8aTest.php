@@ -45,7 +45,7 @@ class OrderTahap8aTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Transaksi');
         $response->assertSee('Makan di Cafe');
-        $response->assertSee('Antar via Zendo');
+        $response->assertDontSee('Antar via Zendo');
         $response->assertSee('Hanya Chat ke Zendo');
         $response->assertSee('Template Pesan WhatsApp ke Zendo');
         $response->assertSee('NCM-20261102-001');
@@ -53,16 +53,14 @@ class OrderTahap8aTest extends TestCase
         $response->assertDontSee('Pesan via GrabFood');
     }
 
-    public function test_admin_can_update_transaction_settings_with_mutual_exclusion_last_changed(): void
+    public function test_admin_can_update_transaction_settings_without_live_tracking(): void
     {
         $admin = $this->getAdminUser();
 
-        // Submit both delivery modes ON, but last changed was 'chat' -> tracking must be auto-disabled
         $response = $this->actingAs($admin)->post(route('admin.orders.updateSettings'), [
             'order_mode_dine_in' => '1',
-            'order_mode_zendo_tracking' => '1',
             'order_mode_zendo_chat' => '1',
-            'last_changed_mode' => 'chat',
+            'order_mode_grabfood' => '1',
             'order_dine_in_cash' => '1',
             'order_dine_in_qris' => '1',
             'zendo_whatsapp' => '085707300240',
@@ -72,29 +70,9 @@ class OrderTahap8aTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->assertEquals('1', Setting::get('order_mode_dine_in'));
-        $this->assertEquals('0', Setting::get('order_mode_zendo_tracking'));
         $this->assertEquals('1', Setting::get('order_mode_zendo_chat'));
+        $this->assertEquals('1', Setting::get('order_mode_zendo'));
         $this->assertEquals('6285707300240', Setting::get('zendo_whatsapp'));
-        $this->assertStringContainsString('Mode pelacakan kurir dimatikan otomatis', session('success'));
-    }
-
-    public function test_admin_mutual_exclusion_fallback_when_last_changed_is_missing(): void
-    {
-        $admin = $this->getAdminUser();
-
-        // Submit both tracking and chat ON with no last_changed_mode -> fallback: tracking wins, chat disabled
-        $response = $this->actingAs($admin)->post(route('admin.orders.updateSettings'), [
-            'order_mode_dine_in' => '1',
-            'order_mode_zendo_tracking' => '1',
-            'order_mode_zendo_chat' => '1',
-            'order_dine_in_cash' => '1',
-        ]);
-
-        $response->assertSessionHas('success');
-
-        $this->assertEquals('1', Setting::get('order_mode_zendo_tracking'));
-        $this->assertEquals('0', Setting::get('order_mode_zendo_chat'));
-        $this->assertStringContainsString('Mode chat Zendo dimatikan otomatis', session('success'));
     }
 
     public function test_admin_can_update_dine_in_payment_options_and_qris(): void
@@ -134,12 +112,11 @@ class OrderTahap8aTest extends TestCase
     {
         // Legacy keys in DB only (new keys absent)
         Setting::set('transaction_mode', 'both');
-        Setting::set('hide_live_tracking', '1');
 
         $txSettings = (new NucomuController)->getTransactionSettings();
 
         $this->assertTrue($txSettings['order_mode_dine_in']);
-        $this->assertFalse($txSettings['order_mode_zendo_tracking']);
+        $this->assertArrayNotHasKey('order_mode_zendo_tracking', $txSettings);
         $this->assertTrue($txSettings['order_mode_zendo_chat']);
         $this->assertTrue($txSettings['is_any_mode_active']);
     }
@@ -147,7 +124,6 @@ class OrderTahap8aTest extends TestCase
     public function test_customer_can_order_via_zendo_and_get_whatsapp_url_with_compiled_template(): void
     {
         Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('order_mode_zendo_tracking', '0');
         Setting::set('zendo_whatsapp', '6285707300240');
         Setting::set('zendo_chat_template', "Halo Kurir Zendo!\nPesanan #{kode_pesanan} untuk {nama} ({telepon}).\nAlamat: {alamat}\nDaftar:\n{daftar_pesanan}\nTotal: {total}\nCatatan: {catatan}");
 
@@ -215,9 +191,7 @@ class OrderTahap8aTest extends TestCase
             36000,
             10000,
             46000,
-            'Tolong sediakan sedotan ramah lingkungan',
-            null,
-            true // hideLiveTracking = true (Mode chat Zendo)
+            'Tolong sediakan sedotan ramah lingkungan'
         );
         $this->assertStringContainsString('• Ongkir (perkiraan, final dikonfirmasi kurir): Rp 10.000', $chatMsg);
         $this->assertStringContainsString('• Total Pembayaran: Rp 46.000', $chatMsg);
@@ -233,7 +207,6 @@ class OrderTahap8aTest extends TestCase
     public function test_zendo_chat_message_and_order_store_include_item_options_and_notes(): void
     {
         Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('order_mode_zendo_tracking', '0');
         Setting::set('zendo_whatsapp', '6285707300240');
         Setting::forget('zendo_chat_template');
 
@@ -269,9 +242,7 @@ class OrderTahap8aTest extends TestCase
             22000,
             10000,
             32000,
-            '-',
-            null,
-            true
+            '-'
         );
 
         $this->assertStringContainsString('1. Cappuccino (1x @ Rp 22.000) = Rp 22.000', $chatMsg);
@@ -344,7 +315,6 @@ class OrderTahap8aTest extends TestCase
 
     public function test_zendo_order_is_blocked_when_zendo_mode_is_off(): void
     {
-        Setting::set('order_mode_zendo_tracking', '0');
         Setting::set('order_mode_zendo_chat', '0');
         Setting::set('order_mode_dine_in', '1');
 
@@ -408,7 +378,6 @@ class OrderTahap8aTest extends TestCase
     public function test_customer_order_is_blocked_when_all_modes_are_off(): void
     {
         Setting::set('order_mode_dine_in', '0');
-        Setting::set('order_mode_zendo_tracking', '0');
         Setting::set('order_mode_zendo_chat', '0');
 
         $payload = [
@@ -449,7 +418,6 @@ class OrderTahap8aTest extends TestCase
     public function test_all_modes_off_displays_neutral_catalog_notice(): void
     {
         Setting::set('order_mode_dine_in', '0');
-        Setting::set('order_mode_zendo_tracking', '0');
         Setting::set('order_mode_zendo_chat', '0');
 
         $response = $this->get(route('menu.all'));
@@ -482,6 +450,7 @@ class OrderTahap8aTest extends TestCase
             'customer_name' => 'Pelanggan Tracking',
             'customer_phone' => '081234567891',
             'order_type' => 'take_away',
+            'order_channel' => Order::CHANNEL_ZENDO,
             'delivery_address' => 'Jl. Wilis Tulungagung',
             'delivery_fee' => 10000,
             'subtotal' => 30000,
@@ -499,6 +468,7 @@ class OrderTahap8aTest extends TestCase
             'customer_name' => 'Pelanggan Chat WA',
             'customer_phone' => '081234567892',
             'order_type' => 'take_away',
+            'order_channel' => Order::CHANNEL_ZENDO,
             'delivery_address' => 'Jl. Diponegoro Tulungagung',
             'delivery_fee' => 10000,
             'subtotal' => 25000,
@@ -573,8 +543,7 @@ class OrderTahap8aTest extends TestCase
     public function test_server_strictly_recalculates_prices_and_ignores_client_tampering(): void
     {
         Setting::set('order_mode_dine_in', '1');
-        Setting::set('order_mode_zendo_tracking', '1');
-        Setting::set('order_mode_zendo_chat', '0');
+        Setting::set('order_mode_zendo_chat', '1');
         Setting::set('zendo_tier_0_3', '10000');
 
         $category = Category::create([
@@ -672,7 +641,6 @@ class OrderTahap8aTest extends TestCase
     public function test_delivery_fee_tampering_is_ignored_and_menu_qty_are_strictly_validated(): void
     {
         Setting::set('order_mode_dine_in', '1');
-        Setting::set('order_mode_zendo_tracking', '0');
         Setting::set('order_mode_zendo_chat', '1');
         Setting::set('zendo_tier_0_3', '10000');
 
@@ -801,7 +769,6 @@ class OrderTahap8aTest extends TestCase
         $resDefault->assertSee('Reservasi Tempat & Acara');
 
         // When Zendo is disabled/hidden: only Zendo card is hidden; GrabFood & Reservasi remain visible
-        Setting::set('order_mode_zendo_tracking', '0');
         Setting::set('order_mode_zendo_chat', '0');
         Setting::set('order_mode_zendo', '0');
 

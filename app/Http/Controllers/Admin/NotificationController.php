@@ -107,9 +107,9 @@ class NotificationController extends Controller
      */
     public function poll(Request $request)
     {
-        $all = self::gatherAllNotifications();
-        $messages = array_values(array_filter($all, fn ($n) => in_array($n['type'], ['reservation', 'order', 'review'])));
-        $system = array_values(array_filter($all, fn ($n) => $n['type'] === 'banner'));
+        $partitioned = self::partitionNotifications(self::gatherAllNotifications());
+        $messages = $partitioned['messages'];
+        $system = $partitioned['notifications'];
 
         $unreadMessages = count(array_filter($messages, fn ($n) => ! $n['is_read']));
         $unreadSystem = count(array_filter($system, fn ($n) => ! $n['is_read']));
@@ -120,6 +120,32 @@ class NotificationController extends Controller
             'unread_messages' => $unreadMessages,
             'unread_system' => $unreadSystem,
         ]);
+    }
+
+    /**
+     * Partition notifications into "Pesan" (reservations only) and "Notifikasi" (all other today-only items).
+     *
+     * @param  array<int, array<string, mixed>>  $notifications
+     * @return array{
+     *     messages: array<int, array<string, mixed>>,
+     *     notifications: array<int, array<string, mixed>>
+     * }
+     */
+    public static function partitionNotifications(array $notifications): array
+    {
+        $messages = array_values(array_filter(
+            $notifications,
+            fn (array $item): bool => ($item['type'] ?? '') === 'reservation'
+        ));
+        $otherNotifications = array_values(array_filter(
+            $notifications,
+            fn (array $item): bool => ($item['type'] ?? '') !== 'reservation'
+        ));
+
+        return [
+            'messages' => $messages,
+            'notifications' => $otherNotifications,
+        ];
     }
 
     /**
@@ -158,8 +184,8 @@ class NotificationController extends Controller
                         'action_label' => 'Perpanjang Banner',
                         'is_read' => in_array($key, $readKeys),
                     ];
-                } elseif ($endTime->isPast() && $now->diffInHours($endTime) <= 48) {
-                    // Expired recently (within 48 hours)
+                } elseif ($endTime->isPast() && $endTime->isToday()) {
+                    // Expired today only
                     $key = 'banner_end_'.$b->id;
                     $notifications[] = [
                         'key' => $key,
@@ -201,15 +227,16 @@ class NotificationController extends Controller
         } catch (\Throwable $e) {
         }
 
-        // 3. New Orders (Pending Status)
+        // 3. New Orders (Pending Status — Today Only)
         try {
             $orders = Order::where('status', '!=', 'cancelled')
                 ->where('status', 'pending')
+                ->whereDate('created_at', today())
                 ->latest()->take(20)->get();
 
             foreach ($orders as $o) {
                 $key = 'order_'.$o->id;
-                $isZendoOrder = in_array($o->kind, ['zendo_tracking', 'zendo_chat'], true);
+                $isZendoOrder = $o->isZendo();
                 $notifications[] = [
                     'key' => $key,
                     'type' => 'order',
@@ -227,9 +254,11 @@ class NotificationController extends Controller
         } catch (\Throwable $e) {
         }
 
-        // 4. New Reviews / Testimonials awaiting Pin Curation
+        // 4. New Reviews / Testimonials awaiting Pin Curation (Today Only)
         try {
-            $reviews = Testimonial::where('is_pinned', false)->latest()->take(20)->get();
+            $reviews = Testimonial::where('is_pinned', false)
+                ->whereDate('created_at', today())
+                ->latest()->take(20)->get();
             foreach ($reviews as $t) {
                 $key = 'testi_'.$t->id;
                 $ratingStars = str_repeat('★', (int) $t->rating);

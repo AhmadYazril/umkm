@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\KasirController;
-use App\Http\Controllers\ZendoTrackingController;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\KasirMiddleware;
 use Illuminate\Foundation\Application;
@@ -26,7 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'kasir' => KasirMiddleware::class,
         ]);
         $middleware->encryptCookies(except: [
-            ZendoTrackingController::DEVICE_COOKIE,
             KasirController::KASIR_COOKIE,
             AdminAuthController::ADMIN_COOKIE,
         ]);

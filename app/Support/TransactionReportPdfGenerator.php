@@ -72,7 +72,7 @@ class TransactionReportPdfGenerator
             [
                 'title' => 'METODE & SUMBER',
                 'value' => 'Tunai: '.(int) ($summary['cash_count'] ?? 0).' | QRIS: '.(int) ($summary['qris_count'] ?? 0),
-                'sub' => 'Cafe: '.(int) ($summary['dine_in_count'] ?? 0).' | Zendo: '.(int) ($summary['zendo_count'] ?? ((int) ($summary['zendo_tracking_count'] ?? 0) + (int) ($summary['zendo_chat_count'] ?? 0))).' | Grab: '.(int) ($summary['grab_count'] ?? 0),
+                'sub' => 'Cafe: '.(int) ($summary['dine_in_count'] ?? 0).' | Zendo: '.(int) ($summary['zendo_count'] ?? (int) ($summary['zendo_chat_count'] ?? 0)).' | Grab: '.(int) ($summary['grab_count'] ?? 0),
             ],
         ];
 
@@ -174,7 +174,6 @@ class TransactionReportPdfGenerator
                 $customerLabel = self::truncate((string) $order->customer_name, 18);
                 $kindLabel = match ($order->kind) {
                     'grab' => 'GrabFood',
-                    'zendo_tracking' => 'Antar Zendo',
                     'zendo_kasir' => 'Zendo (Kasir)',
                     'zendo_chat' => 'Chat Zendo',
                     default => $order->order_type === 'take_away' ? 'Di Tempat (TA)' : 'Di Tempat',

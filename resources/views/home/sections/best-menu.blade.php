@@ -646,7 +646,7 @@
 
     @php
         $guideDineIn = (bool) ($txSettings['order_mode_dine_in'] ?? true);
-        $guideZendo = (bool) (($txSettings['order_mode_zendo_tracking'] ?? false) || ($txSettings['order_mode_zendo_chat'] ?? false));
+        $guideZendo = (bool) ($txSettings['order_mode_zendo_chat'] ?? ($txSettings['order_mode_zendo'] ?? false));
         $guideActive = (bool) ($txSettings['is_any_mode_active'] ?? ($guideDineIn || $guideZendo));
         $guideStep2Desc = match (true) {
             $guideDineIn && $guideZendo => 'Isi data & pilih Dine-In, Takeaway, atau Antar.',

@@ -256,6 +256,7 @@ class DatabaseWiringAuditTest extends TestCase
             'customer_name' => 'Raka Zendo',
             'customer_phone' => '081200002222',
             'order_type' => 'take_away',
+            'order_channel' => Order::CHANNEL_ZENDO,
             'delivery_address' => 'Jl. Merdeka Barat No. 5',
             'delivery_fee' => 10000,
             'notes' => '[KURIR ZENDO] Alamat: Jl. Merdeka Barat No. 5 | Ongkir: Rp 10.000',

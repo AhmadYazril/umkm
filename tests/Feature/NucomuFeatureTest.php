@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\KasirController;
 use App\Http\Controllers\NucomuController;
-use App\Http\Controllers\ZendoTrackingController;
 use App\Models\Category;
 use App\Models\Menu;
 use App\Models\MenuOption;
@@ -12,14 +11,31 @@ use App\Models\Order;
 use App\Models\Reservation;
 use App\Models\Setting;
 use App\Models\User;
-use App\Models\ZendoDelivery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class NucomuFeatureTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_account_can_login_to_kasir_with_explicit_credentials(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin-kasir-test@nucomu.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role' => 'admin',
+        ]);
+
+        $response = $this->post(route('kasir.login.post'), [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('kasir.index'));
+        $response->assertSessionHas('kasir_authenticated', true);
+        $response->assertCookie(KasirController::KASIR_COOKIE);
+        $this->assertAuthenticatedAs($admin);
+    }
 
     public function test_nucomu_home_page_loads_successfully(): void
     {
@@ -281,281 +297,13 @@ class NucomuFeatureTest extends TestCase
         $this->assertSame(23000, $controller->calculateZendoDeliveryFee(8.4, $tariff));
     }
 
-    public function test_zendo_tracking_page_renders_grab_like_live_map_and_provides_json_stream(): void
+    public function test_zendo_live_tracking_routes_and_panel_are_removed(): void
     {
-        $delivery = ZendoDelivery::factory()->create([
-            'order_code' => 'NCM-20261026-001',
-            'courier_name' => 'Kurir Zendo 1',
-            'courier_phone' => '6285712345678',
-            'status' => 'picked_up',
-            'courier_lat' => -8.0770,
-            'courier_lng' => 111.9190,
-            'courier_accuracy' => 12.0,
-            'destination_lat' => -8.0850,
-            'destination_lng' => 111.9250,
-            'delivery_address' => 'Jl. Pahlawan No. 10, Tulungagung',
-        ]);
+        $admin = User::factory()->create(['role' => 'admin']);
 
-        // 1. Web View
-        $viewResponse = $this->get(route('zendo.track', $delivery->tracking_token));
-        $viewResponse->assertStatus(200);
-        $viewResponse->assertSee('Nucomu Cafe x Zendo');
-        $viewResponse->assertSee('#NCM-20261026-001');
-        $viewResponse->assertSee('Kurir Zendo 1');
-        $viewResponse->assertSee('Jl. Pahlawan No. 10');
-
-        // 2. Data Endpoint
-        $dataResponse = $this->getJson(route('zendo.track.data', $delivery->tracking_token));
-        $dataResponse->assertStatus(200);
-        $dataResponse->assertJson([
-            'order_code' => 'NCM-20261026-001',
-            'status' => 'picked_up',
-            'courier' => [
-                'name' => 'Kurir Zendo 1',
-                'phone' => '6285712345678',
-            ],
-            'destination' => [
-                'address' => 'Jl. Pahlawan No. 10, Tulungagung',
-            ],
-        ]);
-        $this->assertNotNull($dataResponse->json('remaining_m'));
-        $this->assertNotNull($dataResponse->json('eta_minutes'));
-    }
-
-    public function test_zendo_courier_link_is_strictly_gated_by_courier_phone_number(): void
-    {
-        $delivery = ZendoDelivery::factory()->create([
-            'courier_phone' => '6285712345678',
-            'courier_name' => 'Kurir Zendo 1',
-        ]);
-
-        // 1. Opening the courier link automatically enters Courier Mode without requiring manual phone number input
-        $courierShowResponse = $this->get(route('zendo.courier.show', $delivery->courier_token));
-        $courierShowResponse->assertRedirect(route('zendo.track', [
-            'token' => $delivery->tracking_token,
-            'k' => $delivery->courier_token,
-        ]));
-        $courierShowResponse->assertCookie(ZendoTrackingController::DEVICE_COOKIE);
-
-        $delivery->refresh();
-        $this->assertNotNull($delivery->courier_verified_at);
-
-        $deviceCookieValue = $courierShowResponse->getCookie(ZendoTrackingController::DEVICE_COOKIE, false)->getValue();
-
-        // 2. The courier workspace loads in Mode Kurir with GPS streaming and courier action controls
-        $courierWorkspaceResponse = $this->withUnencryptedCookie(ZendoTrackingController::DEVICE_COOKIE, $deviceCookieValue)
-            ->get(route('zendo.track', [
-                'token' => $delivery->tracking_token,
-                'k' => $delivery->courier_token,
-            ]));
-        $courierWorkspaceResponse->assertStatus(200);
-        $courierWorkspaceResponse->assertSee('Mode Kurir');
-        $courierWorkspaceResponse->assertSee('Kurir Zendo 1');
-        $courierWorkspaceResponse->assertSee('6285712345678');
-        $courierWorkspaceResponse->assertSee('Tampilan Pelanggan');
-
-        // 3. A customer opening the tracking link (without k) only sees the live map (cuma bisa melihat kurirnya sampai mana)
-        $this->defaultCookies = [];
-        $this->unencryptedCookies = [];
-        $customerResponse = $this->get(route('zendo.track', ['token' => $delivery->tracking_token]));
-        $customerResponse->assertStatus(200);
-        $customerResponse->assertDontSee('GPS Lock Aktif (Anti Fake GPS)');
-        $customerResponse->assertDontSee($delivery->courier_token);
-        $customerResponse->assertSee('Live Tracking');
-        $customerResponse->assertSee('Kurir Zendo 1');
-        $customerResponse->assertSee('Masuk Mode Kurir');
-
-        // 4. The single tracking link can be unlocked to Courier Mode using the 4-digit PIN
-        $wrongPinResponse = $this->postJson(route('zendo.track.pin', $delivery->tracking_token), ['pin' => '9999']);
-        $wrongPinResponse->assertStatus(422);
-        $wrongPinResponse->assertJson(['success' => false]);
-
-        $correctPinResponse = $this->postJson(route('zendo.track.pin', $delivery->tracking_token), ['pin' => '1234']);
-        $correctPinResponse->assertStatus(200);
-        $correctPinResponse->assertJson(['success' => true]);
-        $correctPinResponse->assertCookie(ZendoTrackingController::DEVICE_COOKIE);
-
-        $newCookieValue = $correctPinResponse->getCookie(ZendoTrackingController::DEVICE_COOKIE, false)->getValue();
-
-        // 5. Permanent Access: Once PIN is verified, subsequent orders opened on this device immediately grant Courier Mode
-        $secondDelivery = ZendoDelivery::factory()->create([
-            'courier_phone' => '6285712345678',
-            'courier_name' => 'Kurir Zendo 1',
-        ]);
-        $secondDeliveryResponse = $this->withUnencryptedCookie(ZendoTrackingController::DEVICE_COOKIE, $newCookieValue)
-            ->get(route('zendo.track', ['token' => $secondDelivery->tracking_token]));
-        $secondDeliveryResponse->assertStatus(200);
-        $secondDeliveryResponse->assertSee('Mode Kurir');
-        $secondDeliveryResponse->assertSee('GPS Lock Aktif (Anti Fake GPS)');
-
-        // 6. Admin can update the Courier PIN and the new PIN takes effect (numeric only)
-        $adminUser = User::factory()->create(['role' => 'admin']);
-        $this->actingAs($adminUser)->post(route('admin.zendo.couriers.update'), [
-            'zendo_courier_pin' => 'abcd_non_numeric',
-            'zendo_courier_count' => 1,
-            'zendo_couriers' => [
-                ['name' => 'Kurir Zendo 1', 'phone' => '6285712345678'],
-            ],
-        ])->assertSessionHasErrors('zendo_courier_pin');
-
-        $this->actingAs($adminUser)->post(route('admin.zendo.couriers.update'), [
-            'zendo_courier_pin' => '7788',
-            'zendo_courier_count' => 1,
-            'zendo_couriers' => [
-                ['name' => 'Kurir Zendo 1', 'phone' => '6285712345678'],
-            ],
-        ])->assertSessionHasNoErrors();
-
-        $this->assertSame('7788', Setting::get('zendo_courier_pin'));
-
-        // Old PIN 1234 now fails, new PIN 7788 succeeds
-        $this->defaultCookies = [];
-        $this->unencryptedCookies = [];
-        $this->postJson(route('zendo.track.pin', $secondDelivery->tracking_token), ['pin' => '1234'])
-            ->assertStatus(422);
-        $this->postJson(route('zendo.track.pin', $secondDelivery->tracking_token), ['pin' => '7788'])
-            ->assertStatus(200)
-            ->assertJson(['success' => true]);
-
-        // 7. GPS streaming is accepted for the courier before reset
-        $validGps = $this->withHeaders(['X-Courier-Device' => $newCookieValue])
-            ->postJson(route('zendo.track.location', $delivery->tracking_token), [
-                'lat' => -8.0766,
-                'lng' => 111.9188,
-                'accuracy' => 10,
-                'timestamp' => now()->timestamp * 1000,
-            ]);
-        $validGps->assertStatus(200);
-        $validGps->assertJson(['accepted' => true]);
-
-        // 8. Connected device appears in Admin Zendo table
-        $adminZendoPage = $this->actingAs($adminUser)->get(route('admin.zendo.index'));
-        $adminZendoPage->assertStatus(200);
-        $adminZendoPage->assertSee('Tabel Perangkat Terhubung sebagai Kurir');
-        $adminZendoPage->assertSee('Kurir Zendo 1');
-        $adminZendoPage->assertSee('Reset / Keluarkan');
-
-        $devices = app(NucomuController::class)->getConnectedDevicesList();
-        $this->assertNotEmpty($devices);
-
-        [$cookiePhone, $cookieRawToken] = explode('|', $newCookieValue, 2);
-        $cookieTokenHash = hash('sha256', $cookieRawToken);
-        $targetDev = collect($devices)->firstWhere('token_hash', $cookieTokenHash) ?? $devices[0];
-
-        // 9. Admin resets/disconnects this specific device
-        $resetResponse = $this->actingAs($adminUser)->post(route('admin.zendo.devices.reset', $targetDev['id']));
-        $resetResponse->assertRedirect();
-        $resetResponse->assertSessionHas('success');
-
-        // Location ping from the reset device is now rejected (kicked out of courier mode)
-        $rejectedGps = $this->withHeaders(['X-Courier-Device' => $newCookieValue])
-            ->postJson(route('zendo.track.location', $delivery->tracking_token), [
-                'lat' => -8.0766,
-                'lng' => 111.9188,
-                'accuracy' => 10,
-                'timestamp' => now()->timestamp * 1000,
-            ]);
-        $rejectedGps->assertStatus(403);
-        $rejectedGps->assertJson(['accepted' => false, 'revoked' => true]);
-
-        // 10. Admin can reset all devices at once
-        $resetAllResponse = $this->actingAs($adminUser)->post(route('admin.zendo.devices.resetAll'));
-        $resetAllResponse->assertRedirect();
-        $resetAllResponse->assertSessionHas('success');
-
-        // 11. Device unbind route works
-        $unbindResponse = $this->post(route('zendo.courier.unbind'));
-        $unbindResponse->assertCookieExpired(ZendoTrackingController::DEVICE_COOKIE);
-    }
-
-    public function test_zendo_courier_gps_lock_validates_real_gps_and_detects_fake_gps(): void
-    {
-        $delivery = ZendoDelivery::factory()->create([
-            'courier_phone' => '6285712345678',
-            'courier_name' => 'Kurir Zendo 1',
-            'destination_lat' => -8.0850,
-            'destination_lng' => 111.9250,
-        ]);
-
-        // Authorize device
-        $deviceToken = Str::random(48);
-        Setting::set("zendo_device_{$delivery->courier_phone}", hash('sha256', $deviceToken));
-        $authHeader = ['X-Courier-Device' => "{$delivery->courier_phone}|{$deviceToken}"];
-
-        // 1. Valid GPS Reading
-        $validGps = $this->withHeaders($authHeader)->postJson(route('zendo.courier.location', $delivery->courier_token), [
-            'lat' => -8.0766,
-            'lng' => 111.9188,
-            'accuracy' => 10.5,
-            'speed' => 5.2,
-            'heading' => 90.0,
-            'timestamp' => now()->timestamp * 1000,
-        ]);
-        $validGps->assertStatus(200);
-        $validGps->assertJson(['accepted' => true]);
-
-        $delivery->refresh();
-        $this->assertEquals(-8.0766, $delivery->courier_lat);
-
-        // 2. Fake GPS with impossible jump / teleportation velocity is rejected
-        $fakeGps = $this->withHeaders($authHeader)->postJson(route('zendo.courier.location', $delivery->courier_token), [
-            'lat' => -7.2575, // Surabaya (~100km jump in 1 second)
-            'lng' => 112.7521,
-            'accuracy' => 5.0,
-            'timestamp' => now()->timestamp * 1000,
-        ]);
-        $fakeGps->assertStatus(422);
-        $fakeGps->assertJson(['accepted' => false, 'suspicious' => true]);
-
-        $delivery->refresh();
-        $this->assertGreaterThan(0, $delivery->gps_suspicious_count);
-    }
-
-    public function test_zendo_courier_status_actions_are_proximity_locked(): void
-    {
-        $cafeLat = (float) config('nucomu.contact.cafe_lat', -8.0765099);
-        $cafeLng = (float) config('nucomu.contact.cafe_lng', 111.918712);
-
-        $delivery = ZendoDelivery::factory()->create([
-            'courier_phone' => '6285712345678',
-            'status' => 'assigned',
-            'destination_lat' => -8.0850,
-            'destination_lng' => 111.9250,
-        ]);
-
-        $deviceToken = Str::random(48);
-        Setting::set("zendo_device_{$delivery->courier_phone}", hash('sha256', $deviceToken));
-        $authHeader = ['X-Courier-Device' => "{$delivery->courier_phone}|{$deviceToken}"];
-
-        // 1. Attempting pickup while FAR from cafe (> 500m) is rejected
-        $delivery->update([
-            'courier_lat' => $cafeLat + 0.05, // ~5 km away
-            'courier_lng' => $cafeLng + 0.05,
-            'courier_accuracy' => 15,
-            'location_updated_at' => now(),
-        ]);
-
-        $farPickup = $this->withHeaders($authHeader)->postJson(route('zendo.courier.status', $delivery->courier_token), [
-            'status' => 'picked_up',
-        ]);
-        $farPickup->assertStatus(422);
-        $farPickup->assertJson(['success' => false]);
-
-        // 2. Attempting pickup while CLOSE to cafe (<= 500m) succeeds
-        $delivery->update([
-            'courier_lat' => $cafeLat + 0.0005, // ~60m away
-            'courier_lng' => $cafeLng + 0.0005,
-            'location_updated_at' => now(),
-        ]);
-
-        $closePickup = $this->withHeaders($authHeader)->postJson(route('zendo.courier.status', $delivery->courier_token), [
-            'status' => 'picked_up',
-        ]);
-        $closePickup->assertStatus(200);
-        $closePickup->assertJson(['success' => true]);
-
-        $delivery->refresh();
-        $this->assertSame('picked_up', $delivery->status);
+        $this->get('/zendo/lacak/sample-token')->assertNotFound();
+        $this->get('/zendo/kurir/sample-token')->assertNotFound();
+        $this->actingAs($admin)->get('/admin/zendo')->assertNotFound();
     }
 
     public function test_kasir_workspace_requires_login_persists_cookie_and_supports_pos_and_qr_features(): void
@@ -570,16 +318,27 @@ class NucomuFeatureTest extends TestCase
         $adminVisitWithoutKasirCookie->assertRedirect(route('kasir.login'));
         auth()->logout();
 
-        // 2. Login page loads cleanly with the Kasir account automatically ready and without exposing any password
+        \App\Models\User::create([
+            'name' => 'Kasir Nucomu',
+            'email' => 'kasir@nucomu.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
+
+        // 2. Login page requires manual email and password input without exposing account credentials
         $loginPage = $this->get(route('kasir.login'));
         $loginPage->assertOk();
-        $loginPage->assertSee('Masuk ke Kasir');
-        $loginPage->assertSee('Kasir Nucomu');
-        $loginPage->assertSee('kasir@nucomu.com');
+        $loginPage->assertSee('Masuk ke kasir');
+        $loginPage->assertSee('name="email"', false);
+        $loginPage->assertSee('name="password"', false);
+        $loginPage->assertSee('Masukkan email akun');
+        $loginPage->assertDontSee('kasir@nucomu.com');
         $loginPage->assertDontSee('password123');
 
-        // 3. Authenticate as kasir by entering ONLY the password and verify persistent cookie is set
+        // 3. Authenticate as kasir using explicit email and password and verify persistent cookie is set
+
         $loginResponse = $this->post(route('kasir.login.post'), [
+            'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
         $loginResponse->assertRedirect(route('kasir.index'));
@@ -734,10 +493,17 @@ class NucomuFeatureTest extends TestCase
         $this->assertSame(20, $dbMenu->stock);
         $this->assertTrue($dbMenu->is_available);
 
+        // Simulasikan Admin selesai bekerja dan Kasir kembali menggunakan workspace.
+        auth()->logout();
+
         // Kasir sync endpoint sees the DB menu and its exact stock (20)
-        $syncResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
+        $kasirUser = User::where('email', 'kasir@nucomu.com')->firstOrFail();
+        $syncResponse = $this->withCredentials()
+            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
             ->getJson(route('kasir.sync'));
+
         $syncResponse->assertOk();
+
         $this->assertSame(20, $syncResponse->json("stocks.{$dbMenu->id}.stock"));
 
         // Cashier updates stock in /kasir -> DB Menu model and /admin/menu reflect new stock (8)
@@ -764,17 +530,60 @@ class NucomuFeatureTest extends TestCase
         $this->assertSame(30, $dbMenu->fresh()->stock);
         $this->assertTrue($dbMenu->fresh()->is_available);
 
-        // 10. Logout clears session and expires persistent cookie
-        $logoutResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
-            ->post(route('kasir.logout'));
+        // 10. Logout Kasir tidak boleh menghapus session Admin.
+        $kasirUser = User::where('email', 'kasir@nucomu.com')->firstOrFail();
+        $tokenVersionBeforeLogout = (int) $kasirUser->kasir_auth_token_version;
+
+        $adminLogoutAttempt = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $kasirCookieValue
+        )->post(route('kasir.logout'));
+
+        $adminLogoutAttempt->assertRedirect(route('kasir.login'));
+        $this->assertAuthenticatedAs($adminUser);
+        $this->assertSame(
+            $tokenVersionBeforeLogout,
+            (int) $kasirUser->fresh()->kasir_auth_token_version,
+            'Request logout Kasir tidak boleh membatalkan token saat Admin aktif.'
+        );
+
+        // Logout Admin dari konteks test, lalu pulihkan autentikasi Kasir dari cookie.
+        auth()->logout();
+
+        $logoutResponse = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $kasirCookieValue
+        )->post(route('kasir.logout'));
+
         $logoutResponse->assertRedirect(route('kasir.login'));
         $logoutResponse->assertCookieExpired(KasirController::KASIR_COOKIE);
+        $logoutResponse->assertSessionMissing('kasir_authenticated');
+        $this->assertGuest();
+        $this->assertSame(
+            $tokenVersionBeforeLogout + 1,
+            (int) $kasirUser->fresh()->kasir_auth_token_version,
+            'Logout Kasir harus menaikkan versi token agar cookie lama tidak berlaku.'
+        );
+
+        // Cookie lama tidak boleh memulihkan akses setelah logout.
+        $oldCookieResponse = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $kasirCookieValue
+        )->get(route('kasir.index'));
+
+        $oldCookieResponse->assertRedirect(route('kasir.login'));
+        $this->assertGuest();
     }
 
     public function test_kasir_renders_best_sellers_variant_options_and_stores_item_options_cleanly(): void
     {
-        KasirController::ensureDefaultKasirUser();
-        $loginResponse = $this->post(route('kasir.login.post'), ['password' => 'password123']);
+        \App\Models\User::create([
+            'name' => 'Kasir Nucomu',
+            'email' => 'kasir@nucomu.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
+        $loginResponse = $this->post(route('kasir.login.post'), ['email' => 'kasir@nucomu.com', 'password' => 'password123']);
         $kasirCookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
         auth()->logout();
 
@@ -817,7 +626,7 @@ class NucomuFeatureTest extends TestCase
         $pageResponse->assertSee('Extra Shot');
         $pageResponse->assertSee('Lihat Keranjang');
         $pageResponse->assertViewHas('qrisImageUrl');
-        $pageResponse->assertViewHas('bestSellerItems', fn ($items) => $items->contains('id', $latte->id));
+        $pageResponse->assertViewHas('bestSellerItems', fn($items) => $items->contains('id', $latte->id));
 
         $orderResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
             ->postJson(route('kasir.orders.store'), [
@@ -857,5 +666,65 @@ class NucomuFeatureTest extends TestCase
             ['name' => 'Extra Shot', 'price' => 5000],
             'Catatan: Less ice, Less sugar',
         ], $order->items->first()->options);
+    }
+
+    public function test_admin_kasir_cookie_restores_authentication_after_session_expires(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin-cookie-test@nucomu.com',
+            'role' => 'admin',
+        ]);
+
+        $cookieValue = $admin->id . '|' . KasirController::generateCookieToken($admin);
+
+        $response = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $cookieValue
+        )->get(route('kasir.index'));
+
+        $response->assertOk();
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_admin_kasir_cookie_cannot_authorize_another_active_user(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+        ]);
+
+        $customer = User::factory()->create([
+            'role' => 'customer',
+        ]);
+
+        $cookieValue = $admin->id . '|' . KasirController::generateCookieToken($admin);
+
+        $response = $this->actingAs($customer)
+            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookieValue)
+            ->get(route('kasir.index'));
+
+        $response->assertRedirect(route('kasir.login'));
+        $this->assertAuthenticatedAs($customer);
+    }
+
+    public function test_kasir_cookie_cannot_switch_another_active_kasir_session(): void
+    {
+        $kasirA = User::factory()->create([
+            'role' => 'kasir',
+        ]);
+
+        $kasirB = User::factory()->create([
+            'role' => 'kasir',
+        ]);
+
+        $cookieValue = $kasirB->id . '|' . KasirController::generateCookieToken($kasirB);
+
+        $response = $this->actingAs($kasirA)
+            ->withSession(['kasir_authenticated' => true])
+            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookieValue)
+            ->get(route('kasir.index'));
+
+        $response->assertOk();
+        $this->assertAuthenticatedAs($kasirA);
+        $this->assertSame($kasirA->id, auth()->id());
     }
 }
