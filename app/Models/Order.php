@@ -134,6 +134,9 @@ class Order extends Model
 
     /**
      * Scope query to a specific transaction channel: 'direct', 'zendo', or 'grab'.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
      */
     #[Scope]
     protected function forChannel(Builder $query, string $channel): Builder
@@ -210,7 +213,9 @@ class Order extends Model
      * Scope query to only allowed transaction channels (e.g. direct, zendo, grab).
      * If $allowedChannels is empty, no orders will match.
      *
+     * @param  Builder<self>  $query
      * @param  array<int, string>  $allowedChannels
+     * @return Builder<self>
      */
     #[Scope]
     protected function forChannels(Builder $query, array $allowedChannels): Builder

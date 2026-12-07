@@ -540,6 +540,7 @@ class KasirController extends Controller
                 }
             }
 
+            /** @var \Illuminate\Database\Eloquent\Collection<int, Menu> $dbMenus */
             $dbMenus = Menu::with('category')->get();
             $mapChanged = false;
 
@@ -663,6 +664,7 @@ class KasirController extends Controller
             $menuName = trim((string) ($item['menu_name'] ?? ''));
             $qty = max(1, (int) ($item['qty'] ?? 1)) * $sign;
 
+            /** @var Menu|null $menuModel */
             $menuModel = null;
             try {
                 if (is_numeric($midRaw)) {
@@ -675,6 +677,7 @@ class KasirController extends Controller
                     $menuModel = Menu::whereRaw('LOWER(name) = ?', [strtolower($menuName)])->lockForUpdate()->first();
                 }
             } catch (\Throwable $e) {
+                /** @var Menu|null $menuModel */
                 $menuModel = null;
             }
 
@@ -791,6 +794,7 @@ class KasirController extends Controller
         $newOrdersCount = 0;
 
         try {
+            /** @var \Illuminate\Database\Eloquent\Collection<int, Order> $recentOrders */
             $recentOrders = Order::forChannels($kasirChannels)
                 ->with(['items', 'table'])
                 ->latest()
@@ -1038,6 +1042,7 @@ class KasirController extends Controller
                     $submittedUnitPrice = (int) $item['unit_price'];
                     $rawOptions = is_array($item['options'] ?? null) ? $item['options'] : [];
 
+                    /** @var Menu|null $menuModel */
                     $menuModel = null;
                     if (is_numeric($midRaw)) {
                         $midInt = (int) $midRaw;
@@ -1559,13 +1564,14 @@ class KasirController extends Controller
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
             $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
 
-            /** @var array<int, array<string, mixed>> $recentOrders */
+            /** @var \Illuminate\Database\Eloquent\Collection<int, Order> $recentOrderModels */
             $recentOrderModels = Order::forChannels($kasirChannels)
                 ->with(['items', 'table'])
                 ->latest()
                 ->take(200)
                 ->get();
 
+            /** @var array<int, array<string, mixed>> $recentOrders */
             $recentOrders = $recentOrderModels
                 ->map(fn (Order $o): array => $this->formatOrderForKasir($o))
                 ->values()
@@ -1690,6 +1696,7 @@ class KasirController extends Controller
         $markCompletedPaid = $request->boolean('mark_completed_paid') || $request->boolean('mark_processing_paid');
 
         $txEditResult = DB::transaction(function () use ($order, $validated, $markCompletedPaid): array {
+            /** @var Order $lockedOrder */
             $lockedOrder = Order::with(['items', 'table'])->whereKey($order->id)->lockForUpdate()->firstOrFail();
 
             if (! $lockedOrder->canBeEditedAtKasir()) {
@@ -1732,6 +1739,7 @@ class KasirController extends Controller
                 $qty = (int) $item['qty'];
                 $unitPrice = (int) $item['unit_price'];
 
+                /** @var Menu|null $menuModel */
                 $menuModel = null;
                 if (is_numeric($menuIdVal)) {
                     $midInt = (int) $menuIdVal;
@@ -1928,6 +1936,7 @@ class KasirController extends Controller
         $hasCashCols = Schema::hasColumn('orders', 'cash_received') && Schema::hasColumn('orders', 'change_amount');
 
         $txStatusResult = DB::transaction(function () use ($order, $validated, $hasCashCols): array {
+            /** @var Order $lockedOrder */
             $lockedOrder = Order::with(['items', 'table'])->whereKey($order->id)->lockForUpdate()->firstOrFail();
             $previousStatus = $lockedOrder->status;
             $targetStatus = $validated['status'];
