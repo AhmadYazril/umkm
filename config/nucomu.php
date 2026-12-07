@@ -886,6 +886,4 @@ return [
             'source' => 'google_maps',
         ],
     ],
-
-    'kasir_bypass_operating_hours' => filter_var(env('KASIR_BYPASS_OPERATING_HOURS', false), FILTER_VALIDATE_BOOLEAN),
 ];

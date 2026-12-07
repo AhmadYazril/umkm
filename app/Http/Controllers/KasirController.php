@@ -241,38 +241,6 @@ class KasirController extends Controller
             $statusMessage = "Kafe sudah tutup (tutup {$activeCloseTimeStr} WIB, toleransi {$graceMinutes} menit habis {$graceEndTimeStr} WIB). Semua transaksi dan status pesanan dikunci hingga {$nextOpenLabel}.";
         }
 
-        if ($nowWib === null && (bool) config('nucomu.kasir_bypass_operating_hours', false)) {
-            return [
-                'phase' => 'open',
-                'is_open' => true,
-                'is_grace_period' => false,
-                'is_fully_closed' => false,
-                'can_transact' => true,
-                'can_update_order_status' => true,
-                'grace_minutes' => self::CLOSING_GRACE_MINUTES,
-                'timezone' => self::OPERATING_TIMEZONE,
-                'has_db_rows' => (bool) ($schedule['has_db_rows'] ?? false),
-                'day_of_week' => $activeDow,
-                'day_name' => $activeDayName,
-                'is_closed_day' => false,
-                'open_time' => $activeOpenTimeStr ?: '11:00',
-                'close_time' => $activeCloseTimeStr ?: '21:00',
-                'grace_end_time' => $graceEndTimeStr,
-                'open_at_timestamp' => null,
-                'close_at_timestamp' => null,
-                'grace_end_at_timestamp' => null,
-                'seconds_until_close' => null,
-                'minutes_until_close' => null,
-                'seconds_until_grace_end' => null,
-                'minutes_until_grace_end' => null,
-                'next_open_label' => $nextOpenLabel,
-                'status_message' => 'Kafe sedang buka • Mode fleksibel aktif (pembatasan jam tutup kasir dimatikan sementara).',
-                'server_timestamp' => $currentNow->timestamp,
-                'current_time_wib' => $currentNow->format('H:i:s'),
-                'days' => $days,
-            ];
-        }
-
         return [
             'phase' => $phase,
             'is_open' => $isOpen,
