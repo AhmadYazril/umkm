@@ -46,7 +46,7 @@
                         <span class="material-symbols-outlined text-sm text-[var(--menu-muted)] font-light">restaurant</span>
                     </div>
                     <h3 id="best-hero-title" class="nucomu-serif-display text-4xl sm:text-5xl lg:text-[3.375rem] font-semibold text-[var(--menu-ink)] leading-[1.05] tracking-[-0.02em] transition-all duration-300">
-                        {!! $firstBestMenu['display_title'] ?? $firstBestMenu['name'] !!}
+                        {!! $firstBestMenu['display_title'] ?? e($firstBestMenu['name'] ?? '') !!}
                     </h3>
 
                     <div class="flex items-center space-x-3 my-4">

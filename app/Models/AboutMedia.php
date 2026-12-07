@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class AboutMedia extends Model
 {
@@ -114,6 +115,33 @@ class AboutMedia extends Model
      */
     public static function orderedSlots(bool $useCache = true): Collection
     {
+        $buildDefaults = static function (): Collection {
+            $defaults = static::defaultSlotDefinitions();
+            $slots = collect();
+
+            for ($slot = 1; $slot <= 5; $slot++) {
+                $def = $defaults[$slot];
+                $slots->push(new static([
+                    'slot' => $slot,
+                    'type' => $def['type'],
+                    'file_path' => $def['file_path'],
+                    'alt_text' => $def['alt_text'],
+                    'label' => $def['label'],
+                    'is_custom' => false,
+                ]));
+            }
+
+            return $slots;
+        };
+
+        try {
+            if (! Schema::hasTable((new static)->getTable())) {
+                return $buildDefaults();
+            }
+        } catch (\Throwable $e) {
+            return $buildDefaults();
+        }
+
         $fetcher = function (): Collection {
             $existing = static::orderBy('slot')->get()->keyBy('slot');
             $defaults = static::defaultSlotDefinitions();
