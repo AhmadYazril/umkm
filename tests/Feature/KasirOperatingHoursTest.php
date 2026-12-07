@@ -16,8 +16,14 @@ class KasirOperatingHoursTest extends TestCase
 
     private function loginAsKasirAndGetCookie(): string
     {
-        KasirController::ensureDefaultKasirUser();
+        \App\Models\User::create([
+            'name' => 'Kasir Nucomu',
+            'email' => 'kasir@nucomu.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
         $loginResponse = $this->post(route('kasir.login.post'), [
+            'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
         $loginResponse->assertRedirect(route('kasir.index'));

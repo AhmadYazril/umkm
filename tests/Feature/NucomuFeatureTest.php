@@ -18,6 +18,25 @@ class NucomuFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_account_can_login_to_kasir_with_explicit_credentials(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin-kasir-test@nucomu.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role' => 'admin',
+        ]);
+
+        $response = $this->post(route('kasir.login.post'), [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('kasir.index'));
+        $response->assertSessionHas('kasir_authenticated', true);
+        $response->assertCookie(KasirController::KASIR_COOKIE);
+        $this->assertAuthenticatedAs($admin);
+    }
+
     public function test_nucomu_home_page_loads_successfully(): void
     {
         $response = $this->get('/');
@@ -299,16 +318,27 @@ class NucomuFeatureTest extends TestCase
         $adminVisitWithoutKasirCookie->assertRedirect(route('kasir.login'));
         auth()->logout();
 
-        // 2. Login page loads cleanly with the Kasir account automatically ready and without exposing any password
+        \App\Models\User::create([
+            'name' => 'Kasir Nucomu',
+            'email' => 'kasir@nucomu.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
+
+        // 2. Login page requires manual email and password input without exposing account credentials
         $loginPage = $this->get(route('kasir.login'));
         $loginPage->assertOk();
-        $loginPage->assertSee('Masuk ke Kasir');
-        $loginPage->assertSee('Kasir Nucomu');
-        $loginPage->assertSee('kasir@nucomu.com');
+        $loginPage->assertSee('Masuk ke kasir');
+        $loginPage->assertSee('name="email"', false);
+        $loginPage->assertSee('name="password"', false);
+        $loginPage->assertSee('Masukkan email akun');
+        $loginPage->assertDontSee('kasir@nucomu.com');
         $loginPage->assertDontSee('password123');
 
-        // 3. Authenticate as kasir by entering ONLY the password and verify persistent cookie is set
+        // 3. Authenticate as kasir using explicit email and password and verify persistent cookie is set
+
         $loginResponse = $this->post(route('kasir.login.post'), [
+            'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
         $loginResponse->assertRedirect(route('kasir.index'));
@@ -463,10 +493,17 @@ class NucomuFeatureTest extends TestCase
         $this->assertSame(20, $dbMenu->stock);
         $this->assertTrue($dbMenu->is_available);
 
+        // Simulasikan Admin selesai bekerja dan Kasir kembali menggunakan workspace.
+        auth()->logout();
+
         // Kasir sync endpoint sees the DB menu and its exact stock (20)
-        $syncResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
+        $kasirUser = User::where('email', 'kasir@nucomu.com')->firstOrFail();
+        $syncResponse = $this->withCredentials()
+            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
             ->getJson(route('kasir.sync'));
+
         $syncResponse->assertOk();
+
         $this->assertSame(20, $syncResponse->json("stocks.{$dbMenu->id}.stock"));
 
         // Cashier updates stock in /kasir -> DB Menu model and /admin/menu reflect new stock (8)
@@ -493,17 +530,60 @@ class NucomuFeatureTest extends TestCase
         $this->assertSame(30, $dbMenu->fresh()->stock);
         $this->assertTrue($dbMenu->fresh()->is_available);
 
-        // 10. Logout clears session and expires persistent cookie
-        $logoutResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
-            ->post(route('kasir.logout'));
+        // 10. Logout Kasir tidak boleh menghapus session Admin.
+        $kasirUser = User::where('email', 'kasir@nucomu.com')->firstOrFail();
+        $tokenVersionBeforeLogout = (int) $kasirUser->kasir_auth_token_version;
+
+        $adminLogoutAttempt = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $kasirCookieValue
+        )->post(route('kasir.logout'));
+
+        $adminLogoutAttempt->assertRedirect(route('kasir.login'));
+        $this->assertAuthenticatedAs($adminUser);
+        $this->assertSame(
+            $tokenVersionBeforeLogout,
+            (int) $kasirUser->fresh()->kasir_auth_token_version,
+            'Request logout Kasir tidak boleh membatalkan token saat Admin aktif.'
+        );
+
+        // Logout Admin dari konteks test, lalu pulihkan autentikasi Kasir dari cookie.
+        auth()->logout();
+
+        $logoutResponse = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $kasirCookieValue
+        )->post(route('kasir.logout'));
+
         $logoutResponse->assertRedirect(route('kasir.login'));
         $logoutResponse->assertCookieExpired(KasirController::KASIR_COOKIE);
+        $logoutResponse->assertSessionMissing('kasir_authenticated');
+        $this->assertGuest();
+        $this->assertSame(
+            $tokenVersionBeforeLogout + 1,
+            (int) $kasirUser->fresh()->kasir_auth_token_version,
+            'Logout Kasir harus menaikkan versi token agar cookie lama tidak berlaku.'
+        );
+
+        // Cookie lama tidak boleh memulihkan akses setelah logout.
+        $oldCookieResponse = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $kasirCookieValue
+        )->get(route('kasir.index'));
+
+        $oldCookieResponse->assertRedirect(route('kasir.login'));
+        $this->assertGuest();
     }
 
     public function test_kasir_renders_best_sellers_variant_options_and_stores_item_options_cleanly(): void
     {
-        KasirController::ensureDefaultKasirUser();
-        $loginResponse = $this->post(route('kasir.login.post'), ['password' => 'password123']);
+        \App\Models\User::create([
+            'name' => 'Kasir Nucomu',
+            'email' => 'kasir@nucomu.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
+        $loginResponse = $this->post(route('kasir.login.post'), ['email' => 'kasir@nucomu.com', 'password' => 'password123']);
         $kasirCookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
         auth()->logout();
 
@@ -546,7 +626,7 @@ class NucomuFeatureTest extends TestCase
         $pageResponse->assertSee('Extra Shot');
         $pageResponse->assertSee('Lihat Keranjang');
         $pageResponse->assertViewHas('qrisImageUrl');
-        $pageResponse->assertViewHas('bestSellerItems', fn ($items) => $items->contains('id', $latte->id));
+        $pageResponse->assertViewHas('bestSellerItems', fn($items) => $items->contains('id', $latte->id));
 
         $orderResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
             ->postJson(route('kasir.orders.store'), [
@@ -586,5 +666,65 @@ class NucomuFeatureTest extends TestCase
             ['name' => 'Extra Shot', 'price' => 5000],
             'Catatan: Less ice, Less sugar',
         ], $order->items->first()->options);
+    }
+
+    public function test_admin_kasir_cookie_restores_authentication_after_session_expires(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin-cookie-test@nucomu.com',
+            'role' => 'admin',
+        ]);
+
+        $cookieValue = $admin->id . '|' . KasirController::generateCookieToken($admin);
+
+        $response = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $cookieValue
+        )->get(route('kasir.index'));
+
+        $response->assertOk();
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_admin_kasir_cookie_cannot_authorize_another_active_user(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+        ]);
+
+        $customer = User::factory()->create([
+            'role' => 'customer',
+        ]);
+
+        $cookieValue = $admin->id . '|' . KasirController::generateCookieToken($admin);
+
+        $response = $this->actingAs($customer)
+            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookieValue)
+            ->get(route('kasir.index'));
+
+        $response->assertRedirect(route('kasir.login'));
+        $this->assertAuthenticatedAs($customer);
+    }
+
+    public function test_kasir_cookie_cannot_switch_another_active_kasir_session(): void
+    {
+        $kasirA = User::factory()->create([
+            'role' => 'kasir',
+        ]);
+
+        $kasirB = User::factory()->create([
+            'role' => 'kasir',
+        ]);
+
+        $cookieValue = $kasirB->id . '|' . KasirController::generateCookieToken($kasirB);
+
+        $response = $this->actingAs($kasirA)
+            ->withSession(['kasir_authenticated' => true])
+            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookieValue)
+            ->get(route('kasir.index'));
+
+        $response->assertOk();
+        $this->assertAuthenticatedAs($kasirA);
+        $this->assertSame($kasirA->id, auth()->id());
     }
 }

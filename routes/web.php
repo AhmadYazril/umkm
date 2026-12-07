@@ -87,9 +87,9 @@ Route::get('/qr/pesanan/{code}', [AdminOrderController::class, 'qrDetail'])->nam
 Route::prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/login', [KasirController::class, 'showLogin'])->name('login');
     Route::post('/login', [KasirController::class, 'login'])->name('login.post');
-    Route::post('/logout', [KasirController::class, 'logout'])->name('logout');
-
     Route::middleware('kasir')->group(function () {
+        Route::post('/logout', [KasirController::class, 'logout'])->name('logout');
+
         Route::get('/', [KasirController::class, 'index'])->name('index');
         Route::get('/sinkron', [KasirController::class, 'syncData'])->name('sync');
         Route::get('/riwayat/rekap', [KasirController::class, 'exportRecap'])->name('orders.recap');
@@ -115,7 +115,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Protected admin routes
     Route::middleware('admin')->group(function () {
 
-        Route::get('/', fn () => redirect()->route('admin.dashboard'));
+        Route::get('/', fn() => redirect()->route('admin.dashboard'));
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // 1. Hero Section / Banner
