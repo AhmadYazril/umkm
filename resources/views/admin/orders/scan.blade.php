@@ -152,9 +152,8 @@
                             <div class="flex justify-between items-center py-1 border-b border-hairline">
                                 <span class="text-muted-text">Sumber Transaksi</span>
                                 @if($order->channel === 'zendo')
-                                    <span class="inline-flex items-center gap-1.5 font-bold text-rose-700">
-                                        <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-4 h-4 rounded-full object-cover">
-                                        <span>Zendo (Tanpa Barcode)</span>
+                                    <span class="inline-flex items-center gap-1.5 font-bold text-charcoal">
+                                        <span>Zendo (Arsip)</span>
                                     </span>
                                 @elseif($order->channel === 'grab')
                                     <span class="inline-flex items-center gap-1.5 font-bold text-emerald-800">
@@ -207,7 +206,9 @@
                         <div class="py-2.5 flex items-center justify-between text-xs">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 @if($ro->channel === 'zendo')
-                                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-6 h-6 rounded-full object-cover shrink-0">
+                                    <span class="w-6 h-6 rounded-md bg-warm-stone text-charcoal flex items-center justify-center shrink-0 text-[10px]">
+                                        <i class="fa-solid fa-box-archive"></i>
+                                    </span>
                                 @elseif($ro->channel === 'grab')
                                     <img src="{{ asset('images/logos/grabfood.png') }}" alt="GrabFood" class="w-6 h-6 rounded object-contain bg-white border border-hairline shrink-0">
                                 @else

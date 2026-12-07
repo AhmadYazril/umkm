@@ -40,7 +40,6 @@
         'admin.orders.scan*' => 'Scan Barcode Kasir',
         'admin.orders.*' => 'Daftar Pesanan',
         'admin.events.*' => 'Agenda & Event',
-        'admin.zendo.*' => 'Kurir Zendo',
         'admin.contact.*' => 'Kontak & Sosmed',
         'admin.settings.*' => 'Pengaturan Kafe',
         'admin.notifications.*' => 'Pusat Notifikasi',
@@ -389,7 +388,7 @@
                 </a>
 
                 {{-- Transaksi --}}
-                @php $isActive = request()->routeIs('admin.orders.*', 'admin.zendo.*'); @endphp
+                @php $isActive = request()->routeIs('admin.orders.*'); @endphp
                 <a href="{{ route('admin.orders.index', ['tab' => 'riwayat']) }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}">
                     <div class="flex items-center gap-[10px] min-w-0">
@@ -897,7 +896,7 @@
              aria-label="Navigasi Bawah Admin">
             @php
                 $isNavDash = request()->routeIs('admin.dashboard');
-                $isNavOrders = request()->routeIs('admin.orders.index', 'admin.orders.show', 'admin.zendo.*');
+                $isNavOrders = request()->routeIs('admin.orders.index', 'admin.orders.show');
                 $isNavScan = request()->routeIs('admin.orders.scan*');
                 $isNavMenus = request()->routeIs('admin.menus.*', 'admin.categories.*');
             @endphp

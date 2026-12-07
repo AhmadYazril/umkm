@@ -382,7 +382,8 @@ class BannerController extends Controller
         $expiringBanners = Banner::expiringSoon()
             ->orderBy('end_time')
             ->get()
-            ->map(function (Banner $banner) {
+            ->map(function ($banner) {
+                /** @var Banner $banner */
                 $diffMinutes = max(0, round(Carbon::now()->diffInMinutes($banner->end_time, false)));
 
                 return [

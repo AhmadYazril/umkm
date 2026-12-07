@@ -547,7 +547,7 @@
             {{-- KOLOM KIRI (sekitar 64% di Desktop): Toolbar + Grid Menu --}}
             <div class="flex-1 min-w-0 flex flex-col h-full md:overflow-hidden bg-canvas">
 
-                @if(!$orderModeDineIn && !$orderModeZendo)
+                @if(!$orderModeDineIn)
                     <div class="p-4 m-3 sm:m-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold flex items-center gap-3 shadow-xs">
                         <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg shrink-0"></i>
                         <span>Belum ada metode transaksi aktif. Hubungi admin.</span>
@@ -557,9 +557,9 @@
                 {{-- Toolbar Atas Kasir: Segmented Control, Meja/Pelanggan, Pencarian, & Scan --}}
                 <div class="shrink-0 bg-white border-b border-line px-3 py-3 sm:px-4 sm:py-3.5 lg:px-6 space-y-2.5 shadow-xs">
 
-                    {{-- Baris 1: Segmented Control Jenis Transaksi & Parameter Meja/Zendo --}}
+                    {{-- Baris 1: Jenis Transaksi & Parameter Meja/Pelanggan --}}
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-                        {{-- Segmented Control: Makan di Cafe | Zendo (44px) --}}
+                        {{-- Jenis Transaksi: Makan di Cafe (44px) --}}
                         <div class="h-11 min-h-[44px] inline-flex p-1 bg-canvas rounded-xl border border-line shrink-0" role="radiogroup" aria-label="Pilih jenis transaksi">
                             <span class="sr-only">Pilih jenis transaksi</span>
                             <button
@@ -573,19 +573,6 @@
                                 <i class="fa-solid fa-mug-hot text-xs"></i>
                                 <span>Makan di Cafe</span>
                                 <span id="txCheck-direct" class="w-4 h-4 rounded-full bg-white/20 text-white flex items-center justify-center text-[10px]"><i class="fa-solid fa-check"></i></span>
-                            </button>
-                            <button
-                                type="button"
-                                id="txTypeCard-zendo"
-                                onclick="selectTransactionChannel('zendo')"
-                                role="radio"
-                                aria-checked="false"
-                                class="h-full px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all text-sub hover:text-ink"
-                            >
-                                <i class="fa-solid fa-motorcycle text-xs"></i>
-                                <span>Zendo</span>
-                                <span class="hidden" aria-hidden="true" data-legacy-logo="{{ asset('images/logos/zendo-courier.png') }}"></span>
-                                <span id="txCheck-zendo" class="hidden w-4 h-4 rounded-full bg-forest text-white items-center justify-center text-[10px]"><i class="fa-solid fa-check"></i></span>
                             </button>
                         </div>
 
@@ -637,13 +624,6 @@
                             >
                         </div>
 
-                        {{-- Banner Ringkas Zendo --}}
-                        <div id="channelBox-zendo" class="hidden items-center gap-2">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-forest-soft text-forest text-xs font-bold border border-forest/20">
-                                <i class="fa-solid fa-motorcycle text-xs"></i>
-                                <span>Kurir Zendo sudah datang? Pilih menu yang dipesan kurir</span>
-                            </span>
-                        </div>
                     </div>
 
                     {{-- Baris 2: Pencarian Menu & Tombol Scan Barcode --}}
@@ -823,17 +803,6 @@
                                 Kosongkan
                             </button>
                         </div>
-                    </div>
-
-                    {{-- Input Nama Kurir / Pemesan (Hanya Tampil Saat Mode Zendo) --}}
-                    <div id="zendoCourierInputWrapper" class="hidden">
-                        <input
-                            type="text"
-                            id="kasirCustomerNameZendo"
-                            oninput="handleDraftMetaChange()"
-                            placeholder="Nama kurir atau pemesan (opsional)..."
-                            class="w-full h-9 bg-canvas border border-line rounded-lg px-3 text-xs text-ink placeholder-muted focus:outline-none focus:border-forest"
-                        >
                     </div>
                 </div>
 
@@ -1488,7 +1457,6 @@
                             <option value="semua">Semua Layanan</option>
                             <option value="direct">Makan di Cafe</option>
                             <option value="takeaway">Take Away</option>
-                            <option value="zendo">Zendo Delivery</option>
                         </select>
                     </div>
                 </div>
@@ -1585,16 +1553,6 @@
                     >
                         <i class="fa-solid fa-xmark text-base"></i>
                     </button>
-                </div>
-
-                {{-- Input Kurir Zendo di Mobile Sheet --}}
-                <div id="zendoCourierInputMobileWrapper" class="hidden pt-1">
-                    <input
-                        type="text"
-                        placeholder="Nama kurir atau pemesan (opsional)..."
-                        oninput="const d = document.getElementById('kasirCustomerNameZendo'); if(d){ d.value = this.value; handleDraftMetaChange(); }"
-                        class="w-full h-9 bg-canvas border border-line rounded-lg px-3 text-xs text-ink placeholder-muted focus:outline-none focus:border-forest"
-                    >
                 </div>
             </div>
 
@@ -2127,7 +2085,7 @@
                     <div class="space-y-1 min-w-0">
                         <h4 class="font-extrabold text-base text-ink">Transaksi</h4>
                         <p class="text-sm text-sub leading-relaxed">
-                            Pilih jenis transaksi (Makan di Cafe atau Zendo), ketuk menu untuk menambah pesanan ke keranjang, lalu tekan tombol <strong>Bayar</strong>.
+                            Pilih layanan (Di Tempat atau Bawa Pulang), ketuk menu untuk menambah pesanan ke keranjang, lalu tekan tombol <strong>Bayar</strong>.
                         </p>
                     </div>
                 </div>
@@ -2381,7 +2339,7 @@
 
             let activeTab = INITIAL_TAB || 'transaksi';
             let activeCategory = 'semua';
-            let transactionChannel = 'direct'; // 'direct' (Makan di Cafe) | 'zendo'
+            let transactionChannel = 'direct'; // 'direct' (Makan di Cafe)
             let serviceType = 'dine_in'; // 'dine_in' (Di Tempat) | 'takeaway' (Bawa Pulang)
             let scannedOrder = null; // { id, code, table_number, customer_name }
             let cart = []; // [{ key, menu_id, menu_name, unit_price, qty, options, notes }]
@@ -3235,13 +3193,11 @@
                 try {
                     const tableEl = document.getElementById('kasirTableNo');
                     const nameDirectEl = document.getElementById('kasirCustomerNameDirect');
-                    const nameZendoEl = document.getElementById('kasirCustomerNameZendo');
                     const payload = {
-                        channel: transactionChannel,
+                        channel: 'direct',
                         serviceType: serviceType,
                         tableNo: tableEl ? tableEl.value : '',
                         customerNameDirect: nameDirectEl ? nameDirectEl.value : '',
-                        customerNameZendo: nameZendoEl ? nameZendoEl.value : '',
                         scannedOrder: scannedOrder,
                         cart: cart,
                     };
@@ -3252,11 +3208,10 @@
             function clearDraftSession() {
                 try {
                     const payload = {
-                        channel: transactionChannel,
+                        channel: 'direct',
                         serviceType: serviceType,
                         tableNo: '',
                         customerNameDirect: '',
-                        customerNameZendo: '',
                         scannedOrder: null,
                         cart: [],
                     };
@@ -3271,7 +3226,7 @@
                     const parsed = JSON.parse(raw);
                     if (!parsed || typeof parsed !== 'object') return;
 
-                    transactionChannel = parsed.channel === 'zendo' ? 'zendo' : 'direct';
+                    transactionChannel = 'direct';
                     if (parsed.serviceType === 'takeaway' || parsed.serviceType === 'dine_in') {
                         serviceType = parsed.serviceType;
                     }
@@ -3279,10 +3234,8 @@
 
                     const tableEl = document.getElementById('kasirTableNo');
                     const nameDirectEl = document.getElementById('kasirCustomerNameDirect');
-                    const nameZendoEl = document.getElementById('kasirCustomerNameZendo');
                     if (tableEl && parsed.tableNo) tableEl.value = parsed.tableNo;
                     if (nameDirectEl && parsed.customerNameDirect) nameDirectEl.value = parsed.customerNameDirect;
-                    if (nameZendoEl && parsed.customerNameZendo) nameZendoEl.value = parsed.customerNameZendo;
 
                     if (Array.isArray(parsed.cart)) {
                         const restored = [];
@@ -3428,68 +3381,34 @@
             });
 
             // -----------------------------------------------------------------
-            // Langkah 1: Jenis Transaksi (Makan di Cafe / Zendo)
+            // Langkah 1: Jenis Transaksi (Makan di Cafe)
             // -----------------------------------------------------------------
-            window.selectTransactionChannel = function (channel) {
-                transactionChannel = channel === 'zendo' ? 'zendo' : 'direct';
+            window.selectTransactionChannel = function () {
+                transactionChannel = 'direct';
 
                 const directCard = document.getElementById('txTypeCard-direct');
-                const zendoCard = document.getElementById('txTypeCard-zendo');
                 const directCheck = document.getElementById('txCheck-direct');
-                const zendoCheck = document.getElementById('txCheck-zendo');
                 const directBox = document.getElementById('channelBox-direct');
-                const zendoBox = document.getElementById('channelBox-zendo');
-                const zendoWrapper = document.getElementById('zendoCourierInputWrapper');
-                const zendoMobileWrapper = document.getElementById('zendoCourierInputMobileWrapper');
-
-                const isDirect = transactionChannel === 'direct';
 
                 if (directCard) {
-                    directCard.setAttribute('aria-checked', String(isDirect));
-                    directCard.className = isDirect
-                        ? 'h-full px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all bg-forest text-white shadow-xs'
-                        : 'h-full px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all text-sub hover:text-ink';
+                    directCard.setAttribute('aria-checked', 'true');
+                    directCard.className = 'h-full px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all bg-forest text-white shadow-xs';
                 }
-                if (zendoCard) {
-                    zendoCard.setAttribute('aria-checked', String(!isDirect));
-                    zendoCard.className = !isDirect
-                        ? 'h-full px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all bg-forest text-white shadow-xs'
-                        : 'h-full px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all text-sub hover:text-ink';
-                }
-
                 if (directCheck) {
-                    directCheck.classList.toggle('hidden', !isDirect);
-                    directCheck.classList.toggle('inline-flex', isDirect);
+                    directCheck.classList.remove('hidden');
+                    directCheck.classList.add('inline-flex');
                 }
-                if (zendoCheck) {
-                    zendoCheck.classList.toggle('hidden', isDirect);
-                    zendoCheck.classList.toggle('inline-flex', !isDirect);
+                if (directBox) {
+                    directBox.classList.remove('hidden');
                 }
 
-                if (directBox) directBox.classList.toggle('hidden', !isDirect);
-                if (zendoBox) {
-                    zendoBox.classList.toggle('hidden', isDirect);
-                    zendoBox.classList.toggle('flex', !isDirect);
-                }
-                if (zendoWrapper) zendoWrapper.classList.toggle('hidden', isDirect);
-                if (zendoMobileWrapper) zendoMobileWrapper.classList.toggle('hidden', isDirect);
-
-                // Sembunyikan tombol scan barcode saat mode Zendo
                 const btnScan = document.getElementById('btnOpenBarcodeScanner');
                 if (btnScan) {
-                    btnScan.classList.toggle('hidden', !isDirect);
-                    btnScan.classList.toggle('inline-flex', isDirect);
+                    btnScan.classList.remove('hidden');
+                    btnScan.classList.add('inline-flex');
                 }
 
-                if (isDirect) {
-                    selectServiceType(serviceType);
-                }
-
-                if (!isDirect && scannedOrder) {
-                    scannedOrder = null;
-                    renderScannedOrderBanner();
-                }
-
+                selectServiceType(serviceType);
                 saveDraftToSession();
                 updateCartUI();
             };
@@ -4011,9 +3930,7 @@
 
                 const tableEl = document.getElementById('kasirTableNo');
                 let channelSummary = '';
-                if (transactionChannel === 'zendo') {
-                    channelSummary = 'Zendo';
-                } else if (serviceType === 'takeaway') {
+                if (serviceType === 'takeaway') {
                     channelSummary = 'Makan di Cafe · Bawa Pulang';
                 } else if (tableEl && tableEl.value) {
                     channelSummary = `Makan di Cafe · Di Tempat · Meja ${tableEl.value}`;
@@ -4727,18 +4644,16 @@
                 if (errBox) errBox.classList.add('hidden');
 
                 const tableEl = document.getElementById('kasirTableNo');
-                const nameEl = transactionChannel === 'zendo'
-                    ? document.getElementById('kasirCustomerNameZendo')
-                    : document.getElementById('kasirCustomerNameDirect');
+                const nameEl = document.getElementById('kasirCustomerNameDirect');
 
                 syncAllPendingCartNotes();
 
                 const payload = {
                     source_order_id: scannedOrder ? scannedOrder.id : null,
-                    order_channel: transactionChannel,
-                    service_type: transactionChannel === 'direct' ? serviceType : null,
-                    order_type: transactionChannel === 'zendo' ? 'take_away' : 'dine_in',
-                    table_no: (transactionChannel === 'direct' && serviceType !== 'takeaway' && tableEl) ? tableEl.value : '',
+                    order_channel: 'direct',
+                    service_type: serviceType,
+                    order_type: serviceType === 'takeaway' ? 'take_away' : 'dine_in',
+                    table_no: (serviceType !== 'takeaway' && tableEl) ? tableEl.value : '',
                     customer_name: nameEl ? nameEl.value.trim() : '',
                     payment_method: selectedPaymentMethod,
                     payment_status: 'paid',
@@ -5211,14 +5126,11 @@
             window.startNewTransaction = function () {
                 const tableEl = document.getElementById('kasirTableNo');
                 const nameDirectEl = document.getElementById('kasirCustomerNameDirect');
-                const nameZendoEl = document.getElementById('kasirCustomerNameZendo');
                 if (tableEl) tableEl.value = '';
                 if (nameDirectEl) nameDirectEl.value = '';
-                if (nameZendoEl) nameZendoEl.value = '';
 
                 closePaymentPopup();
-                // Ingat jenis transaksi dan pilihan layanan terakhir (direct/zendo dan dine_in/takeaway)
-                selectTransactionChannel(transactionChannel || 'direct');
+                selectTransactionChannel('direct');
                 selectServiceType(serviceType || 'dine_in');
                 updateCartUI();
 
@@ -6134,8 +6046,6 @@
                         if (isZ || isTa) return false;
                     } else if (riwayatChannelFilter === 'takeaway') {
                         if (!isTa) return false;
-                    } else if (riwayatChannelFilter === 'zendo') {
-                        if (!isZ) return false;
                     }
 
                     // 4. Filter Pencarian

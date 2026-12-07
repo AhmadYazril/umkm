@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AuthController extends Controller
 {
@@ -17,7 +18,11 @@ class AuthController extends Controller
 
     public static function generateAdminCookieToken(User $user): string
     {
-        return hash_hmac('sha256', 'nucomu_admin|'.$user->id.'|'.$user->email, (string) config('app.key'));
+        return hash_hmac(
+            'sha256',
+            'nucomu_admin|'.$user->id.'|'.$user->email.'|'.substr((string) $user->password, 0, 24),
+            (string) config('app.key')
+        );
     }
 
     public static function queueAdminAuthCookie(User $user): string
@@ -31,7 +36,7 @@ class AuthController extends Controller
                 self::ADMIN_COOKIE_MINUTES,
                 '/',
                 null,
-                false,
+                request()->isSecure(),
                 true,
                 false,
                 'lax'
@@ -78,6 +83,15 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        $throttleKey = 'admin-login:'.$request->ip().'|'.strtolower(trim((string) $request->input('email', '')));
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()->withErrors([
+                'email' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.",
+            ])->onlyInput('email');
+        }
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
@@ -86,6 +100,7 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, false)) {
             $user = Auth::user();
             if ($user->role === 'kasir') {
+                RateLimiter::clear($throttleKey);
                 $request->session()->regenerate();
                 $request->session()->put('kasir_authenticated', true);
                 KasirController::queueAuthCookie($user);
@@ -94,9 +109,11 @@ class AuthController extends Controller
             }
             if ($user->role !== 'admin') {
                 Auth::logout();
+                RateLimiter::hit($throttleKey, 60);
 
                 return back()->withErrors(['email' => 'Akun Anda tidak memiliki akses admin.']);
             }
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
             self::queueAdminAuthCookie($user);
 
@@ -107,6 +124,8 @@ class AuthController extends Controller
 
             return redirect()->to($intended);
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
     }

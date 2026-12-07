@@ -45,7 +45,7 @@
                 </div>
                 <div class="flex justify-between border-b border-zinc-800 pb-3">
                     <span class="text-zinc-400">Nomor Telepon</span>
-                    <span class="text-white font-mono">{{ $order->customer_phone }}</span>
+                    <span class="text-white font-mono">{{ $order->masked_phone }}</span>
                 </div>
 
                 {{-- Items Table --}}

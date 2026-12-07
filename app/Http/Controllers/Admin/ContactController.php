@@ -29,7 +29,7 @@ class ContactController extends Controller
                 : (string) config('nucomu.contact.whatsapp_number', '6281234567890'),
             'zendo_whatsapp' => ! $isPlaceholder($settings['zendo_whatsapp'] ?? null)
                 ? (string) $settings['zendo_whatsapp']
-                : (string) config('nucomu.contact.zendo_whatsapp', '6285707300240'),
+                : (string) config('nucomu.contact.zendo_whatsapp', '6285934960910'),
             'grabfood_url' => ! $isPlaceholder($settings['grabfood_url'] ?? null)
                 ? (string) $settings['grabfood_url']
                 : (string) config('nucomu.contact.grabfood_url', ''),
@@ -103,12 +103,10 @@ class ContactController extends Controller
         $cafeWa = self::normalizeAndValidatePhone($request->input('cafe_whatsapp'), 'cafe_whatsapp', 'Nomor WhatsApp cafe');
         Setting::set('cafe_whatsapp', $cafeWa);
 
-        // Normalize and validate Zendo WhatsApp (Optional, but if filled must be valid)
+        // Normalize and validate Zendo WhatsApp (Optional — used for landing page direct WA link)
         if ($request->filled('zendo_whatsapp')) {
             $zendoWa = self::normalizeAndValidatePhone($request->input('zendo_whatsapp'), 'zendo_whatsapp', 'Nomor WhatsApp Kurir Zendo');
             Setting::set('zendo_whatsapp', $zendoWa);
-            // Synchronize with courier 1 phone for consistency with Modul 8
-            Setting::set('zendo_courier_1_phone', $zendoWa);
         } else {
             Setting::set('zendo_whatsapp', '');
         }

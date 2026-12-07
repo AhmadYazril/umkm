@@ -131,9 +131,8 @@
                 <div>
                     <span class="text-muted-text block text-[11px]">Sumber Transaksi</span>
                     @if($order->channel === 'zendo')
-                        <div class="mt-1 inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold text-xs">
-                            <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-5 h-5 rounded-full object-cover bg-white">
-                            <span>Zendo &bull; Tanpa Barcode</span>
+                        <div class="mt-1 inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-warm-stone border border-hairline text-charcoal font-bold text-xs">
+                            <span>Zendo (Arsip)</span>
                         </div>
                     @elseif($order->channel === 'grab')
                         <div class="mt-1 inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs">

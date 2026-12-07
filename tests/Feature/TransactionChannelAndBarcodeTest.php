@@ -8,6 +8,7 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -97,46 +98,44 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $slipResponse->assertSee($orderCode);
     }
 
-    public function test_zendo_and_grab_orders_have_no_barcode_and_cannot_open_barcode_slip(): void
+    public function test_zendo_creation_is_rejected_and_legacy_zendo_and_grab_orders_have_no_barcode_slip(): void
     {
-        Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('order_mode_zendo_tracking', '0');
         $menu = $this->createSampleMenu();
 
-        $zendoRes = $this->postJson(route('nucomu.order.store'), [
+        // New Zendo & Grab orders via public web must be rejected (422)
+        $this->postJson(route('nucomu.order.store'), [
             'customer_name' => 'Nadia Zendo',
             'customer_phone' => '081234567899',
             'process_method' => 'zendo',
-            'barcode_type' => 'barcode', // Must be ignored for Zendo
-            'delivery_address' => 'Jl. Diponegoro No. 10, Tulungagung',
             'items' => [
                 [
                     'menu_id' => $menu->id,
                     'menu_name' => $menu->name,
-                    'unit_price' => 25000,
                     'qty' => 1,
-                    'line_total' => 25000,
                 ],
             ],
-            'total' => 35000,
-        ]);
+        ])->assertStatus(422);
 
-        $zendoRes->assertOk();
-        $zendoRes->assertJson([
-            'success' => true,
-            'order_channel' => Order::CHANNEL_ZENDO,
-            'barcode_type' => null,
-            'uses_barcode' => false,
-            'slip_url' => null,
-        ]);
+        $this->postJson(route('nucomu.order.store'), [
+            'customer_name' => 'Nadia Grab',
+            'process_method' => 'grab',
+            'items' => [
+                [
+                    'menu_id' => $menu->id,
+                    'qty' => 1,
+                ],
+            ],
+        ])->assertStatus(422);
 
-        $zendoOrder = Order::where('code', $zendoRes->json('order_code'))->firstOrFail();
+        // Historical Zendo & Grab DB orders have no barcode and redirect away from slip URL
+        $zendoOrder = Order::factory()->zendo()->create([
+            'code' => 'NCM-20261126-776',
+            'customer_name' => 'Kurir Zendo Arsip',
+        ]);
         $this->assertFalse($zendoOrder->uses_barcode);
         $this->assertNull($zendoOrder->effective_barcode_type);
-
-        // Visiting slip route for Zendo or Grab redirects away (no barcode slip)
         $this->get(route('nucomu.order.slip', ['code' => $zendoOrder->code]))
-            ->assertRedirect(route('nucomu.order'));
+            ->assertRedirect(route('home', ['#menu' => true]));
 
         $grabOrder = Order::factory()->grab()->create([
             'code' => 'NCM-20261126-777',
@@ -146,21 +145,23 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->assertFalse($grabOrder->uses_barcode);
         $this->assertNull($grabOrder->effective_barcode_type);
         $this->get(route('nucomu.order.slip', ['code' => $grabOrder->code]))
-            ->assertRedirect(route('nucomu.order'));
+            ->assertRedirect(route('home', ['#menu' => true]));
     }
 
-    public function test_kasir_pos_supports_direct_and_zendo_channels_while_removing_grabfood_from_kasir(): void
+    public function test_kasir_pos_supports_direct_channel_and_rejects_zendo_and_grabfood(): void
     {
+        $this->travelTo(Carbon::parse(now('Asia/Jakarta')->toDateString().' 14:00:00', 'Asia/Jakarta'));
         $kasirCookie = $this->createKasirCookie();
         $menu = $this->createSampleMenu();
 
-        // 1. Kasir workspace displays only Makan di Cafe & Zendo (GrabFood removed from Kasir)
+        // 1. Kasir workspace displays only Makan di Cafe (Zendo and GrabFood removed from Kasir POS)
         $kasirPage = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->get(route('kasir.index'));
         $kasirPage->assertOk();
         $kasirPage->assertSee('Pilih jenis transaksi');
         $kasirPage->assertSee('Makan di Cafe');
-        $kasirPage->assertSee('images/logos/zendo-courier.png');
+        $kasirPage->assertDontSee('txTypeCard-zendo', false);
+        $kasirPage->assertDontSee('images/logos/zendo-courier.png');
         $kasirPage->assertDontSee('images/logos/grabfood.png');
         $kasirPage->assertDontSee('GrabFood');
         $kasirPage->assertSee('nucomu-barcode.js');
@@ -202,13 +203,12 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $directReceipt->assertSee('receiptBarcodeTarget', false);
         $directReceipt->assertSee('Barcode Garis');
 
-        // 3. Create Zendo manual order in Kasir -> NO barcode, returns Zendo logo
-        $zendoRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
+        // 3. Zendo channel is rejected on Kasir POS store endpoint, while historical Zendo receipt renders safely
+        $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->postJson(route('kasir.orders.store'), [
                 'customer_name' => 'Kurir Zendo Anton',
-                'order_type' => 'dine_in', // Forced to take_away for partner orders
+                'order_type' => 'take_away',
                 'order_channel' => Order::CHANNEL_ZENDO,
-                'barcode_type' => Order::BARCODE_LINEAR, // Must be ignored
                 'payment_method' => 'cash',
                 'payment_status' => 'paid',
                 'cash_received' => 50000,
@@ -220,23 +220,17 @@ class TransactionChannelAndBarcodeTest extends TestCase
                         'qty' => 2,
                     ],
                 ],
-            ]);
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('order_channel');
 
-        $zendoRes->assertOk();
-        $zendoRes->assertJsonPath('order.order_channel', Order::CHANNEL_ZENDO);
-        $zendoRes->assertJsonPath('order.order_type', 'take_away');
-        $zendoRes->assertJsonPath('order.uses_barcode', false);
-        $zendoRes->assertJsonPath('order.barcode_type', null);
-        $this->assertNull($zendoRes->json('qr_url'));
-        $this->assertNull($zendoRes->json('slip_url'));
-        $this->assertStringContainsString('images/logos/zendo-courier.png', (string) $zendoRes->json('order.channel_logo'));
-
+        $historicalZendoOrder = Order::factory()->zendo()->create([
+            'code' => 'NCM-20261126-779',
+            'customer_name' => 'Kurir Zendo Anton',
+        ]);
         $zendoReceipt = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
-            ->get(route('kasir.orders.receipt', $zendoRes->json('order.id')));
+            ->get(route('kasir.orders.receipt', $historicalZendoOrder->id));
         $zendoReceipt->assertOk();
-        $zendoReceipt->assertSee('TRANSAKSI ZENDO');
-        $zendoReceipt->assertSee('Tanpa Barcode');
-        $zendoReceipt->assertSee('images/logos/zendo-courier.png');
         $zendoReceipt->assertDontSee('receiptBarcodeTarget', false);
 
         // 4. GrabFood is rejected on Kasir POS store endpoint, while existing Grab orders still render receipt cleanly
@@ -271,7 +265,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $grabReceipt->assertSee('images/logos/grabfood.png');
         $grabReceipt->assertDontSee('receiptBarcodeTarget', false);
 
-        // 5. Sync endpoint exposes Direct & Zendo orders (and excludes GrabFood from Kasir workspace)
+        // 5. Sync endpoint exposes Direct & archived Zendo orders (and excludes GrabFood from Kasir workspace)
         $syncRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->getJson(route('kasir.sync'));
         $syncRes->assertOk();
@@ -281,7 +275,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->assertNotContains(Order::CHANNEL_GRAB, $syncedChannels);
     }
 
-    public function test_admin_separates_transaction_history_by_direct_zendo_and_grab_and_exports_recap(): void
+    public function test_admin_displays_direct_transaction_history_without_zendo_logo_and_exports_recap(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
@@ -315,16 +309,14 @@ class TransactionChannelAndBarcodeTest extends TestCase
             'created_at' => now(),
         ]);
 
-        // Index page: riwayat hanya menampilkan 2 saluran (Makan di Cafe & Zendo)
-        // GrabFood tidak tampil di riwayat dan teks catatan pesanan lama muncul
+        // Index page: riwayat hanya menampilkan saluran aktif (Makan di Cafe) tanpa logo Zendo
         $indexRes = $this->actingAs($admin)->get(route('admin.orders.index'));
         $indexRes->assertOk();
         $indexRes->assertSee('id="transaction-history-section"', false);
         $indexRes->assertSee('Makan di Cafe');
-        $indexRes->assertSee('images/logos/zendo-courier.png');
+        $indexRes->assertDontSee('images/logos/zendo-courier.png');
         $indexRes->assertSee('pesanan lama dari metode yang sudah tidak dipakai tidak ditampilkan');
         $this->assertSame(1, $indexRes->viewData('totalChannelDirect'));
-        $this->assertSame(1, $indexRes->viewData('totalChannelZendo'));
 
         // Filter channel=direct
         $resDirect = $this->actingAs($admin)->get(route('admin.orders.index', ['channel' => 'direct']));
@@ -332,17 +324,14 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->assertCount(1, $resDirect->viewData('orders'));
         $this->assertSame($directOrder->code, $resDirect->viewData('orders')->first()->code);
 
-        // Filter channel=zendo
+        // Legacy channel=zendo & channel=grab normalized safely without error
         $resZendo = $this->actingAs($admin)->get(route('admin.orders.index', ['channel' => 'zendo']));
         $resZendo->assertOk();
         $this->assertCount(1, $resZendo->viewData('orders'));
-        $this->assertSame($zendoOrder->code, $resZendo->viewData('orders')->first()->code);
 
-        // Tautan lama channel=grab diperlakukan sebagai "Semua" tanpa error, pesanan grab tidak tampil di riwayat
         $resGrab = $this->actingAs($admin)->get(route('admin.orders.index', ['channel' => 'grab']));
         $resGrab->assertOk();
-        // Menampilkan pesanan aktif (Direct & Zendo), tidak menampilkan Grab
-        $this->assertCount(2, $resGrab->viewData('orders'));
+        $this->assertCount(1, $resGrab->viewData('orders'));
 
         // Export PDF filtered by channel=grab contains ONLY the Grab order
         $pdfRes = $this->actingAs($admin)->get(route('admin.orders.export', [

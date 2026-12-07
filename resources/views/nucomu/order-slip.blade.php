@@ -205,29 +205,6 @@
                 </div>
             </div>
 
-            {{-- DELIVERY ADDRESS & NOTES --}}
-            @if(!empty($deliveryAddress))
-                <div class="px-6 py-3.5 border-b border-[var(--border-soft)] bg-emerald-500/10 space-y-1">
-                    <div class="flex items-center justify-between">
-                        <p class="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-widest">
-                            <i class="fa-solid fa-location-dot mr-1"></i> Alamat Pengiriman (Kurir Zendo)
-                        </p>
-                        @if(!empty($distanceKm))
-                            <span class="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full">
-                                {{ number_format((float) $distanceKm, 1, ',', '.') }} km dari Kafe
-                            </span>
-                        @endif
-                    </div>
-                    <p class="text-xs text-[var(--text)]">{{ $deliveryAddress }}</p>
-                    @if(!empty($customerLat) && !empty($customerLng))
-                        <a href="https://www.google.com/maps?q={{ $customerLat }},{{ $customerLng }}" target="_blank"
-                           class="inline-flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 hover:underline font-semibold pt-0.5">
-                            <i class="fa-solid fa-map-pin"></i> Buka Titik Peta Pengiriman ↗
-                        </a>
-                    @endif
-                </div>
-            @endif
-
             @if(!empty($cleanNotes ?? $order->notes))
                 <div class="px-6 py-3 border-b border-[var(--border-soft)] bg-[var(--badge-bg)]">
                     <p class="text-[10px] text-[var(--text-muted)] uppercase tracking-widest mb-1">Catatan</p>
@@ -235,29 +212,13 @@
                 </div>
             @endif
 
-            {{-- TOTAL & ONGKIR BREAKDOWN --}}
+            {{-- TOTAL BREAKDOWN --}}
             <div class="px-6 py-5 bg-[var(--surface-strong-solid)] space-y-2">
-                @if(!empty($isZendoOrder) && !empty($deliveryFee) && $deliveryFee > 0)
-                    <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                        <span>Subtotal Menu</span>
-                        <span class="font-mono font-semibold text-[var(--text)]">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-400 pb-2 border-b border-[var(--border-soft)]">
-                        <span>
-                            @if($order->kind === 'zendo_chat' || empty($distanceKm))
-                                Ongkir (perkiraan, final dikonfirmasi kurir)
-                            @else
-                                Ongkir Kurir Zendo ({{ number_format((float) $distanceKm, 1, ',', '.') }} km)
-                            @endif
-                        </span>
-                        <span class="font-mono font-bold">Rp {{ number_format($deliveryFee, 0, ',', '.') }}</span>
-                    </div>
-                @endif
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-xs text-[var(--text-muted)]">Total Pembayaran</p>
                         <p class="text-[10px] text-[var(--text-faint)]">
-                            {{ !empty($isZendoOrder) ? '*Terkirim otomatis ke kontak Kurir Zendo' : '*Bayar tunai di kasir' }}
+                            *Bayar di kasir sesuai metode yang dipilih
                         </p>
                     </div>
                     <span class="font-mono font-black text-2xl text-[var(--text)] print-gold">
@@ -277,17 +238,6 @@
             </div>
         </div>
 
-        {{-- ZENDO WHATSAPP BUTTON (IF ZENDO ENABLED OR ZENDO ORDER) --}}
-        @if(!empty($zendoWhatsappUrl) && (!empty($isZendoOrder) || ($transactionMode ?? 'both') !== 'kasir'))
-            <div class="no-print">
-                <a href="{{ $zendoWhatsappUrl }}" target="_blank"
-                   class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-sm">
-                    <i class="fa-brands fa-whatsapp text-base"></i>
-                    <span>{{ !empty($isZendoOrder) ? 'Hubungi Kontak Kurir Zendo (+' . ($zendoWaClean ?? '') . ')' : 'Pesan Delivery via Kurir Zendo' }}</span>
-                </a>
-            </div>
-        @endif
-
         {{-- ACTION BUTTONS --}}
         <div class="flex flex-col sm:flex-row gap-3 no-print">
             <button onclick="window.print()"
@@ -304,18 +254,16 @@
         <div class="glass-card rounded-2xl p-4 border border-[var(--border)] no-print">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full {{ !empty($isZendoOrder) ? 'bg-emerald-500/20' : 'bg-[var(--badge-bg)]' }} flex items-center justify-center shrink-0">
-                        <i class="{{ !empty($isZendoOrder) ? 'fa-solid fa-check-double text-emerald-600 dark:text-emerald-400' : 'fa-solid fa-clock text-[var(--text)]' }} text-sm"></i>
+                    <div class="w-8 h-8 rounded-full bg-[var(--badge-bg)] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-clock text-[var(--text)] text-sm"></i>
                     </div>
                     <div>
                         <p class="text-xs font-bold text-[var(--text)]">
                             Status:
-                            <span class="{{ !empty($isZendoOrder) ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--text)]' }}">
-                                {{ !empty($isZendoOrder) ? 'Terkirim Otomatis ke Kontak Zendo' : 'Menunggu Kasir' }}
-                            </span>
+                            <span class="text-[var(--text)]">Menunggu Kasir</span>
                         </p>
                         <p class="text-[10px] text-[var(--text-muted)]">
-                            {{ !empty($isZendoOrder) ? 'Pesanan & titik alamat Anda telah dikirim ke kontak Kurir Zendo.' : 'Tunjukkan slip ini ke kasir untuk membayar.' }}
+                            Tunjukkan slip ini ke kasir untuk membayar.
                         </p>
                     </div>
                 </div>

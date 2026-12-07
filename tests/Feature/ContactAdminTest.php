@@ -59,7 +59,7 @@ class ContactAdminTest extends TestCase
 
         $payload = [
             'cafe_whatsapp' => '081234567890', // Starts with 08, must be normalized to 6281234567890
-            'zendo_whatsapp' => '085707300240', // Starts with 08, must be normalized to 6285707300240
+            'zendo_whatsapp' => '085707300240',
             'grabfood_url' => 'https://food.grab.com/id/id/restaurant/nucomu-cafe',
             'cafe_instagram' => '@nucomu.official', // Username format auto converted to URL
             'cafe_tiktok' => '@nucomu.tiktok',
@@ -77,7 +77,6 @@ class ContactAdminTest extends TestCase
 
         $this->assertEquals('6281234567890', Setting::get('cafe_whatsapp'));
         $this->assertEquals('6285707300240', Setting::get('zendo_whatsapp'));
-        $this->assertEquals('6285707300240', Setting::get('zendo_courier_1_phone'));
         $this->assertEquals('https://food.grab.com/id/id/restaurant/nucomu-cafe', Setting::get('grabfood_url'));
         $this->assertEquals('https://www.instagram.com/nucomu.official', Setting::get('cafe_instagram'));
         $this->assertEquals('https://www.tiktok.com/@nucomu.tiktok', Setting::get('cafe_tiktok'));
@@ -127,12 +126,11 @@ class ContactAdminTest extends TestCase
             'grabfood_url' => 'https://food.grab.com/id/id/restaurant/nucomu-sync-test',
         ]);
 
-        // 2. NucomuController getTransactionSettings should immediately return the synced data
+        // 2. NucomuController getTransactionSettings should immediately return the synced grabfood data
         $tx = (new NucomuController)->getTransactionSettings();
         $this->assertEquals('https://food.grab.com/id/id/restaurant/nucomu-sync-test', $tx['grabfood_url']);
-        $this->assertEquals('6289988776655', $tx['zendo_whatsapp_clean']);
 
-        // 3. NucomuController getContactSettings should also return the synced data
+        // 3. NucomuController getContactSettings should return synced grabfood & zendo whatsapp
         $contact = NucomuController::getContactSettings();
         $this->assertEquals('https://food.grab.com/id/id/restaurant/nucomu-sync-test', $contact['grabfood_url']);
         $this->assertEquals('6289988776655', $contact['zendo_whatsapp']);

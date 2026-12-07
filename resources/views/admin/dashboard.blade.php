@@ -504,7 +504,7 @@
             </div>
 
             <div class="mt-4 pt-3 border-t border-[#F0F3F1] text-xs text-[#7A847E]">
-                <span>Makan di Cafe dan Antar Zendo yang tercatat {{ $periodSmallLabel }}.</span>
+                <span>Pesanan tercatat {{ $periodSmallLabel }}.</span>
             </div>
         </div>
 

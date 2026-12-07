@@ -1,10 +1,22 @@
 <!-- SECTION 7: LAYANAN & PEMESANAN (MODERN ELEGANT MONOCHROME EDITORIAL) -->
 @php
     $txSettings = $txSettings ?? (class_exists(\App\Http\Controllers\NucomuController::class) ? (new \App\Http\Controllers\NucomuController())->getTransactionSettings() : []);
-    $orderModeZendo = (bool) ($txSettings['order_mode_zendo'] ?? (($txSettings['order_mode_zendo_tracking'] ?? false) || ($txSettings['order_mode_zendo_chat'] ?? false)));
     $orderModeGrabfood = (bool) ($txSettings['order_mode_grabfood'] ?? false);
     $rawGrabfoodUrl = $contact['grabfood_url'] ?? ($txSettings['grabfood_url'] ?? config('nucomu.contact.grabfood_url', ''));
     $layananGrabfoodUrl = !empty(trim((string) $rawGrabfoodUrl)) ? trim((string) $rawGrabfoodUrl) : 'https://food.grab.com';
+
+    $rawZendoWa = trim((string) ($contact['zendo_whatsapp'] ?? config('nucomu.contact.zendo_whatsapp', '')));
+    $zendoWaDigits = preg_replace('/[^0-9]/', '', $rawZendoWa);
+    if (str_starts_with($zendoWaDigits, '08')) {
+        $zendoWaDigits = '628'.substr($zendoWaDigits, 2);
+    } elseif (str_starts_with($zendoWaDigits, '8')) {
+        $zendoWaDigits = '628'.substr($zendoWaDigits, 1);
+    }
+    if ($zendoWaDigits === '') {
+        $fallbackCafeWa = preg_replace('/[^0-9]/', '', (string) ($contact['whatsapp_clean'] ?? config('nucomu.contact.whatsapp_number', '6285934960910')));
+        $zendoWaDigits = $fallbackCafeWa !== '' ? $fallbackCafeWa : '6285934960910';
+    }
+    $zendoWhatsappUrl = 'https://wa.me/'.$zendoWaDigits.'?text='.rawurlencode('Halo Zendo, saya ingin memesan menu Nucomu Cafe untuk delivery.');
 @endphp
 <section id="layanan" class="py-16 sm:py-20 lg:py-24 bg-[#FFFFFF] dark:bg-[var(--bg-page)] relative border-b border-[var(--border-soft)] overflow-hidden">
     <!-- Background Ambient Glow & Blueprint Dot Matrix Texture -->
@@ -30,14 +42,14 @@
         </div>
 
         <!-- 3-KARTU SEJAJAR & PANEL DETAIL RESERVASI (CSS GRID BERBASIS ORDER) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 {{ $orderModeZendo ? 'lg:grid-cols-3' : 'lg:grid-cols-2' }} gap-5 lg:gap-6 items-stretch relative">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 items-stretch relative">
             
             <!-- KARTU 1 (01 / RESERVASI) -->
             <div id="layanan-card-reservasi" 
                  role="button"
                  tabindex="0"
                  aria-label="Reservasi Meja & Acara Privat"
-                 class="layanan-card-reservasi layanan-interactive-card layanan-anim-card-1 relative nu-glass-card-strong text-[var(--text)] rounded-[1.375rem] p-6 sm:p-7 shadow-[var(--shadow)] flex flex-col justify-between text-left group overflow-hidden order-1 {{ $orderModeZendo ? 'md:col-span-2 lg:col-span-1' : 'md:col-span-1 lg:col-span-1' }} lg:order-1">
+                 class="layanan-card-reservasi layanan-interactive-card layanan-anim-card-1 relative nu-glass-card-strong text-[var(--text)] rounded-[1.375rem] p-6 sm:p-7 shadow-[var(--shadow)] flex flex-col justify-between text-left group overflow-hidden order-1 md:col-span-2 lg:col-span-1 lg:order-1">
                 
                 <!-- Watermark Nomor Cantik 01 -->
                 <span class="absolute top-2 right-4 text-5xl sm:text-6xl font-heading font-extrabold opacity-[0.04] group-hover:opacity-[0.09] transition-opacity duration-500 select-none pointer-events-none" style="color: var(--watermark-color);" aria-hidden="true">01</span>
@@ -101,11 +113,10 @@
                 </div>
             </div>
 
-            @if($orderModeZendo)
-            <!-- KARTU 2 (02 / DELIVERY) -->
+            <!-- KARTU 2 (02 / DELIVERY — LANGSUNG KE WHATSAPP ZENDO) -->
             <div role="button"
                  tabindex="0"
-                 aria-label="Delivery via WhatsApp"
+                 aria-label="Delivery via WhatsApp (Zendo)"
                  class="layanan-anim-card-2 layanan-interactive-card relative nu-glass-card text-[var(--text)] rounded-[1.375rem] p-6 sm:p-7 shadow-[var(--shadow)] flex flex-col justify-between text-left group overflow-hidden order-3 md:col-span-1 lg:order-2">
                 
                 <!-- Watermark Nomor Cantik 02 -->
@@ -117,16 +128,10 @@
                         <span class="text-[10px] sm:text-[10.5px] font-semibold text-[var(--text-muted)] uppercase tracking-[0.16em] font-body block">
                             02 / DELIVERY
                         </span>
-                        @if($orderModeZendo)
                         <span class="text-[9.5px] font-medium text-emerald-700 dark:text-emerald-400 bg-[#25D366]/10 px-2.5 py-0.5 rounded-full border border-[#25D366]/25 uppercase tracking-wider flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-[#25D366] animate-pulse"></span>
                             <span>Kurir Nucomu</span>
                         </span>
-                        @else
-                        <span class="text-[9.5px] font-medium text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded-full border border-rose-500/25 uppercase tracking-wider flex items-center gap-1">
-                            <span>🔴 Tutup Sementara</span>
-                        </span>
-                        @endif
                     </div>
 
                     <!-- Body Row -->
@@ -149,22 +154,17 @@
                                 </p>
                             </div>
 
-                            <!-- Tombol Pesan Sekarang -->
+                            <!-- Tombol Pesan Sekarang -> Direct WhatsApp Zendo -->
                             <div class="pt-4 mt-auto">
-                                @if($orderModeZendo)
-                                <button type="button" onclick="setModalProcessMethod('zendo'); openCartModal();" 
+                                <a href="{{ $zendoWhatsappUrl }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
                                    class="layanan-btn-action inline-flex items-center gap-2 bg-[var(--badge-bg)] hover:bg-[var(--accent-solid)] text-[var(--text)] hover:text-[var(--accent-solid-text)] border border-[var(--border)] hover:border-[var(--accent-solid)] font-semibold text-xs uppercase tracking-wider px-5 py-2.5 rounded-full shadow-2xs hover:shadow-sm transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)] cursor-pointer">
                                     <span>Pesan Sekarang</span>
                                     <svg class="w-3.5 h-3.5 text-current group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
                                     </svg>
-                                </button>
-                                @else
-                                <button type="button" disabled 
-                                   class="inline-flex items-center gap-2 bg-[var(--surface-muted)] text-[var(--text-muted)] border border-[var(--border)] font-semibold text-xs uppercase tracking-wider px-5 py-2.5 rounded-full opacity-60 cursor-not-allowed">
-                                    <span>Sedang Tutup</span>
-                                </button>
-                                @endif
+                                </a>
                             </div>
                         </div>
 
@@ -178,7 +178,6 @@
                     </div>
                 </div>
             </div>
-            @endif
 
             <!-- KARTU 3 (03 / ONLINE ORDER) -->
             <div role="button"
@@ -193,7 +192,7 @@
                     <!-- Header Kartu -->
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-[10px] sm:text-[10.5px] font-semibold text-[var(--text-muted)] uppercase tracking-[0.16em] font-body block">
-                            {{ $orderModeZendo ? '03 / ONLINE ORDER' : '02 / ONLINE ORDER' }}
+                            03 / ONLINE ORDER
                         </span>
                         @if($orderModeGrabfood)
                         <span class="text-[9.5px] font-medium text-emerald-700 dark:text-emerald-400 bg-[#00B14F]/10 px-2.5 py-0.5 rounded-full border border-[#00B14F]/25 uppercase tracking-wider flex items-center gap-1">
@@ -264,7 +263,7 @@
                  role="region" 
                  aria-labelledby="layanan-detail-title"
                  aria-hidden="true"
-                 class="layanan-detail-wrapper hidden col-span-1 md:col-span-2 {{ $orderModeZendo ? 'lg:col-span-3' : 'lg:col-span-2' }} order-2 lg:order-4 transition-all duration-400 ease-out overflow-hidden">
+                 class="layanan-detail-wrapper hidden col-span-1 md:col-span-2 lg:col-span-3 order-2 lg:order-4 transition-all duration-400 ease-out overflow-hidden">
                 
                 <div id="layanan-detail-card" 
                      class="relative bg-[var(--surface-solid)] bg-[image:var(--glow)] rounded-[20px] p-6 sm:p-7 lg:p-7 border border-[var(--border)] shadow-[var(--shadow)]">
@@ -638,15 +637,10 @@
                         if (typeof window.toggleLayananDetailPanel === 'function') {
                             window.toggleLayananDetailPanel();
                         }
-                    } else if (this.classList.contains('layanan-anim-card-2')) {
-                        if (typeof window.setModalProcessMethod === 'function' && typeof window.openCartModal === 'function') {
-                            window.setModalProcessMethod('zendo');
-                            window.openCartModal();
-                        }
-                    } else if (this.classList.contains('layanan-anim-card-3')) {
+                    } else if (this.classList.contains('layanan-anim-card-2') || this.classList.contains('layanan-anim-card-3')) {
                         var link = this.querySelector('a');
                         if (link && link.href) {
-                            window.open(link.href, link.target || '_blank');
+                            window.open(link.href, link.target || '_blank', 'noopener,noreferrer');
                         }
                     }
                 });

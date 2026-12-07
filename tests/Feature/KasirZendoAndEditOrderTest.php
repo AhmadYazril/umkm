@@ -7,12 +7,19 @@ use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Setting;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class KasirZendoAndEditOrderTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo(Carbon::parse(now('Asia/Jakarta')->toDateString().' 14:00:00', 'Asia/Jakarta'));
+    }
 
     private function loginAsKasirAndGetCookie(): string
     {
@@ -83,49 +90,72 @@ class KasirZendoAndEditOrderTest extends TestCase
         ];
     }
 
-    public function test_zendo_order_enters_pending_and_is_clearly_distinguished_from_dine_in_and_take_away_at_kasir(): void
+    /**
+     * Create a legacy pending/unpaid Zendo order directly in DB to verify backward-compatible
+     * Kasir edit/payment/cancellation handling for historical Zendo rows.
+     *
+     * @param  array<int, array{menu: Menu, qty: int}>  $lineItems
+     */
+    private function createLegacyZendoOrder(
+        array $lineItems,
+        string $customerName = 'Rani Zendo',
+        string $address = 'Jl. Mayor Sujadi No. 88, Tulungagung',
+        int $deliveryFee = 10000
+    ): Order {
+        $subtotal = 0;
+        foreach ($lineItems as $row) {
+            $subtotal += ((int) $row['menu']->price) * ((int) $row['qty']);
+            $row['menu']->decrement('stock', (int) $row['qty']);
+        }
+
+        $order = Order::create([
+            'code' => 'NCM-LEG-'.strtoupper(substr(md5($customerName.microtime()), 0, 6)),
+            'customer_name' => $customerName,
+            'customer_phone' => '081234567801',
+            'order_type' => 'take_away',
+            'order_channel' => Order::CHANNEL_ZENDO,
+            'delivery_address' => $address,
+            'delivery_fee' => $deliveryFee,
+            'subtotal' => $subtotal,
+            'total' => $subtotal + $deliveryFee,
+            'payment_method' => 'cash',
+            'payment_status' => 'unpaid',
+            'status' => 'pending',
+            'notes' => "[KURIR ZENDO] Alamat: {$address}",
+        ]);
+
+        foreach ($lineItems as $row) {
+            $menu = $row['menu'];
+            $qty = (int) $row['qty'];
+            $order->items()->create([
+                'menu_id' => $menu->id,
+                'menu_name' => $menu->name,
+                'unit_price' => (int) $menu->price,
+                'qty' => $qty,
+                'line_total' => ((int) $menu->price) * $qty,
+            ]);
+        }
+
+        return $order->load('items');
+    }
+
+    public function test_legacy_zendo_order_is_distinguished_from_dine_in_and_take_away_at_kasir(): void
     {
         Setting::set('order_mode_dine_in', '1');
-        Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('order_mode_zendo_tracking', '0');
-        Setting::set('zendo_tier_0_3', '10000');
 
         $menus = $this->seedSampleMenus();
 
-        // 1. Customer places Zendo order
-        $zendoRes = $this->postJson(route('nucomu.order.store'), [
+        // 1. Legacy Zendo order in DB (new Zendo checkout via web is rejected 422)
+        $this->postJson(route('nucomu.order.store'), [
             'customer_name' => 'Rani Zendo',
-            'customer_phone' => '081234567801',
             'process_method' => 'zendo',
-            'delivery_address' => 'Jl. Mayor Sujadi No. 88, Tulungagung',
-            'items' => [
-                [
-                    'menu_id' => $menus['cheesecake']->id,
-                    'menu_name' => $menus['cheesecake']->name,
-                    'unit_price' => 27000,
-                    'qty' => 1,
-                    'line_total' => 27000,
-                ],
-                [
-                    'menu_id' => $menus['nasiGoreng']->id,
-                    'menu_name' => $menus['nasiGoreng']->name,
-                    'unit_price' => 30000,
-                    'qty' => 1,
-                    'line_total' => 30000,
-                ],
-            ],
-            'total' => 67000,
-        ]);
+            'items' => [['menu_id' => $menus['cheesecake']->id, 'qty' => 1]],
+        ])->assertStatus(422);
 
-        $zendoRes->assertOk()->assertJson([
-            'success' => true,
-            'process_method' => 'zendo',
-            'subtotal' => 57000,
-            'delivery_fee' => 10000,
-            'grand_total' => 67000,
+        $zendoOrder = $this->createLegacyZendoOrder([
+            ['menu' => $menus['cheesecake'], 'qty' => 1],
+            ['menu' => $menus['nasiGoreng'], 'qty' => 1],
         ]);
-
-        $zendoOrder = Order::where('code', $zendoRes->json('order_code'))->with('items')->firstOrFail();
         $this->assertSame('pending', $zendoOrder->status);
         $this->assertSame('unpaid', $zendoOrder->payment_status);
         $this->assertTrue($zendoOrder->isZendo());
@@ -209,40 +239,15 @@ class KasirZendoAndEditOrderTest extends TestCase
             ->assertJsonPath('order.delivery_fee', 10000);
     }
 
-    public function test_kasir_can_edit_pending_zendo_order_items_adjust_stock_and_keep_delivery_fee(): void
+    public function test_kasir_can_edit_legacy_pending_zendo_order_items_adjust_stock_and_keep_delivery_fee(): void
     {
-        Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('zendo_tier_0_3', '10000');
-
         $menus = $this->seedSampleMenus();
 
-        // Customer initially orders Cheesecake x1 + Nasi Goreng x1 via Zendo (stocks: 10 -> 9 each)
-        $orderRes = $this->postJson(route('nucomu.order.store'), [
-            'customer_name' => 'Dina Pelanggan',
-            'customer_phone' => '081211112222',
-            'process_method' => 'zendo',
-            'delivery_address' => 'Jl. Diponegoro No. 14, Tulungagung',
-            'items' => [
-                [
-                    'menu_id' => $menus['cheesecake']->id,
-                    'menu_name' => $menus['cheesecake']->name,
-                    'unit_price' => 27000,
-                    'qty' => 1,
-                    'line_total' => 27000,
-                ],
-                [
-                    'menu_id' => $menus['nasiGoreng']->id,
-                    'menu_name' => $menus['nasiGoreng']->name,
-                    'unit_price' => 30000,
-                    'qty' => 1,
-                    'line_total' => 30000,
-                ],
-            ],
-            'total' => 67000,
-        ]);
-        $orderRes->assertOk();
+        $order = $this->createLegacyZendoOrder([
+            ['menu' => $menus['cheesecake'], 'qty' => 1],
+            ['menu' => $menus['nasiGoreng'], 'qty' => 1],
+        ], 'Dina Pelanggan', 'Jl. Diponegoro No. 14, Tulungagung', 10000);
 
-        $order = Order::where('code', $orderRes->json('order_code'))->firstOrFail();
         $this->assertSame(9, $menus['cheesecake']->fresh()->stock);
         $this->assertSame(9, $menus['nasiGoreng']->fresh()->stock);
         $this->assertSame(10, $menus['tiramisu']->fresh()->stock);
@@ -411,14 +416,15 @@ class KasirZendoAndEditOrderTest extends TestCase
 
     public function test_cancelling_pending_order_restores_stock_and_keeps_payment_unpaid(): void
     {
-        Setting::set('order_mode_zendo_chat', '1');
+        Setting::set('order_mode_dine_in', '1');
         $menus = $this->seedSampleMenus();
 
         $orderRes = $this->postJson(route('nucomu.order.store'), [
-            'customer_name' => 'Batal Zendo',
+            'customer_name' => 'Batal DineIn',
             'customer_phone' => '081233334444',
-            'process_method' => 'zendo',
-            'delivery_address' => 'Jl. Ahmad Yani No. 2',
+            'process_method' => 'kasir',
+            'dine_type' => 'dine_in',
+            'table_no' => '03',
             'items' => [
                 [
                     'menu_id' => $menus['cheesecake']->id,
@@ -428,7 +434,7 @@ class KasirZendoAndEditOrderTest extends TestCase
                     'line_total' => 54000,
                 ],
             ],
-            'total' => 64000,
+            'total' => 54000,
         ]);
         $orderRes->assertOk();
 
@@ -541,40 +547,15 @@ class KasirZendoAndEditOrderTest extends TestCase
         $this->assertSame('paid', $order->payment_status);
     }
 
-    public function test_kasir_completes_zendo_order_with_cash_calculates_change_against_subtotal_and_rejects_underpayment(): void
+    public function test_kasir_completes_legacy_zendo_order_with_cash_calculates_change_against_subtotal_and_rejects_underpayment(): void
     {
-        Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('zendo_tier_0_3', '10000');
-
         $menus = $this->seedSampleMenus();
 
-        // Zendo order: subtotal 57.000, delivery_fee 10.000, total 67.000
-        $zendoRes = $this->postJson(route('nucomu.order.store'), [
-            'customer_name' => 'Bayu Zendo',
-            'customer_phone' => '081299998888',
-            'process_method' => 'zendo',
-            'delivery_address' => 'Jl. Supriadi No. 12, Tulungagung',
-            'items' => [
-                [
-                    'menu_id' => $menus['cheesecake']->id,
-                    'menu_name' => $menus['cheesecake']->name,
-                    'unit_price' => 27000,
-                    'qty' => 1,
-                    'line_total' => 27000,
-                ],
-                [
-                    'menu_id' => $menus['nasiGoreng']->id,
-                    'menu_name' => $menus['nasiGoreng']->name,
-                    'unit_price' => 30000,
-                    'qty' => 1,
-                    'line_total' => 30000,
-                ],
-            ],
-            'total' => 67000,
-        ]);
-        $zendoRes->assertOk();
-
-        $order = Order::where('code', $zendoRes->json('order_code'))->firstOrFail();
+        // Legacy Zendo order: subtotal 57.000, delivery_fee 10.000, total 67.000
+        $order = $this->createLegacyZendoOrder([
+            ['menu' => $menus['cheesecake'], 'qty' => 1],
+            ['menu' => $menus['nasiGoreng'], 'qty' => 1],
+        ], 'Bayu Zendo', 'Jl. Supriadi No. 12, Tulungagung', 10000);
         $kasirCookie = $this->loginAsKasirAndGetCookie();
 
         // 1. Underpayment below subtotal (50.000 < 57.000) is rejected with 422
@@ -616,30 +597,11 @@ class KasirZendoAndEditOrderTest extends TestCase
 
     public function test_kasir_completes_order_with_qris_or_transfer_without_requiring_cash_change(): void
     {
-        Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('zendo_tier_0_3', '10000');
-
         $menus = $this->seedSampleMenus();
 
-        $zendoRes = $this->postJson(route('nucomu.order.store'), [
-            'customer_name' => 'Sinta Zendo QRIS',
-            'customer_phone' => '081277776666',
-            'process_method' => 'zendo',
-            'delivery_address' => 'Jl. Panglima Sudirman No. 9',
-            'items' => [
-                [
-                    'menu_id' => $menus['tiramisu']->id,
-                    'menu_name' => $menus['tiramisu']->name,
-                    'unit_price' => 28000,
-                    'qty' => 1,
-                    'line_total' => 28000,
-                ],
-            ],
-            'total' => 38000,
-        ]);
-        $zendoRes->assertOk();
-
-        $order = Order::where('code', $zendoRes->json('order_code'))->firstOrFail();
+        $order = $this->createLegacyZendoOrder([
+            ['menu' => $menus['tiramisu'], 'qty' => 1],
+        ], 'Sinta Zendo QRIS', 'Jl. Panglima Sudirman No. 9', 10000);
         $kasirCookie = $this->loginAsKasirAndGetCookie();
 
         // Courier chooses QRIS at cafe -> completed directly without cash_received / change
@@ -740,34 +702,15 @@ class KasirZendoAndEditOrderTest extends TestCase
         $this->assertSame(43000, $legacyZendo->total);
     }
 
-    public function test_receipt_displays_product_total_cafe_total_payment_and_change_with_zendo_fee_separated(): void
+    public function test_receipt_displays_product_total_cafe_total_payment_and_change_with_legacy_zendo_fee_separated(): void
     {
-        Setting::set('order_mode_zendo_chat', '1');
-        Setting::set('zendo_tier_0_3', '12000');
-
         $menus = $this->seedSampleMenus();
         $kasirCookie = $this->loginAsKasirAndGetCookie();
 
-        // 1. Zendo order: Cheesecake x1 (Rp 27.000) + Ongkir Zendo (Rp 12.000) -> Customer total Rp 39.000
-        $zendoRes = $this->postJson(route('nucomu.order.store'), [
-            'customer_name' => 'Al Zendo',
-            'customer_phone' => '081255554444',
-            'process_method' => 'zendo',
-            'delivery_address' => 'Kepatihan, Ringinpitu, Tulungagung',
-            'items' => [
-                [
-                    'menu_id' => $menus['cheesecake']->id,
-                    'menu_name' => $menus['cheesecake']->name,
-                    'unit_price' => 27000,
-                    'qty' => 1,
-                    'line_total' => 27000,
-                ],
-            ],
-            'total' => 39000,
-        ]);
-        $zendoRes->assertOk();
-
-        $zendoOrder = Order::where('code', $zendoRes->json('order_code'))->firstOrFail();
+        // 1. Legacy Zendo order: Cheesecake x1 (Rp 27.000) + Ongkir Zendo (Rp 12.000) -> Customer total Rp 39.000
+        $zendoOrder = $this->createLegacyZendoOrder([
+            ['menu' => $menus['cheesecake'], 'qty' => 1],
+        ], 'Al Zendo', 'Kepatihan, Ringinpitu, Tulungagung', 12000);
 
         // Courier pays Rp 50.000 cash at cafe for Rp 27.000 menu -> change Rp 23.000
         $payZendoRes = $this->withCredentials()

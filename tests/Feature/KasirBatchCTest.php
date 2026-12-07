@@ -7,12 +7,19 @@ use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class KasirBatchCTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo(Carbon::parse(now('Asia/Jakarta')->toDateString().' 14:00:00', 'Asia/Jakarta'));
+    }
 
     private function loginAsKasirAndGetCookie(): string
     {
@@ -391,7 +398,7 @@ class KasirBatchCTest extends TestCase
         $this->assertSame('Makan di Sini', $order->service_type_label);
     }
 
-    public function test_zendo_order_does_not_store_service_type(): void
+    public function test_kasir_rejects_zendo_channel_on_store(): void
     {
         $cookie = $this->loginAsKasirAndGetCookie();
 
@@ -408,7 +415,7 @@ class KasirBatchCTest extends TestCase
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
             ->postJson(route('kasir.orders.store'), [
                 'order_channel' => 'zendo',
-                'service_type' => 'takeaway', // harus diabaikan/dikosongkan untuk Zendo
+                'service_type' => 'takeaway',
                 'payment_method' => 'cash',
                 'payment_status' => 'paid',
                 'cash_received' => 5000,
@@ -422,11 +429,8 @@ class KasirBatchCTest extends TestCase
                 ],
             ]);
 
-        $response->assertOk();
-        $response->assertJsonPath('order.service_type', null);
-
-        $order = Order::where('code', $response->json('order.code'))->firstOrFail();
-        $this->assertNull($order->service_type);
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['order_channel']);
     }
 
     public function test_sync_and_view_payloads_include_service_type_and_ui_elements(): void

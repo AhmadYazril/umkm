@@ -7,12 +7,19 @@ use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class KasirBatchBTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo(Carbon::parse(now('Asia/Jakarta')->toDateString().' 14:00:00', 'Asia/Jakarta'));
+    }
 
     private function loginAsKasirAndGetCookie(): string
     {
@@ -227,8 +234,8 @@ class KasirBatchBTest extends TestCase
         $response->assertSee('id="successItemsContainer"', false);
         $response->assertSee('id="successItemsList"', false);
 
-        // 3. Transaksi Baru mengingat channel dan auto-fokus desktop
-        $response->assertSee('selectTransactionChannel(transactionChannel || \'direct\');', false);
+        // 3. Transaksi Baru mengingat channel direct dan auto-fokus desktop
+        $response->assertSee('selectTransactionChannel(\'direct\');', false);
         $response->assertSee('window.innerWidth >= 768', false);
     }
 }

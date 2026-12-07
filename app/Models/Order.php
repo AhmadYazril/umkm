@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -90,31 +89,31 @@ class Order extends Model
                         $table->string('service_type', 20)->nullable()->default(self::SERVICE_DINE_IN)->after('order_channel');
                     }
                 });
-            }
 
-            if (Schema::hasColumn('orders', 'order_channel')) {
-                DB::table('orders')
-                    ->where(function ($q): void {
-                        $q->whereNull('order_channel')
-                            ->orWhere('order_channel', self::CHANNEL_DIRECT);
-                    })
-                    ->where(function ($q): void {
-                        $q->where('notes', 'like', '%[KURIR ZENDO]%')
-                            ->orWhereNotNull('delivery_address')
-                            ->orWhere('form_data', 'like', '%"channel":"zendo"%');
-                    })
-                    ->update(['order_channel' => self::CHANNEL_ZENDO]);
+                if (Schema::hasColumn('orders', 'order_channel')) {
+                    DB::table('orders')
+                        ->where(function ($q): void {
+                            $q->whereNull('order_channel')
+                                ->orWhere('order_channel', self::CHANNEL_DIRECT);
+                        })
+                        ->where(function ($q): void {
+                            $q->where('notes', 'like', '%[KURIR ZENDO]%')
+                                ->orWhereNotNull('delivery_address')
+                                ->orWhere('form_data', 'like', '%"channel":"zendo"%');
+                        })
+                        ->update(['order_channel' => self::CHANNEL_ZENDO]);
 
-                DB::table('orders')
-                    ->where(function ($q): void {
-                        $q->whereNull('order_channel')
-                            ->orWhere('order_channel', self::CHANNEL_DIRECT);
-                    })
-                    ->where(function ($q): void {
-                        $q->where('notes', 'like', '%[GRAB%')
-                            ->orWhere('form_data', 'like', '%"channel":"grab"%');
-                    })
-                    ->update(['order_channel' => self::CHANNEL_GRAB]);
+                    DB::table('orders')
+                        ->where(function ($q): void {
+                            $q->whereNull('order_channel')
+                                ->orWhere('order_channel', self::CHANNEL_DIRECT);
+                        })
+                        ->where(function ($q): void {
+                            $q->where('notes', 'like', '%[GRAB%')
+                                ->orWhere('form_data', 'like', '%"channel":"grab"%');
+                        })
+                        ->update(['order_channel' => self::CHANNEL_GRAB]);
+                }
             }
 
             return true;
@@ -131,11 +130,6 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
-    }
-
-    public function zendoDelivery(): HasOne
-    {
-        return $this->hasOne(ZendoDelivery::class);
     }
 
     /**
@@ -249,24 +243,11 @@ class Order extends Model
         try {
             $dbSettings = Setting::pluck('value', 'key');
             $dineIn = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
-
-            $hasTrackingSetting = isset($dbSettings['order_mode_zendo_tracking']);
-            $hasChatSetting = isset($dbSettings['order_mode_zendo_chat']);
-            if ($hasTrackingSetting || $hasChatSetting) {
-                $zendo = in_array((string) ($dbSettings['order_mode_zendo_tracking'] ?? '0'), ['1', 'true', 'yes'], true)
-                    || in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true);
-            } else {
-                $zendo = in_array((string) ($dbSettings['order_mode_zendo'] ?? '1'), ['1', 'true', 'yes'], true);
-            }
-
             $grab = in_array((string) ($dbSettings['order_mode_grabfood'] ?? '1'), ['1', 'true', 'yes'], true);
 
             $active = [];
             if ($dineIn) {
                 $active[] = self::CHANNEL_DIRECT;
-            }
-            if ($zendo) {
-                $active[] = self::CHANNEL_ZENDO;
             }
             if ($grab) {
                 $active[] = self::CHANNEL_GRAB;
@@ -274,7 +255,7 @@ class Order extends Model
 
             return $active;
         } catch (\Throwable $e) {
-            return [self::CHANNEL_DIRECT, self::CHANNEL_ZENDO, self::CHANNEL_GRAB];
+            return [self::CHANNEL_DIRECT, self::CHANNEL_GRAB];
         }
     }
 
@@ -317,7 +298,6 @@ class Order extends Model
     public function getChannelLogoAttribute(): ?string
     {
         return match ($this->channel) {
-            self::CHANNEL_ZENDO => asset('images/logos/zendo-courier.png'),
             self::CHANNEL_GRAB => asset('images/logos/grabfood.png'),
             default => null,
         };
@@ -360,8 +340,7 @@ class Order extends Model
         $notes = (string) ($this->notes ?? '');
         $hasTrackingMarkers = str_contains($notes, 'Pin:')
             || str_contains($notes, 'Tahap_Zendo:')
-            || ! empty(data_get($this->form_data, 'customer_lat'))
-            || ($this->relationLoaded('zendoDelivery') ? ($this->zendoDelivery !== null) : $this->zendoDelivery()->exists());
+            || ! empty(data_get($this->form_data, 'customer_lat'));
 
         if ($hasTrackingMarkers) {
             return 'zendo_tracking';
@@ -448,17 +427,8 @@ class Order extends Model
     public function getEffectiveDeliveryAddressAttribute(): ?string
     {
         $direct = trim((string) ($this->delivery_address ?? ''));
-        if ($direct !== '') {
-            return $direct;
-        }
 
-        if ($this->relationLoaded('zendoDelivery') && $this->zendoDelivery) {
-            $zendoAddr = trim((string) ($this->zendoDelivery->delivery_address ?? ''));
-
-            return $zendoAddr !== '' ? $zendoAddr : null;
-        }
-
-        return null;
+        return $direct !== '' ? $direct : null;
     }
 
     public function getCafePayableAmountAttribute(): int
@@ -516,6 +486,20 @@ class Order extends Model
     public function getFormattedTotalAttribute(): string
     {
         return 'Rp '.number_format($this->total, 0, ',', '.');
+    }
+
+    public function getMaskedPhoneAttribute(): string
+    {
+        $raw = trim((string) ($this->customer_phone ?? ''));
+        if ($raw === '' || $raw === '-') {
+            return '-';
+        }
+        $len = strlen($raw);
+        if ($len <= 6) {
+            return substr($raw, 0, 2).str_repeat('*', max(1, $len - 2));
+        }
+
+        return substr($raw, 0, 4).str_repeat('*', $len - 7).substr($raw, -3);
     }
 
     public function getStatusLabelAttribute(): string

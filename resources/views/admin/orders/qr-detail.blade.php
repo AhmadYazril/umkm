@@ -68,9 +68,8 @@
                         <p class="font-bold text-ink-black text-base">{{ $order->customer_name }}</p>
                     </div>
                     @if($order->channel === 'zendo')
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[10px] font-bold">
-                            <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="Zendo" class="w-4 h-4 rounded-full object-cover">
-                            <span>Zendo</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warm-stone border border-hairline text-gray-800 text-[10px] font-bold">
+                            <span>Zendo (Arsip)</span>
                         </span>
                     @elseif($order->channel === 'grab')
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -347,7 +348,7 @@ class KasirController extends Controller
                 self::COOKIE_LIFETIME_MINUTES,
                 '/',
                 null,
-                false,
+                request()->isSecure(),
                 true,
                 false,
                 'lax'
@@ -400,7 +401,9 @@ class KasirController extends Controller
      */
     public function showLogin(Request $request): View|RedirectResponse
     {
-        self::ensureDefaultKasirUser();
+        if (app()->environment(['local', 'testing'])) {
+            self::ensureDefaultKasirUser();
+        }
 
         if (self::checkOrRestoreKasirAuth($request)) {
             return redirect()->route('kasir.index');
@@ -422,7 +425,18 @@ class KasirController extends Controller
      */
     public function login(Request $request): RedirectResponse
     {
-        self::ensureDefaultKasirUser();
+        if (app()->environment(['local', 'testing'])) {
+            self::ensureDefaultKasirUser();
+        }
+
+        $throttleKey = 'kasir-login:'.$request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()->withErrors([
+                'password' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$seconds} detik.",
+            ]);
+        }
 
         $validated = $request->validate([
             'email' => ['nullable', 'email'],
@@ -458,18 +472,22 @@ class KasirController extends Controller
 
             if (! $user->isKasir()) {
                 Auth::logout();
+                RateLimiter::hit($throttleKey, 60);
 
                 return back()->withErrors([
                     'password' => 'Akun Anda tidak memiliki akses ke halaman Kasir.',
                 ]);
             }
 
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
             $request->session()->put('kasir_authenticated', true);
             self::queueAuthCookie($user);
 
             return redirect()->route('kasir.index');
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'password' => 'Kata sandi kasir yang Anda masukkan salah.',
@@ -612,25 +630,49 @@ class KasirController extends Controller
      */
     public static function deductStockForOrderItems(array $items): array
     {
+        return self::adjustStockForOrderItems($items, -1);
+    }
+
+    /**
+     * Restore ordered quantities back to both the database Menu table and Kasir stock map
+     * (used when editing pending order items or cancelling an order).
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<string, int>
+     */
+    public static function restoreStockForOrderItems(array $items): array
+    {
+        return self::adjustStockForOrderItems($items, 1);
+    }
+
+    /**
+     * Shared atomic stock adjustment helper for order items.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<string, int>
+     */
+    private static function adjustStockForOrderItems(array $items, int $direction): array
+    {
         $instance = app(self::class);
         $stockMap = $instance->getStockMap();
         $updatedStocks = [];
+        $sign = $direction >= 0 ? 1 : -1;
 
         foreach ($items as $item) {
             $midRaw = $item['menu_id'] ?? null;
             $menuName = trim((string) ($item['menu_name'] ?? ''));
-            $qty = max(1, (int) ($item['qty'] ?? 1));
+            $qty = max(1, (int) ($item['qty'] ?? 1)) * $sign;
 
             $menuModel = null;
             try {
                 if (is_numeric($midRaw)) {
-                    $menuModel = Menu::find((int) $midRaw);
+                    $menuModel = Menu::whereKey((int) $midRaw)->lockForUpdate()->first();
                 }
                 if (! $menuModel && is_string($midRaw) && $midRaw !== '') {
-                    $menuModel = Menu::where('slug', $midRaw)->first();
+                    $menuModel = Menu::where('slug', $midRaw)->lockForUpdate()->first();
                 }
                 if (! $menuModel && $menuName !== '') {
-                    $menuModel = Menu::whereRaw('LOWER(name) = ?', [strtolower($menuName)])->first();
+                    $menuModel = Menu::whereRaw('LOWER(name) = ?', [strtolower($menuName)])->lockForUpdate()->first();
                 }
             } catch (\Throwable $e) {
                 $menuModel = null;
@@ -642,7 +684,7 @@ class KasirController extends Controller
                     ? (int) $menuModel->stock
                     : (isset($stockMap[$idKey]) ? (int) $stockMap[$idKey] : ($menuModel->is_available ? 25 : 0));
 
-                $newStock = max(0, $currentStock - $qty);
+                $newStock = max(0, $currentStock + $qty);
                 $isAvailable = $newStock > 0;
 
                 $stockMap[$idKey] = $newStock;
@@ -658,7 +700,7 @@ class KasirController extends Controller
             } elseif ($midRaw !== null && (string) $midRaw !== '') {
                 $mid = (string) $midRaw;
                 $currentStock = isset($stockMap[$mid]) ? (int) $stockMap[$mid] : 25;
-                $newStock = max(0, $currentStock - $qty);
+                $newStock = max(0, $currentStock + $qty);
 
                 $stockMap[$mid] = $newStock;
                 $updatedStocks[$mid] = $newStock;
@@ -671,70 +713,20 @@ class KasirController extends Controller
     }
 
     /**
-     * Restore ordered quantities back to both the database Menu table and Kasir stock map
-     * (used when editing pending order items or cancelling an order).
-     *
-     * @param  array<int, array<string, mixed>>  $items
-     * @return array<string, int>
+     * Synchronize the Kasir settings stock map from current Menu records.
      */
-    public static function restoreStockForOrderItems(array $items): array
+    public function syncStockMapFromMenus(): void
     {
-        $instance = app(self::class);
-        $stockMap = $instance->getStockMap();
-        $updatedStocks = [];
-
-        foreach ($items as $item) {
-            $midRaw = $item['menu_id'] ?? null;
-            $menuName = trim((string) ($item['menu_name'] ?? ''));
-            $qty = max(1, (int) ($item['qty'] ?? 1));
-
-            $menuModel = null;
-            try {
-                if (is_numeric($midRaw)) {
-                    $menuModel = Menu::find((int) $midRaw);
-                }
-                if (! $menuModel && is_string($midRaw) && $midRaw !== '') {
-                    $menuModel = Menu::where('slug', $midRaw)->first();
-                }
-                if (! $menuModel && $menuName !== '') {
-                    $menuModel = Menu::whereRaw('LOWER(name) = ?', [strtolower($menuName)])->first();
-                }
-            } catch (\Throwable $e) {
-                $menuModel = null;
+        try {
+            $stockMap = $this->getStockMap();
+            foreach (Menu::all(['id', 'stock', 'is_available']) as $menu) {
+                $stockMap[(string) $menu->id] = $menu->stock !== null
+                    ? max(0, (int) $menu->stock)
+                    : ($menu->is_available ? 25 : 0);
             }
-
-            if ($menuModel) {
-                $idKey = (string) $menuModel->id;
-                $currentStock = $menuModel->stock !== null
-                    ? (int) $menuModel->stock
-                    : (isset($stockMap[$idKey]) ? (int) $stockMap[$idKey] : ($menuModel->is_available ? 25 : 0));
-
-                $newStock = max(0, $currentStock + $qty);
-                $isAvailable = $newStock > 0;
-
-                $stockMap[$idKey] = $newStock;
-                $updatedStocks[$idKey] = $newStock;
-
-                try {
-                    $menuModel->update([
-                        'stock' => $newStock,
-                        'is_available' => $isAvailable,
-                    ]);
-                } catch (\Throwable $e) {
-                }
-            } elseif ($midRaw !== null && (string) $midRaw !== '') {
-                $mid = (string) $midRaw;
-                $currentStock = isset($stockMap[$mid]) ? (int) $stockMap[$mid] : 25;
-                $newStock = max(0, $currentStock + $qty);
-
-                $stockMap[$mid] = $newStock;
-                $updatedStocks[$mid] = $newStock;
-            }
+            $this->saveStockMap($stockMap);
+        } catch (\Throwable $e) {
         }
-
-        $instance->saveStockMap($stockMap);
-
-        return $updatedStocks;
     }
 
     /**
@@ -768,7 +760,7 @@ class KasirController extends Controller
         $rawCode = trim((string) $request->query('code', ''));
         if ($rawCode !== '') {
             $cleanCode = $this->extractOrderCode($rawCode);
-            $scannedOrder = Order::where('code', $cleanCode)->with(['items', 'table', 'zendoDelivery'])->first();
+            $scannedOrder = Order::where('code', $cleanCode)->with(['items', 'table'])->first();
             if ($scannedOrder) {
                 $scannedOrderPayload = $this->formatOrderForKasir($scannedOrder);
             }
@@ -783,18 +775,16 @@ class KasirController extends Controller
 
         $dbSettings = Setting::pluck('value', 'key');
         $orderModeDineIn = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
-        $orderModeZendo = in_array((string) ($dbSettings['order_mode_zendo_tracking'] ?? '0'), ['1', 'true', 'yes'], true)
-            || in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true)
-            || in_array((string) ($dbSettings['order_mode_zendo'] ?? '0'), ['1', 'true', 'yes'], true);
+        $orderModeZendo = false;
         $orderModeGrabfood = false;
 
-        // Kasir hanya menangani transaksi Makan di Cafe (direct) dan Zendo (GrabFood dihilangkan dari kasir)
+        // Kasir menangani transaksi baru Makan di Cafe (direct); arsip legacy Zendo tetap terbaca di Riwayat
         $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
         $newOrdersCount = 0;
 
         try {
             $recentOrders = Order::forChannels($kasirChannels)
-                ->with(['items', 'table', 'zendoDelivery'])
+                ->with(['items', 'table'])
                 ->latest()
                 ->take(200)
                 ->get();
@@ -894,7 +884,7 @@ class KasirController extends Controller
             'customer_name' => ['nullable', 'string', 'max:100'],
             'customer_phone' => ['nullable', 'string', 'max:30'],
             'order_type' => ['nullable', 'string', 'in:dine_in,take_away'],
-            'order_channel' => ['nullable', 'string', 'in:direct,zendo'],
+            'order_channel' => ['nullable', 'string', 'in:direct'],
             'service_type' => ['nullable', 'string', 'in:dine_in,takeaway'],
             'barcode_type' => ['nullable', 'string', 'in:qr,barcode'],
             'table_no' => ['nullable', 'string', 'max:50'],
@@ -912,7 +902,7 @@ class KasirController extends Controller
             'items.*.notes' => ['nullable', 'string', 'max:100'],
             'items.*.item_notes' => ['nullable', 'string', 'max:255'],
         ], [
-            'order_channel.in' => 'Jenis transaksi hanya mendukung Makan di Cafe atau Zendo.',
+            'order_channel.in' => 'Jenis transaksi hanya mendukung Makan di Cafe (Dine-In / Bawa Pulang).',
             'service_type.in' => 'Pilihan layanan hanya mendukung Makan di Tempat atau Bawa Pulang.',
             'payment_method.required' => 'Pilih metode pembayaran terlebih dahulu.',
             'payment_method.in' => 'Metode pembayaran hanya mendukung Cash atau QRIS.',
@@ -924,10 +914,10 @@ class KasirController extends Controller
         ]);
 
         $orderChannel = strtolower((string) ($validated['order_channel'] ?? Order::CHANNEL_DIRECT));
-        if (! in_array($orderChannel, [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO], true)) {
+        if ($orderChannel !== Order::CHANNEL_DIRECT) {
             return response()->json([
                 'success' => false,
-                'message' => 'Jenis transaksi hanya mendukung Makan di Cafe atau Zendo.',
+                'message' => 'Jenis transaksi hanya mendukung Makan di Cafe (Dine-In / Bawa Pulang).',
             ], 422);
         }
 
@@ -991,6 +981,7 @@ class KasirController extends Controller
                 $hasBarcodeColumn,
                 $hasServiceTypeColumn
             ): array {
+                /** @var Order|null $existingOrder */
                 $existingOrder = null;
                 $oldQtyByMenuId = [];
                 $oldQtyByFallbackKey = [];
@@ -1252,7 +1243,7 @@ class KasirController extends Controller
                     }
 
                     $existingOrder->refresh();
-                    $order = $existingOrder->load(['items', 'table', 'zendoDelivery']);
+                    $order = $existingOrder->load(['items', 'table']);
                 } else {
                     $noteParts = [];
                     if ($orderChannel === Order::CHANNEL_ZENDO) {
@@ -1332,7 +1323,7 @@ class KasirController extends Controller
                     }
 
                     $order->refresh();
-                    $order->load(['items', 'table', 'zendoDelivery']);
+                    $order->load(['items', 'table']);
                 }
 
                 // Step 6: Atomically update stock on locked Menu rows (applying exact delta for scanned orders)
@@ -1560,11 +1551,14 @@ class KasirController extends Controller
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
             $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
 
-            $recentOrders = Order::forChannels($kasirChannels)
-                ->with(['items', 'table', 'zendoDelivery'])
+            /** @var array<int, array<string, mixed>> $recentOrders */
+            $recentOrderModels = Order::forChannels($kasirChannels)
+                ->with(['items', 'table'])
                 ->latest()
                 ->take(200)
-                ->get()
+                ->get();
+
+            $recentOrders = $recentOrderModels
                 ->map(fn (Order $o): array => $this->formatOrderForKasir($o))
                 ->values()
                 ->all();
@@ -1584,7 +1578,7 @@ class KasirController extends Controller
             'cafe_status' => self::getCafeOperatingStatus(),
             'channel_config' => [
                 'direct' => true,
-                'zendo' => true,
+                'zendo' => false,
                 'grab' => false,
             ],
         ]);
@@ -1609,7 +1603,7 @@ class KasirController extends Controller
             return redirect()->route('kasir.index', ['tab' => 'transaksi']);
         }
 
-        $order = Order::where('code', $cleanCode)->with(['items', 'table', 'zendoDelivery'])->first();
+        $order = Order::where('code', $cleanCode)->with(['items', 'table'])->first();
 
         if (! $order) {
             if ($request->expectsJson()) {
@@ -1658,7 +1652,7 @@ class KasirController extends Controller
             ], 422);
         }
 
-        $order->load(['items', 'table', 'zendoDelivery']);
+        $order->load(['items', 'table']);
 
         if (! $order->canBeEditedAtKasir()) {
             return response()->json([
@@ -1685,93 +1679,127 @@ class KasirController extends Controller
             'items.*.notes.max' => 'Catatan item maksimal 100 karakter.',
         ]);
 
-        $oldQtyByMenuId = [];
-        $oldItemsPayload = [];
-        foreach ($order->items as $existingItem) {
-            if ($existingItem->menu_id !== null) {
-                $midKey = (string) $existingItem->menu_id;
-                $oldQtyByMenuId[$midKey] = ($oldQtyByMenuId[$midKey] ?? 0) + (int) $existingItem->qty;
-            }
-            $oldItemsPayload[] = [
-                'menu_id' => $existingItem->menu_id,
-                'menu_name' => $existingItem->menu_name,
-                'qty' => (int) $existingItem->qty,
-            ];
-        }
-
-        $subtotal = 0;
-        $normalizedItems = [];
-
-        foreach ($validated['items'] as $item) {
-            $menuIdVal = $item['menu_id'] ?? null;
-            $menuName = trim((string) $item['menu_name']);
-            $qty = (int) $item['qty'];
-            $unitPrice = (int) $item['unit_price'];
-
-            $menuModel = null;
-            if (is_numeric($menuIdVal)) {
-                $menuModel = Menu::find((int) $menuIdVal);
-            }
-            if (! $menuModel && $menuName !== '') {
-                $menuModel = Menu::whereRaw('LOWER(name) = ?', [strtolower($menuName)])->first();
-            }
-
-            if ($menuModel) {
-                $midKey = (string) $menuModel->id;
-                $oldQtyForMenu = $oldQtyByMenuId[$midKey] ?? 0;
-                $currentStock = $menuModel->stock !== null ? (int) $menuModel->stock : ($menuModel->is_available ? 25 : 0);
-
-                if ($oldQtyForMenu === 0 && (! $menuModel->is_available || $currentStock <= 0)) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => "Menu '{$menuModel->name}' sedang habis dan tidak dapat ditambahkan.",
-                    ], 422);
-                }
-
-                $validMenuId = $menuModel->id;
-                $menuName = $menuModel->name;
-                if ($unitPrice <= 0 && (int) $menuModel->price > 0) {
-                    $unitPrice = (int) $menuModel->price;
-                }
-            } else {
-                $validMenuId = is_numeric($menuIdVal) && Menu::whereKey($menuIdVal)->exists()
-                    ? (int) $menuIdVal
-                    : null;
-            }
-
-            $rawItemNote = (string) ($item['notes'] ?? ($item['item_notes'] ?? ''));
-            $cleanItemNote = mb_substr(strip_tags(trim($rawItemNote)), 0, 100);
-            $storedItemNote = $cleanItemNote !== '' ? $cleanItemNote : null;
-
-            $storedOptions = $this->normalizeOrderItemOptions(
-                is_array($item['options'] ?? null) ? $item['options'] : [],
-                $cleanItemNote
-            );
-
-            $lineTotal = $unitPrice * $qty;
-            $subtotal += $lineTotal;
-
-            $normalizedItems[] = [
-                'menu_id' => $validMenuId,
-                'menu_name' => $menuName,
-                'unit_price' => $unitPrice,
-                'qty' => $qty,
-                'options' => $storedOptions,
-                'notes' => $storedItemNote,
-                'line_total' => $lineTotal,
-            ];
-        }
-
-        $deliveryFee = $order->effective_delivery_fee;
-        $grandTotal = $subtotal + $deliveryFee;
         $markCompletedPaid = $request->boolean('mark_completed_paid') || $request->boolean('mark_processing_paid');
 
-        DB::transaction(function () use ($order, $normalizedItems, $subtotal, $deliveryFee, $grandTotal, $markCompletedPaid, $validated): void {
-            $order->items()->delete();
+        $txEditResult = DB::transaction(function () use ($order, $validated, $markCompletedPaid): array {
+            $lockedOrder = Order::with(['items', 'table'])->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if (! $lockedOrder->canBeEditedAtKasir()) {
+                return [
+                    'error' => true,
+                    'status' => 422,
+                    'message' => 'Pesanan yang sudah dibayar, selesai, atau dibatalkan tidak dapat diubah.',
+                ];
+            }
+
+            $oldQtyByMenuId = [];
+            $oldItemsPayload = [];
+            $lockedMenus = [];
+
+            foreach ($lockedOrder->items as $existingItem) {
+                if ($existingItem->menu_id !== null) {
+                    $midInt = (int) $existingItem->menu_id;
+                    $oldQtyByMenuId[$midInt] = ($oldQtyByMenuId[$midInt] ?? 0) + (int) $existingItem->qty;
+                    if (! isset($lockedMenus[$midInt])) {
+                        $m = Menu::whereKey($midInt)->lockForUpdate()->first();
+                        if ($m) {
+                            $lockedMenus[$midInt] = $m;
+                        }
+                    }
+                }
+                $oldItemsPayload[] = [
+                    'menu_id' => $existingItem->menu_id,
+                    'menu_name' => $existingItem->menu_name,
+                    'qty' => (int) $existingItem->qty,
+                ];
+            }
+
+            $subtotal = 0;
+            $normalizedItems = [];
+            $newQtyByMenuId = [];
+
+            foreach ($validated['items'] as $item) {
+                $menuIdVal = $item['menu_id'] ?? null;
+                $menuName = trim((string) $item['menu_name']);
+                $qty = (int) $item['qty'];
+                $unitPrice = (int) $item['unit_price'];
+
+                $menuModel = null;
+                if (is_numeric($menuIdVal)) {
+                    $midInt = (int) $menuIdVal;
+                    $menuModel = $lockedMenus[$midInt] ?? Menu::whereKey($midInt)->lockForUpdate()->first();
+                    if ($menuModel) {
+                        $lockedMenus[$menuModel->id] = $menuModel;
+                    }
+                }
+                if (! $menuModel && $menuName !== '') {
+                    $menuModel = Menu::whereRaw('LOWER(name) = ?', [strtolower($menuName)])->lockForUpdate()->first();
+                    if ($menuModel) {
+                        $lockedMenus[$menuModel->id] = $menuModel;
+                    }
+                }
+
+                if ($menuModel) {
+                    $oldQtyForMenu = $oldQtyByMenuId[$menuModel->id] ?? 0;
+                    $currentStock = $menuModel->stock !== null ? (int) $menuModel->stock : ($menuModel->is_available ? 25 : 0);
+
+                    if ($oldQtyForMenu === 0 && (! $menuModel->is_available || $currentStock <= 0)) {
+                        return [
+                            'error' => true,
+                            'status' => 422,
+                            'message' => "Menu '{$menuModel->name}' sedang habis dan tidak dapat ditambahkan.",
+                        ];
+                    }
+
+                    $newQtyByMenuId[$menuModel->id] = ($newQtyByMenuId[$menuModel->id] ?? 0) + $qty;
+                    if ($newQtyByMenuId[$menuModel->id] > ($currentStock + $oldQtyForMenu)) {
+                        return [
+                            'error' => true,
+                            'status' => 422,
+                            'message' => "Stok '{$menuModel->name}' tidak mencukupi.",
+                        ];
+                    }
+
+                    $validMenuId = $menuModel->id;
+                    $menuName = $menuModel->name;
+                    if ($unitPrice <= 0 && (int) $menuModel->price > 0) {
+                        $unitPrice = (int) $menuModel->price;
+                    }
+                } else {
+                    $validMenuId = null;
+                }
+
+                $rawItemNote = (string) ($item['notes'] ?? ($item['item_notes'] ?? ''));
+                $cleanItemNote = mb_substr(strip_tags(trim($rawItemNote)), 0, 100);
+                $storedItemNote = $cleanItemNote !== '' ? $cleanItemNote : null;
+
+                $storedOptions = $this->normalizeOrderItemOptions(
+                    is_array($item['options'] ?? null) ? $item['options'] : [],
+                    $cleanItemNote
+                );
+
+                $lineTotal = $unitPrice * $qty;
+                $subtotal += $lineTotal;
+
+                $normalizedItems[] = [
+                    'menu_id' => $validMenuId,
+                    'menu_name' => $menuName,
+                    'unit_price' => $unitPrice,
+                    'qty' => $qty,
+                    'options' => $storedOptions,
+                    'notes' => $storedItemNote,
+                    'line_total' => $lineTotal,
+                ];
+            }
+
+            $deliveryFee = $lockedOrder->effective_delivery_fee;
+            $grandTotal = $subtotal + $deliveryFee;
+
+            $lockedOrder->items()->delete();
 
             foreach ($normalizedItems as $item) {
                 OrderItem::create([
-                    'order_id' => $order->id,
+                    'order_id' => $lockedOrder->id,
                     'menu_id' => $item['menu_id'],
                     'menu_name' => $item['menu_name'],
                     'unit_price' => $item['unit_price'],
@@ -1789,8 +1817,8 @@ class KasirController extends Controller
             ];
 
             if ($markCompletedPaid) {
-                $payableAfterEdit = $order->isZendo() ? $subtotal : $grandTotal;
-                $existingFormData = is_array($order->form_data) ? $order->form_data : [];
+                $payableAfterEdit = $lockedOrder->isZendo() ? $subtotal : $grandTotal;
+                $existingFormData = is_array($lockedOrder->form_data) ? $lockedOrder->form_data : [];
                 $existingFormData['cash_received'] = $payableAfterEdit;
                 $existingFormData['change_amount'] = 0;
 
@@ -1802,15 +1830,42 @@ class KasirController extends Controller
                 }
             }
 
-            $order->update($orderUpdates);
+            $lockedOrder->update($orderUpdates);
+
+            $allMenuIds = array_unique(array_merge(array_keys($oldQtyByMenuId), array_keys($newQtyByMenuId)));
+            foreach ($allMenuIds as $midInt) {
+                $menuModel = $lockedMenus[$midInt] ?? null;
+                if (! $menuModel) {
+                    continue;
+                }
+                $currentStock = $menuModel->stock !== null ? (int) $menuModel->stock : ($menuModel->is_available ? 25 : 0);
+                $delta = ($oldQtyByMenuId[$midInt] ?? 0) - ($newQtyByMenuId[$midInt] ?? 0);
+                $newStock = max(0, $currentStock + $delta);
+                $menuModel->update([
+                    'stock' => $newStock,
+                    'is_available' => $newStock > 0,
+                ]);
+            }
+
+            return [
+                'error' => false,
+                'old_items' => $oldItemsPayload,
+                'new_items' => $normalizedItems,
+            ];
         });
 
-        $restoredStocks = self::restoreStockForOrderItems($oldItemsPayload);
-        $deductedStocks = self::deductStockForOrderItems($normalizedItems);
-        $updatedStocks = array_replace($restoredStocks, $deductedStocks);
+        if (! empty($txEditResult['error'])) {
+            return response()->json([
+                'success' => false,
+                'message' => $txEditResult['message'],
+            ], (int) ($txEditResult['status'] ?? 422));
+        }
+
+        $this->syncStockMapFromMenus();
+        $updatedStocks = $this->getStockMap();
 
         $order->refresh();
-        $order->load(['items', 'table', 'zendoDelivery']);
+        $order->load(['items', 'table']);
 
         $todayOrdersCount = Order::whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
         $todayRevenue = (int) Order::whereDate('created_at', today())->where('status', '!=', 'cancelled')->sum('total');
@@ -1862,119 +1917,132 @@ class KasirController extends Controller
             'cash_received' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $order->loadMissing(['items', 'table', 'zendoDelivery']);
-        $previousStatus = $order->status;
-        $targetStatus = $validated['status'];
+        $hasCashCols = Schema::hasColumn('orders', 'cash_received') && Schema::hasColumn('orders', 'change_amount');
 
-        // Validasi urutan status di server: Baru (pending) -> Diproses (processing) -> Selesai (completed)
-        // Kasir hanya bisa mengubah satu arah, tidak bisa mundur atau melompat
-        if ($previousStatus !== $targetStatus && ! in_array($previousStatus, ['cancelled'], true) && $targetStatus !== 'cancelled') {
-            if ($previousStatus === 'pending' && $targetStatus === 'completed' && empty($validated['payment_status'])) {
-                if ($request->expectsJson()) {
-                    return response()->json([
-                        'success' => false,
+        $txStatusResult = DB::transaction(function () use ($order, $validated, $hasCashCols): array {
+            $lockedOrder = Order::with(['items', 'table'])->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $previousStatus = $lockedOrder->status;
+            $targetStatus = $validated['status'];
+
+            if ($previousStatus !== $targetStatus && ! in_array($previousStatus, ['cancelled'], true) && $targetStatus !== 'cancelled') {
+                if ($previousStatus === 'pending' && $targetStatus === 'completed' && empty($validated['payment_status'])) {
+                    return [
+                        'error' => true,
+                        'field' => 'status',
                         'message' => 'Pesanan harus diproses terlebih dahulu sebelum ditandai selesai.',
-                    ], 422);
+                    ];
                 }
 
-                return back()->withErrors(['status' => 'Pesanan harus diproses terlebih dahulu sebelum ditandai selesai.']);
-            }
-
-            if ($previousStatus === 'completed' && in_array($targetStatus, ['pending', 'processing', 'ready'], true)) {
-                if ($request->expectsJson()) {
-                    return response()->json([
-                        'success' => false,
+                if ($previousStatus === 'completed' && in_array($targetStatus, ['pending', 'processing', 'ready'], true)) {
+                    return [
+                        'error' => true,
+                        'field' => 'status',
                         'message' => 'Pesanan yang sudah selesai tidak dapat diubah mundur.',
-                    ], 422);
+                    ];
                 }
 
-                return back()->withErrors(['status' => 'Pesanan yang sudah selesai tidak dapat diubah mundur.']);
-            }
-
-            if (in_array($previousStatus, ['processing', 'ready'], true) && $targetStatus === 'pending') {
-                if ($request->expectsJson()) {
-                    return response()->json([
-                        'success' => false,
+                if (in_array($previousStatus, ['processing', 'ready'], true) && $targetStatus === 'pending') {
+                    return [
+                        'error' => true,
+                        'field' => 'status',
                         'message' => 'Status pesanan tidak dapat diubah mundur.',
-                    ], 422);
+                    ];
                 }
-
-                return back()->withErrors(['status' => 'Status pesanan tidak dapat diubah mundur.']);
             }
-        }
 
-        $effectivePaymentMethod = ! empty($validated['payment_method'])
-            ? $validated['payment_method']
-            : ($order->payment_method ?? 'cash');
-        $effectivePaymentStatus = ! empty($validated['payment_status'])
-            ? $validated['payment_status']
-            : ($order->payment_status ?? 'unpaid');
+            $effectivePaymentMethod = ! empty($validated['payment_method'])
+                ? $validated['payment_method']
+                : ($lockedOrder->payment_method ?? 'cash');
+            $effectivePaymentStatus = ! empty($validated['payment_status'])
+                ? $validated['payment_status']
+                : ($lockedOrder->payment_status ?? 'unpaid');
 
-        // Untuk Kurir Zendo, nominal yang dibayar kurir ke kafe adalah subtotal menu (ongkir milik kurir)
-        $payableAmount = $order->isZendo() ? $order->effective_subtotal : (int) $order->total;
-        $cashReceived = isset($validated['cash_received']) ? (int) $validated['cash_received'] : null;
+            $payableAmount = $lockedOrder->isZendo() ? $lockedOrder->effective_subtotal : (int) $lockedOrder->total;
+            $cashReceived = isset($validated['cash_received']) ? (int) $validated['cash_received'] : null;
 
-        if ($effectivePaymentMethod === 'cash' && $effectivePaymentStatus === 'paid' && $cashReceived !== null && $cashReceived > 0 && $cashReceived < $payableAmount) {
+            if ($effectivePaymentMethod === 'cash' && $effectivePaymentStatus === 'paid' && $cashReceived !== null && $cashReceived > 0 && $cashReceived < $payableAmount) {
+                return [
+                    'error' => true,
+                    'field' => 'cash_received',
+                    'message' => 'Uang yang diterima kurang dari total tagihan.',
+                ];
+            }
+
+            $recordedCash = $effectivePaymentMethod === 'cash' && $cashReceived !== null && $cashReceived > 0
+                ? $cashReceived
+                : $payableAmount;
+            $changeAmount = $effectivePaymentMethod === 'cash'
+                ? max(0, $recordedCash - $payableAmount)
+                : 0;
+
+            $updateData = ['status' => $targetStatus];
+            if (! empty($validated['payment_status'])) {
+                $updateData['payment_status'] = $validated['payment_status'];
+            }
+            if (! empty($validated['payment_method'])) {
+                $updateData['payment_method'] = $validated['payment_method'];
+            }
+
+            if ($effectivePaymentStatus === 'paid' && $targetStatus !== 'cancelled') {
+                $existingFormData = is_array($lockedOrder->form_data) ? $lockedOrder->form_data : [];
+                $existingFormData['cash_received'] = $recordedCash;
+                $existingFormData['change_amount'] = $changeAmount;
+                $updateData['form_data'] = $existingFormData;
+
+                if ($hasCashCols) {
+                    $updateData['cash_received'] = $recordedCash;
+                    $updateData['change_amount'] = $changeAmount;
+                }
+            }
+
+            $lockedOrder->update($updateData);
+
+            $itemsPayload = $lockedOrder->items->map(fn (OrderItem $i): array => [
+                'menu_id' => $i->menu_id,
+                'menu_name' => $i->menu_name,
+                'qty' => (int) $i->qty,
+            ])->all();
+
+            $updatedStocks = [];
+            if ($previousStatus !== 'cancelled' && $lockedOrder->status === 'cancelled') {
+                $updatedStocks = self::restoreStockForOrderItems($itemsPayload);
+            } elseif ($previousStatus === 'cancelled' && $lockedOrder->status !== 'cancelled') {
+                $updatedStocks = self::deductStockForOrderItems($itemsPayload);
+            }
+
+            return [
+                'error' => false,
+                'payable_amount' => $payableAmount,
+                'cash_received' => $recordedCash,
+                'change_amount' => $changeAmount,
+                'stocks' => $updatedStocks,
+            ];
+        });
+
+        if (! empty($txStatusResult['error'])) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Uang yang diterima kurang dari total tagihan.',
+                    'message' => $txStatusResult['message'],
                 ], 422);
             }
 
-            return back()->withErrors(['cash_received' => 'Uang yang diterima kurang dari total tagihan.']);
+            return back()->withErrors([$txStatusResult['field'] => $txStatusResult['message']]);
         }
 
-        $recordedCash = $effectivePaymentMethod === 'cash' && $cashReceived !== null && $cashReceived > 0
-            ? $cashReceived
-            : $payableAmount;
-        $changeAmount = $effectivePaymentMethod === 'cash'
-            ? max(0, $recordedCash - $payableAmount)
-            : 0;
-
-        $updateData = ['status' => $validated['status']];
-        if (! empty($validated['payment_status'])) {
-            $updateData['payment_status'] = $validated['payment_status'];
-        }
-        if (! empty($validated['payment_method'])) {
-            $updateData['payment_method'] = $validated['payment_method'];
-        }
-
-        if ($effectivePaymentStatus === 'paid' && $validated['status'] !== 'cancelled') {
-            $existingFormData = is_array($order->form_data) ? $order->form_data : [];
-            $existingFormData['cash_received'] = $recordedCash;
-            $existingFormData['change_amount'] = $changeAmount;
-            $updateData['form_data'] = $existingFormData;
-
-            if (Schema::hasColumn('orders', 'cash_received') && Schema::hasColumn('orders', 'change_amount')) {
-                $updateData['cash_received'] = $recordedCash;
-                $updateData['change_amount'] = $changeAmount;
-            }
-        }
-
-        $order->update($updateData);
-
-        $updatedStocks = [];
-        $itemsPayload = $order->items->map(fn (OrderItem $i): array => [
-            'menu_id' => $i->menu_id,
-            'menu_name' => $i->menu_name,
-            'qty' => (int) $i->qty,
-        ])->all();
-
-        if ($previousStatus !== 'cancelled' && $order->status === 'cancelled') {
-            $updatedStocks = self::restoreStockForOrderItems($itemsPayload);
-        } elseif ($previousStatus === 'cancelled' && $order->status !== 'cancelled') {
-            $updatedStocks = self::deductStockForOrderItems($itemsPayload);
-        }
+        $payableAmount = (int) $txStatusResult['payable_amount'];
+        $recordedCash = (int) $txStatusResult['cash_received'];
+        $changeAmount = (int) $txStatusResult['change_amount'];
+        $updatedStocks = (array) $txStatusResult['stocks'];
 
         $order->refresh();
-        $order->load(['items', 'table', 'zendoDelivery']);
+        $order->load(['items', 'table']);
 
         if ($request->expectsJson()) {
-            $activeChannels = Order::getActiveChannels();
-            $todayOrdersCount = Order::forChannels($activeChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
-            $todayRevenue = (int) Order::forChannels($activeChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->sum('total');
-            $pendingOrdersCount = $this->countUnpaidOrders($activeChannels);
+            $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
+            $todayOrdersCount = Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
+            $todayRevenue = (int) Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->sum('total');
+            $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
 
             $message = match ($order->status) {
                 'processing' => "Pesanan #{$order->code} sedang diproses",
@@ -2009,7 +2077,7 @@ class KasirController extends Controller
      */
     public function receipt(Order $order): View
     {
-        $order->load(['table', 'items', 'zendoDelivery']);
+        $order->load(['table', 'items']);
 
         return view('admin.orders.receipt', compact('order'));
     }
@@ -2022,7 +2090,7 @@ class KasirController extends Controller
         self::ensureDatabaseSchemaAndSync();
 
         $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
-        $query = Order::forChannels($kasirChannels)->with(['items', 'table', 'zendoDelivery']);
+        $query = Order::forChannels($kasirChannels)->with(['items', 'table']);
 
         $period = strtolower(trim((string) $request->query('period', 'semua')));
         if ($period === 'hari_ini') {
@@ -2379,8 +2447,10 @@ class KasirController extends Controller
         $items = collect();
 
         try {
-            $dbMenus = Menu::with(['category', 'options'])->orderBy('sort_order')->get();
-
+            /** @var \Illuminate\Database\Eloquent\Collection<int, Menu> $dbMenus */
+            $dbMenus = Menu::with(['category', 'options'])
+                ->orderBy('sort_order')
+                ->get();
             if ($dbMenus->isNotEmpty()) {
                 $items = $dbMenus->map(function (Menu $m) use ($configImageMap, $stockMap) {
                     $rawCatName = $m->category?->name ?? 'Minuman';
@@ -2717,33 +2787,26 @@ class KasirController extends Controller
     }
 
     /**
-     * Detect local network IP (WiFi / Ethernet) from system ipconfig for mobile QR scanning.
+     * Detect local network IP safely without shell command execution for mobile QR scanning.
      */
     protected function detectLocalNetworkIp(): ?string
     {
         try {
-            $lines = [];
-            @exec('ipconfig', $lines);
-            $lanIp = null;
-            $fallbackIp = null;
-
-            foreach ($lines as $line) {
-                if (preg_match('/IPv4 Address[ .:]+([\d\.]+)/i', $line, $matches)) {
-                    $ip = trim($matches[1]);
-                    if ($ip === '127.0.0.1' || str_starts_with($ip, '169.254.')) {
-                        continue;
-                    }
-                    if (str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.')) {
-                        $lanIp = $ip;
-                        break;
-                    }
-                    if (! $fallbackIp) {
-                        $fallbackIp = $ip;
-                    }
-                }
+            $hostName = gethostname();
+            if ($hostName === false || $hostName === '') {
+                return null;
             }
 
-            return $lanIp ?? $fallbackIp ?? null;
+            $ip = gethostbyname($hostName);
+            if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                return null;
+            }
+
+            if ($ip === '127.0.0.1' || str_starts_with($ip, '169.254.')) {
+                return null;
+            }
+
+            return $ip;
         } catch (\Throwable $e) {
             return null;
         }

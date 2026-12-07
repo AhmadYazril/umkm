@@ -34,7 +34,7 @@
                     <div>
                         <span class="text-xs text-zinc-500 uppercase tracking-widest font-mono">Kode Pesanan</span>
                         <h2 class="text-2xl font-black text-white font-mono">{{ $order->code }}</h2>
-                        <p class="text-xs text-zinc-400 mt-1">Pemesan: {{ $order->customer_name }} ({{ $order->customer_phone }})</p>
+                        <p class="text-xs text-zinc-400 mt-1">Pemesan: {{ $order->customer_name }} ({{ $order->masked_phone }})</p>
                     </div>
 
                     <div>

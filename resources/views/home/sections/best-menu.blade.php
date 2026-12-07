@@ -646,18 +646,9 @@
 
     @php
         $guideDineIn = (bool) ($txSettings['order_mode_dine_in'] ?? true);
-        $guideZendo = (bool) (($txSettings['order_mode_zendo_tracking'] ?? false) || ($txSettings['order_mode_zendo_chat'] ?? false));
-        $guideActive = (bool) ($txSettings['is_any_mode_active'] ?? ($guideDineIn || $guideZendo));
-        $guideStep2Desc = match (true) {
-            $guideDineIn && $guideZendo => 'Isi data & pilih Dine-In, Takeaway, atau Antar.',
-            $guideZendo => 'Lengkapi alamat pengantaran Kurir Zendo.',
-            default => 'Isi data & pilih Dine-In atau Takeaway.',
-        };
-        $guideStep3Desc = match (true) {
-            $guideDineIn && $guideZendo => 'Tunjukkan QR slip ke kasir atau tunggu kurir.',
-            $guideZendo => 'Konfirmasi pesanan & pantau pengantaran kurir.',
-            default => 'Tunjukkan QR slip pesanan Anda di kasir.',
-        };
+        $guideActive = (bool) ($txSettings['is_any_mode_active'] ?? $guideDineIn);
+        $guideStep2Desc = 'Isi data & pilih Dine-In atau Takeaway.';
+        $guideStep3Desc = 'Tunjukkan QR slip pesanan Anda di kasir.';
     @endphp
 
     <div class="relative z-10 max-w-7xl xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">

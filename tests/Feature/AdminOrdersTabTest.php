@@ -44,7 +44,8 @@ class AdminOrdersTabTest extends TestCase
         $this->assertSame('pengaturan', $response->viewData('activeTab'));
         $response->assertSee('id="orderSettingsForm"', false);
         $response->assertSee('Makan di Cafe');
-        $response->assertSee('Antar via Zendo');
+        $response->assertSee('GrabFood');
+        $response->assertDontSee('Antar via Zendo');
     }
 
     public function test_unknown_tab_param_safely_defaults_to_riwayat(): void

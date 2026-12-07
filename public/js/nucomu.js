@@ -3604,7 +3604,12 @@ window.handleReservationSubmit = function(e) {
 
     if (errors.length > 0) {
         if (errorContainer) {
-            errorContainer.innerHTML = errors.map(err => `<div>• ${err}</div>`).join('');
+            errorContainer.textContent = '';
+            errors.forEach(err => {
+                const div = document.createElement('div');
+                div.textContent = '• ' + String(err);
+                errorContainer.appendChild(div);
+            });
             errorContainer.classList.remove('hidden');
         } else {
             alert(errors.join("\n"));
@@ -3657,7 +3662,12 @@ window.handleReservationSubmit = function(e) {
                 }
             }
             if (errorContainer) {
-                errorContainer.innerHTML = serverErrors.map(err => `<div>• ${err}</div>`).join('');
+                errorContainer.textContent = '';
+                serverErrors.forEach(err => {
+                    const div = document.createElement('div');
+                    div.textContent = '• ' + String(err);
+                    errorContainer.appendChild(div);
+                });
                 errorContainer.classList.remove('hidden');
                 errorContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } else {

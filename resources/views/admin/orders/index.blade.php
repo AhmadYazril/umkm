@@ -104,7 +104,7 @@
             @endif
 
             {{-- Banner: Semua metode nonaktif --}}
-            @if(! $orderModeDineIn && ! $orderModeZendoTracking && ! $orderModeZendoChat)
+            @if(! $orderModeDineIn)
                 <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm flex items-start gap-3">
                     <i class="fa-solid fa-store-slash text-rose-600 mt-0.5 shrink-0" aria-hidden="true"></i>
                     <div>
@@ -261,7 +261,7 @@
                     {{-- Kelompok Filter: Cara Pembelian, Layanan (bila direct), Pembayaran --}}
                     <div class="flex flex-wrap items-center gap-2">
 
-                        {{-- 1. Cara Pembelian (Semua | Makan di Cafe | Zendo) --}}
+                        {{-- 1. Cara Pembelian (Semua | Makan di Cafe) --}}
                         <div class="inline-flex p-1 bg-white border border-[#E5ECE8] rounded-xl shadow-xs" aria-label="Cara Pembelian">
                             {{-- Semua --}}
                             <a href="{{ route('admin.orders.index', array_merge(request()->except('channel', 'kind', 'type', 'page', 'status'), ['tab' => 'riwayat'])) }}"
@@ -279,16 +279,6 @@
                                 <i class="fa-solid fa-store text-[11px]" aria-hidden="true"></i>
                                 <span>Makan di Cafe</span>
                                 <span class="font-mono opacity-80">({{ $totalChannelDirect }})</span>
-                            </a>
-
-                            {{-- Zendo --}}
-                            <a href="{{ route('admin.orders.index', array_merge(request()->except('kind', 'type', 'page', 'status'), ['channel' => 'zendo', 'tab' => 'riwayat'])) }}"
-                               class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition whitespace-nowrap
-                                      {{ request('channel') === 'zendo' ? 'bg-[#1F6B4A] text-white shadow-xs' : 'text-[#4A5F54] hover:text-[#1B1F1D] hover:bg-[#F5F7F6]' }}
-                                      {{ ! $orderModeZendo ? 'opacity-60' : '' }}">
-                                <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="" class="w-3.5 h-3.5 rounded-full object-cover {{ request('channel') === 'zendo' ? '' : ($orderModeZendo ? '' : 'grayscale') }}">
-                                <span>Zendo</span>
-                                <span class="font-mono opacity-80">({{ $totalChannelZendo }})</span>
                             </a>
                         </div>
 
@@ -432,9 +422,8 @@
                                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--admin-border-card, #E5ECE8);">
                                     <div>
                                         @if($order->channel === 'zendo')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0F7F4] text-[#1F6B4A] border border-[#C5DCCE] text-xs font-bold">
-                                                <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="" class="w-3.5 h-3.5 rounded-full object-cover">
-                                                Zendo
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#5C7266] border border-[#E5ECE8] text-xs font-bold">
+                                                Zendo (Arsip)
                                             </span>
                                         @else
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#1B1F1D] border border-[#E5ECE8] text-xs font-bold">
@@ -503,16 +492,12 @@
                                             @endif
                                         </td>
 
-                                        {{-- 3. Cara Pembelian: Makan di Cafe (Di Tempat / Bawa Pulang) atau Zendo --}}
+                                        {{-- 3. Cara Pembelian --}}
                                         <td class="px-5 py-4">
                                             @if($order->channel === 'zendo')
-                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0F7F4] text-[#1F6B4A] border border-[#C5DCCE] text-xs font-bold">
-                                                    <img src="{{ asset('images/logos/zendo-courier.png') }}" alt="" class="w-4 h-4 rounded-full object-cover">
-                                                    Zendo
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#5C7266] border border-[#E5ECE8] text-xs font-bold">
+                                                    Zendo (Arsip)
                                                 </span>
-                                                @if($order->delivery_fee > 0)
-                                                    <span class="text-xs text-[#5C7266] font-mono block mt-1">Ongkir: Rp {{ number_format($order->delivery_fee, 0, ',', '.') }}</span>
-                                                @endif
                                             @else
                                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7F6] text-[#1B1F1D] border border-[#E5ECE8] text-xs font-bold">
                                                     <i class="fa-solid fa-store text-[#1F6B4A] text-xs" aria-hidden="true"></i>
@@ -619,7 +604,7 @@
              class="{{ $activeTab === 'pengaturan' ? '' : 'hidden' }} p-5 sm:p-6 space-y-6">
 
             {{-- Banner jika semua metode OFF --}}
-            @if(! $orderModeDineIn && ! $orderModeZendoTracking && ! $orderModeZendoChat)
+            @if(! $orderModeDineIn && ! $orderModeGrabfood)
                 <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm flex items-start gap-3">
                     <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0" aria-hidden="true"></i>
                     <div>
@@ -718,137 +703,7 @@
                         </div>
                     </div>
 
-                    {{-- KARTU MODE 2: Antar via Zendo (Pelacakan Kurir) --}}
-                    <div id="card_mode_zendo_tracking"
-                         class="p-5 rounded-2xl border transition-all space-y-4 flex flex-col justify-between {{ $orderModeZendoTracking ? 'bg-[#FAFDFB] border-[#1F6B4A]/40' : 'bg-[#F5F7F6] border-[#E5ECE8]' }}">
-                        <div class="space-y-3">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex items-center gap-3">
-                                    <span class="w-10 h-10 rounded-xl bg-[#1F6B4A] text-white flex items-center justify-center text-base shadow-xs shrink-0">
-                                        <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
-                                    </span>
-                                    <div>
-                                        <h4 class="text-[15px] font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">Antar via Zendo</h4>
-                                        <span id="badge_mode_zendo_tracking"
-                                              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5
-                                                     {{ $orderModeZendoTracking ? 'bg-[#E3F4EA] text-[#1F6B4A]' : 'bg-[#EAECEB] text-[#5C7266]' }}">
-                                            {{ $orderModeZendoTracking ? '● Aktif (Pelacakan)' : 'Nonaktif' }}
-                                        </span>
-                                    </div>
-                                </div>
-                                {{-- Toggle --}}
-                                <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
-                                    <input type="checkbox" name="order_mode_zendo_tracking" id="order_mode_zendo_tracking" value="1"
-                                           class="sr-only peer" {{ $orderModeZendoTracking ? 'checked' : '' }}
-                                           onchange="handleModeSwitchChange('tracking', this)">
-                                    <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1F6B4A]"></div>
-                                </label>
-                            </div>
-                            <p class="text-sm text-[#5C7266] leading-relaxed m-0">
-                                Pengantaran pesanan oleh kurir Zendo dengan pemantauan posisi kurir di peta interaktif secara langsung (live tracking GPS).
-                            </p>
-                            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-[13px] flex items-start gap-2">
-                                <i class="fa-solid fa-lock text-amber-700 mt-0.5 shrink-0 text-xs" aria-hidden="true"></i>
-                                <span><strong>Saling mengunci:</strong> Menyalakan mode ini otomatis mematikan mode Chat Zendo di bawah.</span>
-                            </div>
-                        </div>
-
-                        {{-- Pengaturan Nomor WA & Tarif --}}
-                        <div class="pt-4 border-t space-y-3" style="border-color: var(--admin-border-card, #E5ECE8);">
-                            <details class="group rounded-xl border bg-white overflow-hidden" style="border-color: var(--admin-border-card, #E5ECE8);">
-                                <summary class="px-4 py-3 flex items-center justify-between font-bold text-[13px] cursor-pointer select-none hover:bg-[#F5F7F6] transition-colors" style="color: var(--admin-text-main, #1B1F1D);">
-                                    <span class="flex items-center gap-2">
-                                        <i class="fa-solid fa-sliders text-[#5C7266] text-xs" aria-hidden="true"></i>
-                                        Pengaturan Pelacakan
-                                    </span>
-                                    <i class="fa-solid fa-chevron-down text-xs text-[#5C7266] group-open:rotate-180 transition-transform" aria-hidden="true"></i>
-                                </summary>
-                                <div class="p-4 border-t space-y-3 bg-[#FAFDFB]/60" style="border-color: var(--admin-border-card, #E5ECE8);">
-                                    <div>
-                                        <label for="zendo_whatsapp_mode2" class="block text-[13px] font-bold mb-1" style="color: var(--admin-text-main, #1B1F1D);">
-                                            Nomor WhatsApp Zendo <span class="text-rose-500">*</span>
-                                        </label>
-                                        <input type="text" id="zendo_whatsapp_mode2"
-                                               value="{{ old('zendo_whatsapp', $zendoWhatsapp) }}"
-                                               placeholder="085707300240"
-                                               class="zendo-wa-input w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono font-semibold focus:outline-none focus:border-[#1F6B4A] transition">
-                                        <span class="text-[13px] text-[#5C7266] mt-0.5 block">Tersinkronisasi dengan Kontak & Mode Chat (key: <code>zendo_whatsapp</code>).</span>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-[#F5F7F6] border border-[#E5ECE8] space-y-1 text-[13px]">
-                                        <div class="flex justify-between text-[#5C7266]">
-                                            <span>Tarif 0–3 km:</span>
-                                            <strong class="font-mono text-[#1B1F1D]">Rp {{ number_format($zendoTariff['tier_0_3'] ?? 10000, 0, ',', '.') }}</strong>
-                                        </div>
-                                        <div class="flex justify-between text-[#5C7266]">
-                                            <span>Tarif 3,1–4 km:</span>
-                                            <strong class="font-mono text-[#1B1F1D]">Rp {{ number_format($zendoTariff['tier_3_4'] ?? 12000, 0, ',', '.') }}</strong>
-                                        </div>
-                                        <div class="flex justify-between text-[#5C7266]">
-                                            <span>Tarif &gt;7 km:</span>
-                                            <strong class="font-mono text-[#1B1F1D]">+Rp {{ number_format($zendoTariff['extra_per_km'] ?? 2500, 0, ',', '.') }}/km</strong>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <a href="{{ route('admin.zendo.index') }}"
-                                           class="inline-flex items-center gap-1.5 font-bold text-sm hover:underline"
-                                           style="color: #1F6B4A;">
-                                            <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
-                                            Buka Pengaturan Armada & Tarif Zendo
-                                        </a>
-                                    </div>
-                                </div>
-                            </details>
-                        </div>
-                    </div>
-
-                    {{-- KARTU MODE 3: Hanya Chat ke Zendo (WhatsApp) --}}
-                    <div id="card_mode_zendo_chat"
-                         class="p-5 rounded-2xl border transition-all space-y-4 flex flex-col justify-between {{ $orderModeZendoChat ? 'bg-[#FAFDFB] border-[#1F6B4A]/40' : 'bg-[#F5F7F6] border-[#E5ECE8]' }}">
-                        <div class="space-y-3">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex items-center gap-3">
-                                    <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-xs shrink-0">
-                                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                                    </span>
-                                    <div>
-                                        <h4 class="text-[15px] font-extrabold m-0" style="color: var(--admin-text-main, #1B1F1D);">Hanya Chat ke Zendo</h4>
-                                        <span id="badge_mode_zendo_chat"
-                                              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5
-                                                     {{ $orderModeZendoChat ? 'bg-[#E3F4EA] text-[#1F6B4A]' : 'bg-[#EAECEB] text-[#5C7266]' }}">
-                                            {{ $orderModeZendoChat ? '● Aktif (Chat WA)' : 'Nonaktif' }}
-                                        </span>
-                                    </div>
-                                </div>
-                                {{-- Toggle --}}
-                                <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
-                                    <input type="checkbox" name="order_mode_zendo_chat" id="order_mode_zendo_chat" value="1"
-                                           class="sr-only peer" {{ $orderModeZendoChat ? 'checked' : '' }}
-                                           onchange="handleModeSwitchChange('chat', this)">
-                                    <div class="w-11 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1F6B4A]"></div>
-                                </label>
-                            </div>
-                            <p class="text-sm text-[#5C7266] leading-relaxed m-0">
-                                Pesanan langsung dikirim lewat WhatsApp ke nomor Zendo dengan draf pesan otomatis tanpa peta pelacakan kurir.
-                            </p>
-                            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-[13px] flex items-start gap-2">
-                                <i class="fa-solid fa-lock text-amber-700 mt-0.5 shrink-0 text-xs" aria-hidden="true"></i>
-                                <span><strong>Saling mengunci:</strong> Menyalakan mode ini otomatis mematikan mode Pelacakan Kurir di atas.</span>
-                            </div>
-                        </div>
-
-                        <div class="pt-4 border-t space-y-2" style="border-color: var(--admin-border-card, #E5ECE8);">
-                            <label for="zendo_whatsapp" class="block text-[13px] font-bold" style="color: var(--admin-text-main, #1B1F1D);">
-                                Nomor WhatsApp Zendo <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text" id="zendo_whatsapp" name="zendo_whatsapp"
-                                   value="{{ old('zendo_whatsapp', $zendoWhatsapp) }}"
-                                   placeholder="085707300240"
-                                   class="zendo-wa-input w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono font-semibold focus:outline-none focus:border-[#1F6B4A] transition">
-                            <span class="text-[13px] text-[#5C7266] block">Tersinkronisasi dengan halaman Kontak (key: <code>zendo_whatsapp</code>).</span>
-                        </div>
-                    </div>
-
-                    {{-- KARTU MODE 4: GrabFood (Mitra Pesanan) — tetap ada di pengaturan saja --}}
+                    {{-- KARTU MODE 2: GrabFood (Mitra Pesanan) --}}
                     <div id="card_mode_grabfood"
                          class="p-5 rounded-2xl border transition-all space-y-4 flex flex-col justify-between {{ $orderModeGrabfood ? 'bg-[#FAFDFB] border-[#00B14F]/40' : 'bg-[#F5F7F6] border-[#E5ECE8]' }}">
                         <div class="space-y-3">
@@ -900,41 +755,6 @@
                     </div>
                 </div>
 
-                {{-- Template Chat WhatsApp Zendo --}}
-                <div class="p-5 rounded-2xl border space-y-3" style="border-color: var(--admin-border-card, #E5ECE8); background-color: #FAFDFB;">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                        <div>
-                            <label for="zendoChatTemplateTextarea" class="text-[15px] font-bold flex items-center gap-1.5 m-0" style="color: var(--admin-text-main, #1B1F1D);">
-                                <i class="fa-solid fa-comment-dots text-emerald-600" aria-hidden="true"></i>
-                                Template Pesan WhatsApp ke Zendo
-                            </label>
-                            <p class="text-[13px] mt-0.5 m-0 text-[#5C7266]">Draf teks ini otomatis tersusun saat pelanggan mengirim pesanan ke WhatsApp Zendo.</p>
-                        </div>
-                        <button type="button"
-                                onclick="document.getElementById('resetTemplateForm').submit();"
-                                class="min-h-[44px] px-4 py-2 rounded-xl border border-[#E5ECE8] bg-white hover:bg-[#F5F7F6] text-[#1B1F1D] text-[13px] font-bold transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-rotate-left text-xs" aria-hidden="true"></i>
-                            Reset ke Bawaan
-                        </button>
-                    </div>
-
-                    {{-- Chip variabel --}}
-                    <div>
-                        <span class="text-[13px] font-semibold text-[#5C7266] block mb-1.5">Klik variabel untuk menyisipkan ke template:</span>
-                        <div class="flex flex-wrap gap-1.5">
-                            @foreach(['{kode_pesanan}', '{nama}', '{telepon}', '{alamat}', '{daftar_pesanan}', '{total}', '{subtotal}', '{ongkir}', '{catatan}'] as $var)
-                                <button type="button" onclick="insertVariable('{{ $var }}')"
-                                        class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#F5F7F6] border border-[#E5ECE8] text-[13px] font-mono font-bold text-[#1B1F1D] transition cursor-pointer">
-                                    {{ $var }}
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <textarea id="zendoChatTemplateTextarea" name="zendo_chat_template" rows="6"
-                              class="w-full p-3 rounded-xl border border-[#E5ECE8] bg-white text-sm font-mono text-[#1B1F1D] leading-relaxed focus:outline-none focus:border-[#1F6B4A] transition resize-y">{{ old('zendo_chat_template', $zendoChatTemplate) }}</textarea>
-                </div>
-
                 {{-- Tombol Simpan --}}
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t" style="border-color: var(--admin-border-card, #E5ECE8);">
                     <div id="unsavedSettingsNotice" class="hidden text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-xs">
@@ -950,12 +770,6 @@
                         </button>
                     </div>
                 </div>
-            </form>
-
-            {{-- Form Reset Template (tersembunyi) --}}
-            <form id="resetTemplateForm" action="{{ route('admin.orders.resetTemplate') }}" method="POST" class="hidden"
-                  onsubmit="return confirm('Kembalikan format pesan chat WhatsApp ke format standar bawaan?');">
-                @csrf
             </form>
         </div>{{-- /#tab-panel-pengaturan --}}
     </div>{{-- /.tab-container --}}
@@ -1004,11 +818,9 @@
     // ── Mode switch handlers ───────────────────────────────────────────────────
     function confirmDisableLastMode(inputEl) {
         if (!inputEl.checked) {
-            const dineIn   = document.getElementById('order_mode_dine_in')?.checked || false;
-            const tracking = document.getElementById('order_mode_zendo_tracking')?.checked || false;
-            const chat     = document.getElementById('order_mode_zendo_chat')?.checked || false;
-            const grab     = document.getElementById('order_mode_grabfood')?.checked || false;
-            const totalActive = [dineIn, tracking, chat, grab].filter(Boolean).length;
+            const dineIn = document.getElementById('order_mode_dine_in')?.checked || false;
+            const grab   = document.getElementById('order_mode_grabfood')?.checked || false;
+            const totalActive = [dineIn, grab].filter(Boolean).length;
             if (totalActive === 0) {
                 const confirmed = confirm(
                     'Perhatian: Ini adalah saluran pesanan terakhir yang masih aktif.\n\n' +
@@ -1024,13 +836,10 @@
     function handleModeSwitchChange(mode, inputEl) {
         if (!confirmDisableLastMode(inputEl)) {
             if (mode === 'dine_in') updateDineInState(true);
-            else if (mode === 'tracking') toggleZendoMode('tracking', true);
-            else if (mode === 'chat') toggleZendoMode('chat', true);
             else if (mode === 'grabfood') updateGrabfoodState(true);
             return;
         }
-        if (mode === 'dine_in')  updateDineInState(inputEl.checked);
-        else if (mode === 'tracking' || mode === 'chat') toggleZendoMode(mode, inputEl.checked);
+        if (mode === 'dine_in') updateDineInState(inputEl.checked);
         else if (mode === 'grabfood') updateGrabfoodState(inputEl.checked);
         markSettingsAsUnsaved();
     }
@@ -1078,48 +887,6 @@
         }
     }
 
-    function toggleZendoMode(toggledMode, isChecked) {
-        const trackingInput = document.getElementById('order_mode_zendo_tracking');
-        const chatInput     = document.getElementById('order_mode_zendo_chat');
-        const lastChanged   = document.getElementById('last_changed_mode');
-        const trackingCard  = document.getElementById('card_mode_zendo_tracking');
-        const trackingBadge = document.getElementById('badge_mode_zendo_tracking');
-        const chatCard      = document.getElementById('card_mode_zendo_chat');
-        const chatBadge     = document.getElementById('badge_mode_zendo_chat');
-
-        if (toggledMode === 'tracking' && isChecked) { chatInput.checked = false; lastChanged.value = 'tracking'; }
-        else if (toggledMode === 'chat' && isChecked) { trackingInput.checked = false; lastChanged.value = 'chat'; }
-        else { lastChanged.value = ''; }
-
-        const activeCard   = ['bg-[#FAFDFB]', 'border-[#1F6B4A]/40'];
-        const inactiveCard = ['bg-[#F5F7F6]', 'border-[#E5ECE8]'];
-
-        // Tracking card
-        if (trackingInput.checked) {
-            activeCard.forEach(c => trackingCard.classList.add(c));
-            inactiveCard.forEach(c => trackingCard.classList.remove(c));
-            trackingBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#E3F4EA] text-[#1F6B4A]';
-            trackingBadge.innerText = '● Aktif (Pelacakan)';
-        } else {
-            inactiveCard.forEach(c => trackingCard.classList.add(c));
-            activeCard.forEach(c => trackingCard.classList.remove(c));
-            trackingBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#EAECEB] text-[#5C7266]';
-            trackingBadge.innerText = 'Nonaktif';
-        }
-        // Chat card
-        if (chatInput.checked) {
-            activeCard.forEach(c => chatCard.classList.add(c));
-            inactiveCard.forEach(c => chatCard.classList.remove(c));
-            chatBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#E3F4EA] text-[#1F6B4A]';
-            chatBadge.innerText = '● Aktif (Chat WA)';
-        } else {
-            inactiveCard.forEach(c => chatCard.classList.add(c));
-            activeCard.forEach(c => chatCard.classList.remove(c));
-            chatBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-bold mt-0.5 bg-[#EAECEB] text-[#5C7266]';
-            chatBadge.innerText = 'Nonaktif';
-        }
-    }
-
     function toggleQrisUploadWrap(checked) {
         const wrap = document.getElementById('qris_upload_wrap');
         if (wrap) wrap.style.display = checked ? 'block' : 'none';
@@ -1141,17 +908,6 @@
         if (newTab) form.setAttribute('target', '_blank');
         else form.removeAttribute('target');
         form.submit();
-    }
-
-    // ── Template variable insert ──────────────────────────────────────────────
-    function insertVariable(tag) {
-        const textarea = document.getElementById('zendoChatTemplateTextarea');
-        if (!textarea) return;
-        const start = textarea.selectionStart;
-        const end   = textarea.selectionEnd;
-        textarea.value = textarea.value.substring(0, start) + tag + textarea.value.substring(end);
-        textarea.focus();
-        textarea.selectionStart = textarea.selectionEnd = start + tag.length;
     }
 
     // ── Quick status change ───────────────────────────────────────────────────
@@ -1194,13 +950,6 @@
             });
         }
 
-        // Sinkronisasi dua-arah nomor WhatsApp Zendo
-        const waInputs = document.querySelectorAll('.zendo-wa-input');
-        waInputs.forEach(input => {
-            input.addEventListener('input', function() {
-                waInputs.forEach(other => { if (other !== this) other.value = this.value; });
-            });
-        });
     });
 </script>
 @endsection

@@ -1204,14 +1204,10 @@ class DashboardController extends Controller
         $dbSettings = Setting::pluck('value', 'key');
 
         $dineIn = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
-        $zendoTracking = in_array((string) ($dbSettings['order_mode_zendo_tracking'] ?? '0'), ['1', 'true', 'yes'], true);
-        $zendoChat = in_array((string) ($dbSettings['order_mode_zendo_chat'] ?? '0'), ['1', 'true', 'yes'], true);
-        $zendo = $zendoTracking || $zendoChat
-            || in_array((string) ($dbSettings['order_mode_zendo'] ?? '0'), ['1', 'true', 'yes'], true);
 
         return [
             'dine_in' => $dineIn,
-            'zendo' => $zendo,
+            'zendo' => false,
         ];
     }
 

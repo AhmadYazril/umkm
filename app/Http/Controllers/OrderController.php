@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Menu;
+use App\Models\MenuOption;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Setting;
@@ -9,6 +11,7 @@ use App\Models\Table;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class OrderController extends Controller
 {
@@ -51,10 +54,75 @@ class OrderController extends Controller
             return back()->with('error', 'Layanan pemesanan makan di tempat / kafe sedang dinonaktifkan sementara oleh admin.')->withInput();
         }
 
-        $subtotal = collect($cart)->sum('line_total');
-
         try {
-            $order = DB::transaction(function () use ($request, $cart, $subtotal) {
+            $txResult = DB::transaction(function () use ($request, $cart) {
+                $lockedMenus = [];
+                $requestedQtyByMenuId = [];
+                $normalizedItems = [];
+
+                foreach ($cart as $item) {
+                    $qty = max(1, (int) ($item['qty'] ?? 1));
+                    $menuId = $item['menu_id'] ?? null;
+                    $menu = null;
+
+                    if (is_numeric($menuId)) {
+                        $mid = (int) $menuId;
+                        $menu = $lockedMenus[$mid] ?? Menu::with('options')->whereKey($mid)->lockForUpdate()->first();
+                        if ($menu) {
+                            $lockedMenus[$menu->id] = $menu;
+                        }
+                    }
+
+                    if ($menu) {
+                        if (! $menu->is_available) {
+                            return [
+                                'error' => true,
+                                'message' => "Menu '{$menu->name}' sedang tidak tersedia saat ini.",
+                            ];
+                        }
+
+                        $requestedQtyByMenuId[$menu->id] = ($requestedQtyByMenuId[$menu->id] ?? 0) + $qty;
+                        if ($menu->stock !== null && (int) $menu->stock < $requestedQtyByMenuId[$menu->id]) {
+                            return [
+                                'error' => true,
+                                'message' => "Stok '{$menu->name}' tersisa {$menu->stock} porsi.",
+                            ];
+                        }
+
+                        $unitPrice = (int) $menu->price;
+                        if ($menu->options->isNotEmpty() && ! empty($item['options']) && is_array($item['options'])) {
+                            $optionPricesByName = $menu->options->keyBy(fn (MenuOption $opt) => strtolower(trim($opt->name)));
+                            foreach ($item['options'] as $selectedOpt) {
+                                $optLabel = is_array($selectedOpt)
+                                    ? strtolower(trim((string) ($selectedOpt['name'] ?? $selectedOpt['value'] ?? '')))
+                                    : strtolower(trim((string) $selectedOpt));
+                                if ($optLabel !== '' && $optionPricesByName->has($optLabel)) {
+                                    $unitPrice += max(0, (int) $optionPricesByName->get($optLabel)->price);
+                                }
+                            }
+                        }
+
+                        $menuName = $menu->name;
+                        $resolvedMenuId = $menu->id;
+                    } else {
+                        $unitPrice = max(0, (int) ($item['unit_price'] ?? 0));
+                        $menuName = (string) ($item['menu_name'] ?? 'Menu');
+                        $resolvedMenuId = null;
+                    }
+
+                    $normalizedItems[] = [
+                        'menu_id' => $resolvedMenuId,
+                        'menu_name' => $menuName,
+                        'unit_price' => $unitPrice,
+                        'qty' => $qty,
+                        'options' => $item['options'] ?? null,
+                        'notes' => $item['notes'] ?? NucomuController::formatItemOptionsText($item),
+                        'line_total' => $unitPrice * $qty,
+                    ];
+                }
+
+                $subtotal = (int) collect($normalizedItems)->sum('line_total');
+
                 // Generate kode pesanan unik
                 $date = Carbon::now()->format('Ymd');
                 $count = Order::whereDate('created_at', today())->count() + 1;
@@ -64,7 +132,7 @@ class OrderController extends Controller
                     $code = 'NCM-'.$date.'-'.str_pad((string) $count, 3, '0', STR_PAD_LEFT);
                 }
 
-                $order = Order::create([
+                $orderPayload = [
                     'code' => $code,
                     'customer_name' => $request->customer_name,
                     'customer_phone' => $request->customer_phone,
@@ -77,9 +145,20 @@ class OrderController extends Controller
                     'payment_status' => 'unpaid',
                     'status' => 'pending',
                     'pickup_at' => $request->pickup_at,
-                ]);
+                ];
 
-                foreach ($cart as $item) {
+                if (Schema::hasColumn('orders', 'order_channel')) {
+                    $orderPayload['order_channel'] = Order::CHANNEL_DIRECT;
+                }
+                if (Schema::hasColumn('orders', 'service_type')) {
+                    $orderPayload['service_type'] = $request->order_type === 'take_away'
+                        ? Order::SERVICE_TAKEAWAY
+                        : Order::SERVICE_DINE_IN;
+                }
+
+                $order = Order::create($orderPayload);
+
+                foreach ($normalizedItems as $item) {
                     OrderItem::create([
                         'order_id' => $order->id,
                         'menu_id' => $item['menu_id'],
@@ -87,13 +166,34 @@ class OrderController extends Controller
                         'unit_price' => $item['unit_price'],
                         'qty' => $item['qty'],
                         'options' => $item['options'],
-                        'notes' => $item['notes'] ?? NucomuController::formatItemOptionsText($item),
+                        'notes' => $item['notes'],
                         'line_total' => $item['line_total'],
                     ]);
                 }
 
-                return $order;
+                foreach ($requestedQtyByMenuId as $mid => $deductQty) {
+                    $lockedMenu = $lockedMenus[$mid] ?? null;
+                    if ($lockedMenu && $lockedMenu->stock !== null) {
+                        $newStock = max(0, (int) $lockedMenu->stock - $deductQty);
+                        $lockedMenu->update([
+                            'stock' => $newStock,
+                            'is_available' => $newStock > 0,
+                        ]);
+                    }
+                }
+
+                return [
+                    'error' => false,
+                    'order' => $order,
+                ];
             });
+
+            if (! empty($txResult['error'])) {
+                return back()->with('error', $txResult['message'])->withInput();
+            }
+
+            /** @var Order $order */
+            $order = $txResult['order'];
 
             session()->forget('cart');
 

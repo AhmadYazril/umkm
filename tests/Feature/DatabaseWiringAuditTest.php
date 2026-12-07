@@ -84,6 +84,7 @@ class DatabaseWiringAuditTest extends TestCase
         $response->assertSee('Deskripsi reservasi langsung dari database.');
         $response->assertSee('Deskripsi delivery langsung dari database.');
         $response->assertSee('Deskripsi grabfood langsung dari database.');
+        $response->assertSee('https://wa.me/', false);
         $response->assertSee('Caption Indoor DB');
     }
 
@@ -291,7 +292,7 @@ class DatabaseWiringAuditTest extends TestCase
         $notifRes = $this->actingAs($admin)->get(route('admin.notifications.index'));
         $notifRes->assertOk();
         $notifRes->assertSee($zendoOrder->code);
-        $notifRes->assertSee('Antar Kurir Zendo');
+        $notifRes->assertSee('Zendo (Arsip)');
     }
 
     public function test_store_order_resolves_slug_and_option_extra_price_from_database_and_rejects_unknown_id(): void

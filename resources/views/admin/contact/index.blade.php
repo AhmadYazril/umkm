@@ -42,7 +42,7 @@
                 Pengaturan Kontak &amp; Lokasi
             </h1>
             <p class="text-xs text-muted-text mt-1">
-                Kelola nomor WhatsApp, rute Google Maps, tautan media sosial, serta sinkronisasi pesanan Zendo &amp; GrabFood yang tampil di seluruh website.
+                Kelola nomor WhatsApp, rute Google Maps, tautan media sosial, serta sinkronisasi GrabFood yang tampil di seluruh website.
             </p>
         </div>
 
@@ -115,13 +115,13 @@
                         @enderror
                     </div>
 
-                    {{-- 2. WhatsApp Kurir Zendo (Shared with Module 8) --}}
+                    {{-- 2. WhatsApp Kurir Zendo (Landing Page Layanan) --}}
                     <div class="space-y-1.5 pt-3 border-t border-hairline/60">
                         <div class="flex items-center justify-between">
                             <label for="zendo_whatsapp" class="text-xs font-bold text-ink-black flex items-center gap-1.5">
-                                <span>Nomor WhatsApp Kurir Zendo Delivery</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                                    <i class="fa-solid fa-link text-[9px] mr-1"></i>Sinkron Modul 8
+                                <span>Nomor WhatsApp Kurir Zendo</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                    <i class="fa-brands fa-whatsapp text-[9px] mr-1"></i>Layanan Beranda
                                 </span>
                             </label>
                             <a id="btnTestZendoWa" href="#" target="_blank" rel="noopener noreferrer"
@@ -135,12 +135,12 @@
                                 <i class="fa-solid fa-motorcycle"></i>
                             </span>
                             <input type="text" name="zendo_whatsapp" id="zendo_whatsapp"
-                                   value="{{ old('zendo_whatsapp', $contact['zendo_whatsapp']) }}"
+                                   value="{{ old('zendo_whatsapp', $contact['zendo_whatsapp'] ?? '') }}"
                                    placeholder="Contoh: 085707300240"
                                    class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-hairline bg-pure-white text-xs font-medium text-ink-black focus:outline-none focus:ring-2 focus:ring-ink-black/20 focus:border-ink-black transition">
                         </div>
                         <p class="text-[11px] text-muted-text">
-                            Kunci setting: <code class="px-1 py-0.5 rounded bg-warm-stone font-mono text-[10px]">zendo_whatsapp</code>. Tersinkronisasi dengan alur checkout Zendo Delivery (Modul 8).
+                            Kunci setting: <code class="px-1 py-0.5 rounded bg-warm-stone font-mono text-[10px]">zendo_whatsapp</code>. Tombol <em>Pesan Sekarang</em> pada kartu Delivery Zendo di landing page akan mengarah langsung ke nomor WhatsApp ini.
                         </p>
                         @error('zendo_whatsapp')
                             <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
@@ -488,29 +488,6 @@
                             </a>
                         </div>
 
-                        {{-- WhatsApp Zendo Card --}}
-                        <div id="previewCardZendoWa" class="p-3 rounded-xl border border-hairline bg-warm-canvas/50 flex items-center justify-between transition-all">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
-                                    <i class="fa-solid fa-motorcycle"></i>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-xs font-bold text-ink-black">WhatsApp Zendo</span>
-                                        <span id="badgeZendoWa" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800">Aktif</span>
-                                    </div>
-                                    <p id="labelZendoWa" class="text-[11px] font-mono text-muted-text truncate">
-                                        {{ $contact['zendo_whatsapp'] ?: 'Belum diisi' }}
-                                    </p>
-                                </div>
-                            </div>
-                            <a id="linkActionZendoWa" href="#" target="_blank" rel="noopener noreferrer"
-                               class="w-7 h-7 rounded-lg bg-pure-white border border-hairline flex items-center justify-center text-charcoal hover:text-amber-700 hover:border-amber-300 transition shadow-2xs"
-                               title="Tes Chat WhatsApp Zendo">
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                            </a>
-                        </div>
-
                         {{-- GrabFood Card --}}
                         <div id="previewCardGrabfood" class="p-3 rounded-xl border border-hairline bg-warm-canvas/50 flex items-center justify-between transition-all">
                             <div class="flex items-center gap-3 min-w-0">
@@ -772,10 +749,6 @@
     var badgeCafeWa = document.getElementById('badgeCafeWa');
     var linkActionCafeWa = document.getElementById('linkActionCafeWa');
 
-    var labelZendoWa = document.getElementById('labelZendoWa');
-    var badgeZendoWa = document.getElementById('badgeZendoWa');
-    var linkActionZendoWa = document.getElementById('linkActionZendoWa');
-
     var labelGrabfood = document.getElementById('labelGrabfood');
     var badgeGrabfood = document.getElementById('badgeGrabfood');
     var linkActionGrabfood = document.getElementById('linkActionGrabfood');
@@ -819,19 +792,12 @@
             badgeCafeWa.className = cleanCafeWa ? 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800' : 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800';
         }
 
-        // 2. Zendo WA
+        // 1b. Zendo WA
         var rawZendoWa = zendoWaInput ? zendoWaInput.value.trim() : '';
         var cleanZendoWa = cleanPhoneTo62(rawZendoWa);
-        var zendoUrl = cleanZendoWa ? ('https://wa.me/' + cleanZendoWa) : '#';
-        if (btnTestZendoWa) btnTestZendoWa.href = zendoUrl;
-        if (linkActionZendoWa) linkActionZendoWa.href = zendoUrl;
-        if (labelZendoWa) labelZendoWa.textContent = cleanZendoWa || 'Belum diisi';
-        if (badgeZendoWa) {
-            badgeZendoWa.textContent = cleanZendoWa ? 'Aktif' : 'Nonaktif';
-            badgeZendoWa.className = cleanZendoWa ? 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800' : 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-warm-stone text-muted-text';
-        }
+        if (btnTestZendoWa) btnTestZendoWa.href = cleanZendoWa ? ('https://wa.me/' + cleanZendoWa) : '#';
 
-        // 3. GrabFood
+        // 2. GrabFood
         var rawGrab = grabfoodInput ? grabfoodInput.value.trim() : '';
         var grabUrl = formatSocialUrl(rawGrab, 'grab');
         if (btnTestGrabfood) btnTestGrabfood.href = grabUrl || '#';

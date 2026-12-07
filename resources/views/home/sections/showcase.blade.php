@@ -425,10 +425,10 @@
                             3
                         </div>
                         <span class="tracker-label text-xs sm:text-sm font-medium text-neutral-400 block transition-all">
-                            Siap / Diantar
+                            Siap Disajikan
                         </span>
                         <span class="text-[10px] text-neutral-400 mt-0.5 hidden sm:block">
-                            Dine-in meja / kurir meluncur
+                            Dine-in meja / siap diambil
                         </span>
                     </div>
 
