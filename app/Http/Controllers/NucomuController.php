@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class NucomuController extends Controller
@@ -329,6 +330,7 @@ class NucomuController extends Controller
                     }
 
                     return [
+                        'id' => $t->id,
                         'name' => $t->name,
                         'handle' => $t->handle ?? 'Pengunjung Nucomu',
                         'avatar_url' => $t->avatar_url ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
@@ -345,12 +347,8 @@ class NucomuController extends Controller
             // Keep empty if DB is unavailable
         }
 
-        // Put all reviews together in one unified list (Google Maps reviews + Website reviews)
-        if (session()->has('review_success')) {
-            return $websiteReviews->concat($googleMapsReviews)->values();
-        }
-
-        return $googleMapsReviews->concat($websiteReviews)->values();
+        // Put active customer website reviews first alongside Google Maps reviews so new reviews stay synced and visible on web
+        return $websiteReviews->concat($googleMapsReviews)->values();
     }
 
     /**
@@ -2274,11 +2272,23 @@ class NucomuController extends Controller
     }
 
     /**
-     * Store a review submitted from the Nucomu page (saved locally to website DB, not sent to Google Maps).
+     * Store a review submitted from the Nucomu page or homepage (saved locally to website DB, not sent to Google Maps).
      */
     public function storeReview(Request $request)
     {
-        $request->validate([
+        $previousUrl = url()->previous();
+        $baseUrl = $previousUrl ? Str::before($previousUrl, '#') : route('home');
+        $redirectTarget = $baseUrl.'#reviews';
+
+        $normalizedContent = $request->input('content');
+        if ($normalizedContent === null || trim((string) $normalizedContent) === '') {
+            $normalizedContent = $request->input('comment');
+        }
+
+        $inputData = $request->all();
+        $inputData['content'] = is_string($normalizedContent) ? trim($normalizedContent) : $normalizedContent;
+
+        $validator = Validator::make($inputData, [
             'name' => 'required|string|max:100',
             'content' => 'required|string|max:1000',
             'rating' => 'required|integer|min:1|max:5',
@@ -2295,6 +2305,15 @@ class NucomuController extends Controller
             'review_image.max' => 'Ukuran foto ulasan maksimal 5 MB.',
         ]);
 
+        if ($validator->fails()) {
+            return redirect()->to($redirectTarget)
+                ->withErrors($validator)
+                ->withInput($request->except('review_image'))
+                ->with('open_review_modal', true);
+        }
+
+        $validated = $validator->validated();
+
         try {
             $uploadedImagePath = null;
             if ($request->hasFile('review_image')) {
@@ -2303,7 +2322,10 @@ class NucomuController extends Controller
                     $errCode = $file->getError();
                     $errMsg = FileUploadHelper::getErrorMessageForCode($errCode, 'Foto ulasan');
 
-                    return back()->withInput()->with('error', $errMsg);
+                    return redirect()->to($redirectTarget)
+                        ->withInput($request->except('review_image'))
+                        ->with('error', $errMsg)
+                        ->with('open_review_modal', true);
                 }
 
                 $destination = public_path('uploads/reviews');
@@ -2331,11 +2353,11 @@ class NucomuController extends Controller
             }
 
             $payload = [
-                'name' => $request->name,
-                'handle' => $request->handle ?: 'Pengunjung Nucomu',
-                'order_tag' => $request->order_tag,
-                'content' => $request->content,
-                'rating' => $request->rating,
+                'name' => trim((string) $validated['name']),
+                'handle' => filled($validated['handle'] ?? null) ? trim((string) $validated['handle']) : 'Pengunjung Nucomu',
+                'order_tag' => filled($validated['order_tag'] ?? null) ? trim((string) $validated['order_tag']) : null,
+                'content' => trim((string) $validated['content']),
+                'rating' => (int) $validated['rating'],
                 'is_sample' => false,
                 'is_active' => true,
                 'is_pinned' => false,
@@ -2351,9 +2373,14 @@ class NucomuController extends Controller
             Testimonial::create($payload);
         } catch (\Throwable $e) {
             Log::error('Nucomu review store error: '.$e->getMessage());
+
+            return redirect()->to($redirectTarget)
+                ->withInput($request->except('review_image'))
+                ->with('error', 'Terjadi kesalahan saat menyimpan ulasan. Silakan coba lagi.')
+                ->with('open_review_modal', true);
         }
 
-        return back()->with('review_success', 'Ulasan Anda berhasil ditambahkan! Terima kasih.');
+        return redirect()->to($redirectTarget)->with('review_success', 'Ulasan Anda berhasil ditambahkan! Terima kasih.');
     }
 
     /**

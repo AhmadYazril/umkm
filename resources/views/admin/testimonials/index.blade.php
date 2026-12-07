@@ -19,7 +19,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('nucomu.index') }}#reviews" target="_blank" class="px-3.5 py-2 rounded-xl bg-pure-white hover:bg-warm-stone border border-hairline text-xs font-bold text-ink-black transition btn-press flex items-center gap-2 shadow-xs">
+            <a href="{{ route('home') }}#reviews" target="_blank" class="px-3.5 py-2 rounded-xl bg-pure-white hover:bg-warm-stone border border-hairline text-xs font-bold text-ink-black transition btn-press flex items-center gap-2 shadow-xs">
                 <span>Lihat di Web</span>
                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
             </a>
@@ -52,8 +52,18 @@
                     @forelse($testimonials as $testi)
                         <tr class="hover:bg-warm-stone/30 transition-colors">
                             <td class="px-6 py-4">
-                                <span class="font-bold text-ink-black text-sm block">{{ $testi->name }}</span>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-bold text-ink-black text-sm">{{ $testi->name }}</span>
+                                    @if($testi->is_sample)
+                                        <span class="px-1.5 py-0.5 rounded bg-warm-stone border border-hairline text-[9px] font-semibold text-muted-text uppercase">Contoh</span>
+                                    @else
+                                        <span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[9px] font-semibold text-emerald-700 uppercase">Web</span>
+                                    @endif
+                                </div>
                                 <span class="text-muted-text font-mono text-[11px] block">{{ $testi->handle ?? '@pelanggan' }}</span>
+                                @if($testi->created_at)
+                                    <span class="text-[10px] text-muted-text block mt-0.5">{{ $testi->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</span>
+                                @endif
                             </td>
 
                             <td class="px-6 py-4">
@@ -70,8 +80,19 @@
                                 {{ str_repeat('★', $testi->rating) }}
                             </td>
 
-                            <td class="px-6 py-4 text-charcoal italic max-w-xs leading-relaxed">
-                                "{{ $testi->content }}"
+                            <td class="px-6 py-4 text-charcoal max-w-xs leading-relaxed">
+                                <p class="italic">"{{ $testi->content }}"</p>
+                                @if(!empty($testi->review_image))
+                                    @php
+                                        $adminReviewImg = str_starts_with($testi->review_image, 'http://') || str_starts_with($testi->review_image, 'https://')
+                                            ? $testi->review_image
+                                            : asset(str_contains($testi->review_image, '/') ? ltrim($testi->review_image, '/') : 'uploads/reviews/'.$testi->review_image);
+                                    @endphp
+                                    <a href="{{ $adminReviewImg }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-2 group">
+                                        <img src="{{ $adminReviewImg }}" alt="Foto ulasan {{ $testi->name }}" class="w-12 h-12 rounded-lg object-cover border border-hairline shadow-2xs group-hover:opacity-90 transition-opacity">
+                                        <span class="text-[10px] font-semibold text-muted-text group-hover:text-ink-black underline">Lihat foto</span>
+                                    </a>
+                                @endif
                             </td>
 
                             <td class="px-6 py-4">

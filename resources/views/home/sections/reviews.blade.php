@@ -714,8 +714,9 @@
                         $initial = strtoupper(substr($nameClean, 0, 1));
                         $avatarBg = $avatarPalette[$initial] ?? $defaultAvatarBg;
 
-                        // Specific checks: Dya slma (idx 0) and Karina (idx 2) use colored letter circle, Febry has photo
-                        $isLetterAvatar = in_array($idx, [0, 2]) || empty($rev['avatar_url']) || str_contains($rev['avatar_url'] ?? '', 'placeholder') || str_contains($rev['avatar_url'] ?? '', 'unsplash');
+                        // Specific checks: Dya slma and Karina Wulan Cahyani use colored letter circle, Febry has photo
+                        $reviewerNameKey = trim((string) ($rev['name'] ?? ''));
+                        $isLetterAvatar = in_array($reviewerNameKey, ['Dya slma', 'Karina Wulan Cahyani'], true) || empty($rev['avatar_url']) || str_contains($rev['avatar_url'] ?? '', 'placeholder') || str_contains($rev['avatar_url'] ?? '', 'unsplash');
                     @endphp
 
                     <!-- 1 Stage Card Article (Tampilan Google Reviews Card Bersih) -->
@@ -789,8 +790,8 @@
                                              loading="lazy"
                                              onerror="this.onerror=null;this.src='{{ $reviewFallbackImg }}';"
                                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                        {{-- Video duration badges on Dya slma (idx 0) first two videos --}}
-                                        @if($idx === 0 && in_array($imgIdx, [0, 1]))
+                                        {{-- Video duration badges on Dya slma first two videos --}}
+                                        @if($reviewerNameKey === 'Dya slma' && in_array($imgIdx, [0, 1]))
                                             <span class="absolute bottom-1.5 right-1.5 bg-black/65 text-white text-[9.5px] px-1.5 py-0.5 rounded font-mono font-medium backdrop-blur-xs flex items-center gap-1 shadow-xs pointer-events-none">
                                                 0:02
                                             </span>
@@ -1068,7 +1069,7 @@
                         <div>
                             <div class="flex items-center justify-between gap-3 mb-3">
                                 <div class="flex items-center gap-2.5">
-                                    @if(!empty($mRev['avatar_url']) && !in_array($mIdx, [0, 2]))
+                                    @if(!empty($mRev['avatar_url']) && !in_array(trim((string) ($mRev['name'] ?? '')), ['Dya slma', 'Karina Wulan Cahyani'], true))
                                         <img src="{{ $mRev['avatar_url'] }}"
                                              alt="{{ $mRev['name'] }}"
                                              referrerpolicy="no-referrer"
@@ -1151,6 +1152,30 @@
               class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
             @csrf
 
+            @php
+                $homeReviewHasErrors = $errors->hasAny(['name', 'content', 'comment', 'rating', 'handle', 'order_tag', 'review_image']);
+                $homeReviewLimits = \App\Support\FileUploadHelper::getEffectiveLimit(5 * 1024 * 1024, 'foto ulasan');
+            @endphp
+
+            @if($homeReviewHasErrors || session('error'))
+                <div class="p-3.5 bg-[var(--error-bg)] border border-[var(--error-border)] text-[var(--error-text)] rounded-xl text-xs space-y-1">
+                    <div class="font-bold flex items-center gap-1.5 text-[var(--error-text)]">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>{{ session('error') ? 'Terjadi kesalahan unggah:' : 'Mohon periksa isian formulir:' }}</span>
+                    </div>
+                    @if(session('error'))
+                        <p class="leading-relaxed">{{ session('error') }}</p>
+                    @endif
+                    @if($homeReviewHasErrors)
+                        <ul class="list-disc list-inside space-y-0.5 pl-2 text-[11px]">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            @endif
+
             <!-- Rating Stars Selection -->
             <div>
                 <label class="block text-xs font-semibold text-[var(--text)] mb-1.5">Beri Bintang Kepuasan</label>
@@ -1163,7 +1188,7 @@
                         </button>
                     @endfor
                 </div>
-                <input type="hidden" name="rating" id="homeRatingInput" value="5">
+                <input type="hidden" name="rating" id="homeRatingInput" value="{{ (int) old('rating', 5) }}">
             </div>
 
             <!-- Name -->
@@ -1172,6 +1197,7 @@
                 <input type="text"
                        name="name"
                        id="homeReviewerName"
+                       value="{{ old('name') }}"
                        required
                        placeholder="Contoh: Budi Santoso"
                        class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-hidden">
@@ -1183,6 +1209,7 @@
                 <input type="text"
                        name="handle"
                        id="homeReviewerHandle"
+                       value="{{ old('handle') }}"
                        placeholder="Contoh: Pecinta Kopi Manual Brew · Tulungagung"
                        class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-hidden">
             </div>
@@ -1193,6 +1220,7 @@
                 <input type="text"
                        name="order_tag"
                        id="homeReviewOrderTag"
+                       value="{{ old('order_tag') }}"
                        placeholder="Contoh: Kopi Susu Nucomu + Basque Cheesecake"
                        class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-hidden">
             </div>
@@ -1200,21 +1228,24 @@
             <!-- Comment -->
             <div>
                 <label for="homeReviewComment" class="block text-xs font-semibold text-[var(--text)] mb-1">Cerita / Komentar Anda *</label>
-                <textarea name="comment"
+                <textarea name="content"
                           id="homeReviewComment"
                           rows="4"
                           required
                           placeholder="Ceritakan rasa kopi, kenyamanan suasana, atau keramahan barista kami..."
-                          class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-hidden"></textarea>
+                          class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-hidden">{{ old('content', old('comment')) }}</textarea>
             </div>
 
             <!-- Optional Image Upload -->
             <div>
-                <label class="block text-xs font-semibold text-[var(--text)] mb-1">Foto Momen di Nucomu (Opsional, Maks 2MB)</label>
+                <label class="block text-xs font-semibold text-[var(--text)] mb-1">Foto Momen di Nucomu (Opsional, Maks {{ $homeReviewLimits['formatted'] ?? '5 MB' }})</label>
                 <div class="relative border-2 border-dashed border-[var(--field-border)] hover:border-[var(--field-focus)] rounded-2xl p-4 text-center cursor-pointer transition-colors bg-[var(--field-bg)]">
                     <input type="file"
                            name="review_image"
-                           accept="image/*"
+                           accept=".jpg,.jpeg,.png,.webp,image/*"
+                           data-max-bytes="{{ $homeReviewLimits['effective_bytes'] ?? $homeReviewLimits['limit_bytes'] ?? 5242880 }}"
+                           data-allowed-ext="jpg,jpeg,png,webp"
+                           data-feedback-target="#homeReviewImageFeedback"
                            onchange="previewHomeReviewUpload(this)"
                            class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
                     <div class="space-y-1">
@@ -1222,6 +1253,7 @@
                         <p class="text-xs text-[var(--text-muted)] font-medium" id="homeReviewImageLabel">Pilih foto dari perangkat Anda</p>
                     </div>
                 </div>
+                <div id="homeReviewImageFeedback" class="mt-1.5 text-left"></div>
                 <div id="homeReviewUploadPreviewWrap" class="mt-2 hidden">
                     <img id="homeReviewUploadPreviewImg" src="" alt="Pratinjau Foto" class="h-20 rounded-xl object-cover border border-[var(--border)]">
                 </div>
@@ -1461,7 +1493,7 @@
         const initialChar = reviewerName.charAt(0).toUpperCase() || 'P';
         const avatarBg = homeReviewAvatarPalette[initialChar] || @json($defaultAvatarBg);
         const rawAvatarUrl = rev.avatar_url || '';
-        const useLetterAvatar = [0, 2].includes(safeIdx) || !rawAvatarUrl || rawAvatarUrl.includes('placeholder') || rawAvatarUrl.includes('unsplash');
+        const useLetterAvatar = ['Dya slma', 'Karina Wulan Cahyani'].includes(reviewerName) || !rawAvatarUrl || rawAvatarUrl.includes('placeholder') || rawAvatarUrl.includes('unsplash');
 
         if (avatarEl && avatarFallbackEl) {
             avatarFallbackEl.innerText = initialChar;
@@ -1622,13 +1654,14 @@
     function openHomeReviewModal() {
         const modal = document.getElementById('homeReviewModal');
         const modalContent = document.getElementById('homeModalContent');
+        const ratingInput = document.getElementById('homeRatingInput');
         if (modal && modalContent) {
             pauseHomeReview();
             document.body.style.overflow = 'hidden';
             modal.classList.remove('opacity-0', 'pointer-events-none');
             modalContent.classList.remove('scale-95');
             modalContent.classList.add('scale-100');
-            setHomeRating(5);
+            setHomeRating(parseInt(ratingInput?.value || '5', 10) || 5);
         }
     }
 
@@ -1702,6 +1735,10 @@
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(updateReviewReadMoreButtons);
         }
+
+        @if(session('open_review_modal') || $errors->hasAny(['name', 'content', 'comment', 'rating', 'handle', 'order_tag', 'review_image']) || session('error'))
+            openHomeReviewModal();
+        @endif
     }
 
     window.addEventListener('resize', () => {

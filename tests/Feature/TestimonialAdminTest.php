@@ -149,4 +149,73 @@ class TestimonialAdminTest extends TestCase
             @unlink($fullPath);
         }
     }
+
+    public function test_homepage_review_modal_uses_content_field_and_syncs_with_admin_and_web(): void
+    {
+        $admin = $this->getAdminUser();
+
+        $homePage = $this->get(route('home'));
+        $homePage->assertOk();
+        $homePage->assertSee('id="homeReviewComment"', false);
+        $homePage->assertSee('name="content"', false);
+        $homePage->assertDontSee('name="comment"', false);
+
+        // Submit review using standard content field from homepage
+        $submitResponse = $this->from(route('home'))
+            ->post(route('nucomu.review.store'), [
+                'name' => 'Siti Pelanggan',
+                'handle' => 'Penikmat Kopi',
+                'order_tag' => 'Kopi Susu Nucomu',
+                'rating' => 5,
+                'content' => 'Tempatnya nyaman dan kopinya mantap sekali.',
+            ]);
+
+        $submitResponse->assertRedirect(route('home').'#reviews');
+        $submitResponse->assertSessionHas('review_success');
+
+        // Also accept legacy comment field alias gracefully
+        $legacyResponse = $this->from(route('home'))
+            ->post(route('nucomu.review.store'), [
+                'name' => 'Andi Pelanggan',
+                'rating' => 4,
+                'comment' => 'Suasana enak buat kerja sore hari.',
+            ]);
+
+        $legacyResponse->assertRedirect(route('home').'#reviews');
+        $legacyResponse->assertSessionHas('review_success');
+
+        // Both reviews must appear in Admin and on Web
+        $adminPage = $this->actingAs($admin)->get(route('admin.testimonials.index'));
+        $adminPage->assertOk();
+        $adminPage->assertSee('Siti Pelanggan');
+        $adminPage->assertSee('Andi Pelanggan');
+
+        $webPage = $this->get(route('home'));
+        $webPage->assertOk();
+        $webPage->assertSee('Siti Pelanggan');
+        $webPage->assertSee('Andi Pelanggan');
+
+        // Admin hiding a review removes it from Web immediately
+        $siti = Testimonial::where('name', 'Siti Pelanggan')->firstOrFail();
+        $this->actingAs($admin)->post(route('admin.testimonials.toggle', $siti->id))->assertRedirect();
+
+        $webAfterHide = $this->get(route('home'));
+        $webAfterHide->assertOk();
+        $webAfterHide->assertDontSee('Siti Pelanggan');
+        $webAfterHide->assertSee('Andi Pelanggan');
+    }
+
+    public function test_review_validation_error_reopens_homepage_modal_and_keeps_old_input(): void
+    {
+        $response = $this->from(route('home'))
+            ->post(route('nucomu.review.store'), [
+                'name' => 'Pengulas Tanpa Isi',
+                'rating' => 5,
+                'content' => '',
+            ]);
+
+        $response->assertRedirect(route('home').'#reviews');
+        $response->assertSessionHasErrors(['content']);
+        $response->assertSessionHas('open_review_modal', true);
+    }
 }
