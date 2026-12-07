@@ -142,10 +142,11 @@ class KasirZendoAndEditOrderTest extends TestCase
     public function test_legacy_zendo_order_is_distinguished_from_dine_in_and_take_away_at_kasir(): void
     {
         Setting::set('order_mode_dine_in', '1');
+        Setting::set('order_mode_zendo_chat', '0');
 
         $menus = $this->seedSampleMenus();
 
-        // 1. Legacy Zendo order in DB (new Zendo checkout via web is rejected 422)
+        // 1. Legacy Zendo order in DB (Chat Zendo is off here, so checkout via web is rejected 422)
         $this->postJson(route('nucomu.order.store'), [
             'customer_name' => 'Rani Zendo',
             'process_method' => 'zendo',

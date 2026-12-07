@@ -99,8 +99,8 @@ class KasirTransaksiTahap1Test extends TestCase
         $response->assertSee('Pesanan');
         $response->assertSee('Pilih jenis transaksi');
         $response->assertSee('Makan di Cafe');
-        $response->assertDontSee('txTypeCard-zendo', false);
-        $response->assertDontSee('Kurir Zendo sudah datang? Pilih menu yang dipesan kurir');
+        $response->assertSee('txTypeCard-zendo', false);
+        $response->assertSee('Kurir Zendo sudah datang? Pilih menu yang dipesan kurir');
         $response->assertSee('Pelanggan punya barcode?');
         $response->assertSee('Scan Barcode');
         $response->assertSee('Ketuk menu untuk menambah');
@@ -122,30 +122,11 @@ class KasirTransaksiTahap1Test extends TestCase
         $menus = $this->seedMenus();
         $kasirCookie = $this->loginAsKasirAndGetCookie();
 
-        // 1. GrabFood and Zendo channels ditolak di Kasir
+        // 1. GrabFood ditolak di Kasir
         $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->postJson(route('kasir.orders.store'), [
                 'order_channel' => 'grab',
-                'order_type' => 'take_away',
-                'payment_method' => 'cash',
-                'cash_received' => 50000,
-                'items' => [
-                    [
-                        'menu_id' => $menus['latte']->id,
-                        'menu_name' => $menus['latte']->name,
-                        'unit_price' => 25000,
-                        'qty' => 1,
-                    ],
-                ],
-            ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('order_channel');
-
-        $this->withCredentials()
-            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
-            ->postJson(route('kasir.orders.store'), [
-                'order_channel' => 'zendo',
                 'order_type' => 'take_away',
                 'payment_method' => 'cash',
                 'cash_received' => 50000,
@@ -251,6 +232,29 @@ class KasirTransaksiTahap1Test extends TestCase
             ->assertJson(['success' => false]);
 
         $this->assertDatabaseCount('orders', 0);
+
+        // 6. Metode Zendo diterima di Kasir POS sebagai transaksi Kurir Zendo tanpa barcode
+        $this->withCredentials()
+            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
+            ->postJson(route('kasir.orders.store'), [
+                'order_channel' => 'zendo',
+                'order_type' => 'take_away',
+                'payment_method' => 'cash',
+                'cash_received' => 50000,
+                'items' => [
+                    [
+                        'menu_id' => $menus['latte']->id,
+                        'menu_name' => $menus['latte']->name,
+                        'unit_price' => 25000,
+                        'qty' => 1,
+                    ],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('order.order_channel', Order::CHANNEL_ZENDO)
+            ->assertJsonPath('order.uses_barcode', false);
+
+        $this->assertDatabaseCount('orders', 1);
     }
 
     public function test_kasir_cash_and_qris_transactions_deduct_stock_save_payment_fields_and_create_baru_order(): void

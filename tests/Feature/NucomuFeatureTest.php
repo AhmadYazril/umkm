@@ -8,6 +8,7 @@ use App\Models\Menu;
 use App\Models\MenuOption;
 use App\Models\Order;
 use App\Models\Reservation;
+use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -152,8 +153,12 @@ class NucomuFeatureTest extends TestCase
         $response->assertSee('100K');
     }
 
-    public function test_order_transaction_supports_kasir_and_rejects_removed_zendo_mode(): void
+    public function test_order_transaction_supports_kasir_and_chat_zendo_without_gps(): void
     {
+        Setting::set('order_mode_dine_in', '1');
+        Setting::set('order_mode_zendo_chat', '1');
+        Setting::set('zendo_whatsapp', '085707300240');
+
         $category = Category::create([
             'name' => 'Kopi',
             'slug' => 'kopi',
@@ -178,7 +183,8 @@ class NucomuFeatureTest extends TestCase
 
         $this->get(route('nucomu.order'))->assertRedirect(route('home', ['#menu' => true]));
 
-        // Zendo delivery method is removed and must be rejected with 422
+        // When Chat ke Zendo mode is disabled in Admin, process_method=zendo is rejected with 422
+        Setting::set('order_mode_zendo_chat', '0');
         $zendoRejected = $this->postJson(route('nucomu.order.store'), [
             'customer_name' => 'Andi Zendo 1',
             'customer_phone' => '081299998888',
@@ -193,6 +199,35 @@ class NucomuFeatureTest extends TestCase
             ],
         ]);
         $zendoRejected->assertStatus(422);
+
+        // When Chat ke Zendo is enabled, WhatsApp chat order succeeds without GPS/tracking
+        Setting::set('order_mode_zendo_chat', '1');
+        $zendoSuccess = $this->postJson(route('nucomu.order.store'), [
+            'customer_name' => 'Andi Zendo Chat',
+            'customer_phone' => '081299998888',
+            'delivery_address' => 'Jl. Ahmad Yani No. 88',
+            'process_method' => 'zendo',
+            'items' => [
+                [
+                    'menu_id' => $menu->id,
+                    'menu_name' => $menu->name,
+                    'unit_price' => 500, // tampered client price ignored
+                    'qty' => 2,
+                ],
+            ],
+        ]);
+        $zendoSuccess->assertOk();
+        $zendoSuccess->assertJson([
+            'success' => true,
+            'process_method' => 'zendo',
+            'order_channel' => Order::CHANNEL_ZENDO,
+            'subtotal' => 48000,
+            'delivery_fee' => 0,
+            'grand_total' => 48000,
+            'uses_barcode' => false,
+            'slip_url' => null,
+        ]);
+        $this->assertStringStartsWith('https://wa.me/6285707300240?text=', (string) $zendoSuccess->json('whatsapp_url'));
 
         // Direct Cafe / Kasir flow succeeds with server-side calculation and slip URL
         $kasirResponse = $this->postJson(route('nucomu.order.store'), [

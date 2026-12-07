@@ -44,33 +44,44 @@ class OrderTahap8aTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Transaksi');
         $response->assertSee('Makan di Cafe');
+        $response->assertSee('Chat ke Zendo');
         $response->assertSee('GrabFood');
+        $response->assertSee('Template Pesan WhatsApp ke Zendo');
+        $response->assertSee('Reset ke Bawaan');
         $response->assertDontSee('Antar via Zendo');
-        $response->assertDontSee('Template Pesan WhatsApp ke Zendo');
         $response->assertSee('NCM-20261102-001');
         $response->assertSee('Budi Santoso');
     }
 
-    public function test_admin_can_update_transaction_settings_for_dine_in_and_grabfood(): void
+    public function test_admin_can_update_transaction_settings_for_dine_in_chat_zendo_and_grabfood(): void
     {
         $admin = $this->getAdminUser();
 
         $response = $this->actingAs($admin)->post(route('admin.orders.updateSettings'), [
             'order_mode_dine_in' => '1',
+            'order_mode_zendo_chat' => '1',
             'order_mode_grabfood' => '1',
             'order_dine_in_cash' => '1',
             'order_dine_in_qris' => '1',
+            'zendo_whatsapp' => '085707300240',
+            'zendo_chat_template' => 'Halo Zendo {kode_pesanan} - {nama}',
             'grabfood_url' => 'https://food.grab.com/id/id/restaurant/nucomu-cafe-test',
         ]);
 
         $response->assertSessionHas('success');
 
         $this->assertEquals('1', Setting::get('order_mode_dine_in'));
+        $this->assertEquals('1', Setting::get('order_mode_zendo_chat'));
         $this->assertEquals('1', Setting::get('order_mode_grabfood'));
         $this->assertEquals('0', Setting::get('order_mode_zendo_tracking'));
-        $this->assertEquals('0', Setting::get('order_mode_zendo_chat'));
-        $this->assertEquals('0', Setting::get('order_mode_zendo'));
+        $this->assertEquals('1', Setting::get('order_mode_zendo'));
+        $this->assertEquals('6285707300240', Setting::get('zendo_whatsapp'));
+        $this->assertEquals('Halo Zendo {kode_pesanan} - {nama}', Setting::get('zendo_chat_template'));
         $this->assertEquals('https://food.grab.com/id/id/restaurant/nucomu-cafe-test', Setting::get('grabfood_url'));
+
+        $resetRes = $this->actingAs($admin)->post(route('admin.orders.resetTemplate'));
+        $resetRes->assertSessionHas('success');
+        $this->assertStringContainsString('{kode_pesanan}', (string) Setting::get('zendo_chat_template'));
     }
 
     public function test_admin_can_update_dine_in_payment_options_and_qris(): void
@@ -94,22 +105,29 @@ class OrderTahap8aTest extends TestCase
         $this->assertStringContainsString('uploads/qris/', Setting::get('qris_image'));
     }
 
-    public function test_backward_compatibility_mapping_keeps_zendo_disabled(): void
+    public function test_backward_compatibility_mapping_keeps_zendo_tracking_disabled(): void
     {
         Setting::set('transaction_mode', 'both');
         Setting::set('order_mode_dine_in', '1');
+        Setting::set('order_mode_zendo_tracking', '1');
         Setting::set('order_mode_zendo', '1');
 
         $txSettings = (new NucomuController)->getTransactionSettings();
 
         $this->assertTrue($txSettings['order_mode_dine_in']);
         $this->assertFalse($txSettings['order_mode_zendo_tracking']);
-        $this->assertFalse($txSettings['order_mode_zendo_chat']);
-        $this->assertFalse($txSettings['order_mode_zendo']);
+        $this->assertTrue($txSettings['order_mode_zendo_chat']);
+        $this->assertTrue($txSettings['order_mode_zendo']);
         $this->assertTrue($txSettings['is_any_mode_active']);
+
+        Setting::set('order_mode_zendo_chat', '0');
+        $txDisabled = (new NucomuController)->getTransactionSettings();
+        $this->assertFalse($txDisabled['order_mode_zendo_tracking']);
+        $this->assertFalse($txDisabled['order_mode_zendo_chat']);
+        $this->assertFalse($txDisabled['order_mode_zendo']);
     }
 
-    public function test_customer_zendo_order_is_strictly_rejected(): void
+    public function test_customer_chat_zendo_order_respects_toggle_and_uses_whatsapp_without_gps(): void
     {
         $category = Category::create([
             'name' => 'Signature Coffee',
@@ -122,6 +140,7 @@ class OrderTahap8aTest extends TestCase
             'name' => 'Kopi Susu Gula Aren',
             'slug' => 'kopi-susu-gula-aren',
             'price' => 18000,
+            'stock' => 10,
             'is_available' => true,
         ]);
 
@@ -135,16 +154,34 @@ class OrderTahap8aTest extends TestCase
                 [
                     'menu_id' => $menu->id,
                     'menu_name' => $menu->name,
-                    'unit_price' => 18000,
+                    'unit_price' => 1000,
                     'qty' => 2,
                 ],
             ],
         ];
 
-        $response = $this->postJson(route('nucomu.order.store'), $payload);
-
-        $response->assertStatus(422);
+        // Rejected when Chat ke Zendo is off
+        Setting::set('order_mode_zendo_chat', '0');
+        $this->postJson(route('nucomu.order.store'), $payload)->assertStatus(422);
         $this->assertSame(0, Order::count());
+
+        // Succeeds via WhatsApp when Chat ke Zendo is on (no GPS delivery_fee, server prices)
+        Setting::set('order_mode_zendo_chat', '1');
+        Setting::set('zendo_whatsapp', '085707300240');
+
+        $response = $this->postJson(route('nucomu.order.store'), $payload);
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+            'process_method' => 'zendo',
+            'order_channel' => Order::CHANNEL_ZENDO,
+            'subtotal' => 36000,
+            'delivery_fee' => 0,
+            'grand_total' => 36000,
+            'uses_barcode' => false,
+        ]);
+        $this->assertStringStartsWith('https://wa.me/6285707300240?text=', (string) $response->json('whatsapp_url'));
+        $this->assertSame(1, Order::count());
     }
 
     public function test_kasir_order_is_blocked_when_dine_in_mode_is_off(): void

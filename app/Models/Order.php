@@ -366,7 +366,7 @@ class Order extends Model
 
     public function isZendo(): bool
     {
-        return in_array($this->kind, ['zendo_tracking', 'zendo_chat'], true);
+        return in_array($this->kind, ['zendo_tracking', 'zendo_chat', 'zendo_kasir'], true);
     }
 
     public function getServiceTypeAttribute(?string $value): ?string

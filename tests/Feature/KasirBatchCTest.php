@@ -398,7 +398,7 @@ class KasirBatchCTest extends TestCase
         $this->assertSame('Makan di Sini', $order->service_type_label);
     }
 
-    public function test_kasir_rejects_zendo_channel_on_store(): void
+    public function test_kasir_supports_zendo_channel_and_ignores_service_type_on_store(): void
     {
         $cookie = $this->loginAsKasirAndGetCookie();
 
@@ -414,11 +414,12 @@ class KasirBatchCTest extends TestCase
         $response = $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
             ->postJson(route('kasir.orders.store'), [
+                'customer_name' => 'Kurir Zendo Andi',
                 'order_channel' => 'zendo',
                 'service_type' => 'takeaway',
                 'payment_method' => 'cash',
                 'payment_status' => 'paid',
-                'cash_received' => 5000,
+                'cash_received' => 10000,
                 'items' => [
                     [
                         'menu_id' => $menu->id,
@@ -429,8 +430,14 @@ class KasirBatchCTest extends TestCase
                 ],
             ]);
 
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['order_channel']);
+        $response->assertOk()
+            ->assertJsonPath('order.order_channel', Order::CHANNEL_ZENDO)
+            ->assertJsonPath('order.is_zendo', true)
+            ->assertJsonPath('order.uses_barcode', false)
+            ->assertJsonPath('order.service_type', null)
+            ->assertJsonPath('order.change_amount', 5000)
+            ->assertJsonPath('qr_url', null)
+            ->assertJsonPath('slip_url', null);
     }
 
     public function test_sync_and_view_payloads_include_service_type_and_ui_elements(): void

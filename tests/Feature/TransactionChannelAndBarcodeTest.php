@@ -98,11 +98,12 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $slipResponse->assertSee($orderCode);
     }
 
-    public function test_zendo_creation_is_rejected_and_legacy_zendo_and_grab_orders_have_no_barcode_slip(): void
+    public function test_zendo_creation_respects_toggle_and_zendo_and_grab_orders_have_no_barcode_slip(): void
     {
         $menu = $this->createSampleMenu();
 
-        // New Zendo & Grab orders via public web must be rejected (422)
+        // Disabled Chat ke Zendo & Grab via public web must be rejected (422)
+        Setting::set('order_mode_zendo_chat', '0');
         $this->postJson(route('nucomu.order.store'), [
             'customer_name' => 'Nadia Zendo',
             'customer_phone' => '081234567899',
@@ -115,6 +116,30 @@ class TransactionChannelAndBarcodeTest extends TestCase
                 ],
             ],
         ])->assertStatus(422);
+
+        // Enabled Chat ke Zendo creates CHANNEL_ZENDO WA order without barcode slip
+        Setting::set('order_mode_zendo_chat', '1');
+        $chatZendoRes = $this->postJson(route('nucomu.order.store'), [
+            'customer_name' => 'Nadia Zendo Chat',
+            'customer_phone' => '081234567899',
+            'delivery_address' => 'Jl. Pahlawan Tulungagung',
+            'process_method' => 'zendo',
+            'items' => [
+                [
+                    'menu_id' => $menu->id,
+                    'menu_name' => $menu->name,
+                    'qty' => 1,
+                ],
+            ],
+        ]);
+        $chatZendoRes->assertOk();
+        $chatZendoRes->assertJson([
+            'success' => true,
+            'order_channel' => Order::CHANNEL_ZENDO,
+            'uses_barcode' => false,
+            'slip_url' => null,
+        ]);
+        $this->assertNotEmpty($chatZendoRes->json('whatsapp_url'));
 
         $this->postJson(route('nucomu.order.store'), [
             'customer_name' => 'Nadia Grab',
@@ -148,19 +173,19 @@ class TransactionChannelAndBarcodeTest extends TestCase
             ->assertRedirect(route('home', ['#menu' => true]));
     }
 
-    public function test_kasir_pos_supports_direct_channel_and_rejects_zendo_and_grabfood(): void
+    public function test_kasir_pos_supports_direct_and_zendo_channels_and_rejects_grabfood(): void
     {
         $this->travelTo(Carbon::parse(now('Asia/Jakarta')->toDateString().' 14:00:00', 'Asia/Jakarta'));
         $kasirCookie = $this->createKasirCookie();
         $menu = $this->createSampleMenu();
 
-        // 1. Kasir workspace displays only Makan di Cafe (Zendo and GrabFood removed from Kasir POS)
+        // 1. Kasir workspace displays Makan di Cafe and Zendo (GrabFood & legacy logo remain removed)
         $kasirPage = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->get(route('kasir.index'));
         $kasirPage->assertOk();
         $kasirPage->assertSee('Pilih jenis transaksi');
         $kasirPage->assertSee('Makan di Cafe');
-        $kasirPage->assertDontSee('txTypeCard-zendo', false);
+        $kasirPage->assertSee('txTypeCard-zendo', false);
         $kasirPage->assertDontSee('images/logos/zendo-courier.png');
         $kasirPage->assertDontSee('images/logos/grabfood.png');
         $kasirPage->assertDontSee('GrabFood');
@@ -203,8 +228,8 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $directReceipt->assertSee('receiptBarcodeTarget', false);
         $directReceipt->assertSee('Barcode Garis');
 
-        // 3. Zendo channel is rejected on Kasir POS store endpoint, while historical Zendo receipt renders safely
-        $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
+        // 3. Zendo channel succeeds on Kasir POS store endpoint without barcode slip and renders Zendo receipt safely
+        $zendoRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->postJson(route('kasir.orders.store'), [
                 'customer_name' => 'Kurir Zendo Anton',
                 'order_type' => 'take_away',
@@ -220,16 +245,16 @@ class TransactionChannelAndBarcodeTest extends TestCase
                         'qty' => 2,
                     ],
                 ],
-            ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('order_channel');
+            ]);
 
-        $historicalZendoOrder = Order::factory()->zendo()->create([
-            'code' => 'NCM-20261126-779',
-            'customer_name' => 'Kurir Zendo Anton',
-        ]);
+        $zendoRes->assertOk();
+        $zendoRes->assertJsonPath('order.order_channel', Order::CHANNEL_ZENDO);
+        $zendoRes->assertJsonPath('order.uses_barcode', false);
+        $zendoRes->assertJsonPath('qr_url', null);
+        $zendoRes->assertJsonPath('slip_url', null);
+
         $zendoReceipt = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
-            ->get(route('kasir.orders.receipt', $historicalZendoOrder->id));
+            ->get(route('kasir.orders.receipt', $zendoRes->json('order.id')));
         $zendoReceipt->assertOk();
         $zendoReceipt->assertDontSee('receiptBarcodeTarget', false);
 

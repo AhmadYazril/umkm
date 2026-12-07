@@ -1,11 +1,12 @@
 <!-- SECTION 7: LAYANAN & PEMESANAN (MODERN ELEGANT MONOCHROME EDITORIAL) -->
 @php
     $txSettings = $txSettings ?? (class_exists(\App\Http\Controllers\NucomuController::class) ? (new \App\Http\Controllers\NucomuController())->getTransactionSettings() : []);
+    $orderModeZendoChat = (bool) ($txSettings['order_mode_zendo_chat'] ?? true);
     $orderModeGrabfood = (bool) ($txSettings['order_mode_grabfood'] ?? false);
     $rawGrabfoodUrl = $contact['grabfood_url'] ?? ($txSettings['grabfood_url'] ?? config('nucomu.contact.grabfood_url', ''));
     $layananGrabfoodUrl = !empty(trim((string) $rawGrabfoodUrl)) ? trim((string) $rawGrabfoodUrl) : 'https://food.grab.com';
 
-    $rawZendoWa = trim((string) ($contact['zendo_whatsapp'] ?? config('nucomu.contact.zendo_whatsapp', '')));
+    $rawZendoWa = trim((string) ($contact['zendo_whatsapp'] ?? ($txSettings['zendo_whatsapp_clean'] ?? config('nucomu.contact.zendo_whatsapp', ''))));
     $zendoWaDigits = preg_replace('/[^0-9]/', '', $rawZendoWa);
     if (str_starts_with($zendoWaDigits, '08')) {
         $zendoWaDigits = '628'.substr($zendoWaDigits, 2);
@@ -128,10 +129,16 @@
                         <span class="text-[10px] sm:text-[10.5px] font-semibold text-[var(--text-muted)] uppercase tracking-[0.16em] font-body block">
                             02 / DELIVERY
                         </span>
+                        @if($orderModeZendoChat)
                         <span class="text-[9.5px] font-medium text-emerald-700 dark:text-emerald-400 bg-[#25D366]/10 px-2.5 py-0.5 rounded-full border border-[#25D366]/25 uppercase tracking-wider flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-[#25D366] animate-pulse"></span>
                             <span>Kurir Nucomu</span>
                         </span>
+                        @else
+                        <span class="text-[9.5px] font-medium text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded-full border border-rose-500/25 uppercase tracking-wider flex items-center gap-1">
+                            <span>🔴 Tutup Sementara</span>
+                        </span>
+                        @endif
                     </div>
 
                     <!-- Body Row -->
@@ -156,6 +163,7 @@
 
                             <!-- Tombol Pesan Sekarang -> Direct WhatsApp Zendo -->
                             <div class="pt-4 mt-auto">
+                                @if($orderModeZendoChat)
                                 <a href="{{ $zendoWhatsappUrl }}"
                                    target="_blank"
                                    rel="noopener noreferrer"
@@ -165,6 +173,12 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
                                     </svg>
                                 </a>
+                                @else
+                                <button type="button" disabled
+                                   class="inline-flex items-center gap-2 bg-[var(--surface-muted)] text-[var(--text-muted)] border border-[var(--border)] font-semibold text-xs uppercase tracking-wider px-5 py-2.5 rounded-full opacity-60 cursor-not-allowed">
+                                    <span>Sedang Tutup</span>
+                                </button>
+                                @endif
                             </div>
                         </div>
 

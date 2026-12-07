@@ -775,10 +775,18 @@ class KasirController extends Controller
 
         $dbSettings = Setting::pluck('value', 'key');
         $orderModeDineIn = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
-        $orderModeZendo = false;
+        if (isset($dbSettings['order_mode_zendo_chat'])) {
+            $orderModeZendo = in_array((string) $dbSettings['order_mode_zendo_chat'], ['1', 'true', 'yes'], true);
+        } elseif (isset($dbSettings['order_mode_zendo'])) {
+            $orderModeZendo = in_array((string) $dbSettings['order_mode_zendo'], ['1', 'true', 'yes'], true);
+        } elseif (isset($dbSettings['transaction_mode'])) {
+            $orderModeZendo = in_array((string) $dbSettings['transaction_mode'], ['zendo', 'both'], true);
+        } else {
+            $orderModeZendo = true;
+        }
         $orderModeGrabfood = false;
 
-        // Kasir menangani transaksi baru Makan di Cafe (direct); arsip legacy Zendo tetap terbaca di Riwayat
+        // Kasir menangani transaksi Makan di Cafe (direct) dan Kurir Zendo (zendo)
         $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
         $newOrdersCount = 0;
 
@@ -884,7 +892,7 @@ class KasirController extends Controller
             'customer_name' => ['nullable', 'string', 'max:100'],
             'customer_phone' => ['nullable', 'string', 'max:30'],
             'order_type' => ['nullable', 'string', 'in:dine_in,take_away'],
-            'order_channel' => ['nullable', 'string', 'in:direct'],
+            'order_channel' => ['nullable', 'string', 'in:direct,zendo'],
             'service_type' => ['nullable', 'string', 'in:dine_in,takeaway'],
             'barcode_type' => ['nullable', 'string', 'in:qr,barcode'],
             'table_no' => ['nullable', 'string', 'max:50'],
@@ -902,7 +910,7 @@ class KasirController extends Controller
             'items.*.notes' => ['nullable', 'string', 'max:100'],
             'items.*.item_notes' => ['nullable', 'string', 'max:255'],
         ], [
-            'order_channel.in' => 'Jenis transaksi hanya mendukung Makan di Cafe (Dine-In / Bawa Pulang).',
+            'order_channel.in' => 'Jenis transaksi hanya mendukung Makan di Cafe atau Zendo.',
             'service_type.in' => 'Pilihan layanan hanya mendukung Makan di Tempat atau Bawa Pulang.',
             'payment_method.required' => 'Pilih metode pembayaran terlebih dahulu.',
             'payment_method.in' => 'Metode pembayaran hanya mendukung Cash atau QRIS.',
@@ -914,10 +922,10 @@ class KasirController extends Controller
         ]);
 
         $orderChannel = strtolower((string) ($validated['order_channel'] ?? Order::CHANNEL_DIRECT));
-        if ($orderChannel !== Order::CHANNEL_DIRECT) {
+        if (! in_array($orderChannel, [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO], true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Jenis transaksi hanya mendukung Makan di Cafe (Dine-In / Bawa Pulang).',
+                'message' => 'Jenis transaksi hanya mendukung Makan di Cafe atau Zendo.',
             ], 422);
         }
 

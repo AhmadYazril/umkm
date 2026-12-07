@@ -39,12 +39,13 @@ class AuditSecurityHardeningTest extends TestCase
             'admin.zendo.devices.reset',
             'admin.zendo.devices.resetAll',
             'admin.settings.testWa',
-            'admin.orders.resetTemplate',
         ];
 
         foreach ($removedNames as $name) {
             $this->assertFalse(Route::has($name), "Route [{$name}] should have been removed.");
         }
+
+        $this->assertTrue(Route::has('admin.orders.resetTemplate'));
 
         $this->get('/zendo/lacak/token-123')->assertNotFound();
         $this->getJson('/zendo/lacak/token-123/data')->assertNotFound();

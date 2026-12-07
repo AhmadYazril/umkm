@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Models\AboutMedia;
 use App\Models\Banner;
 use App\Models\Category;
@@ -962,14 +963,19 @@ class NucomuController extends Controller
     public function getTransactionSettings(): array
     {
         $orderModeDineIn = true;
+        $orderModeZendoTracking = false;
+        $orderModeZendoChat = true;
         $orderModeGrabfood = false;
         $grabfoodUrl = '';
         $orderDineInCash = true;
         $orderDineInQris = true;
         $qrisImage = null;
+        $zendoWhatsapp = (string) config('nucomu.contact.zendo_whatsapp', config('nucomu.contact.whatsapp_number', '6285934960910'));
+        $zendoChatTemplate = AdminOrderController::DEFAULT_ZENDO_TEMPLATE;
 
         try {
             $dbSettings = Setting::pluck('value', 'key');
+            $legacyMode = $dbSettings['transaction_mode'] ?? null;
 
             if (! empty($dbSettings['grabfood_url'])) {
                 $grabfoodUrl = trim((string) $dbSettings['grabfood_url']);
@@ -982,9 +988,22 @@ class NucomuController extends Controller
 
             if (isset($dbSettings['order_mode_dine_in'])) {
                 $orderModeDineIn = in_array((string) $dbSettings['order_mode_dine_in'], ['1', 'true', 'yes'], true);
-            } else {
-                $dbMode = $dbSettings['transaction_mode'] ?? 'kasir';
-                $orderModeDineIn = in_array($dbMode, ['kasir', 'both'], true);
+            } elseif ($legacyMode !== null) {
+                $orderModeDineIn = in_array($legacyMode, ['kasir', 'both'], true);
+            }
+
+            if (isset($dbSettings['order_mode_zendo_chat'])) {
+                $orderModeZendoChat = in_array((string) $dbSettings['order_mode_zendo_chat'], ['1', 'true', 'yes'], true);
+            } elseif ($legacyMode !== null) {
+                $orderModeZendoChat = in_array($legacyMode, ['zendo', 'both'], true);
+            }
+
+            if (! empty($dbSettings['zendo_whatsapp']) && ! str_starts_with(trim((string) $dbSettings['zendo_whatsapp']), '[ISI:')) {
+                $zendoWhatsapp = trim((string) $dbSettings['zendo_whatsapp']);
+            }
+
+            if (! empty($dbSettings['zendo_chat_template'])) {
+                $zendoChatTemplate = (string) $dbSettings['zendo_chat_template'];
             }
 
             $orderDineInCash = ! isset($dbSettings['order_dine_in_cash']) || in_array((string) $dbSettings['order_dine_in_cash'], ['1', 'true', 'yes'], true);
@@ -994,14 +1013,24 @@ class NucomuController extends Controller
             // Fallback to config defaults if DB is unreachable
         }
 
-        $mode = $orderModeDineIn ? 'kasir' : 'none';
-        $isAnyModeActive = $orderModeDineIn || $orderModeGrabfood;
+        $zendoWhatsappClean = $this->normalizeWhatsappNumber($zendoWhatsapp);
+        if ($zendoWhatsappClean === '') {
+            $zendoWhatsappClean = $this->normalizeWhatsappNumber((string) config('nucomu.contact.whatsapp_number', '6285934960910'));
+        }
+
+        $mode = match (true) {
+            $orderModeDineIn && $orderModeZendoChat => 'both',
+            $orderModeDineIn => 'kasir',
+            $orderModeZendoChat => 'zendo',
+            default => 'none',
+        };
+        $isAnyModeActive = $orderModeDineIn || $orderModeZendoChat || $orderModeGrabfood;
 
         return [
             'order_mode_dine_in' => $orderModeDineIn,
-            'order_mode_zendo_tracking' => false,
-            'order_mode_zendo_chat' => false,
-            'order_mode_zendo' => false,
+            'order_mode_zendo_tracking' => $orderModeZendoTracking,
+            'order_mode_zendo_chat' => $orderModeZendoChat,
+            'order_mode_zendo' => $orderModeZendoChat,
             'is_any_mode_active' => $isAnyModeActive,
             'order_dine_in_cash' => $orderDineInCash,
             'order_dine_in_qris' => $orderDineInQris,
@@ -1009,6 +1038,9 @@ class NucomuController extends Controller
             'transaction_mode' => $mode,
             'order_mode_grabfood' => $orderModeGrabfood,
             'grabfood_url' => $grabfoodUrl,
+            'zendo_whatsapp' => $zendoWhatsapp,
+            'zendo_whatsapp_clean' => $zendoWhatsappClean,
+            'zendo_chat_template' => $zendoChatTemplate,
         ];
     }
 
@@ -1151,7 +1183,7 @@ class NucomuController extends Controller
     }
 
     /**
-     * Store Nucomu direct cafe order (Dine-In / Takeaway) and issue QR/Barcode slip for Kasir.
+     * Store Nucomu web order: supports Dine-In/Takeaway (Kasir QR/Barcode slip) and Chat ke Zendo (WhatsApp without GPS/tracking).
      */
     public function storeOrder(Request $request)
     {
@@ -1159,15 +1191,9 @@ class NucomuController extends Controller
 
         $txSettings = $this->getTransactionSettings();
         $orderModeDineIn = (bool) ($txSettings['order_mode_dine_in'] ?? true);
+        $orderModeZendoChat = (bool) ($txSettings['order_mode_zendo_chat'] ?? false);
 
         $requestedMethod = strtolower(trim((string) $request->input('process_method', 'kasir')));
-        if ($requestedMethod === 'zendo') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Metode pengiriman Kurir Zendo sudah dinonaktifkan. Silakan lakukan pemesanan Dine-In atau Takeaway di kafe.',
-            ], 422);
-        }
-
         if ($requestedMethod === 'grab') {
             return response()->json([
                 'success' => false,
@@ -1175,7 +1201,14 @@ class NucomuController extends Controller
             ], 422);
         }
 
-        if (! $orderModeDineIn) {
+        if ($requestedMethod === 'zendo') {
+            if (! $orderModeZendoChat) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Layanan Chat ke Zendo sedang dinonaktifkan sementara oleh admin.',
+                ], 422);
+            }
+        } elseif (! $orderModeDineIn) {
             return response()->json([
                 'success' => false,
                 'message' => 'Layanan pemesanan makan di kafe sedang dinonaktifkan sementara oleh admin.',
@@ -1192,7 +1225,8 @@ class NucomuController extends Controller
         $validated = $request->validate([
             'customer_name' => 'required|string|max:100',
             'customer_phone' => 'nullable|string|max:30',
-            'process_method' => 'nullable|string|in:kasir',
+            'process_method' => 'nullable|string|in:kasir,zendo',
+            'delivery_address' => 'nullable|string|max:500',
             'barcode_type' => 'nullable|string|in:qr,barcode',
             'dine_type' => 'nullable|string|in:dine_in,take_away',
             'table_no' => 'nullable|string|max:50',
@@ -1214,28 +1248,44 @@ class NucomuController extends Controller
             'items.*.qty.min' => 'Jumlah item harus berupa bilangan bulat minimal 1.',
         ]);
 
+        $processMethod = ($validated['process_method'] ?? $requestedMethod) === 'zendo' ? 'zendo' : 'kasir';
+        $isZendoChat = $processMethod === 'zendo';
         $rawNotes = trim((string) ($validated['notes'] ?? ''));
         $customerPhone = trim((string) ($validated['customer_phone'] ?? ''));
+        $deliveryAddress = trim((string) ($validated['delivery_address'] ?? ''));
         $tableNo = trim((string) ($validated['table_no'] ?? $validated['table_number'] ?? ''));
-        $dineType = ($validated['dine_type'] ?? ($tableNo !== '' ? 'dine_in' : 'take_away')) === 'take_away'
+        $dineType = $isZendoChat
             ? 'take_away'
-            : 'dine_in';
+            : (($validated['dine_type'] ?? ($tableNo !== '' ? 'dine_in' : 'take_away')) === 'take_away' ? 'take_away' : 'dine_in');
 
-        $kasirParts = [];
-        if ($dineType === 'dine_in' && $tableNo !== '') {
-            $kasirParts[] = "[Nomor Meja: {$tableNo}]";
-        } elseif ($dineType === 'take_away') {
-            $kasirParts[] = '[Bawa Pulang / Take Away]';
+        if ($isZendoChat) {
+            $noteParts = ['[KURIR ZENDO] [CHAT WA]'];
+            if ($deliveryAddress !== '') {
+                $noteParts[] = "Alamat: {$deliveryAddress}";
+            }
+            if ($rawNotes !== '') {
+                $noteParts[] = $rawNotes;
+            }
+            $storedNotes = implode(' | ', $noteParts);
+        } else {
+            $kasirParts = [];
+            if ($dineType === 'dine_in' && $tableNo !== '') {
+                $kasirParts[] = "[Nomor Meja: {$tableNo}]";
+            } elseif ($dineType === 'take_away') {
+                $kasirParts[] = '[Bawa Pulang / Take Away]';
+            }
+            if ($rawNotes !== '') {
+                $kasirParts[] = $rawNotes;
+            }
+            $storedNotes = count($kasirParts) > 0 ? implode(' | ', $kasirParts) : null;
         }
-        if ($rawNotes !== '') {
-            $kasirParts[] = $rawNotes;
-        }
-        $storedNotes = count($kasirParts) > 0 ? implode(' | ', $kasirParts) : null;
 
         $allowCash = (bool) ($txSettings['order_dine_in_cash'] ?? true);
         $allowQris = (bool) ($txSettings['order_dine_in_qris'] ?? true);
         $requestedPayment = strtolower((string) ($validated['payment_method'] ?? 'cash'));
-        if ($requestedPayment === 'transfer') {
+        if ($isZendoChat) {
+            $paymentMethod = 'cash';
+        } elseif ($requestedPayment === 'transfer') {
             $paymentMethod = 'transfer';
         } elseif ($requestedPayment === 'qris' && $allowQris) {
             $paymentMethod = 'qris';
@@ -1246,17 +1296,25 @@ class NucomuController extends Controller
         }
 
         $requestedBarcodeType = strtolower(trim((string) ($validated['barcode_type'] ?? Order::BARCODE_QR)));
-        $barcodeType = $requestedBarcodeType === Order::BARCODE_LINEAR ? Order::BARCODE_LINEAR : Order::BARCODE_QR;
-        $serviceType = $dineType === 'take_away' ? Order::SERVICE_TAKEAWAY : Order::SERVICE_DINE_IN;
+        $barcodeType = $isZendoChat
+            ? null
+            : ($requestedBarcodeType === Order::BARCODE_LINEAR ? Order::BARCODE_LINEAR : Order::BARCODE_QR);
+        $serviceType = $isZendoChat
+            ? null
+            : ($dineType === 'take_away' ? Order::SERVICE_TAKEAWAY : Order::SERVICE_DINE_IN);
+        $orderChannel = $isZendoChat ? Order::CHANNEL_ZENDO : Order::CHANNEL_DIRECT;
 
         try {
             $txResult = DB::transaction(function () use (
                 $validated,
+                $isZendoChat,
+                $orderChannel,
                 $barcodeType,
                 $serviceType,
                 $paymentMethod,
                 $dineType,
                 $customerPhone,
+                $deliveryAddress,
                 $storedNotes,
                 $tableNo
             ): array {
@@ -1378,14 +1436,14 @@ class NucomuController extends Controller
                     'customer_name' => $validated['customer_name'],
                     'customer_phone' => $customerPhone !== '' ? $customerPhone : '-',
                     'order_type' => $dineType === 'take_away' ? 'take_away' : 'dine_in',
-                    'delivery_address' => null,
+                    'delivery_address' => $isZendoChat && $deliveryAddress !== '' ? $deliveryAddress : null,
                     'delivery_fee' => 0,
                     'form_data' => [
-                        'channel' => Order::CHANNEL_DIRECT,
+                        'channel' => $orderChannel,
                         'service_type' => $serviceType,
                         'barcode_type' => $barcodeType,
                         'source' => 'web',
-                        'table_no' => $tableNo,
+                        'table_no' => $isZendoChat ? '' : $tableNo,
                         'dine_type' => $dineType,
                     ],
                     'notes' => $storedNotes,
@@ -1397,7 +1455,7 @@ class NucomuController extends Controller
                 ];
 
                 if (Schema::hasColumn('orders', 'order_channel')) {
-                    $orderPayload['order_channel'] = Order::CHANNEL_DIRECT;
+                    $orderPayload['order_channel'] = $orderChannel;
                 }
                 if (Schema::hasColumn('orders', 'barcode_type')) {
                     $orderPayload['barcode_type'] = $barcodeType;
@@ -1462,6 +1520,36 @@ class NucomuController extends Controller
             } catch (\Throwable $e) {
             }
 
+            if ($isZendoChat) {
+                $zendoWaClean = (string) ($txSettings['zendo_whatsapp_clean'] ?? '6285934960910');
+                $chatMessage = $this->formatZendoChatMessage(
+                    $orderCode,
+                    (string) $validated['customer_name'],
+                    $customerPhone,
+                    $deliveryAddress,
+                    $txResult['items'],
+                    $subtotal,
+                    0,
+                    $subtotal,
+                    $rawNotes
+                );
+
+                return response()->json([
+                    'success' => true,
+                    'process_method' => 'zendo',
+                    'order_channel' => Order::CHANNEL_ZENDO,
+                    'barcode_type' => null,
+                    'uses_barcode' => false,
+                    'order_code' => $orderCode,
+                    'subtotal' => $subtotal,
+                    'delivery_fee' => 0,
+                    'grand_total' => $subtotal,
+                    'zendo_contact' => $zendoWaClean,
+                    'whatsapp_url' => 'https://wa.me/'.$zendoWaClean.'?text='.rawurlencode($chatMessage),
+                    'slip_url' => null,
+                ]);
+            }
+
             return response()->json([
                 'success' => true,
                 'process_method' => 'kasir',
@@ -1490,6 +1578,60 @@ class NucomuController extends Controller
                 'message' => 'Pesanan gagal disimpan ke sistem. Silakan coba lagi.',
             ], 500);
         }
+    }
+
+    /**
+     * Format Zendo WhatsApp chat message from admin-configurable template (without GPS or tracking).
+     */
+    public function formatZendoChatMessage(
+        string $orderCode,
+        string $customerName,
+        ?string $customerPhone,
+        ?string $deliveryAddress,
+        array $items,
+        int $subtotal,
+        int $deliveryFee,
+        int $grandTotal,
+        ?string $notes = null
+    ): string {
+        $orderList = [];
+        foreach (array_values($items) as $idx => $item) {
+            $num = $idx + 1;
+            $qty = (int) ($item['qty'] ?? 1);
+            $unitPrice = (int) ($item['unit_price'] ?? ($item['price'] ?? 0));
+            $lineTotal = (int) ($item['line_total'] ?? ($unitPrice * $qty));
+            $name = (string) ($item['menu_name'] ?? ($item['name'] ?? 'Menu'));
+            $unitFormatted = 'Rp '.number_format($unitPrice, 0, ',', '.');
+            $lineFormatted = 'Rp '.number_format($lineTotal, 0, ',', '.');
+            $itemLine = "{$num}. {$name} ({$qty}x @ {$unitFormatted}) = {$lineFormatted}";
+            $optionsText = self::formatItemOptionsText($item);
+            if (! empty($optionsText)) {
+                $itemLine .= "\n   - {$optionsText}";
+            }
+            $orderList[] = $itemLine;
+        }
+        $daftarPesanan = count($orderList) > 0 ? implode("\n", $orderList) : '-';
+
+        $template = Setting::get('zendo_chat_template') ?: AdminOrderController::DEFAULT_ZENDO_TEMPLATE;
+        $template = preg_replace('/Rp\s*(\{total\}|\{subtotal\}|\{ongkir\})/i', '$1', $template);
+
+        $ongkirText = $deliveryFee > 0
+            ? 'Rp '.number_format($deliveryFee, 0, ',', '.')
+            : 'Ditentukan oleh Zendo';
+
+        $replacements = [
+            '{kode_pesanan}' => $orderCode,
+            '{nama}' => $customerName,
+            '{telepon}' => (! empty($customerPhone) && $customerPhone !== '-' && $customerPhone !== 'Via Zendo WA') ? $customerPhone : '-',
+            '{alamat}' => ! empty($deliveryAddress) ? $deliveryAddress : '-',
+            '{daftar_pesanan}' => $daftarPesanan,
+            '{subtotal}' => 'Rp '.number_format($subtotal, 0, ',', '.'),
+            '{ongkir}' => $ongkirText,
+            '{total}' => 'Rp '.number_format($grandTotal, 0, ',', '.'),
+            '{catatan}' => (! empty($notes) && $notes !== '-') ? $notes : '-',
+        ];
+
+        return str_replace(array_keys($replacements), array_values($replacements), $template);
     }
 
     /**

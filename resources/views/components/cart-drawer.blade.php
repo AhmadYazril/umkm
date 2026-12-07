@@ -14,13 +14,15 @@
 @php
     $txSettings = $txSettings ?? (class_exists(\App\Http\Controllers\NucomuController::class) ? (new \App\Http\Controllers\NucomuController())->getTransactionSettings() : []);
     $orderModeDineIn = (bool) ($txSettings['order_mode_dine_in'] ?? true);
+    $orderModeZendoChat = (bool) ($txSettings['order_mode_zendo_chat'] ?? true);
     $orderModeGrabfood = (bool) ($txSettings['order_mode_grabfood'] ?? false);
     $grabfoodUrl = trim((string) ($txSettings['grabfood_url'] ?? config('nucomu.contact.grabfood_url', '')));
-    $isAnyOrderModeActive = (bool) ($txSettings['is_any_mode_active'] ?? ($orderModeDineIn || $orderModeGrabfood));
+    $isAnyOrderModeActive = (bool) ($txSettings['is_any_mode_active'] ?? ($orderModeDineIn || $orderModeZendoChat || $orderModeGrabfood));
     $orderDineInCash = (bool) ($txSettings['order_dine_in_cash'] ?? true);
     $orderDineInQris = (bool) ($txSettings['order_dine_in_qris'] ?? true);
     $qrisImage = $txSettings['qris_image'] ?? null;
-    $transactionMode = $transactionMode ?? ($txSettings['transaction_mode'] ?? 'kasir');
+    $transactionMode = $transactionMode ?? ($txSettings['transaction_mode'] ?? ($orderModeDineIn ? 'kasir' : ($orderModeZendoChat ? 'zendo' : 'none')));
+    $initialDrawerMethod = $orderModeDineIn ? 'kasir' : ($orderModeZendoChat ? 'zendo' : 'kasir');
 @endphp
 
 <style>
@@ -608,7 +610,7 @@
             </div>
 
             @if($isAnyOrderModeActive)
-                @if($orderModeDineIn)
+                @if($orderModeDineIn || $orderModeZendoChat)
                 <!-- Monochromatic Checkout Button (Switches to in-drawer checkout) -->
                 <button type="button" 
                         id="cart-checkout-btn"
@@ -634,7 +636,7 @@
                 <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-xs text-center leading-relaxed">
                     <i class="fa-solid fa-store-slash text-base mb-1 block"></i>
                     <strong>Pemesanan Sedang Tutup</strong><br>
-                    Semua saluran pemesanan (Di Tempat dan GrabFood) sedang dinonaktifkan sementara oleh kafe.
+                    Semua saluran pemesanan (Di Tempat, Chat Zendo, dan GrabFood) sedang dinonaktifkan sementara oleh kafe.
                 </div>
             @endif
         </div>
@@ -648,23 +650,39 @@
             <!-- Scrollable Form Body -->
             <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 drawer-scroll">
                 
-                <!-- 1. METODE PROSES TRANSAKSI (Kasir Kafe: Dine-In / Takeaway) -->
-                @if($orderModeDineIn)
+                <!-- 1. METODE PROSES TRANSAKSI (Kasir Kafe / Chat ke Zendo WA) -->
+                @if($orderModeDineIn || $orderModeZendoChat)
                 <div class="space-y-2">
                     <label class="text-xs font-bold text-[var(--text)] uppercase tracking-wider flex items-center gap-1.5">
                         <span>1. Metode Pesanan</span>
                     </label>
-                    <div id="method-card-kasir"
-                         onclick="selectDrawerMethod('kasir')"
-                         class="drawer-method-card active bg-[var(--surface-strong)] border-2 border-[var(--accent-solid)] shadow-xs p-3 rounded-2xl transition-all cursor-pointer flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="material-symbols-outlined text-[var(--text)] text-xl">store</span>
-                            <div>
-                                <h5 class="text-xs font-bold text-[var(--text)]">Kasir Kafe (Dine-In / Takeaway)</h5>
-                                <p class="text-[10px] text-[var(--text-muted)] mt-0.5">Pesan di tempat atau bawa pulang, bayar via kasir</p>
+                    <div class="grid {{ ($orderModeDineIn && $orderModeZendoChat) ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                        @if($orderModeDineIn)
+                        <div id="method-card-kasir"
+                             onclick="selectDrawerMethod('kasir')"
+                             class="drawer-method-card {{ $initialDrawerMethod === 'kasir' ? 'active bg-[var(--surface-strong)] border-2 border-[var(--accent-solid)] shadow-xs' : 'bg-[var(--field-bg)] border-2 border-[var(--field-border)] hover:border-[var(--field-focus)]' }} p-3 rounded-2xl transition-all cursor-pointer flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="material-symbols-outlined text-[var(--text)] text-lg shrink-0">store</span>
+                                <div class="min-w-0">
+                                    <h5 class="text-xs font-bold text-[var(--text)] truncate">Kasir Kafe</h5>
+                                    <p class="text-[10px] text-[var(--text-muted)] mt-0.5 truncate">Dine-In / Takeaway</p>
+                                </div>
                             </div>
                         </div>
-                        <span class="method-dot w-2.5 h-2.5 rounded-full bg-[var(--accent-solid)] shrink-0"></span>
+                        @endif
+                        @if($orderModeZendoChat)
+                        <div id="method-card-zendo"
+                             onclick="selectDrawerMethod('zendo')"
+                             class="drawer-method-card {{ $initialDrawerMethod === 'zendo' ? 'active bg-[var(--surface-strong)] border-2 border-[var(--accent-solid)] shadow-xs' : 'bg-[var(--field-bg)] border-2 border-[var(--field-border)] hover:border-[var(--field-focus)]' }} p-3 rounded-2xl transition-all cursor-pointer flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <i class="fa-brands fa-whatsapp text-[#25D366] text-lg shrink-0"></i>
+                                <div class="min-w-0">
+                                    <h5 class="text-xs font-bold text-[var(--text)] truncate">Chat Zendo</h5>
+                                    <p class="text-[10px] text-[var(--text-muted)] mt-0.5 truncate">Kirim ke WhatsApp</p>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
                     </div>
                 </div>
                 @endif
@@ -709,8 +727,19 @@
                                class="w-full py-2.5 px-3 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-[var(--text)] text-xs focus:outline-none focus:border-[var(--field-focus)] transition-all placeholder:text-[var(--text-faint)]">
                     </div>
 
+                    <!-- Zendo Chat Specific: Alamat Pengantaran (Teks Biasa, Tanpa GPS) -->
+                    <div id="drawer-field-address" class="{{ $initialDrawerMethod === 'zendo' ? '' : 'hidden' }}">
+                        <label for="drawer-customer-address" class="block text-xs font-bold text-[var(--text)] uppercase tracking-wider mb-1">
+                            Alamat Pengantaran <span class="text-[var(--text-muted)] font-normal">(opsional)</span>
+                        </label>
+                        <textarea id="drawer-customer-address"
+                                  rows="2"
+                                  placeholder="Tulis alamat lengkap atau patokan lokasi Anda..."
+                                  class="w-full py-2.5 px-3 rounded-xl bg-[var(--field-bg)] border border-[var(--field-border)] text-[var(--text)] text-xs focus:outline-none focus:border-[var(--field-focus)] transition-all placeholder:text-[var(--text-faint)] resize-none"></textarea>
+                    </div>
+
                     <!-- Kasir Specific: Nomor Meja & Pilihan Format Barcode -->
-                    <div id="drawer-field-table" class="space-y-3">
+                    <div id="drawer-field-table" class="space-y-3 {{ $initialDrawerMethod === 'zendo' ? 'hidden' : '' }}">
                         <div>
                             <label for="drawer-customer-table" class="block text-xs font-bold text-[var(--text)] uppercase tracking-wider mb-1">
                                 Nomor Meja <span class="text-[var(--text-muted)] font-normal">(Kosongkan jika Take Away)</span>
@@ -752,7 +781,7 @@
                     </div>
 
                     <!-- Kasir Specific: Metode Pembayaran (Dine-In / Take Away) -->
-                    <div id="drawer-field-payment" class="space-y-2">
+                    <div id="drawer-field-payment" class="space-y-2 {{ $initialDrawerMethod === 'zendo' ? 'hidden' : '' }}">
                         <label class="block text-xs font-bold text-[var(--text)] uppercase tracking-wider">
                             Metode Pembayaran
                         </label>
@@ -885,6 +914,14 @@
 
         <!-- Actions -->
         <div class="space-y-2 pt-2">
+            <a id="success-wa-link"
+               href="#"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="hidden w-full py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#1EB958] text-white font-bold text-xs flex items-center justify-center space-x-2 transition-all shadow-md shadow-emerald-600/20 active:scale-98">
+                <i class="fa-brands fa-whatsapp text-base"></i>
+                <span>Kirim Pesanan ke WhatsApp Zendo</span>
+            </a>
             <a id="success-slip-link" 
                href="#" 
                target="_blank" 
@@ -907,7 +944,7 @@
      ========================================================================= -->
 <script>
     window.nucomuCart = {};
-    window.currentDrawerMethod = 'direct';
+    window.currentDrawerMethod = '{{ $initialDrawerMethod }}';
     window.currentDrawerBarcodeType = 'qr';
     window.lastSuccessOrderCode = '';
     window.lastSuccessSlipUrl = '';
@@ -1888,15 +1925,39 @@
     };
 
     const isDineInActive = @json($orderModeDineIn);
+    const isZendoChatActive = @json($orderModeZendoChat);
 
     window.selectDrawerMethod = function(method) {
-        if (!isDineInActive) {
-            alert('Layanan pemesanan makan di kafe / pesan di tempat sedang dinonaktifkan sementara oleh kafe.');
-            return;
-        }
-        window.currentDrawerMethod = 'kasir';
+        const target = method === 'zendo' && isZendoChatActive
+            ? 'zendo'
+            : (isDineInActive ? 'kasir' : (isZendoChatActive ? 'zendo' : 'kasir'));
+
+        window.currentDrawerMethod = target;
+        const kasirCard = document.getElementById('method-card-kasir');
+        const zendoCard = document.getElementById('method-card-zendo');
+        const tableField = document.getElementById('drawer-field-table');
+        const payField = document.getElementById('drawer-field-payment');
+        const addrField = document.getElementById('drawer-field-address');
         const submitText = document.getElementById('drawer-submit-text');
-        if (submitText) submitText.innerText = 'Konfirmasi Pesanan (Kasir)';
+
+        if (kasirCard) {
+            kasirCard.className = target === 'kasir'
+                ? 'drawer-method-card active bg-[var(--surface-strong)] border-2 border-[var(--accent-solid)] shadow-xs p-3 rounded-2xl transition-all cursor-pointer flex items-center justify-between gap-2'
+                : 'drawer-method-card bg-[var(--field-bg)] border-2 border-[var(--field-border)] hover:border-[var(--field-focus)] p-3 rounded-2xl transition-all cursor-pointer flex items-center justify-between gap-2';
+        }
+        if (zendoCard) {
+            zendoCard.className = target === 'zendo'
+                ? 'drawer-method-card active bg-[var(--surface-strong)] border-2 border-[var(--accent-solid)] shadow-xs p-3 rounded-2xl transition-all cursor-pointer flex items-center justify-between gap-2'
+                : 'drawer-method-card bg-[var(--field-bg)] border-2 border-[var(--field-border)] hover:border-[var(--field-focus)] p-3 rounded-2xl transition-all cursor-pointer flex items-center justify-between gap-2';
+        }
+        if (tableField) tableField.classList.toggle('hidden', target === 'zendo');
+        if (payField) payField.classList.toggle('hidden', target === 'zendo');
+        if (addrField) addrField.classList.toggle('hidden', target !== 'zendo');
+        if (submitText) {
+            submitText.innerText = target === 'zendo'
+                ? 'Kirim Pesanan ke WhatsApp Zendo'
+                : 'Konfirmasi Pesanan (Kasir)';
+        }
     };
     window.setModalProcessMethod = window.selectDrawerMethod;
 
@@ -1908,6 +1969,7 @@
 
         const nameInput = document.getElementById('drawer-customer-name');
         const phoneInput = document.getElementById('drawer-customer-phone');
+        const addressInput = document.getElementById('drawer-customer-address');
         const tableInput = document.getElementById('drawer-customer-table');
         const notesInput = document.getElementById('drawer-order-notes');
         const errorEl = document.getElementById('drawer-checkout-error');
@@ -1917,14 +1979,23 @@
 
         if (errorEl) errorEl.classList.add('hidden');
 
+        const activeMethod = window.currentDrawerMethod === 'zendo' ? 'zendo' : 'kasir';
         const customerName = (nameInput ? nameInput.value : '').trim();
         const customerPhone = (phoneInput ? phoneInput.value : '').trim();
+        const deliveryAddress = (addressInput ? addressInput.value : '').trim();
         const tableNumber = (tableInput ? tableInput.value : '').trim();
         const notes = (notesInput ? notesInput.value : '').trim();
 
-        if (!isDineInActive) {
+        if (activeMethod === 'kasir' && !isDineInActive) {
             if (errorEl) {
                 errorEl.innerText = 'Layanan pemesanan makan di kafe / pesan di tempat sedang dinonaktifkan sementara oleh kafe.';
+                errorEl.classList.remove('hidden');
+            }
+            return;
+        }
+        if (activeMethod === 'zendo' && !isZendoChatActive) {
+            if (errorEl) {
+                errorEl.innerText = 'Layanan Chat ke Zendo sedang dinonaktifkan sementara oleh kafe.';
                 errorEl.classList.remove('hidden');
             }
             return;
@@ -1970,15 +2041,16 @@
         const selectedPayMethod = document.getElementById('drawer-payment-method')?.value || 'cash';
 
         const payload = {
-            process_method: 'kasir',
-            barcode_type: window.currentDrawerBarcodeType,
+            process_method: activeMethod,
+            barcode_type: activeMethod === 'zendo' ? null : window.currentDrawerBarcodeType,
             customer_name: customerName,
             customer_phone: customerPhone,
-            table_no: tableNumber,
-            table_number: tableNumber,
-            dine_type: tableNumber ? 'dine_in' : 'take_away',
+            delivery_address: activeMethod === 'zendo' ? deliveryAddress : null,
+            table_no: activeMethod === 'zendo' ? '' : tableNumber,
+            table_number: activeMethod === 'zendo' ? '' : tableNumber,
+            dine_type: activeMethod === 'zendo' ? 'take_away' : (tableNumber ? 'dine_in' : 'take_away'),
             notes: notes,
-            payment_method: selectedPayMethod,
+            payment_method: activeMethod === 'zendo' ? 'cash' : selectedPayMethod,
             items: payloadItems,
             total: subtotal,
             subtotal: subtotal,
@@ -2047,22 +2119,41 @@
             window.lastSuccessOrderCode = resolvedOrderCode;
             window.lastSuccessSlipUrl = data.slip_url || '';
 
+            const waLink = document.getElementById('success-wa-link');
+            const subtextEl = document.getElementById('success-subtext');
+            const isZendoResult = data.process_method === 'zendo' || data.order_channel === 'zendo';
+
             if (codeEl) codeEl.innerText = resolvedOrderCode;
             if (nameEl) nameEl.innerText = customerName;
-            if (typeEl) typeEl.innerText = tableNumber ? `Kasir (Meja ${tableNumber})` : 'Kasir (Take Away)';
+            if (typeEl) {
+                typeEl.innerText = isZendoResult
+                    ? 'Chat ke Zendo (WhatsApp)'
+                    : (tableNumber ? `Kasir (Meja ${tableNumber})` : 'Kasir (Take Away)');
+            }
             if (totalEl) totalEl.innerText = 'Rp ' + (data.grand_total || subtotal).toLocaleString('id-ID');
 
-            if (qrContainer) qrContainer.classList.remove('hidden');
-            if (slipLink) {
-                if (data.slip_url) {
-                    slipLink.href = data.slip_url;
-                    slipLink.classList.remove('hidden');
-                } else {
-                    slipLink.classList.add('hidden');
+            if (isZendoResult) {
+                if (qrContainer) qrContainer.classList.add('hidden');
+                if (slipLink) slipLink.classList.add('hidden');
+                if (subtextEl) subtextEl.innerText = 'Silakan klik tombol di bawah untuk mengirim pesan pesanan Anda langsung ke WhatsApp Zendo.';
+                if (waLink && data.whatsapp_url) {
+                    waLink.href = data.whatsapp_url;
+                    waLink.classList.remove('hidden');
                 }
+            } else {
+                if (waLink) waLink.classList.add('hidden');
+                if (qrContainer) qrContainer.classList.remove('hidden');
+                if (slipLink) {
+                    if (data.slip_url) {
+                        slipLink.href = data.slip_url;
+                        slipLink.classList.remove('hidden');
+                    } else {
+                        slipLink.classList.add('hidden');
+                    }
+                }
+                const initialMode = data.barcode_type === 'barcode' ? 'barcode' : (window.currentDrawerBarcodeType || 'qr');
+                switchDrawerBarcodeMode(initialMode);
             }
-            const initialMode = data.barcode_type === 'barcode' ? 'barcode' : (window.currentDrawerBarcodeType || 'qr');
-            switchDrawerBarcodeMode(initialMode);
 
             // Switch to success view
             switchCartView('success');
@@ -2110,7 +2201,11 @@
         } finally {
             if (submitBtn) submitBtn.disabled = false;
             if (submitSpinner) submitSpinner.classList.add('hidden');
-            if (submitText) submitText.innerText = 'Konfirmasi Pesanan (Kasir)';
+            if (submitText) {
+                submitText.innerText = window.currentDrawerMethod === 'zendo'
+                    ? 'Kirim Pesanan ke WhatsApp Zendo'
+                    : 'Konfirmasi Pesanan (Kasir)';
+            }
         }
     };
 

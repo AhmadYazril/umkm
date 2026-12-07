@@ -180,6 +180,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/pesanan/rekap', [AdminOrderController::class, 'exportRecap'])->name('orders.export');
         Route::get('/pesanan/rekap/export', [AdminOrderController::class, 'exportRecap'])->name('orders.recap');
         Route::post('/pesanan/settings', [AdminOrderController::class, 'updateSettings'])->name('orders.updateSettings');
+        Route::post('/pesanan/reset-template', [AdminOrderController::class, 'resetTemplate'])->name('orders.resetTemplate');
         Route::get('/pesanan/scan', [AdminOrderController::class, 'scanPage'])->name('orders.scan');
         Route::get('/pesanan/scan/cari', [AdminOrderController::class, 'scanPage'])->name('orders.scan.search');
         Route::get('/pesanan/{order}', [AdminOrderController::class, 'show'])->name('orders.show');

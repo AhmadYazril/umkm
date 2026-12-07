@@ -17,24 +17,43 @@ use Illuminate\Support\Str;
 
 class OrderController extends Controller
 {
+    public const DEFAULT_ZENDO_TEMPLATE = "Halo Nucomu Cafe & Zendo, saya ingin memesan:\n\n"
+        ."• No. Pesanan: #{kode_pesanan}\n"
+        ."• Nama: {nama}\n"
+        ."• WhatsApp: {telepon}\n"
+        ."• Alamat Pengantaran: {alamat}\n\n"
+        ."Daftar Menu:\n{daftar_pesanan}\n\n"
+        ."• Total Menu: {total}\n"
+        ."• Catatan: {catatan}\n\n"
+        .'Mohon konfirmasi pesanan dan proses pengantaran. Terima kasih!';
+
     public function index(Request $request)
     {
         Order::ensureChannelColumnsExist();
 
-        // Mode Toggles & Settings (Zendo & GPS telah dinonaktifkan)
+        // Mode Toggles & Settings (Pelacakan GPS Zendo dihapus; Chat WA Zendo tetap tersedia)
         $dbSettings = Setting::pluck('value', 'key');
-        $legacyMode = $dbSettings['transaction_mode'] ?? 'kasir';
+        $legacyMode = $dbSettings['transaction_mode'] ?? null;
 
         // Mode 1: Makan di Cafe (Kasir / Pesan di Tempat)
         if (isset($dbSettings['order_mode_dine_in'])) {
             $orderModeDineIn = in_array((string) $dbSettings['order_mode_dine_in'], ['1', 'true', 'yes'], true);
-        } else {
+        } elseif ($legacyMode !== null) {
             $orderModeDineIn = in_array($legacyMode, ['kasir', 'both'], true);
+        } else {
+            $orderModeDineIn = true;
         }
 
+        // Mode 2: Chat ke Zendo (WhatsApp tanpa GPS/tracking)
         $orderModeZendoTracking = false;
-        $orderModeZendoChat = false;
-        $orderModeZendo = false;
+        if (isset($dbSettings['order_mode_zendo_chat'])) {
+            $orderModeZendoChat = in_array((string) $dbSettings['order_mode_zendo_chat'], ['1', 'true', 'yes'], true);
+        } elseif ($legacyMode !== null) {
+            $orderModeZendoChat = in_array($legacyMode, ['zendo', 'both'], true);
+        } else {
+            $orderModeZendoChat = true;
+        }
+        $orderModeZendo = $orderModeZendoTracking;
 
         // Resolve active tab & disabled methods
         $activeTab = $request->query('tab', 'riwayat');
@@ -45,6 +64,9 @@ class OrderController extends Controller
         $disabledMethods = [];
         if (! $orderModeDineIn) {
             $disabledMethods[] = 'Makan di Cafe';
+        }
+        if (! $orderModeZendoChat) {
+            $disabledMethods[] = 'Chat ke Zendo';
         }
 
         // Normalize unknown/legacy ?kind parameters to "Semua"
@@ -259,6 +281,8 @@ class OrderController extends Controller
         $orderDineInCash = ! isset($dbSettings['order_dine_in_cash']) || in_array((string) $dbSettings['order_dine_in_cash'], ['1', 'true', 'yes'], true);
         $orderDineInQris = ! isset($dbSettings['order_dine_in_qris']) || in_array((string) $dbSettings['order_dine_in_qris'], ['1', 'true', 'yes'], true);
         $qrisImage = $dbSettings['qris_image'] ?? null;
+        $zendoWhatsapp = trim((string) ($dbSettings['zendo_whatsapp'] ?? config('nucomu.contact.zendo_whatsapp', '085707300240')));
+        $zendoChatTemplate = trim((string) ($dbSettings['zendo_chat_template'] ?? '')) ?: self::DEFAULT_ZENDO_TEMPLATE;
 
         return view('admin.orders.index', compact(
             'orders',
@@ -302,6 +326,8 @@ class OrderController extends Controller
             'orderDineInCash',
             'orderDineInQris',
             'qrisImage',
+            'zendoWhatsapp',
+            'zendoChatTemplate',
             'activeTab',
             'disabledMethods',
             'deprecatedOrdersCount'
@@ -309,12 +335,14 @@ class OrderController extends Controller
     }
 
     /**
-     * Save transaction channel modes and sub-settings (Dine-In/Takeaway & GrabFood).
+     * Save transaction channel modes and sub-settings (Dine-In/Takeaway, Chat Zendo WA & GrabFood).
      */
     public function updateSettings(Request $request)
     {
         $request->validate([
             'qris_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'zendo_whatsapp' => 'nullable|string|max:30',
+            'zendo_chat_template' => 'nullable|string|max:2000',
             'grabfood_url' => 'nullable|url|max:500',
         ], [
             'qris_image.image' => 'File QRIS harus berupa gambar.',
@@ -324,13 +352,14 @@ class OrderController extends Controller
         ]);
 
         $dineIn = $request->boolean('order_mode_dine_in');
+        $chatZendo = $request->boolean('order_mode_zendo_chat');
         $grabfood = $request->boolean('order_mode_grabfood');
 
-        // Simpan pengaturan saluran transaksi aktif (Zendo dinonaktifkan)
+        // Simpan pengaturan saluran transaksi aktif (Pelacakan GPS Zendo selalu nonaktif)
         Setting::set('order_mode_dine_in', $dineIn ? '1' : '0');
         Setting::set('order_mode_zendo_tracking', '0');
-        Setting::set('order_mode_zendo_chat', '0');
-        Setting::set('order_mode_zendo', '0');
+        Setting::set('order_mode_zendo_chat', $chatZendo ? '1' : '0');
+        Setting::set('order_mode_zendo', $chatZendo ? '1' : '0');
         Setting::set('order_mode_grabfood', $grabfood ? '1' : '0');
 
         // Sub-pengaturan Mode 1: Makan di Cafe
@@ -363,15 +392,36 @@ class OrderController extends Controller
             }
         }
 
-        Setting::set('transaction_mode', $dineIn ? 'kasir' : 'none');
-        Setting::set('hide_live_tracking', '0');
+        // Sub-pengaturan Chat ke Zendo (Nomor WA & Template Pesan)
+        if ($request->filled('zendo_whatsapp')) {
+            $normalizedZendoWa = ContactController::normalizeAndValidatePhone(
+                $request->input('zendo_whatsapp'),
+                'zendo_whatsapp',
+                'Nomor WhatsApp Zendo'
+            );
+            Setting::set('zendo_whatsapp', $normalizedZendoWa);
+        }
+
+        if ($request->has('zendo_chat_template')) {
+            $tpl = trim((string) $request->input('zendo_chat_template'));
+            Setting::set('zendo_chat_template', $tpl !== '' ? $tpl : self::DEFAULT_ZENDO_TEMPLATE);
+        }
+
+        $legacyMode = match (true) {
+            $dineIn && $chatZendo => 'both',
+            $dineIn => 'kasir',
+            $chatZendo => 'zendo',
+            default => 'none',
+        };
+        Setting::set('transaction_mode', $legacyMode);
+        Setting::set('hide_live_tracking', '1');
 
         // Simpan / perbarui link GrabFood
         if ($request->has('grabfood_url')) {
             Setting::set('grabfood_url', trim((string) $request->input('grabfood_url')));
         }
 
-        $allDisabled = ! $dineIn && ! $grabfood;
+        $allDisabled = ! $dineIn && ! $chatZendo && ! $grabfood;
         $successMsg = 'Pengaturan cara transaksi berhasil disimpan.';
 
         if ($allDisabled) {
@@ -379,6 +429,16 @@ class OrderController extends Controller
         }
 
         return back()->with('success', $successMsg);
+    }
+
+    /**
+     * Reset Zendo WhatsApp chat template to default format.
+     */
+    public function resetTemplate()
+    {
+        Setting::set('zendo_chat_template', self::DEFAULT_ZENDO_TEMPLATE);
+
+        return back()->with('success', 'Template chat WhatsApp Zendo berhasil dikembalikan ke format standar.');
     }
 
     public function show(Order $order)
