@@ -66,16 +66,30 @@
             {{-- Product Form & Details --}}
             <div class="flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center space-x-2 mb-2">
+                    @php
+                        $menuStock = $menu->stock !== null ? max(0, (int) $menu->stock) : ($menu->is_available ? 25 : 0);
+                        $menuAvailable = (bool) $menu->is_available && $menuStock > 0;
+                    @endphp
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
                         <span class="bg-zinc-800 text-zinc-300 text-xs px-3 py-1 rounded-full border border-zinc-700 font-medium">
                             {{ $menu->category->name ?? 'Menu' }}
                         </span>
-                        @if(!$menu->is_available)
+                        @if(!$menuAvailable)
                             <span class="bg-red-950 text-red-400 border border-red-800 text-xs px-3 py-1 rounded-full font-bold">
                                 Habis / Tidak Tersedia
                             </span>
+                        @elseif($menuStock > 0 && $menuStock <= 5)
+                            <span class="bg-amber-950/80 text-amber-300 border border-amber-700/80 text-xs px-3 py-1 rounded-full font-bold">
+                                Stok tinggal {{ $menuStock }}
+                            </span>
                         @endif
                     </div>
+
+                    @if(session('error'))
+                        <div role="alert" class="mb-4 rounded-xl border border-red-800/80 bg-red-950/70 px-4 py-3 text-xs sm:text-sm text-red-200 font-medium">
+                            {{ session('error') }}
+                        </div>
+                    @endif
 
                     <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-3">
                         {{ $menu->name }}
@@ -127,23 +141,30 @@
                         </div>
 
                         {{-- Jumlah / Qty --}}
-                        <div class="flex items-center space-x-4 pt-2">
-                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Jumlah:</span>
-                            <div class="flex items-center bg-zinc-950 border border-zinc-800 rounded-full p-1">
-                                <button type="button" onclick="decrementQty()" class="w-8 h-8 rounded-full bg-zinc-900 text-white font-bold hover:bg-zinc-800 flex items-center justify-center transition-colors">
-                                    -
-                                </button>
-                                <input type="number" name="qty" id="qtyInput" value="1" min="1" max="99" 
-                                    class="w-12 text-center bg-transparent text-sm font-bold text-white focus:outline-none border-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
-                                <button type="button" onclick="incrementQty()" class="w-8 h-8 rounded-full bg-zinc-900 text-white font-bold hover:bg-zinc-800 flex items-center justify-center transition-colors">
-                                    +
-                                </button>
+                        <div class="space-y-2 pt-2">
+                            <div class="flex items-center space-x-4">
+                                <label for="qtyInput" class="text-xs font-bold uppercase tracking-wider text-zinc-400">Jumlah:</label>
+                                <div class="flex items-center bg-zinc-950 border border-zinc-800 rounded-full p-1">
+                                    <button type="button" onclick="decrementQty()" aria-label="Kurangi jumlah" class="w-8 h-8 rounded-full bg-zinc-900 text-white font-bold hover:bg-zinc-800 flex items-center justify-center transition-colors">
+                                        -
+                                    </button>
+                                    <input type="number" name="qty" id="qtyInput" value="1" min="1" max="{{ $menuAvailable ? min(20, $menuStock) : 1 }}" data-max-stock="{{ $menuStock }}"
+                                        class="w-12 text-center bg-transparent text-sm font-bold text-white focus:outline-none border-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                    <button type="button" id="qtyIncrementBtn" onclick="incrementQty()" aria-label="Tambah jumlah" class="w-8 h-8 rounded-full bg-zinc-900 text-white font-bold hover:bg-zinc-800 flex items-center justify-center transition-colors">
+                                        +
+                                    </button>
+                                </div>
                             </div>
+                            <p id="qtyStockNotice" role="status" aria-live="polite" class="{{ ($menuAvailable && $menuStock <= 5) ? '' : 'hidden' }} text-xs font-medium text-amber-300">
+                                @if($menuAvailable && $menuStock <= 5)
+                                    Stok {{ $menu->name }} tinggal {{ $menuStock }} lagi.
+                                @endif
+                            </p>
                         </div>
 
                         {{-- Button Submit --}}
                         <div class="pt-4">
-                            @if($menu->is_available)
+                            @if($menuAvailable)
                                 <button type="submit" class="w-full bg-white hover:bg-zinc-200 text-zinc-950 font-black text-sm uppercase tracking-wider py-4 rounded-2xl transition-all shadow-xl hover:shadow-white/10 flex items-center justify-center space-x-2">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
@@ -165,15 +186,56 @@
 </section>
 
 <script>
-function incrementQty() {
-    const input = document.getElementById('qtyInput');
-    input.value = parseInt(input.value) + 1;
-}
-function decrementQty() {
-    const input = document.getElementById('qtyInput');
-    if (parseInt(input.value) > 1) {
-        input.value = parseInt(input.value) - 1;
+const menuDetailMaxStock = Math.max(0, parseInt(document.getElementById('qtyInput')?.dataset.maxStock ?? '25', 10) || 0);
+const menuDetailName = @json($menu->name);
+
+function showQtyStockNotice(msg) {
+    const notice = document.getElementById('qtyStockNotice');
+    if (notice) {
+        notice.textContent = msg;
+        notice.classList.remove('hidden');
     }
 }
+
+function clampMenuDetailQty(showWarningIfExceeded = false) {
+    const input = document.getElementById('qtyInput');
+    if (!input) return;
+    const maxAllowed = Math.max(1, Math.min(20, menuDetailMaxStock || 1));
+    let val = parseInt(input.value, 10);
+    if (Number.isNaN(val) || val < 1) {
+        val = 1;
+    }
+    if (menuDetailMaxStock > 0 && val > maxAllowed) {
+        val = maxAllowed;
+        if (showWarningIfExceeded) {
+            showQtyStockNotice(`Stok ${menuDetailName} tinggal ${menuDetailMaxStock} lagi. Tidak dapat memesan melebihi stok tersedia.`);
+        }
+    }
+    input.value = val;
+}
+
+function incrementQty() {
+    const input = document.getElementById('qtyInput');
+    if (!input) return;
+    const current = parseInt(input.value, 10) || 1;
+    const maxAllowed = Math.max(1, Math.min(20, menuDetailMaxStock || 1));
+    if (menuDetailMaxStock > 0 && current >= maxAllowed) {
+        showQtyStockNotice(`Stok ${menuDetailName} tinggal ${menuDetailMaxStock} lagi. Jumlah sudah maksimal.`);
+        return;
+    }
+    input.value = current + 1;
+}
+
+function decrementQty() {
+    const input = document.getElementById('qtyInput');
+    if (!input) return;
+    const current = parseInt(input.value, 10) || 1;
+    if (current > 1) {
+        input.value = current - 1;
+    }
+}
+
+document.getElementById('qtyInput')?.addEventListener('input', () => clampMenuDetailQty(true));
+document.getElementById('qtyInput')?.addEventListener('change', () => clampMenuDetailQty(true));
 </script>
 @endsection

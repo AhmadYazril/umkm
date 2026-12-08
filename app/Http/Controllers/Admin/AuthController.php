@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\KasirController;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,12 +16,12 @@ class AuthController extends Controller
 
     public static function generateAdminCookieToken(User $user): string
     {
-        return hash_hmac('sha256', 'nucomu_admin|'.$user->id.'|'.$user->email, (string) config('app.key'));
+        return hash_hmac('sha256', 'nucomu_admin|' . $user->id . '|' . $user->email, (string) config('app.key'));
     }
 
     public static function queueAdminAuthCookie(User $user): string
     {
-        $cookieValue = $user->id.'|'.self::generateAdminCookieToken($user);
+        $cookieValue = $user->id . '|' . self::generateAdminCookieToken($user);
 
         Cookie::queue(
             Cookie::make(
@@ -85,22 +84,23 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, false)) {
             $user = Auth::user();
-            if ($user->role === 'kasir') {
-                $request->session()->regenerate();
-                $request->session()->put('kasir_authenticated', true);
-                KasirController::queueAuthCookie($user);
 
-                return redirect()->route('kasir.index');
-            }
             if ($user->role !== 'admin') {
                 Auth::logout();
 
-                return back()->withErrors(['email' => 'Akun Anda tidak memiliki akses admin.']);
+                return back()->withErrors([
+                    'email' => 'Akun Anda tidak memiliki akses admin.',
+                ]);
             }
+
             $request->session()->regenerate();
             self::queueAdminAuthCookie($user);
 
-            $intended = $request->session()->pull('url.intended', route('admin.dashboard'));
+            $intended = $request->session()->pull(
+                'url.intended',
+                route('admin.dashboard')
+            );
+
             if (! str_contains($intended, '/admin') || str_contains($intended, '/admin/login')) {
                 $intended = route('admin.dashboard');
             }
@@ -108,7 +108,9 @@ class AuthController extends Controller
             return redirect()->to($intended);
         }
 
-        return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
+        return back()->withErrors([
+            'email' => 'Email atau password salah.',
+        ])->onlyInput('email');
     }
 
     public function logout(Request $request)

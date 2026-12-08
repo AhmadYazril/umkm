@@ -117,4 +117,21 @@ class AdminOperatingHoursTest extends TestCase
 
         $response->assertRedirect(route('admin.login'));
     }
+
+    public function test_kasir_account_cannot_login_to_admin(): void
+    {
+        $kasir = User::factory()->create([
+            'email' => 'kasir-admin-test@nucomu.com',
+            'password' => Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
+
+        $response = $this->post(route('admin.login.post'), [
+            'email' => $kasir->email,
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+        $this->assertGuest();
+    }
 }

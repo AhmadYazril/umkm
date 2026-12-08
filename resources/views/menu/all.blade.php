@@ -300,20 +300,25 @@
                         $hasOptions = !empty($item['options']);
                         $opt1 = $hasOptions ? ($item['options'][0] ?? null) : null;
                         $opt2 = $hasOptions ? ($item['options'][1] ?? null) : null;
-                        $isAvailable = $item['is_available'] ?? true;
+                        $itemStock = isset($item['stock']) ? max(0, (int) $item['stock']) : (($item['is_available'] ?? true) ? 25 : 0);
+                        $isAvailable = ($item['is_available'] ?? true) && $itemStock > 0;
                     @endphp
                     <div class="menu-card-wrapper" 
                          data-index="{{ $index }}"
                          data-category="{{ $item['category'] ?? '' }}"
                          data-id="{{ $item['id'] ?? $itemSlug }}"
+                         data-menu-id="{{ $item['menu_id'] ?? '' }}"
                          data-name="{{ $item['name'] }}"
-                         data-price="{{ $item['price'] }}">
+                         data-price="{{ $item['price'] }}"
+                         data-stock="{{ $itemStock }}">
                         
                         <article class="menu-card {{ !$isAvailable ? 'opacity-65 grayscale-[30%]' : '' }}"
                                  data-card-id="cat-{{ $itemSlug }}-{{ $index }}"
                                  data-id="{{ $item['id'] ?? $itemSlug }}"
+                                 data-menu-id="{{ $item['menu_id'] ?? '' }}"
                                  data-name="{{ $item['name'] }}"
-                                 data-price="{{ $item['price'] }}">
+                                 data-price="{{ $item['price'] }}"
+                                 data-stock="{{ $itemStock }}">
                             
                             <!-- Foto Bulat (Avatar) Menembus Tepi Atas Kartu (Klik untuk melihat foto menu) -->
                             <button type="button"
@@ -352,6 +357,11 @@
                                     <span class="font-editorial-num">{{ $item['price_formatted'] }}</span>
                                     <span class="menu-card-unit">{{ $unit }}</span>
                                 </div>
+                                @if($isAvailable && $itemStock > 0 && $itemStock <= 5)
+                                    <p class="nucomu-sans mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70">
+                                        <span>Stok tinggal {{ $itemStock }}</span>
+                                    </p>
+                                @endif
                             </button>
 
                             <!-- Drawer yang Mengintip Saat Hover (18px) dan Terbuka Penuh Saat Klik -->

@@ -71,8 +71,14 @@
         <!-- 8 Product Editorial Grid -->
         <div id="all-menu-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 transition-opacity duration-300">
             @foreach(array_slice($allMenu, 0, 8) as $item)
+                @php
+                    $itemStock = isset($item['stock']) ? max(0, (int) $item['stock']) : (($item['is_available'] ?? true) ? 25 : 0);
+                    $itemAvailable = ($item['is_available'] ?? true) && $itemStock > 0;
+                @endphp
                 <div class="catalog-card-item nu-glass-card rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 group"
-                     data-category="{{ $item['category'] }}">
+                     data-category="{{ $item['category'] }}"
+                     data-id="{{ $item['id'] }}"
+                     data-stock="{{ $itemStock }}">
                     <div>
                         <!-- Photo Focus -->
                         <div class="relative overflow-hidden aspect-[4/3] rounded-lg mb-3.5 bg-[var(--media-bg)] img-editorial border border-[var(--border-soft)]">
@@ -94,15 +100,26 @@
                     </div>
 
                     <div class="pt-3 border-t border-[var(--border-soft)] flex items-center justify-between mt-3">
-                        <span class="font-editorial text-base sm:text-lg font-bold text-[var(--text)] tabular-nums">{{ $item['price_formatted'] }}</span>
+                        <div>
+                            <span class="font-editorial text-base sm:text-lg font-bold text-[var(--text)] tabular-nums block">{{ $item['price_formatted'] }}</span>
+                            @if($itemAvailable && $itemStock > 0 && $itemStock <= 5)
+                                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70">
+                                    Stok tinggal {{ $itemStock }}
+                                </span>
+                            @endif
+                        </div>
                         @if($isAnyOrderModeActive)
-                            <button type="button" 
-                                    onclick="addToCart('{{ $item['id'] }}', '{{ addslashes($item['name']) }}', {{ $item['price'] }}, null, '{{ $item['image'] }}')" 
-                                    class="w-8 h-8 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] hover:bg-[var(--accent-solid-hover)] active:scale-95 flex items-center justify-center text-xs transition-all cursor-pointer shadow-xs"
-                                    aria-label="Tambah {{ $item['name'] }} ke Keranjang"
-                                    title="Tambah ke Keranjang">
-                                <span class="material-symbols-outlined text-sm">add</span>
-                            </button>
+                            @if($itemAvailable)
+                                <button type="button" 
+                                        onclick="addToCart('{{ $item['id'] }}', '{{ addslashes($item['name']) }}', {{ $item['price'] }}, null, '{{ $item['image'] }}', {{ $itemStock }})" 
+                                        class="w-8 h-8 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] hover:bg-[var(--accent-solid-hover)] active:scale-95 flex items-center justify-center text-xs transition-all cursor-pointer shadow-xs"
+                                        aria-label="Tambah {{ $item['name'] }} ke Keranjang"
+                                        title="Tambah ke Keranjang">
+                                    <span class="material-symbols-outlined text-sm">add</span>
+                                </button>
+                            @else
+                                <span class="text-[10px] font-semibold text-[var(--text-muted)]">Habis</span>
+                            @endif
                         @endif
                     </div>
                 </div>

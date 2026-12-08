@@ -33,7 +33,9 @@
                         'description' => 'Racikan pilihan terbaik dari dapur Nucomu Cafe.',
                         'image' => asset('images/nucomu-latte-hero.jpg'),
                         'price_formatted' => 'Rp 0',
+                        'stock' => 25,
                     ];
+                    $firstBestStock = isset($firstBestMenu['stock']) ? max(0, (int) $firstBestMenu['stock']) : 25;
                 @endphp
                 
                 <!-- 1. LEFT COLUMN: Editorial Display Typography & Menu Story (~4 cols) -->
@@ -83,7 +85,7 @@
                     </div>
 
                     <!-- Primary Pill Order Button Underneath -->
-                    <div class="mt-6 sm:-mt-5 relative z-20">
+                    <div class="mt-6 sm:-mt-5 relative z-20 flex flex-col items-center gap-2">
                         <button id="best-hero-order-btn" 
                                 type="button" 
                                 onclick="orderCurrentBestMenuItem()" 
@@ -99,6 +101,11 @@
                                 <span class="font-semibold tracking-[0.1em]">Masuk Keranjang!</span>
                             </span>
                         </button>
+                        <span id="best-hero-stock-badge"
+                              class="{{ ($firstBestStock > 0 && $firstBestStock <= 5) ? '' : 'hidden' }} nucomu-sans inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70">
+                            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">inventory_2</span>
+                            <span id="best-hero-stock-text">Stok tinggal {{ $firstBestStock }}</span>
+                        </span>
                     </div>
 
                     <!-- Slide Dots Indicator -->
@@ -892,20 +899,25 @@
                     $hasOptions = !empty($item['options']);
                     $opt1 = $hasOptions ? ($item['options'][0] ?? null) : null;
                     $opt2 = $hasOptions ? ($item['options'][1] ?? null) : null;
-                    $isAvailable = $item['is_available'] ?? true;
+                    $itemStock = isset($item['stock']) ? max(0, (int) $item['stock']) : (($item['is_available'] ?? true) ? 25 : 0);
+                    $isAvailable = ($item['is_available'] ?? true) && $itemStock > 0;
                 @endphp
                 <div class="menu-card-wrapper rec-card" 
                      data-index="{{ $index }}"
                      data-category="{{ $item['filter_categories'] ?? $item['category'] ?? '' }}"
                      data-id="{{ $item['id'] ?? $itemSlug }}"
+                     data-menu-id="{{ $item['menu_id'] ?? '' }}"
                      data-name="{{ $item['name'] }}"
-                     data-price="{{ $item['price'] }}">
+                     data-price="{{ $item['price'] }}"
+                     data-stock="{{ $itemStock }}">
                     
                     <article class="menu-card {{ !$isAvailable ? 'opacity-65 grayscale-[30%]' : '' }}"
                              data-card-id="rec-{{ $itemSlug }}-{{ $index }}"
                              data-id="{{ $item['id'] ?? $itemSlug }}"
+                             data-menu-id="{{ $item['menu_id'] ?? '' }}"
                              data-name="{{ $item['name'] }}"
-                             data-price="{{ $item['price'] }}">
+                             data-price="{{ $item['price'] }}"
+                             data-stock="{{ $itemStock }}">
                         
                         <!-- Foto Bulat Menembus Tepi Atas Kartu (Klik untuk melihat foto menu) -->
                         <button type="button"
@@ -944,6 +956,11 @@
                                 <span class="font-editorial-num">{{ $item['price_formatted'] }}</span>
                                 <span class="menu-card-unit">{{ $unit }}</span>
                             </div>
+                            @if($isAvailable && $itemStock > 0 && $itemStock <= 5)
+                                <p class="nucomu-sans mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70">
+                                    <span>Stok tinggal {{ $itemStock }}</span>
+                                </p>
+                            @endif
                         </button>
 
                         <!-- Drawer yang Mengintip Saat Hover (18px) dan Terbuka Penuh Saat Klik -->

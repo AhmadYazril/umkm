@@ -25,7 +25,22 @@ class CartController extends Controller
             'options' => 'nullable|array',
         ]);
 
+        $availableStock = $menu->stock !== null ? max(0, (int) $menu->stock) : null;
+        if (! $menu->is_available || ($availableStock !== null && $availableStock <= 0)) {
+            return back()->with('error', "Stok {$menu->name} sedang habis atau tidak tersedia.");
+        }
+
         $cart = session('cart', []);
+        $existingQtyForMenu = (int) collect($cart)
+            ->filter(fn (array $item): bool => (int) ($item['menu_id'] ?? 0) === $menu->id)
+            ->sum('qty');
+        $requestedTotalQty = $existingQtyForMenu + (int) $request->qty;
+
+        if ($availableStock !== null && $requestedTotalQty > $availableStock) {
+            return back()
+                ->withInput()
+                ->with('error', "Stok {$menu->name} tinggal {$availableStock} lagi. Jumlah pesanan tidak boleh melebihi stok yang tersedia.");
+        }
         $key = $menu->id.'_'.md5(json_encode($request->options ?? []));
         $price = $menu->price;
 
