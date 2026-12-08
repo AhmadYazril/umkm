@@ -2,13 +2,6 @@
 @php
     $activeBanners = $activeBanners ?? ($banners ?? collect());
     $isDarkTheme = ($siteTheme ?? \App\Models\Setting::getSiteTheme()) === 'dark';
-    $heroContact = is_array($contact ?? null) ? $contact : config('nucomu.contact', []);
-    $heroInstagramUrl = array_key_exists('instagram_url', $heroContact)
-        ? $heroContact['instagram_url']
-        : ($heroContact['instagram'] ?? null);
-    $heroTiktokUrl = array_key_exists('tiktok_url', $heroContact)
-        ? $heroContact['tiktok_url']
-        : ($heroContact['tiktok'] ?? null);
 
     $hasActiveHeroBanners = isset($activeBanners) && $activeBanners->count() > 0;
     $slides = \App\Models\Banner::getBuiltInHeroSlides($isDarkTheme, true, $allMenu ?? []);
@@ -242,8 +235,6 @@
                     @include('home.sections.hero-builtin-slide-content', [
                         'slide' => $slide,
                         'isDarkTheme' => $isDarkTheme,
-                        'heroInstagramUrl' => $heroInstagramUrl,
-                        'heroTiktokUrl' => $heroTiktokUrl,
                         'slideIndex' => $combinedIdx,
                     ])
                 </div>
@@ -275,8 +266,6 @@
                     @include('home.sections.hero-builtin-slide-content', [
                         'slide' => $slide,
                         'isDarkTheme' => $isDarkTheme,
-                        'heroInstagramUrl' => $heroInstagramUrl,
-                        'heroTiktokUrl' => $heroTiktokUrl,
                         'slideIndex' => $index,
                     ])
                 </div>

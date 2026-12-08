@@ -109,30 +109,6 @@
                         </button>
                     @endforeach
                 </div>
-
-                <!-- Subtle Social Links (Bottom-Right Anchor) -->
-                @if(!empty($heroInstagramUrl) || !empty($heroTiktokUrl))
-                    <div class="hidden md:flex items-center gap-4 mt-8 self-end mr-1">
-                        @if(!empty($heroInstagramUrl))
-                            <a href="{{ $heroInstagramUrl }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               aria-label="Instagram Nucomu Cafe"
-                               class="text-white/55 hover:text-[#E6C59E] transition-colors duration-200 text-base">
-                                <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                        @if(!empty($heroTiktokUrl))
-                            <a href="{{ $heroTiktokUrl }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               aria-label="TikTok Nucomu Cafe"
-                               class="text-white/55 hover:text-[#E6C59E] transition-colors duration-200 text-base">
-                                <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                    </div>
-                @endif
             </div>
 
         </div>
