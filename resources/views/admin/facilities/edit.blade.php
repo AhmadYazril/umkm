@@ -21,7 +21,11 @@
 
                 {{-- Tombol Hapus (Membuka modal 3 pilihan) --}}
                 <button type="button"
-                        onclick="openDeleteFacilityModal({{ $facility->id }}, '{{ addslashes($facility->title ?: $facility->tab_name) }}', '{{ route('admin.facilities.destroy', $facility) }}', '{{ route('admin.facilities.toggle', $facility) }}')"
+                        data-facility-id="{{ $facility->id }}"
+                        data-facility-title="{{ $facility->title ?: $facility->tab_name }}"
+                        data-destroy-url="{{ route('admin.facilities.destroy', $facility) }}"
+                        data-toggle-url="{{ route('admin.facilities.toggle', $facility) }}"
+                        onclick="openDeleteFacilityModal(Number(this.dataset.facilityId), this.dataset.facilityTitle, this.dataset.destroyUrl, this.dataset.toggleUrl)"
                         class="min-h-[36px] px-3.5 py-1.5 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-[13px] font-semibold transition flex items-center gap-1.5 cursor-pointer bg-white"
                         title="Hapus fasilitas ini">
                     <i class="fa-regular fa-trash-can text-xs" aria-hidden="true"></i>

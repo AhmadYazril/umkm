@@ -343,7 +343,11 @@
 
                             {{-- Tombol Hapus (Teks Merah Bata, Membuka Dialog Konfirmasi) --}}
                             <button type="button"
-                                    onclick="openDeleteFacilityModal({{ $facility->id }}, '{{ addslashes($facility->title ?: $facility->tab_name) }}', '{{ route('admin.facilities.destroy', $facility) }}', '{{ route('admin.facilities.toggle', $facility) }}')"
+                                    data-facility-id="{{ $facility->id }}"
+                                    data-facility-title="{{ $facility->title ?: $facility->tab_name }}"
+                                    data-destroy-url="{{ route('admin.facilities.destroy', $facility) }}"
+                                    data-toggle-url="{{ route('admin.facilities.toggle', $facility) }}"
+                                    onclick="openDeleteFacilityModal(Number(this.dataset.facilityId), this.dataset.facilityTitle, this.dataset.destroyUrl, this.dataset.toggleUrl)"
                                     class="min-h-[36px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-[13px] font-semibold transition flex items-center gap-1.5 cursor-pointer"
                                     style="background-color: #FFFFFF;"
                                     title="Hapus fasilitas ini">

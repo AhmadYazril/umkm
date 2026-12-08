@@ -281,7 +281,8 @@
                         <div class="flex flex-wrap items-center gap-1.5 pt-1">
                             @foreach([15000, 18000, 22000, 25000, 28000, 32000, 35000] as $preset)
                                 <button type="button"
-                                        onclick="setQuickPrice({{ $preset }})"
+                                        data-price="{{ $preset }}"
+                                        onclick="setQuickPrice(Number(this.dataset.price))"
                                         class="px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums border bg-white hover:bg-[#F0F4F1] transition cursor-pointer"
                                         style="border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                                     {{ number_format($preset, 0, ',', '.') }}
@@ -911,6 +912,11 @@
     </div>
 </div>
 
+<div id="menuFormConfig"
+     class="hidden"
+     data-initial-preview-url="{{ $hasExistingImg ? $currentImg : '' }}"
+     data-initial-option-count="{{ count($initialOptions) }}"></div>
+
 {{-- =========================================================================
      JAVASCRIPT: LIVE PREVIEW, DIRTY TRACKING, QUICK CATEGORY & UPLOAD + CROP 1:1
      ========================================================================= --}}
@@ -973,7 +979,7 @@
         sourceBaseName: 'foto-menu',
         lastCommittedSourceUrl: null,
         lastCommittedFile: null,
-        lastCommittedPreviewUrl: @json($hasExistingImg ? $currentImg : null),
+        lastCommittedPreviewUrl: document.getElementById('menuFormConfig')?.dataset.initialPreviewUrl || null,
         lastTransform: null,
         openedFromNewFile: false,
         applyingProgrammatically: false,
@@ -1536,7 +1542,7 @@
     }
 
     // 5. Dynamic Variants & Addons Builder
-    let nextMenuOptionIndex = {{ count($initialOptions) }};
+    let nextMenuOptionIndex = Number(document.getElementById('menuFormConfig')?.dataset.initialOptionCount || 0);
 
     function updateMenuOptionsEmptyState() {
         const container = document.getElementById('menuOptionsContainer');

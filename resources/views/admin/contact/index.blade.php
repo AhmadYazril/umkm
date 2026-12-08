@@ -684,6 +684,7 @@
                         <div class="w-full h-44 rounded-xl border border-hairline overflow-hidden bg-warm-stone relative shadow-inner">
                             <iframe id="liveMapFrame"
                                     src="{{ \App\Http\Controllers\NucomuController::resolveGoogleMapsEmbedUrl($contact['cafe_maps_embed'] ?? null) }}"
+                                    data-default-map-embed="{{ \App\Http\Controllers\NucomuController::resolveGoogleMapsEmbedUrl() }}"
                                     class="w-full h-full border-0"
                                     loading="lazy"
                                     title="Pratinjau Peta Lokasi Kafe">
@@ -908,7 +909,7 @@
         }
     }
 
-    var defaultNucomuMapEmbed = @json(\App\Http\Controllers\NucomuController::resolveGoogleMapsEmbedUrl());
+    var defaultNucomuMapEmbed = liveMapFrame ? (liveMapFrame.dataset.defaultMapEmbed || '') : '';
     window.refreshMapPreview = function() {
         if (!liveMapFrame) return;
         var rawEmbed = mapsEmbedInput ? mapsEmbedInput.value.trim() : '';

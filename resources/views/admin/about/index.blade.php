@@ -3,6 +3,14 @@
 
 @push('styles')
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .about-card-error {
+            border-color: #F43F5E !important;
+        }
+        .about-input-error {
+            border-color: #FB7185 !important;
+        }
+    </style>
 @endpush
 
 @section('content')
@@ -251,7 +259,8 @@
 
                                     {{-- Tombol Kembalikan ke Bawaan Per Slot --}}
                                     <button type="button"
-                                            onclick="resetSlotToDefault({{ $s }})"
+                                            data-slot="{{ $s }}"
+                                            onclick="resetSlotToDefault(Number(this.dataset.slot))"
                                             id="btnResetSlot_{{ $s }}"
                                             class="text-[12px] font-medium text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1.5 transition cursor-pointer py-1 px-2 rounded hover:bg-emerald-50 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                                             title="Kembalikan slot {{ $s }} ke media bawaan kafe">
@@ -294,11 +303,13 @@
                                                    name="slot_{{ $s }}_file"
                                                    class="hidden"
                                                    data-skip-global-validator="true"
+                                                   data-slot="{{ $s }}"
                                                    accept="{{ $isVideoSlot ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp' }}"
-                                                   onchange="handleSlotFileSelection({{ $s }}, this)">
+                                                   onchange="handleSlotFileSelection(Number(this.dataset.slot), this)">
 
                                             <button type="button"
-                                                    onclick="triggerSlotFileInput({{ $s }})"
+                                                    data-slot="{{ $s }}"
+                                                    onclick="triggerSlotFileInput(Number(this.dataset.slot))"
                                                     class="w-full min-h-[34px] px-3 py-1.5 rounded-lg border text-[12.5px] font-semibold transition flex items-center justify-center gap-1.5 hover:bg-neutral-50 active:scale-98 cursor-pointer"
                                                     style="background-color: var(--admin-btn-secondary-bg, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                                                 <i class="fa-solid fa-cloud-arrow-up text-xs" aria-hidden="true"></i>
@@ -322,7 +333,8 @@
                                                            value="video"
                                                            id="slot{{ $s }}TypeVideo"
                                                            {{ $isVideoSlot ? 'checked' : '' }}
-                                                           onchange="handleSlotTypeChange({{ $s }}, 'video')"
+                                                           data-slot="{{ $s }}"
+                                                           onchange="handleSlotTypeChange(Number(this.dataset.slot), 'video')"
                                                            class="sr-only peer">
                                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[12px] font-medium transition cursor-pointer peer-checked:bg-[var(--admin-btn-primary-bg,#2F6B4F)] peer-checked:text-white">
                                                             <i class="fa-solid fa-video text-[10px]"></i>
@@ -335,7 +347,8 @@
                                                            value="image"
                                                            id="slot{{ $s }}TypeImage"
                                                            {{ ! $isVideoSlot ? 'checked' : '' }}
-                                                           onchange="handleSlotTypeChange({{ $s }}, 'image')"
+                                                           data-slot="{{ $s }}"
+                                                           onchange="handleSlotTypeChange(Number(this.dataset.slot), 'image')"
                                                            class="sr-only peer">
                                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[12px] font-medium transition cursor-pointer peer-checked:bg-[var(--admin-btn-primary-bg,#2F6B4F)] peer-checked:text-white">
                                                         <i class="fa-regular fa-image text-[10px]"></i>
@@ -359,7 +372,8 @@
                                                    value="{{ old('slot_'.$s.'_label', $item->label ?? ($isCenter ? 'ROOM TOUR 3D' : '')) }}"
                                                    maxlength="100"
                                                    placeholder="Contoh: ROOM TOUR 3D"
-                                                   oninput="handleSlotBadgeLive({{ $s }}, this.value)"
+                                                   data-slot="{{ $s }}"
+                                                   oninput="handleSlotBadgeLive(Number(this.dataset.slot), this.value)"
                                                    class="w-full px-3 py-1.5 rounded-lg border text-[13px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)]"
                                                    style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                                             <p class="text-[11px] text-zinc-500 m-0">Teks label di pojok kiri bawah kartu saat menampilkan video atau kartu tengah.</p>
@@ -376,7 +390,8 @@
                                                    value="{{ old('slot_'.$s.'_alt', $item->alt_text) }}"
                                                    maxlength="255"
                                                    placeholder="Contoh: {{ $item->alt_text ?? 'Deskripsi foto atau video' }}"
-                                                   oninput="handleSlotAltLive({{ $s }}, this.value)"
+                                                   data-slot="{{ $s }}"
+                                                   oninput="handleSlotAltLive(Number(this.dataset.slot), this.value)"
                                                    class="w-full px-3 py-1.5 rounded-lg border text-[13px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)]"
                                                    style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                                             <p class="text-[11px] text-zinc-500 m-0">Membantu aksesibilitas (pembaca layar) dan optimasi SEO pencarian gambar.</p>
@@ -520,8 +535,8 @@
                 @endphp
 
                 <div id="extraAccordionCard" 
-                     class="admin-card overflow-hidden border rounded-2xl transition-all shadow-xs"
-                     style="background-color: var(--admin-bg-card, #FFFFFF); border-color: {{ $hasExtraErrors ? '#F43F5E' : 'var(--admin-border-card, #E6E8E4)' }};">
+                     class="admin-card overflow-hidden border rounded-2xl transition-all shadow-xs {{ $hasExtraErrors ? 'about-card-error' : '' }}"
+                     style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4);">
                     
                     {{-- Tombol Pemicu Accordion --}}
                     <button type="button"
@@ -592,8 +607,8 @@
                                    maxlength="100"
                                    placeholder="Contoh: OUR STORY / TENTANG KAMI"
                                    oninput="liveSyncText('previewLabel', this.value); checkExtraModifiedStatus();"
-                                   class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] uppercase tracking-wider {{ $errors->has('about_label') ? 'border-rose-400 bg-rose-50/20' : '' }}"
-                                   style="background-color: var(--admin-bg-card, #FFFFFF); border-color: {{ $errors->has('about_label') ? '#FB7185' : 'var(--admin-border-card, #E6E8E4)' }}; color: var(--admin-text-main, #1B1F1D);">
+                                   class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] uppercase tracking-wider {{ $errors->has('about_label') ? 'border-rose-400 bg-rose-50/20 about-input-error' : '' }}"
+                                   style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                         </x-field>
 
                         {{-- 2. Kalimat pilihan --}}
@@ -612,8 +627,8 @@
                                           maxlength="500"
                                           placeholder="Tuliskan kutipan atau kalimat pilihan berkesan..."
                                           oninput="liveSyncText('previewQuote', this.value); checkExtraModifiedStatus();"
-                                          class="w-full px-3.5 py-2.5 rounded-xl border text-[13.5px] italic leading-relaxed transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] resize-none {{ $errors->has('about_quote') ? 'border-rose-400 bg-rose-50/20' : '' }}"
-                                          style="background-color: var(--admin-bg-card, #FFFFFF); border-color: {{ $errors->has('about_quote') ? '#FB7185' : 'var(--admin-border-card, #E6E8E4)' }}; color: var(--admin-text-main, #1B1F1D);">{{ old('about_quote', $aboutData['about_quote']) }}</textarea>
+                                          class="w-full px-3.5 py-2.5 rounded-xl border text-[13.5px] italic leading-relaxed transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] resize-none {{ $errors->has('about_quote') ? 'border-rose-400 bg-rose-50/20 about-input-error' : '' }}"
+                                          style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">{{ old('about_quote', $aboutData['about_quote']) }}</textarea>
                             </x-field>
                         </div>
 
@@ -634,8 +649,8 @@
                                        maxlength="100"
                                        placeholder="Contoh: Jelajahi Pilihan Menu"
                                        oninput="liveSyncText('previewBtnText', this.value); checkExtraModifiedStatus();"
-                                       class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] {{ $errors->has('about_button_text') ? 'border-rose-400 bg-rose-50/20' : '' }}"
-                                       style="background-color: var(--admin-bg-card, #FFFFFF); border-color: {{ $errors->has('about_button_text') ? '#FB7185' : 'var(--admin-border-card, #E6E8E4)' }}; color: var(--admin-text-main, #1B1F1D);">
+                                       class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] {{ $errors->has('about_button_text') ? 'border-rose-400 bg-rose-50/20 about-input-error' : '' }}"
+                                       style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                             </x-field>
                         </div>
 
@@ -679,8 +694,8 @@
 
                             <select id="aboutLinkSelector"
                                     onchange="handleLinkSelectorChange(this.value)"
-                                    class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] cursor-pointer"
-                                    style="background-color: var(--admin-bg-card, #FFFFFF); border-color: {{ $errors->has('about_button_link') ? '#FB7185' : 'var(--admin-border-card, #E6E8E4)' }}; color: var(--admin-text-main, #1B1F1D);">
+                                    class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] cursor-pointer {{ $errors->has('about_button_link') ? 'about-input-error' : '' }}"
+                                    style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                                 <option value="#menu" {{ $matchedKey === 'menu' ? 'selected' : '' }}>Daftar menu</option>
                                 <option value="#reservasi" {{ $matchedKey === 'reservasi' ? 'selected' : '' }}>Reservasi meja</option>
                                 <option value="#facilities" {{ $matchedKey === 'facilities' ? 'selected' : '' }}>Fasilitas kafe</option>
@@ -835,11 +850,17 @@
 
 </div>
 
+<div id="aboutPageConfig"
+     class="hidden"
+     data-max-upload-bytes="{{ $effectiveLimitBytes ?? 2097152 }}"
+     data-max-upload-label="{{ $effectiveLimitFormatted ?? '2 MB' }}"></div>
+
 @push('scripts')
 <script>
     // Batas Ukuran File Tunggal (2 MB)
-    const MAX_UPLOAD_BYTES = {{ $effectiveLimitBytes ?? 2097152 }};
-    const MAX_UPLOAD_LABEL = '{{ $effectiveLimitFormatted ?? "2 MB" }}';
+    const aboutPageConfigEl = document.getElementById('aboutPageConfig');
+    const MAX_UPLOAD_BYTES = Number(aboutPageConfigEl?.dataset.maxUploadBytes || 2097152);
+    const MAX_UPLOAD_LABEL = aboutPageConfigEl?.dataset.maxUploadLabel || '2 MB';
 
     // Live Synchronizer untuk Teks Pratinjau
     function liveSyncText(targetId, value) {

@@ -1,6 +1,43 @@
 @extends('layouts.admin')
 @section('title', 'Menu — Nucomu Cafe')
 
+@push('styles')
+<style>
+    .menu-cat-chip.is-active {
+        background-color: var(--admin-btn-primary-bg, #2F6B4F);
+        color: #FFFFFF;
+        border-color: var(--admin-btn-primary-bg, #2F6B4F);
+    }
+    .menu-cat-chip.is-inactive {
+        background-color: #FFFFFF;
+        color: var(--admin-text-main, #1B1F1D);
+        border-color: var(--admin-border-card, #E6E8E4);
+    }
+    .menu-status-active-main {
+        color: var(--admin-text-main, #1B1F1D);
+    }
+    .menu-status-active-dark {
+        color: #1B1F1D;
+    }
+    .menu-status-inactive {
+        color: var(--admin-text-sub, #555D58);
+    }
+    .menu-variant-pill.has-options {
+        background-color: var(--admin-bg-sidebar-active, #E6F0EA);
+        border-color: #C3DCD0;
+        color: #164E33;
+    }
+    .menu-variant-pill.no-options {
+        background-color: #F7F8F6;
+        border-color: var(--admin-border-card, #E6E8E4);
+        color: var(--admin-text-sub, #555D58);
+    }
+    .menu-perpage-inactive {
+        border-color: var(--admin-border-card, #E6E8E4);
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto pb-12">
     
@@ -222,16 +259,14 @@
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-medium no-scrollbar w-full">
                 {{-- Chip Semua --}}
                 <a href="{{ route('admin.menus.index', array_filter(['status' => $status !== 'all' ? $status : null, 'search' => $search, 'sort' => $sortBy !== 'default' ? $sortBy : null, 'per_page' => $perPage !== 12 ? $perPage : null])) }}"
-                   class="px-3.5 py-1.5 rounded-xl transition-all shrink-0 cursor-pointer font-semibold text-[12.5px] border"
-                   style="{{ empty($categoryId) ? 'background-color: var(--admin-btn-primary-bg, #2F6B4F); color: #FFFFFF; border-color: var(--admin-btn-primary-bg, #2F6B4F);' : 'background-color: #FFFFFF; color: var(--admin-text-main, #1B1F1D); border-color: var(--admin-border-card, #E6E8E4);' }}">
+                   class="px-3.5 py-1.5 rounded-xl transition-all shrink-0 cursor-pointer font-semibold text-[12.5px] border menu-cat-chip {{ empty($categoryId) ? 'is-active' : 'is-inactive' }}">
                     Semua ({{ $totalCount }})
                 </a>
 
                 {{-- Chip Tiap Kategori --}}
                 @foreach($categories as $cat)
                     <a href="{{ route('admin.menus.index', array_filter(['category' => $cat->id, 'status' => $status !== 'all' ? $status : null, 'search' => $search, 'sort' => $sortBy !== 'default' ? $sortBy : null, 'per_page' => $perPage !== 12 ? $perPage : null])) }}"
-                       class="px-3.5 py-1.5 rounded-xl transition-all shrink-0 cursor-pointer font-semibold text-[12.5px] border"
-                       style="{{ $categoryId == $cat->id ? 'background-color: var(--admin-btn-primary-bg, #2F6B4F); color: #FFFFFF; border-color: var(--admin-btn-primary-bg, #2F6B4F);' : 'background-color: #FFFFFF; color: var(--admin-text-main, #1B1F1D); border-color: var(--admin-border-card, #E6E8E4);' }}">
+                       class="px-3.5 py-1.5 rounded-xl transition-all shrink-0 cursor-pointer font-semibold text-[12.5px] border menu-cat-chip {{ $categoryId == $cat->id ? 'is-active' : 'is-inactive' }}">
                         {{ $cat->name }} ({{ $cat->menus_count ?? 0 }})
                     </a>
                 @endforeach
@@ -255,13 +290,11 @@
             <div class="inline-flex items-center p-1 rounded-xl border bg-[#F7F8F6] text-xs font-semibold self-start"
                  style="border-color: var(--admin-border-card, #E6E8E4);">
                 <a href="{{ route('admin.menus.index', array_filter(['category' => $categoryId, 'search' => $search, 'sort' => $sortBy !== 'default' ? $sortBy : null, 'per_page' => $perPage !== 12 ? $perPage : null])) }}"
-                   class="px-3 py-1 rounded-lg transition-all text-[12px] {{ $status === 'all' || empty($status) ? 'bg-white shadow-xs font-bold' : 'hover:text-black' }}"
-                   style="color: {{ $status === 'all' || empty($status) ? 'var(--admin-text-main, #1B1F1D)' : 'var(--admin-text-sub, #555D58)' }};">
+                   class="px-3 py-1 rounded-lg transition-all text-[12px] {{ $status === 'all' || empty($status) ? 'bg-white shadow-xs font-bold menu-status-active-main' : 'hover:text-black menu-status-inactive' }}">
                     Semua
                 </a>
                 <a href="{{ route('admin.menus.index', array_filter(['category' => $categoryId, 'status' => 'trashed', 'search' => $search, 'sort' => $sortBy !== 'default' ? $sortBy : null, 'per_page' => $perPage !== 12 ? $perPage : null])) }}"
-                   class="px-3 py-1 rounded-lg transition-all text-[12px] {{ $status === 'trashed' ? 'bg-white shadow-xs font-bold text-stone-900' : 'hover:text-black' }}"
-                   style="color: {{ $status === 'trashed' ? '#1B1F1D' : 'var(--admin-text-sub, #555D58)' }};">
+                   class="px-3 py-1 rounded-lg transition-all text-[12px] {{ $status === 'trashed' ? 'bg-white shadow-xs font-bold text-stone-900 menu-status-active-dark' : 'hover:text-black menu-status-inactive' }}">
                     <i class="fa-solid fa-box-archive text-[10px] mr-1" aria-hidden="true"></i>
                     Terarsip ({{ $trashedCount }})
                 </a>
@@ -388,7 +421,8 @@
                         <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                             {{-- Tombol Bintang Andalan Cepat --}}
                             <button type="button"
-                                    onclick="toggleFeaturedAjax({{ $menu->id }}, this)"
+                                    data-menu-id="{{ $menu->id }}"
+                                    onclick="toggleFeaturedAjax(Number(this.dataset.menuId), this)"
                                     class="w-7 h-7 rounded-lg bg-white/95 backdrop-blur-xs border flex items-center justify-center transition shadow-2xs hover:scale-105 cursor-pointer btn-press"
                                     style="border-color: var(--admin-border-card, #E6E8E4);"
                                     title="{{ $menu->is_featured || $menu->is_best_seller ? 'Menu andalan (klik untuk lepas)' : 'Tandai sebagai menu andalan beranda' }}">
@@ -420,8 +454,7 @@
                             </div>
                             @if(!$menu->trashed())
                                 <a href="{{ route('admin.menus.edit', $menu->id) }}#menu-variants-section"
-                                   class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10.5px] font-semibold border transition hover:border-[#2F6B4F] shrink-0"
-                                   style="{{ ($menu->options_count ?? 0) > 0 ? 'background-color: var(--admin-bg-sidebar-active, #E6F0EA); border-color: #C3DCD0; color: #164E33;' : 'background-color: #F7F8F6; border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-sub, #555D58);' }}"
+                                   class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10.5px] font-semibold border transition hover:border-[#2F6B4F] shrink-0 menu-variant-pill {{ ($menu->options_count ?? 0) > 0 ? 'has-options' : 'no-options' }}"
                                    title="Atur varian dan opsi tambahan menu">
                                     <i class="fa-solid fa-sliders text-[8px] sm:text-[9px]" aria-hidden="true"></i>
                                     <span>{{ ($menu->options_count ?? 0) > 0 ? $menu->options_count . ' Varian' : '+ Varian' }}</span>
@@ -456,7 +489,8 @@
                              style="border-color: var(--admin-border-card, #E6E8E4);"
                              title="Atur stok porsi menu (otomatis sinkron dengan POS Kasir)">
                             <button type="button"
-                                    onclick="adjustAdminMenuStock({{ $menu->id }}, { delta: -1 })"
+                                    data-menu-id="{{ $menu->id }}"
+                                    onclick="adjustAdminMenuStock(Number(this.dataset.menuId), { delta: -1 })"
                                     class="w-6 h-6 rounded-md hover:bg-[#F0F4F1] text-xs font-bold flex items-center justify-center transition cursor-pointer"
                                     style="color: var(--admin-text-main, #1B1F1D);">
                                 &minus;
@@ -466,12 +500,14 @@
                                    value="{{ $menuStockVal }}"
                                    min="0"
                                    max="9999"
-                                   onchange="adjustAdminMenuStock({{ $menu->id }}, { stock: parseInt(this.value || '0', 10) })"
+                                   data-menu-id="{{ $menu->id }}"
+                                   onchange="adjustAdminMenuStock(Number(this.dataset.menuId), { stock: parseInt(this.value || '0', 10) })"
                                    class="w-9 text-center bg-transparent text-[11.5px] font-mono font-bold focus:outline-none tabular-nums"
                                    style="color: var(--admin-text-main, #1B1F1D);"
                                    aria-label="Stok {{ $menu->name }}">
                             <button type="button"
-                                    onclick="adjustAdminMenuStock({{ $menu->id }}, { delta: 1 })"
+                                    data-menu-id="{{ $menu->id }}"
+                                    onclick="adjustAdminMenuStock(Number(this.dataset.menuId), { delta: 1 })"
                                     class="w-6 h-6 rounded-md hover:bg-[#F0F4F1] text-xs font-bold flex items-center justify-center transition cursor-pointer"
                                     style="color: var(--admin-text-main, #1B1F1D);">
                                 +
@@ -487,7 +523,10 @@
                             </a>
 
                             <button type="button"
-                                    onclick="confirmDeleteMenu({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->order_items_count ?? 0 }})"
+                                    data-menu-id="{{ $menu->id }}"
+                                    data-menu-name="{{ $menu->name }}"
+                                    data-order-count="{{ $menu->order_items_count ?? 0 }}"
+                                    onclick="confirmDeleteMenu(Number(this.dataset.menuId), this.dataset.menuName, Number(this.dataset.orderCount))"
                                     class="px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold hover:bg-rose-50 text-rose-700 transition cursor-pointer btn-press"
                                     title="Hapus menu">
                                 Hapus
@@ -619,7 +658,8 @@
                             {{-- Menu Andalan (Bintang) --}}
                             <td class="px-4 py-3.5 text-center">
                                 <button type="button"
-                                        onclick="toggleFeaturedAjax({{ $menu->id }}, this)"
+                                        data-menu-id="{{ $menu->id }}"
+                                        onclick="toggleFeaturedAjax(Number(this.dataset.menuId), this)"
                                         class="w-7 h-7 rounded-lg border inline-flex items-center justify-center transition hover:bg-amber-50 cursor-pointer btn-press"
                                         style="border-color: var(--admin-border-card, #E6E8E4);"
                                         title="{{ $menu->is_featured || $menu->is_best_seller ? 'Menu andalan' : 'Bukan andalan' }}">
@@ -642,8 +682,7 @@
                                         </form>
                                     @else
                                         <a href="{{ route('admin.menus.edit', $menu->id) }}#menu-variants-section"
-                                           class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition shadow-2xs btn-press inline-flex items-center gap-1"
-                                           style="{{ ($menu->options_count ?? 0) > 0 ? 'background-color: var(--admin-bg-sidebar-active, #E6F0EA); border-color: #C3DCD0; color: #164E33;' : 'background-color: #F7F8F6; border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-sub, #555D58);' }}"
+                                           class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition shadow-2xs btn-press inline-flex items-center gap-1 menu-variant-pill {{ ($menu->options_count ?? 0) > 0 ? 'has-options' : 'no-options' }}"
                                            title="Atur varian dan opsi menu">
                                             <i class="fa-solid fa-sliders text-[9px]" aria-hidden="true"></i>
                                             <span>{{ ($menu->options_count ?? 0) > 0 ? $menu->options_count . ' Varian' : 'Varian' }}</span>
@@ -655,7 +694,10 @@
                                             Edit
                                         </a>
                                         <button type="button"
-                                                onclick="confirmDeleteMenu({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->order_items_count ?? 0 }})"
+                                                data-menu-id="{{ $menu->id }}"
+                                                data-menu-name="{{ $menu->name }}"
+                                                data-order-count="{{ $menu->order_items_count ?? 0 }}"
+                                                onclick="confirmDeleteMenu(Number(this.dataset.menuId), this.dataset.menuName, Number(this.dataset.orderCount))"
                                                 class="px-2 py-1 rounded-lg text-xs font-semibold hover:bg-rose-50 text-rose-700 transition cursor-pointer btn-press"
                                                 title="Hapus sajian">
                                             Hapus
@@ -698,8 +740,7 @@
                     <span style="color: var(--admin-text-sub, #555D58);">Tampilkan:</span>
                     @foreach([12, 24, 48] as $size)
                         <a href="{{ route('admin.menus.index', array_merge(request()->query(), ['per_page' => $size, 'page' => 1])) }}"
-                           class="px-2 py-1 rounded-lg font-semibold border transition text-[11.5px] {{ $perPage == $size ? 'bg-[#2F6B4F] text-white border-[#2F6B4F]' : 'bg-white hover:bg-gray-100 text-[#1B1F1D]' }}"
-                           style="{{ $perPage != $size ? 'border-color: var(--admin-border-card, #E6E8E4);' : '' }}">
+                           class="px-2 py-1 rounded-lg font-semibold border transition text-[11.5px] {{ $perPage == $size ? 'bg-[#2F6B4F] text-white border-[#2F6B4F]' : 'bg-white hover:bg-gray-100 text-[#1B1F1D] menu-perpage-inactive' }}">
                             {{ $size }}
                         </a>
                     @endforeach
@@ -913,13 +954,15 @@
                             {{-- Tombol Panah Atas & Bawah --}}
                             <div class="flex flex-col gap-0.5 shrink-0">
                                 <button type="button"
-                                        onclick="moveCategoryOrder({{ $cat->id }}, 'up')"
+                                        data-cat-id="{{ $cat->id }}"
+                                        onclick="moveCategoryOrder(Number(this.dataset.catId), 'up')"
                                         class="w-5 h-4 rounded flex items-center justify-center hover:bg-gray-100 text-gray-500 hover:text-black {{ $index === 0 ? 'opacity-30 cursor-not-allowed' : '' }}"
                                         title="Pindah ke atas">
                                     <i class="fa-solid fa-chevron-up text-[9px]" aria-hidden="true"></i>
                                 </button>
                                 <button type="button"
-                                        onclick="moveCategoryOrder({{ $cat->id }}, 'down')"
+                                        data-cat-id="{{ $cat->id }}"
+                                        onclick="moveCategoryOrder(Number(this.dataset.catId), 'down')"
                                         class="w-5 h-4 rounded flex items-center justify-center hover:bg-gray-100 text-gray-500 hover:text-black {{ $index === count($categories) - 1 ? 'opacity-30 cursor-not-allowed' : '' }}"
                                         title="Pindah ke bawah">
                                     <i class="fa-solid fa-chevron-down text-[9px]" aria-hidden="true"></i>
@@ -968,7 +1011,8 @@
 
                             {{-- Edit Nama & Foto Kategori --}}
                             <button type="button"
-                                    onclick='editCategoryNameModal(@json(["id" => $cat->id, "name" => $cat->name, "image_url" => $cat->image_url]))'
+                                    data-category="{{ json_encode(['id' => $cat->id, 'name' => $cat->name, 'image_url' => $cat->image_url]) }}"
+                                    onclick="editCategoryNameModal(JSON.parse(this.dataset.category))"
                                     class="w-7 h-7 rounded-lg border flex items-center justify-center hover:bg-gray-50 text-gray-700 transition"
                                     style="border-color: var(--admin-border-card, #E6E8E4);"
                                     title="Ubah nama dan foto kategori">
@@ -978,7 +1022,10 @@
                             {{-- Hapus Kategori: Peringatan Jika Masih Memuat Menu --}}
                             @if(($cat->menus_count ?? 0) > 0)
                                 <button type="button"
-                                        onclick="showCategoryCannotDeleteNotice('{{ addslashes($cat->name) }}', {{ $cat->menus_count }}, {{ $cat->id }})"
+                                        data-cat-name="{{ $cat->name }}"
+                                        data-menus-count="{{ $cat->menus_count }}"
+                                        data-cat-id="{{ $cat->id }}"
+                                        onclick="showCategoryCannotDeleteNotice(this.dataset.catName, Number(this.dataset.menusCount), Number(this.dataset.catId))"
                                         class="w-7 h-7 rounded-lg border flex items-center justify-center hover:bg-amber-50 text-amber-700 transition"
                                         style="border-color: var(--admin-border-card, #E6E8E4);"
                                         title="Kategori ini berisi menu (tidak dapat dihapus)">

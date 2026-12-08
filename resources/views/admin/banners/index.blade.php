@@ -108,7 +108,7 @@
 
         <a href="{{ route('admin.banners.index', ['status' => 'active']) }}" 
            class="admin-chip-filter btn-press {{ $statusFilter === 'active' ? 'is-active' : '' }}">
-            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: {{ $statusFilter === 'active' ? '#FFFFFF' : 'var(--admin-status-active-bg-solid)' }};"></span>
+            <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $statusFilter === 'active' ? 'banner-chip-dot-active' : 'banner-chip-dot-default' }}"></span>
             <span>Sedang Tampil ({{ $activeCount }})</span>
         </a>
 
@@ -248,14 +248,13 @@
                                     <i class="fa-regular fa-calendar text-[11px]" style="color: var(--admin-text-muted);"></i>
                                     <span class="truncate">{{ $banner->schedule_wib }}</span>
                                 </span>
-                                <span class="font-semibold text-[11.5px] sm:text-[12px] shrink-0 ml-2" 
-                                      style="color: {{ $isExpiring ? 'var(--admin-status-expiring-text)' : ($status === 'active' ? 'var(--admin-status-active-text)' : 'var(--admin-text-muted)') }};">
+                                <span class="font-semibold text-[11.5px] sm:text-[12px] shrink-0 ml-2 {{ $isExpiring ? 'banner-label-expiring' : ($status === 'active' ? 'banner-label-active' : 'banner-label-muted') }}">
                                     {{ $banner->progress_label }}
                                 </span>
                             </div>
                             <div class="w-full rounded-full h-[4px] overflow-hidden" style="background-color: var(--admin-progress-track);" title="{{ $banner->progress_percentage }}% durasi tayang telah berjalan">
-                                <div class="h-full rounded-full transition-all duration-500" 
-                                     style="width: {{ $banner->progress_percentage }}%; background-color: {{ $isExpiring ? 'var(--admin-status-expiring-bg-solid)' : 'var(--admin-progress-bar)' }};"></div>
+                                <div class="h-full rounded-full transition-all duration-500 banner-progress-fill {{ $isExpiring ? 'is-expiring' : '' }}"
+                                     data-progress="{{ $banner->progress_percentage }}"></div>
                             </div>
                         </div>
 
@@ -271,7 +270,11 @@
                                 </a>
 
                                 {{-- Perpanjang Waktu --}}
-                                <button type="button" onclick="openExtendModal('{{ $banner->id }}', '{{ addslashes($banner->title) }}', '{{ $banner->end_time->copy()->timezone(\App\Models\Banner::TZ)->format('Y-m-d\TH:i') }}')"
+                                <button type="button"
+                                        data-banner-id="{{ $banner->id }}"
+                                        data-banner-title="{{ $banner->title }}"
+                                        data-banner-end="{{ $banner->end_time->copy()->timezone(\App\Models\Banner::TZ)->format('Y-m-d\TH:i') }}"
+                                        onclick="openExtendModal(this.dataset.bannerId, this.dataset.bannerTitle, this.dataset.bannerEnd)"
                                         class="admin-btn-secondary shadow-xs btn-press !h-[32px] !min-h-[44px] sm:!min-h-[32px] !px-2.5 !rounded-lg !text-[12.5px]"
                                         title="Perpanjang waktu tayang banner ini">
                                     <i class="fa-regular fa-clock text-[12px]" style="color: var(--admin-text-muted);"></i>
@@ -381,8 +384,8 @@
                 <form action="{{ route('admin.banners.toggleCombine') }}" method="POST" class="shrink-0">
                     @csrf
                     <button type="submit"
-                            class="btn-press min-h-[38px] px-3.5 py-2 rounded-xl border text-[12.5px] font-semibold flex items-center gap-2 transition"
-                            style="background-color: {{ ($combineWithBuiltIn ?? true) ? 'var(--admin-bg-active)' : 'var(--admin-bg-page)' }}; border-color: {{ ($combineWithBuiltIn ?? true) ? 'var(--admin-btn-primary-bg)' : 'var(--admin-border-card)' }}; color: var(--admin-text-main);"
+                            class="btn-press min-h-[38px] px-3.5 py-2 rounded-xl border text-[12.5px] font-semibold flex items-center gap-2 transition banner-combine-btn {{ ($combineWithBuiltIn ?? true) ? 'is-active' : 'is-inactive' }}"
+                            style="color: var(--admin-text-main);"
                             title="Atur apakah banner bawaan tetap tampil setelah banner promosi terjadwal">
                         <i class="fa-solid {{ ($combineWithBuiltIn ?? true) ? 'fa-link text-emerald-700' : 'fa-link-slash text-zinc-500' }} text-xs"></i>
                         <span>{{ ($combineWithBuiltIn ?? true) ? 'Gabung dengan Promo: Aktif' : 'Gabung dengan Promo: Nonaktif' }}</span>
@@ -396,7 +399,8 @@
                          style="background-color: var(--admin-bg-page); border-color: var(--admin-border-card);">
                         <div class="flex items-center gap-3">
                             <div class="w-16 h-16 rounded-xl overflow-hidden border shrink-0 flex items-center justify-center p-1.5"
-                                 style="background-color: {{ $bSlide['bg_color'] ?? '#141414' }}; border-color: var(--admin-border-card);">
+                                 data-bg-color="{{ $bSlide['bg_color'] ?? '#141414' }}"
+                                 style="border-color: var(--admin-border-card);">
                                 <img src="{{ asset($bSlide['product_image']) }}"
                                      alt="{{ $bSlide['admin_title'] ?? $bSlide['giant_headline'] }}"
                                      class="w-full h-full object-contain">
@@ -446,6 +450,35 @@
 
 {{-- Modal Quick Extend Duration --}}
 <style>
+    .banner-chip-dot-active {
+        background-color: #FFFFFF;
+    }
+    .banner-chip-dot-default {
+        background-color: var(--admin-status-active-bg-solid);
+    }
+    .banner-label-expiring {
+        color: var(--admin-status-expiring-text);
+    }
+    .banner-label-active {
+        color: var(--admin-status-active-text);
+    }
+    .banner-label-muted {
+        color: var(--admin-text-muted);
+    }
+    .banner-progress-fill {
+        background-color: var(--admin-progress-bar);
+    }
+    .banner-progress-fill.is-expiring {
+        background-color: var(--admin-status-expiring-bg-solid);
+    }
+    .banner-combine-btn.is-active {
+        background-color: var(--admin-bg-active);
+        border-color: var(--admin-btn-primary-bg);
+    }
+    .banner-combine-btn.is-inactive {
+        background-color: var(--admin-bg-page);
+        border-color: var(--admin-border-card);
+    }
     .extend-duration-pill {
         background-color: var(--admin-bg-page);
         border-color: var(--admin-border-card);
@@ -547,6 +580,14 @@
     // Close on backdrop click
     document.getElementById('modalExtendDuration')?.addEventListener('click', function(e) {
         if (e.target === this) closeExtendModal();
+    });
+
+    document.querySelectorAll('[data-progress]').forEach(function(el) {
+        el.style.width = `${el.dataset.progress}%`;
+    });
+
+    document.querySelectorAll('[data-bg-color]').forEach(function(el) {
+        el.style.backgroundColor = el.dataset.bgColor;
     });
 </script>
 @endsection

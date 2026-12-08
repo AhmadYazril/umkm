@@ -348,6 +348,18 @@
         .toast-popup-item:hover .toast-progress-bar {
             animation-play-state: paused;
         }
+        .notif-item-row[data-is-read="0"] {
+            background-color: var(--admin-bg-sidebar-hover);
+        }
+        .notif-item-row[data-is-read="1"] {
+            background-color: transparent;
+        }
+        .admin-nav-active {
+            color: var(--admin-btn-primary-bg);
+        }
+        .admin-nav-inactive {
+            color: var(--admin-text-sub);
+        }
     </style>
     @stack('styles')
 </head>
@@ -753,7 +765,7 @@
                         <div id="panelNotifPesan" class="notif-panel flex-1 overflow-y-auto divide-y p-0 max-h-[55vh]" style="border-color: var(--admin-border-header);">
                             @forelse($notifMessages as $msg)
                                 <div class="notif-item-row p-3 sm:p-3.5 transition-colors flex items-start gap-3 relative group {{ $msg['is_read'] ? 'opacity-70' : '' }}"
-                                     style="background-color: {{ $msg['is_read'] ? 'transparent' : 'var(--admin-bg-sidebar-hover)' }}; border-color: var(--admin-border-header);"
+                                     style="border-color: var(--admin-border-header);"
                                      data-notif-key="{{ $msg['key'] }}"
                                      data-is-read="{{ $msg['is_read'] ? '1' : '0' }}">
                                     <!-- Ikon Jenis -->
@@ -769,7 +781,8 @@
                                             <span class="text-[11px] shrink-0 font-medium" style="color: var(--admin-text-muted);">{{ $msg['time_ago'] }}</span>
                                         </div>
                                         <a href="{{ $msg['action_url'] }}"
-                                           onclick="openAndMarkNotificationRead('{{ $msg['key'] }}', '{{ $msg['action_url'] }}', event)"
+                                           data-notif-key="{{ $msg['key'] }}"
+                                           onclick="openAndMarkNotificationRead(this.dataset.notifKey, this.getAttribute('href'), event)"
                                            class="block text-xs sm:text-[13px] font-bold transition-colors line-clamp-1 mt-0.5"
                                            style="color: var(--admin-text-main);">
                                             {{ $msg['title'] }}
@@ -805,7 +818,7 @@
                                     };
                                 @endphp
                                 <div class="notif-item-row p-3 sm:p-3.5 transition-colors flex items-start gap-3 relative group {{ $sys['is_read'] ? 'opacity-70' : '' }}"
-                                     style="background-color: {{ $sys['is_read'] ? 'transparent' : 'var(--admin-bg-sidebar-hover)' }}; border-color: var(--admin-border-header);"
+                                     style="border-color: var(--admin-border-header);"
                                      data-notif-key="{{ $sys['key'] }}"
                                      data-is-read="{{ $sys['is_read'] ? '1' : '0' }}">
                                     <!-- Ikon Jenis -->
@@ -821,7 +834,8 @@
                                             <span class="text-[11px] shrink-0 font-medium" style="color: var(--admin-text-muted);">{{ $sys['time_ago'] }}</span>
                                         </div>
                                         <a href="{{ $sys['action_url'] }}"
-                                           onclick="openAndMarkNotificationRead('{{ $sys['key'] }}', '{{ $sys['action_url'] }}', event)"
+                                           data-notif-key="{{ $sys['key'] }}"
+                                           onclick="openAndMarkNotificationRead(this.dataset.notifKey, this.getAttribute('href'), event)"
                                            class="block text-xs sm:text-[13px] font-bold transition-colors line-clamp-1 mt-0.5"
                                            style="color: var(--admin-text-main);">
                                             {{ $sys['title'] }}
@@ -916,15 +930,13 @@
                 $isNavMenus = request()->routeIs('admin.menus.*', 'admin.categories.*');
             @endphp
             <a href="{{ route('admin.dashboard') }}"
-               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors {{ $isNavDash ? 'font-bold' : 'font-medium opacity-70' }}"
-               style="color: {{ $isNavDash ? 'var(--admin-btn-primary-bg)' : 'var(--admin-text-sub)' }};">
+               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors {{ $isNavDash ? 'admin-nav-active font-bold' : 'admin-nav-inactive font-medium opacity-70' }}">
                 <i class="fa-solid fa-table-columns text-[15px]"></i>
                 <span class="text-[10px] leading-tight">Beranda</span>
             </a>
 
             <a href="{{ route('admin.orders.index', ['tab' => 'riwayat']) }}"
-               class="relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors {{ $isNavOrders ? 'font-bold' : 'font-medium opacity-70' }}"
-               style="color: {{ $isNavOrders ? 'var(--admin-btn-primary-bg)' : 'var(--admin-text-sub)' }};">
+               class="relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors {{ $isNavOrders ? 'admin-nav-active font-bold' : 'admin-nav-inactive font-medium opacity-70' }}">
                 <div class="relative">
                     <i class="fa-solid fa-receipt text-[15px]"></i>
                     @if($pendingOrderCount > 0)
@@ -945,13 +957,12 @@
                          style="background-color: var(--admin-btn-primary-bg); box-shadow: 0 6px 16px rgba(47, 107, 79, 0.28);">
                         <i class="fa-solid fa-qrcode text-base"></i>
                     </div>
-                    <span class="text-[9.5px] font-bold mt-0.5 leading-tight" style="color: {{ $isNavScan ? 'var(--admin-btn-primary-bg)' : 'var(--admin-text-sub)' }};">Scan QR</span>
+                    <span class="text-[9.5px] font-bold mt-0.5 leading-tight {{ $isNavScan ? 'admin-nav-active' : 'admin-nav-inactive' }}">Scan QR</span>
                 </a>
             @endif
 
             <a href="{{ route('admin.menus.index') }}"
-               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors {{ $isNavMenus ? 'font-bold' : 'font-medium opacity-70' }}"
-               style="color: {{ $isNavMenus ? 'var(--admin-btn-primary-bg)' : 'var(--admin-text-sub)' }};">
+               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors {{ $isNavMenus ? 'admin-nav-active font-bold' : 'admin-nav-inactive font-medium opacity-70' }}">
                 <i class="fa-solid fa-utensils text-[15px]"></i>
                 <span class="text-[10px] leading-tight">Menu</span>
             </a>
@@ -969,6 +980,40 @@
             </button>
         </nav>
     </div>
+
+    @php
+        $adminFlashToast = null;
+        if (session('success')) {
+            $adminFlashToast = ['message' => session('success'), 'type' => 'success', 'title' => 'Berhasil'];
+        } elseif (session('error')) {
+            $adminFlashToast = ['message' => session('error'), 'type' => 'error', 'title' => 'Perhatian'];
+        } elseif (session('warning')) {
+            $adminFlashToast = ['message' => session('warning'), 'type' => 'warning', 'title' => 'Peringatan'];
+        } elseif (session('info')) {
+            $adminFlashToast = ['message' => session('info'), 'type' => 'info', 'title' => 'Informasi'];
+        } elseif (isset($errors) && $errors->any()) {
+            $errorItems = collect($errors->all())
+                ->map(fn ($err) => '<li>' . e($err) . '</li>')
+                ->implode('');
+            $adminFlashToast = [
+                'message' => '<ul class="list-disc pl-4 space-y-0.5 mt-1 font-normal text-xs text-amber-900">' . $errorItems . '</ul>',
+                'type' => 'warning',
+                'title' => 'Harap Periksa Input:',
+            ];
+        }
+
+        $adminServerLimits = \App\Support\FileUploadHelper::getServerUploadLimits();
+        $adminUploadLimitsPayload = [
+            'uploadMaxBytes' => $adminServerLimits['upload_max_filesize_bytes'],
+            'uploadMaxRaw' => $adminServerLimits['upload_max_filesize_raw'],
+            'postMaxBytes' => $adminServerLimits['post_max_size_bytes'],
+            'postMaxRaw' => $adminServerLimits['post_max_size_raw'],
+        ];
+    @endphp
+    <div id="adminRuntimeConfig"
+         class="hidden"
+         data-flash="{{ json_encode($adminFlashToast) }}"
+         data-upload-limits="{{ json_encode($adminUploadLimitsPayload) }}"></div>
 
     <script>
         /* =========================================================================
@@ -1465,18 +1510,15 @@
         }
 
         // Trigger server session flash popups
-        @if(session('success'))
-            showAdminToast(@json(session('success')), 'success', 'Berhasil');
-        @elseif(session('error'))
-            showAdminToast(@json(session('error')), 'error', 'Perhatian');
-        @elseif(session('warning'))
-            showAdminToast(@json(session('warning')), 'warning', 'Peringatan');
-        @elseif(session('info'))
-            showAdminToast(@json(session('info')), 'info', 'Informasi');
-        @elseif($errors->any())
-            const errorHtml = `<ul class="list-disc pl-4 space-y-0.5 mt-1 font-normal text-xs text-amber-900">@foreach($errors->all() as $err)<li>{{ addslashes($err) }}</li>@endforeach</ul>`;
-            showAdminToast(errorHtml, 'warning', 'Harap Periksa Input:');
-        @endif
+        const adminRuntimeConfigEl = document.getElementById('adminRuntimeConfig');
+        if (adminRuntimeConfigEl) {
+            try {
+                const flashData = JSON.parse(adminRuntimeConfigEl.dataset.flash || 'null');
+                if (flashData && flashData.message) {
+                    showAdminToast(flashData.message, flashData.type, flashData.title);
+                }
+            } catch (e) {}
+        }
 
         /* =========================================================================
            IN-APP NOTIFICATION SYSTEM: 30-MINUTE BANNER EXPIRY WATCHER
@@ -1548,12 +1590,18 @@
         setInterval(checkExpiringBanners, 60000);
     </script>
     <script>
-        window.__SERVER_UPLOAD_LIMITS__ = {
-            uploadMaxBytes: {{ \App\Support\FileUploadHelper::getServerUploadLimits()['upload_max_filesize_bytes'] }},
-            uploadMaxRaw: '{{ \App\Support\FileUploadHelper::getServerUploadLimits()['upload_max_filesize_raw'] }}',
-            postMaxBytes: {{ \App\Support\FileUploadHelper::getServerUploadLimits()['post_max_size_bytes'] }},
-            postMaxRaw: '{{ \App\Support\FileUploadHelper::getServerUploadLimits()['post_max_size_raw'] }}'
-        };
+        (function () {
+            const configEl = document.getElementById('adminRuntimeConfig');
+            if (!configEl) {
+                window.__SERVER_UPLOAD_LIMITS__ = {};
+                return;
+            }
+            try {
+                window.__SERVER_UPLOAD_LIMITS__ = JSON.parse(configEl.dataset.uploadLimits || '{}');
+            } catch (e) {
+                window.__SERVER_UPLOAD_LIMITS__ = {};
+            }
+        })();
     </script>
     <script src="{{ asset('js/file-upload-validator.js') }}"></script>
     @stack('scripts')

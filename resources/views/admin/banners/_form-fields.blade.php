@@ -504,15 +504,30 @@
     </button>
 </div>
 
+@php
+    $bannerFormConfigPayload = [
+        'selectedLayout' => $selectedLayout,
+        'existingMediaUrl' => $existingMediaUrl,
+        'initialMediaType' => $banner?->media_type ?? 'image',
+        'isEditMode' => $isEdit,
+        'limits' => [
+            'image' => $imageLimits,
+            'video' => $videoLimits,
+        ],
+    ];
+@endphp
+<div id="bannerFormConfig"
+     class="hidden"
+     data-config="{{ json_encode($bannerFormConfigPayload) }}"></div>
+
 <script>
-    let currentLayoutMode = @json($selectedLayout);
-    const bannerInitialMediaUrl = @json($existingMediaUrl);
-    const bannerInitialMediaType = @json($banner?->media_type ?? 'image');
-    const bannerIsEditMode = @json($isEdit);
-    const bannerLimits = {
-        image: @json($imageLimits),
-        video: @json($videoLimits)
-    };
+    const bannerFormConfigEl = document.getElementById('bannerFormConfig');
+    const bannerFormConfig = bannerFormConfigEl ? JSON.parse(bannerFormConfigEl.dataset.config || '{}') : {};
+    let currentLayoutMode = bannerFormConfig.selectedLayout || 'overlay';
+    const bannerInitialMediaUrl = bannerFormConfig.existingMediaUrl || '';
+    const bannerInitialMediaType = bannerFormConfig.initialMediaType || 'image';
+    const bannerIsEditMode = Boolean(bannerFormConfig.isEditMode);
+    const bannerLimits = bannerFormConfig.limits || { image: {}, video: {} };
 
     function handleLayoutModeChange(mode) {
         currentLayoutMode = mode;
