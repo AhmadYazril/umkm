@@ -8,29 +8,45 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\Table;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class KasirTransaksiTahap1Test extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(
+            Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta')
+        );
+    }
+
     private function loginAsKasirAndGetCookie(): string
     {
-        \App\Models\User::create([
+        User::create([
             'name' => 'Kasir Nucomu',
             'email' => 'kasir@nucomu.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'role' => 'kasir',
         ]);
+
         $loginResponse = $this->post(route('kasir.login.post'), [
             'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
+
         $loginResponse->assertRedirect(route('kasir.index'));
 
         $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+
+        Auth::logout();
 
         return $cookieValue;
     }
@@ -284,6 +300,7 @@ class KasirTransaksiTahap1Test extends TestCase
             ]);
 
         $cashOrder = Order::findOrFail($cashRes->json('order.id'));
+
         $this->assertSame($table->id, $cashOrder->table_id);
         $this->assertSame('pending', $cashOrder->status);
         $this->assertSame('paid', $cashOrder->payment_status);
@@ -354,7 +371,9 @@ class KasirTransaksiTahap1Test extends TestCase
             ],
             'total' => 50000,
         ]);
+
         $customerRes->assertOk();
+
         $this->assertSame(3, $menus['latte']->fresh()->stock);
 
         $customerOrder = Order::where('code', $customerRes->json('order_code'))->firstOrFail();
@@ -364,6 +383,7 @@ class KasirTransaksiTahap1Test extends TestCase
         $lookupRes = $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->getJson(route('kasir.orders.lookup', ['code' => $customerOrder->code]));
+
         $lookupRes->assertOk()
             ->assertJsonPath('order.id', $customerOrder->id)
             ->assertJsonPath('order.code', $customerOrder->code)

@@ -175,6 +175,18 @@ class PublicPagesTest extends TestCase
         $response->assertSee('nextHeroSlide()', false);
         $response->assertDontSee('hero-jam-stream', false);
         $response->assertDontSee('hero-jam-drop', false);
+
+        $html = $response->getContent();
+        $heroStart = strpos($html, '<section id="home"');
+        $heroEnd = $heroStart !== false ? strpos($html, '</section>', $heroStart) : false;
+        $this->assertNotFalse($heroStart);
+        $this->assertNotFalse($heroEnd);
+
+        $heroSectionHtml = substr($html, $heroStart, $heroEnd - $heroStart);
+        $this->assertStringNotContainsString('fa-instagram', $heroSectionHtml);
+        $this->assertStringNotContainsString('fa-tiktok', $heroSectionHtml);
+        $this->assertStringNotContainsString('aria-label="Instagram Nucomu Cafe"', $heroSectionHtml);
+        $this->assertStringNotContainsString('aria-label="TikTok Nucomu Cafe"', $heroSectionHtml);
     }
 
     public function test_home_page_renders_minimalist_menu_navigation_and_checkout_modal(): void

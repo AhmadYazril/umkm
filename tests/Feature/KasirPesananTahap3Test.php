@@ -8,29 +8,47 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Table;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class KasirPesananTahap3Test extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(
+            Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta')
+        );
+    }
+
     private function loginAsKasirAndGetCookie(): string
     {
-        \App\Models\User::create([
+        User::create([
             'name' => 'Kasir Nucomu',
             'email' => 'kasir@nucomu.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'role' => 'kasir',
         ]);
+
         $loginResponse = $this->post(route('kasir.login.post'), [
             'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
+
         $loginResponse->assertRedirect(route('kasir.index'));
 
-        $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+        $cookieValue = $loginResponse
+            ->getCookie(KasirController::KASIR_COOKIE, false)
+            ->getValue();
+
+        Auth::logout();
 
         return $cookieValue;
     }
@@ -55,7 +73,7 @@ class KasirPesananTahap3Test extends TestCase
     }
 
     /**
-     * @param  array<string, mixed>  $attributes
+     * @param array<string, mixed> $attributes
      */
     private function createOrder(array $attributes = []): Order
     {
@@ -76,8 +94,10 @@ class KasirPesananTahap3Test extends TestCase
     {
         $cookie = $this->loginAsKasirAndGetCookie();
 
-        $response = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
-            ->get(route('kasir.index', ['tab' => 'pesanan']));
+        $response = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $cookie
+        )->get(route('kasir.index', ['tab' => 'pesanan']));
 
         $response->assertOk();
 
@@ -108,7 +128,11 @@ class KasirPesananTahap3Test extends TestCase
     {
         $cookie = $this->loginAsKasirAndGetCookie();
         $menu = $this->createDummyMenu();
-        $table = Table::create(['number' => '04', 'capacity' => 4, 'status' => 'occupied']);
+        $table = Table::create([
+            'number' => '04',
+            'capacity' => 4,
+            'status' => 'occupied',
+        ]);
 
         // Order 1: Baru (pending), Makan di Cafe Meja 04
         $order1 = $this->createOrder([
@@ -120,6 +144,7 @@ class KasirPesananTahap3Test extends TestCase
             'subtotal' => 30000,
             'total' => 30000,
         ]);
+
         OrderItem::create([
             'order_id' => $order1->id,
             'menu_id' => $menu->id,
@@ -140,6 +165,7 @@ class KasirPesananTahap3Test extends TestCase
             'subtotal' => 15000,
             'total' => 15000,
         ]);
+
         OrderItem::create([
             'order_id' => $order2->id,
             'menu_id' => $menu->id,
@@ -149,10 +175,13 @@ class KasirPesananTahap3Test extends TestCase
             'line_total' => 15000,
         ]);
 
-        $response = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
-            ->get(route('kasir.index', ['tab' => 'pesanan']));
+        $response = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $cookie
+        )->get(route('kasir.index', ['tab' => 'pesanan']));
 
         $response->assertOk();
+
         $content = $response->getContent();
 
         // Verifikasi kode pesanan termuat di payload JSON awal
@@ -171,6 +200,7 @@ class KasirPesananTahap3Test extends TestCase
             'customer_name' => 'Andi Wijaya',
             'status' => 'pending',
         ]);
+
         OrderItem::create([
             'order_id' => $order->id,
             'menu_id' => $menu->id,
@@ -187,6 +217,7 @@ class KasirPesananTahap3Test extends TestCase
             ]);
 
         $response->assertOk();
+
         $response->assertJson([
             'success' => true,
             'message' => "Pesanan #{$order->code} sedang diproses",
@@ -211,6 +242,7 @@ class KasirPesananTahap3Test extends TestCase
             'customer_name' => 'Rina Melati',
             'status' => 'processing',
         ]);
+
         OrderItem::create([
             'order_id' => $order->id,
             'menu_id' => $menu->id,
@@ -227,6 +259,7 @@ class KasirPesananTahap3Test extends TestCase
             ]);
 
         $response->assertOk();
+
         $response->assertJson([
             'success' => true,
             'message' => "Pesanan #{$order->code} selesai",
@@ -252,6 +285,7 @@ class KasirPesananTahap3Test extends TestCase
             'customer_name' => 'Dodi Lompat',
             'status' => 'pending',
         ]);
+
         OrderItem::create([
             'order_id' => $orderPending->id,
             'menu_id' => $menu->id,
@@ -268,10 +302,12 @@ class KasirPesananTahap3Test extends TestCase
             ]);
 
         $resJump->assertStatus(422);
+
         $resJump->assertJson([
             'success' => false,
             'message' => 'Pesanan harus diproses terlebih dahulu sebelum ditandai selesai.',
         ]);
+
         $this->assertSame('pending', $orderPending->fresh()->status);
 
         // 2. Order status 'processing' (Diproses) tidak boleh mundur ke 'pending' (Baru)
@@ -288,10 +324,12 @@ class KasirPesananTahap3Test extends TestCase
             ]);
 
         $resBack->assertStatus(422);
+
         $resBack->assertJson([
             'success' => false,
             'message' => 'Status pesanan tidak dapat diubah mundur.',
         ]);
+
         $this->assertSame('processing', $orderProcessing->fresh()->status);
 
         // 3. Order status 'completed' (Selesai) tidak boleh mundur ke 'processing' atau 'pending'
@@ -308,10 +346,12 @@ class KasirPesananTahap3Test extends TestCase
             ]);
 
         $resBackCompleted->assertStatus(422);
+
         $resBackCompleted->assertJson([
             'success' => false,
             'message' => 'Pesanan yang sudah selesai tidak dapat diubah mundur.',
         ]);
+
         $this->assertSame('completed', $orderCompleted->fresh()->status);
     }
 
@@ -323,9 +363,10 @@ class KasirPesananTahap3Test extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->postJson(route('kasir.orders.status', $order->id), [
-            'status' => 'processing',
-        ]);
+        $response = $this->postJson(
+            route('kasir.orders.status', $order->id),
+            ['status' => 'processing']
+        );
 
         $this->assertTrue(in_array($response->status(), [401, 302], true));
     }

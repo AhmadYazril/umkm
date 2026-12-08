@@ -6,29 +6,55 @@ use App\Http\Controllers\KasirController;
 use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+<<<<<<< HEAD
+=======
+use Illuminate\Support\Facades\Hash;
+>>>>>>> dcb1ef84321f568354b1417c994ef92947b4c02b
 use Tests\TestCase;
 
 class KasirBatchATest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Gunakan waktu 14:00 WIB agar tes transaksi tidak terhalang
+        // oleh pemeriksaan jam operasional kafe.
+        $this->travelTo(
+            Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta')
+        );
+    }
+
     private function loginAsKasirAndGetCookie(): string
     {
-        \App\Models\User::create([
+        User::create([
             'name' => 'Kasir Nucomu',
             'email' => 'kasir@nucomu.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'role' => 'kasir',
         ]);
+
         $loginResponse = $this->post(route('kasir.login.post'), [
             'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
+
         $loginResponse->assertRedirect(route('kasir.index'));
 
+<<<<<<< HEAD
         $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
+=======
+        $cookieValue = $loginResponse
+            ->getCookie(KasirController::KASIR_COOKIE, false)
+            ->getValue();
+
+>>>>>>> dcb1ef84321f568354b1417c994ef92947b4c02b
         Auth::logout();
 
         return $cookieValue;
@@ -59,6 +85,7 @@ class KasirBatchATest extends TestCase
                 'stock' => 5,
                 'is_available' => true,
             ]),
+
             'croissant' => Menu::create([
                 'category_id' => $dessert->id,
                 'name' => 'Butter Croissant',
@@ -67,6 +94,7 @@ class KasirBatchATest extends TestCase
                 'stock' => 3,
                 'is_available' => true,
             ]),
+
             'habis' => Menu::create([
                 'category_id' => $dessert->id,
                 'name' => 'Matcha Cake Habis',
@@ -83,8 +111,10 @@ class KasirBatchATest extends TestCase
         $this->seedMenus();
         $kasirCookie = $this->loginAsKasirAndGetCookie();
 
-        $response = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
-            ->get(route('kasir.index'));
+        $response = $this->withUnencryptedCookie(
+            KasirController::KASIR_COOKIE,
+            $kasirCookie
+        )->get(route('kasir.index'));
 
         $response->assertOk();
 
@@ -100,20 +130,20 @@ class KasirBatchATest extends TestCase
         $response->assertSee('Ya, benar');
         $response->assertSee('Perbaiki');
 
-        // 3. Banner status jaringan (online / offline)
+        // 3. Banner status jaringan
         $response->assertSee('id="kasirNetworkBanner"', false);
         $response->assertSee('id="kasirNetworkBannerContent"', false);
 
-        // 4. Toggle suara notifikasi (desktop & mobile)
+        // 4. Toggle suara notifikasi
         $response->assertSee('id="btnToggleKasirSound"', false);
         $response->assertSee('id="btnToggleKasirSoundMobile"', false);
         $response->assertSee('id="kasirSoundIcon"', false);
 
-        // 5. Skeleton shimmer loading (menu & pesanan)
+        // 5. Skeleton loading
         $response->assertSee('id="kasirMenuSkeleton"', false);
         $response->assertSee('id="kasirOrdersSkeleton"', false);
 
-        // 6. JavaScript Batch A functions & listeners
+        // 6. JavaScript Batch A
         $response->assertSee('showUndoToast');
         $response->assertSee('Urungkan');
         $response->assertSee('setNetworkStatus');
@@ -129,8 +159,8 @@ class KasirBatchATest extends TestCase
         $menus = $this->seedMenus();
         $kasirCookie = $this->loginAsKasirAndGetCookie();
 
-        // Create a dummy pending order
-        $order = Order::create([
+        // Buat pesanan pending untuk pengujian polling.
+        Order::create([
             'code' => 'NCM-BATCHA-001',
             'order_type' => 'dine_in',
             'order_channel' => Order::CHANNEL_DIRECT,
@@ -144,10 +174,14 @@ class KasirBatchATest extends TestCase
         ]);
 
         $response = $this->withCredentials()
-            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
+            ->withUnencryptedCookie(
+                KasirController::KASIR_COOKIE,
+                $kasirCookie
+            )
             ->getJson(route('kasir.sync'));
 
         $response->assertOk();
+
         $response->assertJsonStructure([
             'success',
             'stats' => [
@@ -161,9 +195,17 @@ class KasirBatchATest extends TestCase
         ]);
 
         $json = $response->json();
+
         $this->assertTrue($json['success']);
-        $this->assertGreaterThanOrEqual(1, $json['stats']['new_orders_count']);
-        $this->assertArrayHasKey((string) $menus['latte']->id, $json['stocks']);
+        $this->assertGreaterThanOrEqual(
+            1,
+            $json['stats']['new_orders_count']
+        );
+
+        $this->assertArrayHasKey(
+            (string) $menus['latte']->id,
+            $json['stocks']
+        );
     }
 
     public function test_excess_cash_can_be_stored_when_confirmed_by_kasir(): void
@@ -171,7 +213,7 @@ class KasirBatchATest extends TestCase
         $menus = $this->seedMenus();
         $kasirCookie = $this->loginAsKasirAndGetCookie();
 
-        // Total = 25000, cash received = 500000 (>10x total tagihan)
+        // Total 25.000, uang diterima 500.000.
         $payload = [
             'order_channel' => 'direct',
             'order_type' => 'dine_in',
@@ -191,10 +233,14 @@ class KasirBatchATest extends TestCase
         ];
 
         $response = $this->withCredentials()
-            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
+            ->withUnencryptedCookie(
+                KasirController::KASIR_COOKIE,
+                $kasirCookie
+            )
             ->postJson(route('kasir.orders.store'), $payload);
 
         $response->assertOk();
+
         $response->assertJson([
             'success' => true,
         ]);
