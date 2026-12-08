@@ -144,7 +144,8 @@
                                 <div class="inline-flex items-center gap-1.5">
                                     {{-- Edit Button --}}
                                     <button type="button" 
-                                            onclick='openEditCategoryModal(@json($category))'
+                                            data-category="{{ json_encode($category) }}"
+                                            onclick="openEditCategoryModal(JSON.parse(this.dataset.category))"
                                             class="p-2 rounded-xl bg-pure-white hover:bg-warm-stone border border-hairline text-ink-black transition btn-press"
                                             title="Edit Kategori">
                                         <i class="fa-regular fa-pen-to-square"></i>

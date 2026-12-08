@@ -271,10 +271,16 @@
     </div>
 
     @if($order->uses_barcode)
+        <div id="receiptBarcodeConfig"
+             style="display: none;"
+             data-code="{{ $order->code }}"
+             data-mode="{{ $order->effective_barcode_type ?? 'qr' }}"
+             data-qr-url="{{ route('admin.orders.qr', ['code' => $order->code]) }}"></div>
         <script>
-            const RECEIPT_ORDER_CODE = @json($order->code);
-            const RECEIPT_INITIAL_MODE = @json($order->effective_barcode_type ?? 'qr');
-            const RECEIPT_QR_URL = @json(route('admin.orders.qr', ['code' => $order->code]));
+            const receiptBarcodeConfigEl = document.getElementById('receiptBarcodeConfig');
+            const RECEIPT_ORDER_CODE = receiptBarcodeConfigEl?.dataset.code || '';
+            const RECEIPT_INITIAL_MODE = receiptBarcodeConfigEl?.dataset.mode || 'qr';
+            const RECEIPT_QR_URL = receiptBarcodeConfigEl?.dataset.qrUrl || '';
 
             function switchReceiptCode(mode) {
                 const normalized = mode === 'qr' ? 'qr' : 'barcode';

@@ -1,6 +1,67 @@
 @extends('layouts.admin')
 @section('title', 'Pengaturan Umum Kafe — Nucomu Cafe')
 
+@push('styles')
+<style>
+    #siteThemePreviewBox[data-theme="dark"] {
+        background-color: #0C0C0C;
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #F5F5F5;
+    }
+    #siteThemePreviewBox[data-theme="light"] {
+        background-color: #F9F9F9;
+        border-color: #E5E5E5;
+        color: #191919;
+    }
+    #siteThemePreviewBox[data-theme="dark"] #previewNavBar {
+        background-color: rgba(12, 12, 12, 0.92);
+        border-color: rgba(255, 255, 255, 0.10);
+    }
+    #siteThemePreviewBox[data-theme="light"] #previewNavBar {
+        background-color: rgba(255, 255, 255, 0.92);
+        border-color: rgba(0, 0, 0, 0.08);
+    }
+    #siteThemePreviewBox[data-theme="dark"] #previewNavCart {
+        background-color: #F5F2EE;
+        color: #111111;
+    }
+    #siteThemePreviewBox[data-theme="light"] #previewNavCart {
+        background-color: #111111;
+        color: #FFFFFF;
+    }
+    #siteThemePreviewBox[data-theme="dark"] #previewEyebrow,
+    #siteThemePreviewBox[data-theme="dark"] #previewCardMuted {
+        color: #B5B5B5;
+    }
+    #siteThemePreviewBox[data-theme="light"] #previewEyebrow,
+    #siteThemePreviewBox[data-theme="light"] #previewCardMuted {
+        color: #555555;
+    }
+    #siteThemePreviewBox[data-theme="dark"] #previewPrimaryBtn {
+        background-color: #F5F2EE;
+        color: #111111;
+    }
+    #siteThemePreviewBox[data-theme="light"] #previewPrimaryBtn {
+        background-color: #1F1F1F;
+        color: #FFFFFF;
+    }
+    #siteThemePreviewBox[data-theme="dark"] #previewMenuCard {
+        background-color: #161616;
+        border-color: rgba(255, 255, 255, 0.14);
+    }
+    #siteThemePreviewBox[data-theme="light"] #previewMenuCard {
+        background-color: #FFFFFF;
+        border-color: #E5E5E5;
+    }
+    #siteThemePreviewBox[data-theme="dark"] #previewOutlineBtn {
+        border-color: rgba(255, 255, 255, 0.45);
+    }
+    #siteThemePreviewBox[data-theme="light"] #previewOutlineBtn {
+        border-color: rgba(25, 25, 25, 0.34);
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="space-y-8 max-w-7xl mx-auto">
 
@@ -545,12 +606,11 @@
                         </div>
 
                         <div id="siteThemePreviewBox"
-                             class="rounded-2xl overflow-hidden border transition-all duration-300 select-none"
-                             style="background-color: {{ $currentSiteTheme === 'dark' ? '#0C0C0C' : '#F9F9F9' }}; border-color: {{ $currentSiteTheme === 'dark' ? 'rgba(255,255,255,0.16)' : '#E5E5E5' }}; color: {{ $currentSiteTheme === 'dark' ? '#F5F5F5' : '#191919' }};">
+                             data-theme="{{ $currentSiteTheme === 'dark' ? 'dark' : 'light' }}"
+                             class="rounded-2xl overflow-hidden border transition-all duration-300 select-none">
                             {{-- Mini Navbar --}}
                             <div id="previewNavBar"
-                                 class="px-3.5 py-2.5 flex items-center justify-between border-b transition-colors duration-300"
-                                 style="background-color: {{ $currentSiteTheme === 'dark' ? 'rgba(12,12,12,0.92)' : 'rgba(255,255,255,0.92)' }}; border-color: {{ $currentSiteTheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)' }};">
+                                 class="px-3.5 py-2.5 flex items-center justify-between border-b transition-colors duration-300">
                                 <span class="font-serif font-bold text-[11px] tracking-wider uppercase">NUCOMU</span>
                                 <div class="flex items-center gap-2 text-[9px] opacity-75">
                                     <span>Tentang</span>
@@ -558,8 +618,7 @@
                                     <span>Galeri</span>
                                 </div>
                                 <span id="previewNavCart"
-                                      class="px-2 py-0.5 rounded-full text-[8.5px] font-bold transition-colors duration-300"
-                                      style="background-color: {{ $currentSiteTheme === 'dark' ? '#F5F2EE' : '#111111' }}; color: {{ $currentSiteTheme === 'dark' ? '#111111' : '#FFFFFF' }};">
+                                      class="px-2 py-0.5 rounded-full text-[8.5px] font-bold transition-colors duration-300">
                                     Cart
                                 </span>
                             </div>
@@ -569,8 +628,7 @@
                                 <div class="flex items-center justify-between gap-3">
                                     <div class="space-y-1 min-w-0">
                                         <span id="previewEyebrow"
-                                              class="text-[8.5px] font-bold uppercase tracking-[0.18em] block transition-colors duration-300"
-                                              style="color: {{ $currentSiteTheme === 'dark' ? '#B5B5B5' : '#555555' }};">
+                                              class="text-[8.5px] font-bold uppercase tracking-[0.18em] block transition-colors duration-300">
                                             NUCOMU CAFE TULUNGAGUNG
                                         </span>
                                         <p class="font-serif text-sm font-bold leading-tight">
@@ -578,27 +636,23 @@
                                         </p>
                                     </div>
                                     <span id="previewPrimaryBtn"
-                                          class="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider shrink-0 transition-colors duration-300"
-                                          style="background-color: {{ $currentSiteTheme === 'dark' ? '#F5F2EE' : '#1F1F1F' }}; color: {{ $currentSiteTheme === 'dark' ? '#111111' : '#FFFFFF' }};">
+                                          class="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider shrink-0 transition-colors duration-300">
                                         Pesan
                                     </span>
                                 </div>
 
                                 {{-- Mini Menu Card --}}
                                 <div id="previewMenuCard"
-                                     class="rounded-xl p-2.5 border flex items-center justify-between gap-2 transition-colors duration-300"
-                                     style="background-color: {{ $currentSiteTheme === 'dark' ? '#161616' : '#FFFFFF' }}; border-color: {{ $currentSiteTheme === 'dark' ? 'rgba(255,255,255,0.14)' : '#E5E5E5' }};">
+                                     class="rounded-xl p-2.5 border flex items-center justify-between gap-2 transition-colors duration-300">
                                     <div class="min-w-0">
                                         <p class="text-[10.5px] font-bold truncate">Nucomu Signature Latte</p>
                                         <p id="previewCardMuted"
-                                           class="text-[9px] transition-colors duration-300"
-                                           style="color: {{ $currentSiteTheme === 'dark' ? '#B5B5B5' : '#555555' }};">
+                                           class="text-[9px] transition-colors duration-300">
                                             Single origin Sendang · Rp 22.000
                                         </p>
                                     </div>
                                     <span id="previewOutlineBtn"
-                                          class="px-2 py-0.5 rounded-full text-[8.5px] font-semibold border transition-colors duration-300"
-                                          style="border-color: {{ $currentSiteTheme === 'dark' ? 'rgba(255,255,255,0.45)' : 'rgba(25,25,25,0.34)' }};">
+                                          class="px-2 py-0.5 rounded-full text-[8.5px] font-semibold border transition-colors duration-300">
                                         Detail
                                     </span>
                                 </div>

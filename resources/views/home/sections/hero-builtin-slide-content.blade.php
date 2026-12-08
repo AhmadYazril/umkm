@@ -9,7 +9,7 @@
          SLIDE 1: GLACE-INSPIRED INTERACTIVE COFFEE VARIANTS (CLICK-ONLY)
          ----------------------------------------------------------------- -->
     <div id="hero-coffee-showcase"
-         class="hero-glace-canvas relative w-full h-full flex items-end md:items-center justify-center overflow-hidden"
+         class="hero-glace-canvas relative w-full h-full flex items-center justify-center overflow-hidden"
          data-variants='@json($coffeeVariants)'>
 
         <!-- Subtle vertical espresso texture grain -->
@@ -39,7 +39,7 @@
         </div>
 
         <!-- Giant Translucent Serif Watermark Behind Cup -->
-        <div class="hero-giant-headline absolute inset-x-0 top-[23%] sm:top-[25%] md:top-[30%] -translate-y-1/2 flex items-center justify-center z-10 pointer-events-none select-none px-2">
+        <div class="hero-giant-headline absolute inset-x-0 top-[20%] sm:top-[24%] md:top-[30%] -translate-y-1/2 flex items-center justify-center z-10 pointer-events-none select-none px-2">
             <span id="hero-variant-watermark"
                   class="hero-glace-watermark font-editorial font-medium whitespace-nowrap text-[clamp(4.2rem,13.5vw,13rem)] leading-none tracking-[-0.02em] text-[#E8D5C4]/[0.11] text-center">
                 {{ $initialVariant['watermark'] ?? 'Signature Blend' }}
@@ -47,12 +47,12 @@
         </div>
 
         <!-- 3-Column Editorial Stage: Left Info — Center Cup — Right Variant Boxes -->
-        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
+        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full md:h-full grid grid-cols-1 md:grid-cols-12 items-center gap-2.5 sm:gap-4 pt-4 pb-16 sm:pt-6 sm:pb-20 md:py-0">
 
             <!-- LEFT COLUMN: Active Variant Title & Description (Display Only) -->
             <div class="hero-glace-text-anim md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">
                 <{{ $glaceHeadingTag }} id="hero-variant-title"
-                    class="font-editorial font-semibold text-white text-[2rem] sm:text-[2.5rem] lg:text-[3.1rem] leading-[1.06] tracking-[-0.015em] mb-3.5">
+                    class="font-editorial font-semibold text-white text-[1.75rem] sm:text-[2.35rem] lg:text-[3.1rem] leading-[1.06] tracking-[-0.015em] mb-2 sm:mb-3.5">
                     {!! $initialVariant['title_html'] ?? 'Nucomu Coffee<br>&amp; Signature Blend' !!}
                 </{{ $glaceHeadingTag }}>
 
@@ -63,7 +63,7 @@
             </div>
 
             <!-- CENTER COLUMN: Tall Isolated Iced Coffee Cup Anchored at Bottom -->
-            <div class="hero-product-layer md:col-span-4 z-20 order-1 md:order-2 flex items-end justify-center md:self-end h-full pointer-events-none">
+            <div class="hero-product-layer md:col-span-4 z-20 order-1 md:order-2 flex items-end justify-center md:self-end md:h-full pointer-events-none">
                 <div class="hero-glace-cup-stage relative flex items-end justify-center w-full">
                     <div class="hero-glace-cup-halo" aria-hidden="true"></div>
                     <img id="hero-variant-cup-img"
@@ -71,7 +71,7 @@
                          alt="{{ $initialVariant['name'] ?? 'Nucomu Coffee' }}"
                          loading="eager"
                          decoding="async"
-                         class="hero-glace-cup-img w-auto h-[250px] sm:h-[340px] md:h-[435px] lg:h-[495px] xl:h-[525px] object-contain select-none">
+                         class="hero-glace-cup-img w-auto h-[205px] sm:h-[265px] md:h-[435px] lg:h-[495px] xl:h-[525px] object-contain select-none">
                 </div>
             </div>
 
@@ -79,17 +79,17 @@
             <div class="md:col-span-4 z-30 order-3 flex flex-col items-center md:items-start justify-center md:pl-4 lg:pl-8">
                 <div class="hero-glace-text-anim w-full flex flex-col items-center md:items-start">
                     <h2 id="hero-variant-tagline"
-                        class="font-editorial italic font-medium text-xl sm:text-2xl lg:text-[1.75rem] text-[#F5EFE9] leading-snug mb-2 text-center md:text-left">
+                        class="font-editorial italic font-medium text-lg sm:text-2xl lg:text-[1.75rem] text-[#F5EFE9] leading-snug mb-1.5 sm:mb-2 text-center md:text-left">
                         {{ $initialVariant['tagline'] ?? 'Slow Brewed, Served Cold' }}
                     </h2>
                     <p id="hero-variant-tagline-sub"
-                       class="font-body text-xs sm:text-[13px] text-[#C8BCB2]/80 leading-relaxed max-w-[310px] mb-5 text-center md:text-left">
+                       class="font-body text-xs sm:text-[13px] text-[#C8BCB2]/80 leading-relaxed max-w-[310px] mb-3.5 sm:mb-5 text-center md:text-left">
                         {{ $initialVariant['tagline_sub'] ?? '' }}
                     </p>
                 </div>
 
                 <!-- 4 Small Rounded-Square Coffee Variant Boxes (Click-Only Switcher) -->
-                <div class="grid grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-[320px] sm:max-w-[356px]"
+                <div class="grid grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-[300px] sm:max-w-[356px]"
                      role="tablist"
                      aria-label="Pilih Varian Menu Kopi Nucomu">
                     @foreach($coffeeVariants as $idx => $variant)
@@ -265,7 +265,7 @@
         </div>
 
         <!-- Center Stage: Iced Matcha Latte Glass + Layered Realistic 3D Matcha Leaves -->
-        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-28 max-md:-mt-8">
+        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-20 max-md:-mt-4">
             <div class="relative flex items-center justify-center">
 
                 <!-- Glass-anchored 3D Floating Matcha Leaves (Midground & Foreground Planes) -->
@@ -305,7 +305,7 @@
         </div>
 
         <!-- Bottom-Left Product Label & Pill CTA (Exact Mockup Composition) -->
-        <div class="hero-product-info absolute max-md:bottom-[122px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
+        <div class="hero-product-info absolute max-md:bottom-[76px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
             <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
                 <p class="text-[10px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-white/75">
                     {{ $slide['label'] ?? '02 / ICED MATCHA LATTE' }}
@@ -342,7 +342,7 @@
         </div>
 
         <!-- 2 & 3. Central Cheesecake + Scattered Strawberries -->
-        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-24 max-md:-mt-6">
+        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-20 max-md:-mt-4">
             <div class="relative flex items-center justify-center">
                 <div class="hero-floater absolute -left-16 sm:-left-28 lg:-left-36 top-4 sm:top-8 w-10 sm:w-14 lg:w-16 z-25 hero-bean-anim-1 drop-shadow-[0_8px_18px_rgba(0,0,0,0.3)] pointer-events-none select-none" data-depth="24" aria-hidden="true">
                     <img src="{{ asset('images/hero/strawberry-1.webp') }}" alt="" loading="eager" decoding="async" class="w-full h-auto object-contain transform -rotate-12">
@@ -381,7 +381,7 @@
         </div>
 
         <!-- 4. Left Product Information & CTA in Bottom Left -->
-        <div class="hero-product-info absolute max-md:bottom-[92px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
+        <div class="hero-product-info absolute max-md:bottom-[76px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
             <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
                 <p class="text-[10px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] {{ $isDarkTheme ? 'text-white/70' : 'text-[#4A4A4A]' }}">
                     {{ $slide['label'] }}
@@ -502,7 +502,7 @@
             </div>
         </div>
 
-        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-24 max-md:-mt-6">
+        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-20 max-md:-mt-4">
             <div class="relative flex items-center justify-center">
                 <img src="{{ asset($slide['product_image']) }}"
                      alt="{{ $slide['product_name'] }}"
@@ -515,7 +515,7 @@
             </div>
         </div>
 
-        <div class="hero-product-info absolute max-md:bottom-[92px] bottom-10 lg:bottom-14 left-5 sm:left-8 lg:left-14 z-30 text-left max-w-xs sm:max-w-sm pointer-events-auto">
+        <div class="hero-product-info absolute max-md:bottom-[76px] bottom-10 lg:bottom-14 left-5 sm:left-8 lg:left-14 z-30 text-left max-w-xs sm:max-w-sm pointer-events-auto">
             <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
                 <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-white/75">
                     {{ $slide['label'] }}
@@ -575,7 +575,7 @@
         </div>
 
         <!-- 3-Column Balanced Editorial Stage (Display Only) -->
-        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
+        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full md:h-full grid grid-cols-1 md:grid-cols-12 items-center gap-3 sm:gap-4 pt-5 pb-20 md:py-0">
 
             <!-- LEFT COLUMN: Culinary Title & Story -->
             <div class="hero-product-info md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">

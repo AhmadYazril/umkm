@@ -392,7 +392,8 @@
                     <div class="flex items-center gap-1.5">
                         {{-- Edit Button --}}
                         <button type="button" 
-                                onclick="openEditModal({{ $item->id }}, '{{ addslashes($item->caption) }}', '{{ addslashes($item->description ?? '') }}', '{{ $item->category ?? 'ambience' }}', {{ $item->sort_order }}, {{ $item->is_active ? 1 : 0 }}, '{{ $item->image_url }}')"
+                                data-item="{{ json_encode(['id' => $item->id, 'caption' => $item->caption, 'description' => $item->description ?? '', 'category' => $item->category ?? 'ambience', 'sort_order' => $item->sort_order, 'is_active' => $item->is_active ? 1 : 0, 'image_url' => $item->image_url]) }}"
+                                onclick="const d = JSON.parse(this.dataset.item); openEditModal(d.id, d.caption, d.description, d.category, d.sort_order, d.is_active, d.image_url)"
                                 class="w-8 h-8 rounded-lg bg-white hover:bg-warm-stone border border-hairline text-ink-black flex items-center justify-center text-xs transition shadow-2xs btn-press"
                                 title="Edit Foto &amp; Judul">
                             <i class="fa-solid fa-pen-to-square"></i>
