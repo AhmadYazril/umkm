@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Banner;
 use App\Models\Order;
 use App\Models\Reservation;
 use App\Models\Setting;
@@ -132,53 +131,6 @@ class NotificationController extends Controller
         $now = Carbon::now();
 
         // 1. Expiring / Expired Banners
-        try {
-            $banners = Banner::all();
-            foreach ($banners as $b) {
-                if (! $b->end_time) {
-                    continue;
-                }
-                $endTime = Carbon::parse($b->end_time);
-                $endWib = $endTime->copy()->timezone(Banner::TZ);
-
-                // Expiring within 30 minutes (only alert if banner is currently active)
-                if ($b->is_active && $endTime->isFuture() && $now->diffInMinutes($endTime, false) <= 30) {
-                    $key = 'banner_exp_'.$b->id;
-                    $mins = max(1, (int) $now->diffInMinutes($endTime));
-                    $notifications[] = [
-                        'key' => $key,
-                        'type' => 'banner',
-                        'type_label' => 'Banner Promo',
-                        'title' => "Banner Segera Habis: {$b->title}",
-                        'message' => "Tersisa {$mins} menit sebelum otomatis tidak tayang di beranda website.",
-                        'time' => $endTime,
-                        'time_ago' => "Tersisa {$mins} mnt",
-                        'status_color' => 'amber',
-                        'action_url' => route('admin.banners.index'),
-                        'action_label' => 'Perpanjang Banner',
-                        'is_read' => in_array($key, $readKeys),
-                    ];
-                } elseif ($endTime->isPast() && $now->diffInHours($endTime) <= 48) {
-                    // Expired recently (within 48 hours)
-                    $key = 'banner_end_'.$b->id;
-                    $notifications[] = [
-                        'key' => $key,
-                        'type' => 'banner',
-                        'type_label' => 'Banner Kedaluwarsa',
-                        'title' => "Banner Telah Berakhir: {$b->title}",
-                        'message' => "Durasi tayang telah habis pada {$endWib->isoFormat('D MMM, HH:mm')} WIB.",
-                        'time' => $endTime,
-                        'time_ago' => $endTime->diffForHumans(),
-                        'status_color' => 'rose',
-                        'action_url' => route('admin.banners.index'),
-                        'action_label' => 'Lihat Banner',
-                        'is_read' => in_array($key, $readKeys),
-                    ];
-                }
-            }
-        } catch (\Throwable $e) {
-        }
-
         // 2. Pending Reservations
         try {
             $reservations = Reservation::where('status', 'pending')->latest()->take(20)->get();

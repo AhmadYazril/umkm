@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Models\AboutMedia;
-use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Facility;
 use App\Models\GalleryItem;
@@ -128,13 +127,8 @@ class NucomuController extends Controller
         $eventBundle = ReservationEventPackage::loadPublicBundle();
         $reservationEventCategories = $eventBundle['categories'];
         $reservationEventPackages = $eventBundle['packages'];
-        // Active promotional banners scheduled for today
+        // Main hero uses the 5 website slides managed in Admin -> Banner Utama
         $activeBanners = collect();
-        try {
-            $activeBanners = Banner::activeNow()->orderBy('sort_order')->orderByDesc('id')->get();
-        } catch (\Throwable $e) {
-            // Graceful fallback
-        }
 
         $dbFacilities = collect();
         try {

@@ -463,18 +463,13 @@
                     KONTEN WEBSITE
                 </div>
 
-                {{-- Banner --}}
+                {{-- Banner Utama --}}
                 @php
                     $isActive = request()->routeIs('admin.banners.*');
-                    try {
-                        $sidebarExpiringBannerCount = \App\Models\Banner::expiringSoon()->count();
-                    } catch (\Throwable $e) {
-                        $sidebarExpiringBannerCount = 0;
-                    }
                 @endphp
                 <a href="{{ route('admin.banners.index') }}" 
                    class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}"
-                   title="Kelola foto dan video banner di bagian atas website">
+                   title="Kelola 5 banner utama di bagian atas website">
                     <div class="flex items-center gap-[10px] min-w-0">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
                             <path d="m3 11 18-5v12L3 14v-3z"/>
@@ -482,12 +477,6 @@
                         </svg>
                         <span class="truncate">Banner</span>
                     </div>
-                    @if($sidebarExpiringBannerCount > 0)
-                        <span class="admin-sidebar-badge" 
-                              title="{{ $sidebarExpiringBannerCount }} banner segera berakhir">
-                            {{ $sidebarExpiringBannerCount > 9 ? '9+' : $sidebarExpiringBannerCount }}
-                        </span>
-                    @endif
                 </a>
 
                 {{-- Tentang Cafe --}}
@@ -825,7 +814,7 @@
                                 <div class="py-12 px-4 text-center" style="color: var(--admin-text-muted);">
                                     <i class="fa-regular fa-bell-slash text-3xl mb-2 opacity-50 block"></i>
                                     <p class="text-xs font-semibold" style="color: var(--admin-text-main);">Belum ada notifikasi baru</p>
-                                    <p class="text-[11px] mt-0.5">Seluruh banner promo dan kabar sistem kafe berjalan normal.</p>
+                                    <p class="text-[11px] mt-0.5">Seluruh kabar sistem kafe berjalan normal.</p>
                                 </div>
                             @endforelse
                         </div>
@@ -1460,75 +1449,6 @@
             const errorHtml = `<ul class="list-disc pl-4 space-y-0.5 mt-1 font-normal text-xs text-amber-900">@foreach($errors->all() as $err)<li>{{ addslashes($err) }}</li>@endforeach</ul>`;
             showAdminToast(errorHtml, 'warning', 'Harap Periksa Input:');
         @endif
-
-        /* =========================================================================
-           IN-APP NOTIFICATION SYSTEM: 30-MINUTE BANNER EXPIRY WATCHER
-           ========================================================================= */
-        const shownBannerAlerts = new Set();
-        function checkExpiringBanners() {
-            fetch("{{ route('admin.banners.checkExpiring') }}", {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data && data.banners && data.banners.length > 0) {
-                    data.banners.forEach(b => {
-                        const alertKey = `${b.id}_${b.remaining_minutes}`;
-                        if (!shownBannerAlerts.has(alertKey)) {
-                            shownBannerAlerts.add(alertKey);
-                            const msgHtml = `
-                                <div class="space-y-2">
-                                    <p class="font-semibold text-xs leading-relaxed text-amber-950">
-                                        Banner <strong>"${b.title}"</strong> tersisa <strong>${b.remaining_human}</strong> sebelum otomatis hilang dari web!
-                                    </p>
-                                    <div class="flex items-center gap-2 pt-1">
-                                        <button type="button" onclick="quickExtendBanner(${b.id})" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] btn-press">
-                                            + Perpanjang 1 Jam
-                                        </button>
-                                        <a href="${b.edit_url}" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold text-[10px] hover:bg-amber-50">
-                                            Atur Jadwal &rarr;
-                                        </a>
-                                    </div>
-                                </div>
-                            `;
-                            showAdminToast(msgHtml, 'warning', 'Peringatan Durasi Banner', 12000);
-                        }
-                    });
-                }
-            })
-            .catch(() => {});
-        }
-
-        function quickExtendBanner(bannerId) {
-            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-            fetch(`/admin/banner/${bannerId}/perpanjang`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': token,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({ extend_by: '1_hour' })
-            })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    showAdminToast(res.message, 'success', 'Durasi Diperpanjang');
-                    setTimeout(() => location.reload(), 1200);
-                }
-            })
-            .catch(() => {
-                showAdminToast('Gagal memperpanjang durasi banner.', 'error');
-            });
-        }
-
-        // Start checking after 2.5 seconds, then check every 60 seconds
-        setTimeout(checkExpiringBanners, 2500);
-        setInterval(checkExpiringBanners, 60000);
     </script>
     <script>
         window.__SERVER_UPLOAD_LIMITS__ = {

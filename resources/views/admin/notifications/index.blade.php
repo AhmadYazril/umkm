@@ -64,15 +64,6 @@
             </span>
         </a>
 
-        <a href="{{ route('admin.notifications.index', ['filter' => 'banner']) }}"
-           class="px-3.5 py-1.5 rounded-full font-bold transition flex items-center gap-2 shrink-0 {{ $filter === 'banner' ? 'bg-amber-600 text-white shadow-xs' : 'bg-pure-white text-charcoal hover:bg-warm-stone border border-hairline' }}">
-            <i class="fa-solid fa-bullhorn text-[11px]"></i>
-            <span>Banner Promo</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $filter === 'banner' ? 'bg-white/20 text-white' : 'bg-warm-stone text-muted-text' }}">
-                {{ $counts['banner'] }}
-            </span>
-        </a>
-
         <a href="{{ route('admin.notifications.index', ['filter' => 'reservation']) }}"
            class="px-3.5 py-1.5 rounded-full font-bold transition flex items-center gap-2 shrink-0 {{ $filter === 'reservation' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-pure-white text-charcoal hover:bg-warm-stone border border-hairline' }}">
             <i class="fa-solid fa-calendar-check text-[11px]"></i>

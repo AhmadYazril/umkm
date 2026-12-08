@@ -118,20 +118,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-        // 1. Hero Section / Banner
+        // 1. Hero Section / Banner Utama
         Route::get('/banner', [BannerController::class, 'index'])->name('banners.index');
-        Route::get('/banner/tambah', [BannerController::class, 'create'])->name('banners.create');
-        Route::post('/banner', [BannerController::class, 'store'])->name('banners.store');
-        Route::post('/banner/bawaan/gabung', [BannerController::class, 'toggleCombineBuiltIn'])->name('banners.toggleCombine');
         Route::post('/banner/bawaan/{slideId}/toggle', [BannerController::class, 'toggleBuiltIn'])->name('banners.toggleBuiltIn');
-        Route::get('/banner/expiring-check', [BannerController::class, 'checkExpiring'])->name('banners.checkExpiring');
-        Route::get('/banner/{banner}/edit', [BannerController::class, 'edit'])->name('banners.edit');
-        Route::put('/banner/{banner}', [BannerController::class, 'update'])->name('banners.update');
-        Route::delete('/banner/{banner}', [BannerController::class, 'destroy'])->name('banners.destroy');
-        Route::post('/banner/{banner}/perpanjang', [BannerController::class, 'extendDuration'])->name('banners.extend');
-        Route::post('/banner/{banner}/toggle', [BannerController::class, 'toggleActive'])->name('banners.toggle');
-        Route::get('/preview-desain', [BannerController::class, 'previewDesign'])->name('preview.design');
-        Route::get('/preview-judul', [BannerController::class, 'previewDesign'])->name('preview.judul');
 
         // 2. About / Tentang Cafe
         Route::get('/about', [AboutController::class, 'index'])->name('about.index');

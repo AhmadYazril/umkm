@@ -2,13 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Facility;
 use App\Models\Menu;
 use App\Models\User;
 use App\Support\FileUploadHelper;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -46,34 +44,17 @@ class UploadFormsAccessTest extends TestCase
         $this->assertGreaterThan(0, $limits['effective_bytes']);
     }
 
-    public function test_admin_can_access_banner_create_page(): void
+    public function test_admin_can_access_banner_index_without_create_or_edit_pages(): void
     {
         $admin = $this->getAdminUser();
 
-        $response = $this->actingAs($admin)->get(route('admin.banners.create'));
+        $response = $this->actingAs($admin)->get(route('admin.banners.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Tambah Banner Halaman Depan');
-    }
+        $response->assertSee('Banner Utama Website');
+        $response->assertDontSee('Tambah Banner Baru');
 
-    public function test_admin_can_access_banner_edit_page(): void
-    {
-        $admin = $this->getAdminUser();
-
-        $banner = Banner::create([
-            'title' => 'Banner Uji Coba',
-            'layout_mode' => 'poster',
-            'media_type' => 'image',
-            'media_path' => 'banner_uji.jpg',
-            'start_time' => Carbon::now()->subDay(),
-            'end_time' => Carbon::now()->addDays(2),
-            'is_active' => true,
-        ]);
-
-        $response = $this->actingAs($admin)->get(route('admin.banners.edit', $banner));
-
-        $response->assertStatus(200);
-        $response->assertSee('Edit Banner');
+        $this->actingAs($admin)->get('/admin/banner/tambah')->assertNotFound();
     }
 
     public function test_admin_can_access_about_page(): void

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Admin\NotificationController;
-use App\Models\Banner;
 use App\Models\Order;
 use App\Models\Reservation;
 use App\Models\Setting;
@@ -97,17 +96,7 @@ class Modul10AdminTest extends TestCase
     {
         $admin = $this->getAdminUser();
 
-        // 1. Expiring banner (expires in 15 minutes)
-        Banner::create([
-            'title' => 'Promo Kopi Sore Diskon 20%',
-            'media_path' => 'promo_sore.jpg',
-            'media_type' => 'image',
-            'start_time' => Carbon::now()->subHour(),
-            'end_time' => Carbon::now()->addMinutes(15),
-            'is_active' => true,
-        ]);
-
-        // 2. Pending reservation
+        // 1. Pending reservation
         Reservation::create([
             'name' => 'Fulan Pengunjung',
             'phone' => '081234567890',
@@ -142,7 +131,6 @@ class Modul10AdminTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.notifications.index'));
         $response->assertStatus(200);
         $response->assertSee('Pusat Notifikasi Kafe');
-        $response->assertSee('Promo Kopi Sore Diskon 20%');
         $response->assertSee('Fulan Pengunjung');
         $response->assertSee('NCM-TEST-1001');
         $response->assertSee('Bambang Pengulas');

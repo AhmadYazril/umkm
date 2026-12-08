@@ -7,12 +7,13 @@
     $isAnyOrderModeActive = (bool) ($navTxSettings['is_any_mode_active'] ?? true);
     $isDarkTheme = ($siteTheme ?? \App\Models\Setting::getSiteTheme()) === 'dark';
     $isHomeWithHero = request()->routeIs('home') || request()->is('/');
-    $hasHeroBanners = isset($activeBanners) && $activeBanners->count() > 0;
-    $firstHeroBannerMode = $hasHeroBanners ? ($activeBanners->first()->layout_mode ?: 'poster') : null;
-    $isInitialHeroDark = $isHomeWithHero && (!$hasHeroBanners || $firstHeroBannerMode === 'overlay' || $isDarkTheme);
+    $mainHeroSlides = $isHomeWithHero ? \App\Models\Banner::getBuiltInHeroSlides($isDarkTheme, true) : [];
+    $firstSlideBgColor = $mainHeroSlides[0]['bg_color'] ?? '#140E0A';
+    $firstSlideTheme = $mainHeroSlides[0]['theme'] ?? 'dark';
+    $isInitialHeroDark = $isHomeWithHero && ($firstSlideTheme === 'dark' || $isDarkTheme);
     $initialHeroNavbarBg = !$isHomeWithHero
         ? ($isDarkTheme ? '#0C0C0C' : '#FFFFFF')
-        : ($hasHeroBanners ? ($firstHeroBannerMode === 'overlay' ? '#191919' : ($isDarkTheme ? '#0C0C0C' : '#F9F9F9')) : '#140E0A');
+        : $firstSlideBgColor;
     $initialNavbarThemeClass = $isHomeWithHero
         ? ($isInitialHeroDark ? 'navbar--over-hero navbar--flush-hero' : 'navbar--scrolled navbar--flush-hero')
         : ($isDarkTheme ? 'navbar--over-hero' : 'navbar--scrolled');

@@ -1366,17 +1366,17 @@
                         </div>
                     </div>
 
-                    {{-- Pesanan Lainnya --}}
+                    {{-- Pesanan Diproses --}}
                     <div class="bg-white border border-line rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-2xs space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs sm:text-sm font-bold text-sub">Dalam Proses / Baru</span>
+                            <span class="text-xs sm:text-sm font-bold text-sub">Diproses</span>
                             <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-sm">
                                 <i class="fa-solid fa-clock"></i>
                             </span>
                         </div>
                         <div>
                             <span id="riwayatStatPendingCount" class="text-lg sm:text-2xl font-extrabold text-blue-700 tabular-nums block leading-tight">0</span>
-                            <span id="riwayatStatBatalCount" class="text-[11px] text-muted font-medium block truncate mt-1">0 dibatalkan</span>
+                            <span class="text-[11px] text-muted font-medium block truncate mt-1">Pesanan dalam proses</span>
                         </div>
                     </div>
                 </div>
@@ -1454,28 +1454,16 @@
                         >Semua Status</button>
                         <button
                             type="button"
-                            id="riwayatStatusBtn-selesai"
-                            onclick="setRiwayatStatus('selesai')"
-                            class="h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
-                        >Selesai</button>
-                        <button
-                            type="button"
                             id="riwayatStatusBtn-diproses"
                             onclick="setRiwayatStatus('diproses')"
                             class="h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
                         >Diproses</button>
                         <button
                             type="button"
-                            id="riwayatStatusBtn-baru"
-                            onclick="setRiwayatStatus('baru')"
+                            id="riwayatStatusBtn-selesai"
+                            onclick="setRiwayatStatus('selesai')"
                             class="h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
-                        >Baru</button>
-                        <button
-                            type="button"
-                            id="riwayatStatusBtn-batal"
-                            onclick="setRiwayatStatus('batal')"
-                            class="h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line"
-                        >Batal</button>
+                        >Selesai</button>
 
                         <div class="h-4 w-px bg-line/80 mx-1 hidden sm:block"></div>
 
@@ -3415,6 +3403,17 @@
                 try {
                     const url = new URL(window.location.href);
                     url.searchParams.set('tab', activeTab);
+                    if (activeTab !== 'riwayat') {
+                        url.searchParams.delete('period');
+                        url.searchParams.delete('rstatus');
+                    } else {
+                        if (typeof riwayatPeriodFilter !== 'undefined' && riwayatPeriodFilter && riwayatPeriodFilter !== 'semua') {
+                            url.searchParams.set('period', riwayatPeriodFilter);
+                        }
+                        if (typeof riwayatStatusFilter !== 'undefined' && riwayatStatusFilter && riwayatStatusFilter !== 'semua') {
+                            url.searchParams.set('rstatus', riwayatStatusFilter);
+                        }
+                    }
                     window.history.replaceState({}, '', url.toString());
                 } catch (e) {}
             }
@@ -6038,32 +6037,63 @@
             let riwayatChannelFilter = 'semua';
             let riwayatSearchQuery = '';
 
-            window.setRiwayatPeriod = function (period) {
-                riwayatPeriodFilter = period;
-                ['semua', 'hari_ini', 'kemarin', '7_hari', '30_hari'].forEach((p) => {
+            function getRiwayatStatusKey(ord) {
+                if (!ord) return 'diproses';
+                if (ord.status === 'completed' || ord.kasir_status_key === 'selesai') {
+                    return 'selesai';
+                }
+                return 'diproses';
+            }
+
+            function syncRiwayatFilterToUrl() {
+                if (activeTab !== 'riwayat') return;
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('tab', 'riwayat');
+                    if (riwayatPeriodFilter && riwayatPeriodFilter !== 'semua') {
+                        url.searchParams.set('period', riwayatPeriodFilter);
+                    } else {
+                        url.searchParams.delete('period');
+                    }
+                    if (riwayatStatusFilter && riwayatStatusFilter !== 'semua') {
+                        url.searchParams.set('rstatus', riwayatStatusFilter);
+                    } else {
+                        url.searchParams.delete('rstatus');
+                    }
+                    window.history.replaceState({}, '', url.toString());
+                } catch (e) {}
+            }
+
+            window.setRiwayatPeriod = function (period, shouldRender = true) {
+                const validPeriods = ['semua', 'hari_ini', 'kemarin', '7_hari', '30_hari'];
+                riwayatPeriodFilter = validPeriods.includes(period) ? period : 'semua';
+                validPeriods.forEach((p) => {
                     const btn = document.getElementById(`riwayatPeriodBtn-${p}`);
                     if (!btn) return;
-                    if (p === period) {
+                    if (p === riwayatPeriodFilter) {
                         btn.className = 'h-8 px-3 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors bg-forest text-white shadow-2xs';
                     } else {
                         btn.className = 'h-8 px-3 rounded-lg text-xs font-bold shrink-0 cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line';
                     }
                 });
-                renderRiwayatTab();
+                syncRiwayatFilterToUrl();
+                if (shouldRender) renderRiwayatTab();
             };
 
-            window.setRiwayatStatus = function (st) {
-                riwayatStatusFilter = st;
-                ['semua', 'selesai', 'diproses', 'baru', 'batal'].forEach((s) => {
+            window.setRiwayatStatus = function (st, shouldRender = true) {
+                const validStatuses = ['semua', 'diproses', 'selesai'];
+                riwayatStatusFilter = validStatuses.includes(st) ? st : 'semua';
+                validStatuses.forEach((s) => {
                     const btn = document.getElementById(`riwayatStatusBtn-${s}`);
                     if (!btn) return;
-                    if (s === st) {
+                    if (s === riwayatStatusFilter) {
                         btn.className = 'h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-forest text-white shadow-2xs';
                     } else {
                         btn.className = 'h-7 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-canvas hover:bg-forest-soft text-ink border border-line';
                     }
                 });
-                renderRiwayatTab();
+                syncRiwayatFilterToUrl();
+                if (shouldRender) renderRiwayatTab();
             };
 
             window.setRiwayatChannel = function (ch) {
@@ -6095,6 +6125,7 @@
 
                 return list.filter((ord) => {
                     if (!ord) return false;
+                    if (ord.status === 'cancelled' || ord.kasir_status_key === 'batal') return false;
 
                     // 1. Filter Periode
                     if (riwayatPeriodFilter === 'hari_ini') {
@@ -6119,12 +6150,10 @@
                         if (d < startOf30Days) return false;
                     }
 
-                    // 2. Filter Status
-                    const stKey = getOrderStatusKey(ord);
+                    // 2. Filter Status (hanya Diproses & Selesai)
+                    const stKey = getRiwayatStatusKey(ord);
                     if (riwayatStatusFilter === 'selesai' && stKey !== 'selesai') return false;
                     if (riwayatStatusFilter === 'diproses' && stKey !== 'diproses') return false;
-                    if (riwayatStatusFilter === 'baru' && stKey !== 'baru') return false;
-                    if (riwayatStatusFilter === 'batal' && ord.status !== 'cancelled' && stKey !== 'batal') return false;
 
                     // 3. Filter Layanan/Saluran (konsisten dengan lencana baris & kartu)
                     const isZ = Boolean(ord.is_zendo) || ord.order_channel === 'zendo' || ord.channel === 'zendo';
@@ -6163,16 +6192,13 @@
                 let transferTotal = 0;
                 let selesaiCount = 0;
                 let pendingCount = 0;
-                let batalCount = 0;
 
                 filteredOrders.forEach((o) => {
-                    const st = getOrderStatusKey(o);
-                    const totalVal = Number(o.total || o.payable_amount || 0);
-
-                    if (o.status === 'cancelled' || st === 'batal') {
-                        batalCount++;
+                    if (!o || o.status === 'cancelled' || o.kasir_status_key === 'batal') {
                         return;
                     }
+                    const st = getRiwayatStatusKey(o);
+                    const totalVal = Number(o.total || o.payable_amount || 0);
 
                     if (st === 'selesai') {
                         selesaiCount++;
@@ -6194,7 +6220,6 @@
                 const totalCountEl = document.getElementById('riwayatStatTotalCount');
                 const selesaiCountEl = document.getElementById('riwayatStatSelesaiCount');
                 const pendingCountEl = document.getElementById('riwayatStatPendingCount');
-                const batalCountEl = document.getElementById('riwayatStatBatalCount');
 
                 if (omsetEl) omsetEl.textContent = formatRupiah(omset);
                 if (metodeEl) {
@@ -6207,7 +6232,6 @@
                 if (totalCountEl) totalCountEl.textContent = String(filteredOrders.length);
                 if (selesaiCountEl) selesaiCountEl.textContent = String(selesaiCount);
                 if (pendingCountEl) pendingCountEl.textContent = String(pendingCount);
-                if (batalCountEl) batalCountEl.textContent = `${batalCount} dibatalkan`;
             }
 
             function renderRiwayatTableRows(filteredOrders) {
@@ -6236,21 +6260,12 @@
                 // Baris Tabel Desktop (>=768px)
                 tbody.innerHTML = sorted.map((ord) => {
                     const shortCode = (ord.code || '').slice(-3) || '---';
-                    const stKey = getOrderStatusKey(ord);
-                    let pillClass = 'bg-gray-100 text-gray-700 border-gray-200';
-                    let stLabel = 'Baru';
-                    if (stKey === 'baru') {
-                        pillClass = 'bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]';
-                        stLabel = 'Baru';
-                    } else if (stKey === 'diproses') {
-                        pillClass = 'bg-[#DBEAFE] text-[#1E40AF] border-[#93C5FD]';
-                        stLabel = 'Diproses';
-                    } else if (stKey === 'selesai') {
+                    const stKey = getRiwayatStatusKey(ord);
+                    let pillClass = 'bg-[#DBEAFE] text-[#1E40AF] border-[#93C5FD]';
+                    let stLabel = 'Diproses';
+                    if (stKey === 'selesai') {
                         pillClass = 'bg-[#DCFCE7] text-[#166534] border-[#86EFAC]';
                         stLabel = 'Selesai';
-                    } else if (ord.status === 'cancelled') {
-                        pillClass = 'bg-[#FEE2E2] text-[#991B1B] border-[#FCA5A5]';
-                        stLabel = 'Batal';
                     }
 
                     const isZendo = ord.order_channel === 'zendo' || ord.channel === 'zendo' || Boolean(ord.is_zendo);
@@ -6329,21 +6344,12 @@
                 if (mobileCards) {
                     mobileCards.innerHTML = sorted.map((ord) => {
                         const shortCode = (ord.code || '').slice(-3) || '---';
-                        const stKey = getOrderStatusKey(ord);
-                        let pillClass = 'bg-gray-100 text-gray-700 border-gray-200';
-                        let stLabel = 'Baru';
-                        if (stKey === 'baru') {
-                            pillClass = 'bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]';
-                            stLabel = 'Baru';
-                        } else if (stKey === 'diproses') {
-                            pillClass = 'bg-[#DBEAFE] text-[#1E40AF] border-[#93C5FD]';
-                            stLabel = 'Diproses';
-                        } else if (stKey === 'selesai') {
+                        const stKey = getRiwayatStatusKey(ord);
+                        let pillClass = 'bg-[#DBEAFE] text-[#1E40AF] border-[#93C5FD]';
+                        let stLabel = 'Diproses';
+                        if (stKey === 'selesai') {
                             pillClass = 'bg-[#DCFCE7] text-[#166534] border-[#86EFAC]';
                             stLabel = 'Selesai';
-                        } else if (ord.status === 'cancelled') {
-                            pillClass = 'bg-[#FEE2E2] text-[#991B1B] border-[#FCA5A5]';
-                            stLabel = 'Batal';
                         }
 
                         const itemsCount = Array.isArray(ord.items) ? ord.items.reduce((acc, i) => acc + (Number(i.qty) || 1), 0) : 0;
@@ -6548,8 +6554,8 @@
                         // Catat semua ID pesanan yang sudah diterima
                         ordersList.forEach((o) => knownOrderIds.add(Number(o.id)));
 
-                        const currentHash = recentOrders.map((o) => `${o.id}:${o.status}:${o.payment_status}:${o.payment_method}:${o.total}`).join('|');
-                        const newHash = ordersList.map((o) => `${o.id}:${o.status}:${o.payment_status}:${o.payment_method}:${o.total}`).join('|');
+                        const currentHash = recentOrders.map((o) => `${o.id}:${o.status}:${o.payment_status}:${o.payment_method}:${o.total}:${o.is_today}`).join('|');
+                        const newHash = ordersList.map((o) => `${o.id}:${o.status}:${o.payment_status}:${o.payment_method}:${o.total}:${o.is_today}`).join('|');
 
                         if (currentHash !== newHash || isManual) {
                             const prevScrollY = window.scrollY;
@@ -6609,6 +6615,14 @@
                     updateCartUI();
                 }
 
+                try {
+                    const initParams = new URLSearchParams(window.location.search);
+                    const initPeriod = initParams.get('period');
+                    const initStatus = initParams.get('rstatus');
+                    if (initPeriod) setRiwayatPeriod(initPeriod, false);
+                    if (initStatus) setRiwayatStatus(initStatus, false);
+                } catch (e) {}
+
                 switchKasirTab(activeTab);
                 renderOrdersTab();
                 renderRiwayatTab();
@@ -6645,4 +6659,3 @@
     </script>
 </body>
 </html>
-git 

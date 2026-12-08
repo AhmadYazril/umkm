@@ -794,26 +794,22 @@ class KasirController extends Controller
         $newOrdersCount = 0;
 
         try {
-            /** @var \Illuminate\Database\Eloquent\Collection<int, Order> $recentOrders */
-            $recentOrders = Order::forChannels($kasirChannels)
-                ->with(['items', 'table'])
-                ->latest()
-                ->take(200)
-                ->get();
+            $wibTodayRange = $this->getJakartaDayRangeUtc();
+            $recentOrders = $this->getRecentOrdersForKasir($kasirChannels);
             $recentOrdersPayload = $recentOrders->map(fn (Order $o): array => $this->formatOrderForKasir($o))->values()->all();
             $tables = Table::orderBy('number')->get();
             $todayOrdersCount = Order::forChannels($kasirChannels)
-                ->whereDate('created_at', today())
+                ->whereBetween('created_at', $wibTodayRange)
                 ->where('status', '!=', 'cancelled')
                 ->count();
             $todayRevenue = (int) Order::forChannels($kasirChannels)
-                ->whereDate('created_at', today())
+                ->whereBetween('created_at', $wibTodayRange)
                 ->where('status', '!=', 'cancelled')
                 ->sum('total');
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
             $newOrdersCount = Order::forChannels($kasirChannels)
                 ->where('status', 'pending')
-                ->whereDate('created_at', today())
+                ->whereBetween('created_at', $wibTodayRange)
                 ->count();
         } catch (\Throwable $e) {
             // Fallback gracefully if tables are empty
@@ -1408,10 +1404,11 @@ class KasirController extends Controller
         $updatedStocks = (array) $txResult['updated_stocks'];
 
         $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
-        $todayOrdersCount = Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
-        $todayRevenue = (int) Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->sum('total');
+        $wibTodayRange = $this->getJakartaDayRangeUtc();
+        $todayOrdersCount = Order::forChannels($kasirChannels)->whereBetween('created_at', $wibTodayRange)->where('status', '!=', 'cancelled')->count();
+        $todayRevenue = (int) Order::forChannels($kasirChannels)->whereBetween('created_at', $wibTodayRange)->where('status', '!=', 'cancelled')->sum('total');
         $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
-        $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
+        $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereBetween('created_at', $wibTodayRange)->count();
 
         $host = $request->getHost();
         $port = $request->getPort();
@@ -1557,19 +1554,15 @@ class KasirController extends Controller
         $recentOrders = [];
 
         try {
-            $todayOrdersCount = Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
-            $todayRevenue = (int) Order::forChannels($kasirChannels)->whereDate('created_at', today())
+            $wibTodayRange = $this->getJakartaDayRangeUtc();
+            $todayOrdersCount = Order::forChannels($kasirChannels)->whereBetween('created_at', $wibTodayRange)->where('status', '!=', 'cancelled')->count();
+            $todayRevenue = (int) Order::forChannels($kasirChannels)->whereBetween('created_at', $wibTodayRange)
                 ->where('status', '!=', 'cancelled')
                 ->sum('total');
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
-            $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereDate('created_at', today())->count();
+            $newOrdersCount = Order::forChannels($kasirChannels)->where('status', 'pending')->whereBetween('created_at', $wibTodayRange)->count();
 
-            /** @var \Illuminate\Database\Eloquent\Collection<int, Order> $recentOrderModels */
-            $recentOrderModels = Order::forChannels($kasirChannels)
-                ->with(['items', 'table'])
-                ->latest()
-                ->take(200)
-                ->get();
+            $recentOrderModels = $this->getRecentOrdersForKasir($kasirChannels);
 
             /** @var array<int, array<string, mixed>> $recentOrders */
             $recentOrders = $recentOrderModels
@@ -1592,7 +1585,7 @@ class KasirController extends Controller
             'cafe_status' => self::getCafeOperatingStatus(),
             'channel_config' => [
                 'direct' => true,
-                'zendo' => false,
+                'zendo' => true,
                 'grab' => false,
             ],
         ]);
@@ -2057,8 +2050,9 @@ class KasirController extends Controller
 
         if ($request->expectsJson()) {
             $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
-            $todayOrdersCount = Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->count();
-            $todayRevenue = (int) Order::forChannels($kasirChannels)->whereDate('created_at', today())->where('status', '!=', 'cancelled')->sum('total');
+            $wibTodayRange = $this->getJakartaDayRangeUtc();
+            $todayOrdersCount = Order::forChannels($kasirChannels)->whereBetween('created_at', $wibTodayRange)->where('status', '!=', 'cancelled')->count();
+            $todayRevenue = (int) Order::forChannels($kasirChannels)->whereBetween('created_at', $wibTodayRange)->where('status', '!=', 'cancelled')->sum('total');
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
 
             $message = match ($order->status) {
@@ -2107,28 +2101,26 @@ class KasirController extends Controller
         self::ensureDatabaseSchemaAndSync();
 
         $kasirChannels = [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO];
-        $query = Order::forChannels($kasirChannels)->with(['items', 'table']);
+        $query = Order::forChannels($kasirChannels)
+            ->where('status', '!=', 'cancelled')
+            ->with(['items', 'table']);
 
         $period = strtolower(trim((string) $request->query('period', 'semua')));
         if ($period === 'hari_ini') {
-            $query->whereDate('created_at', today());
+            $query->whereBetween('created_at', $this->getJakartaDayRangeUtc());
         } elseif ($period === 'kemarin') {
-            $query->whereDate('created_at', today()->subDay());
+            $query->whereBetween('created_at', $this->getJakartaDayRangeUtc(Carbon::now('Asia/Jakarta')->subDay()));
         } elseif ($period === '7_hari') {
-            $query->where('created_at', '>=', now()->subDays(6)->startOfDay());
+            $query->where('created_at', '>=', Carbon::now('Asia/Jakarta')->subDays(6)->startOfDay()->utc());
         } elseif ($period === '30_hari') {
-            $query->where('created_at', '>=', now()->subDays(29)->startOfDay());
+            $query->where('created_at', '>=', Carbon::now('Asia/Jakarta')->subDays(29)->startOfDay()->utc());
         }
 
         $statusFilter = strtolower(trim((string) $request->query('status', 'semua')));
         if ($statusFilter === 'selesai') {
             $query->where('status', 'completed');
         } elseif ($statusFilter === 'diproses') {
-            $query->whereIn('status', ['processing', 'ready']);
-        } elseif ($statusFilter === 'baru') {
-            $query->where('status', 'pending');
-        } elseif ($statusFilter === 'batal') {
-            $query->where('status', 'cancelled');
+            $query->whereIn('status', ['pending', 'processing', 'ready']);
         }
 
         $channelFilter = strtolower(trim((string) $request->query('channel', 'semua')));
@@ -2226,7 +2218,7 @@ class KasirController extends Controller
                     $formatted['customer_name'],
                     $serviceText,
                     $itemsSummary !== '' ? $itemsSummary : '-',
-                    $formatted['kasir_status_label'],
+                    $formatted['kasir_status_key'] === 'selesai' ? 'Selesai' : 'Diproses',
                     strtoupper((string) ($formatted['payment_method'] ?? 'cash')),
                     ($formatted['payment_status'] ?? 'unpaid') === 'paid' ? 'Lunas' : 'Belum Bayar',
                     (int) $order->total,
@@ -2237,6 +2229,52 @@ class KasirController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * Resolve UTC start and end timestamps corresponding to a full day in Asia/Jakarta (WIB).
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    protected function getJakartaDayRangeUtc(?Carbon $jakartaDate = null): array
+    {
+        $target = ($jakartaDate ?? Carbon::now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
+
+        return [
+            $target->copy()->startOfDay()->utc(),
+            $target->copy()->endOfDay()->utc(),
+        ];
+    }
+
+    /**
+     * Load all non-cancelled orders for Kasir: guaranteed all of today's WIB orders plus latest historical records.
+     *
+     * @param  array<int, string>  $kasirChannels
+     * @return \Illuminate\Database\Eloquent\Collection<int, Order>
+     */
+    protected function getRecentOrdersForKasir(array $kasirChannels): \Illuminate\Database\Eloquent\Collection
+    {
+        $wibTodayRange = $this->getJakartaDayRangeUtc();
+
+        /** @var \Illuminate\Database\Eloquent\Collection<int, Order> $todayOrders */
+        $todayOrders = Order::forChannels($kasirChannels)
+            ->where('status', '!=', 'cancelled')
+            ->whereBetween('created_at', $wibTodayRange)
+            ->with(['items', 'table'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        /** @var \Illuminate\Database\Eloquent\Collection<int, Order> $latestOrders */
+        $latestOrders = Order::forChannels($kasirChannels)
+            ->where('status', '!=', 'cancelled')
+            ->with(['items', 'table'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take(200)
+            ->get();
+
+        return $todayOrders->merge($latestOrders);
     }
 
     /**
@@ -2289,6 +2327,9 @@ class KasirController extends Controller
         };
         $channelDisplayLabel = $order->channel === Order::CHANNEL_ZENDO ? 'Zendo' : 'Makan di Cafe';
 
+        $createdWib = $order->created_at?->copy()->timezone('Asia/Jakarta');
+        $isTodayWib = $createdWib ? $createdWib->isSameDay(Carbon::now('Asia/Jakarta')) : false;
+
         return [
             'id' => $order->id,
             'code' => $order->code,
@@ -2325,14 +2366,14 @@ class KasirController extends Controller
             'payment_status' => $order->payment_status ?? 'unpaid',
             'can_edit' => $order->canBeEditedAtKasir(),
             'notes' => $order->notes,
-            'is_today' => $order->created_at?->isToday() ?? false,
-            'created_date' => $order->created_at?->toDateString(),
-            'created_date_formatted' => $order->created_at?->translatedFormat('d M Y'),
-            'created_at' => $order->created_at?->format('d M Y, H:i'),
-            'created_at_short' => $order->created_at?->format('d M H:i'),
-            'created_at_display' => $order->created_at?->format('d M H:i'),
-            'created_at_time' => $order->created_at?->format('H:i').' WIB',
-            'created_at_time_plain' => $order->created_at?->format('H:i'),
+            'is_today' => $isTodayWib,
+            'created_date' => $createdWib?->toDateString(),
+            'created_date_formatted' => $createdWib?->translatedFormat('d M Y'),
+            'created_at' => $createdWib?->format('d M Y, H:i'),
+            'created_at_short' => $createdWib?->format('d M H:i'),
+            'created_at_display' => $createdWib?->format('d M H:i'),
+            'created_at_time' => $createdWib ? $createdWib->format('H:i').' WIB' : '',
+            'created_at_time_plain' => $createdWib?->format('H:i'),
             'created_at_timestamp' => $order->created_at?->timestamp ?? 0,
             'created_at_iso' => $order->created_at?->toIso8601String(),
             'receipt_url' => route('kasir.orders.receipt', $order->id),
