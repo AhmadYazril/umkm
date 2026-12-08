@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -16,6 +17,15 @@ class KasirRiwayatTabTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(
+            Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta')
+        );
+    }
+
     private function loginAsKasirAndGetCookie(): string
     {
         User::create([
@@ -24,13 +34,16 @@ class KasirRiwayatTabTest extends TestCase
             'password' => Hash::make('password123'),
             'role' => 'kasir',
         ]);
+
         $loginResponse = $this->post(route('kasir.login.post'), [
             'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
+
         $loginResponse->assertRedirect(route('kasir.index'));
 
         $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
+
         Auth::logout();
 
         return $cookieValue;
@@ -86,19 +99,31 @@ class KasirRiwayatTabTest extends TestCase
 
         // Pastikan seluruh inline script valid secara sintaks JavaScript
         preg_match_all('/<script(?![^>]*src=)[^>]*>(.*?)<\/script>/is', $response->getContent(), $matches);
+
         $this->assertNotEmpty($matches[1]);
+
         $nodeBinary = file_exists('C:\\Program Files\\nodejs\\node.exe')
             ? 'C:\\Program Files\\nodejs\\node.exe'
             : null;
+
         if ($nodeBinary !== null) {
             foreach ($matches[1] as $idx => $scriptContent) {
                 $tmpFile = sys_get_temp_dir().DIRECTORY_SEPARATOR.'kasir_riwayat_script_'.$idx.'.js';
+
                 file_put_contents($tmpFile, $scriptContent);
+
                 $out = [];
                 $ret = 0;
+
                 exec('"'.$nodeBinary.'" -c "'.$tmpFile.'" 2>&1', $out, $ret);
+
                 @unlink($tmpFile);
-                $this->assertSame(0, $ret, "Syntax error found in inline script {$idx}: ".implode("\n", $out));
+
+                $this->assertSame(
+                    0,
+                    $ret,
+                    "Syntax error found in inline script {$idx}: ".implode("\n", $out)
+                );
             }
         }
     }
@@ -113,6 +138,7 @@ class KasirRiwayatTabTest extends TestCase
             'sort_order' => 1,
             'is_active' => true,
         ]);
+
         $menu = Menu::create([
             'category_id' => $cat->id,
             'name' => 'Kopi Nucomu Riwayat',
@@ -179,6 +205,7 @@ class KasirRiwayatTabTest extends TestCase
         $indexRes->assertViewHas('todayOrdersCount', 2);
 
         $payload = collect($indexRes->viewData('recentOrdersPayload'))->keyBy('code');
+
         $this->assertCount(4, $payload);
         $this->assertTrue($payload['NCM-TODAY-PEND']['is_today']);
         $this->assertTrue($payload['NCM-TODAY-DONE']['is_today']);
@@ -195,6 +222,7 @@ class KasirRiwayatTabTest extends TestCase
         $syncRes->assertJsonPath('stats.today_orders_count', 2);
 
         $syncedByCode = collect($syncRes->json('recent_orders'))->keyBy('code');
+
         $this->assertTrue($syncedByCode['NCM-TODAY-PEND']['is_today']);
         $this->assertFalse($syncedByCode['NCM-YEST-PEND']['is_today']);
 
@@ -284,8 +312,14 @@ class KasirRiwayatTabTest extends TestCase
             ->get(route('kasir.orders.recap', ['period' => 'semua']));
 
         $allCsvRes->assertOk();
-        $this->assertStringContainsString('text/csv', (string) $allCsvRes->headers->get('Content-Type'));
+
+        $this->assertStringContainsString(
+            'text/csv',
+            (string) $allCsvRes->headers->get('Content-Type')
+        );
+
         $allCsv = $allCsvRes->streamedContent();
+
         $this->assertStringContainsString('NCM-RECAP-TODAY', $allCsv);
         $this->assertStringContainsString('NCM-RECAP-ZEND', $allCsv);
         $this->assertStringContainsString('NCM-RECAP-CANCEL', $allCsv);
@@ -296,7 +330,9 @@ class KasirRiwayatTabTest extends TestCase
             ->get(route('kasir.orders.recap', ['period' => 'hari_ini']));
 
         $todayCsvRes->assertOk();
+
         $todayCsv = $todayCsvRes->streamedContent();
+
         $this->assertStringContainsString('NCM-RECAP-TODAY', $todayCsv);
         $this->assertStringNotContainsString('NCM-RECAP-ZEND', $todayCsv);
         $this->assertStringNotContainsString('NCM-RECAP-CANCEL', $todayCsv);
@@ -306,7 +342,9 @@ class KasirRiwayatTabTest extends TestCase
             ->get(route('kasir.orders.recap', ['period' => 'kemarin', 'channel' => 'zendo']));
 
         $zendoCsvRes->assertOk();
+
         $zendoCsv = $zendoCsvRes->streamedContent();
+
         $this->assertStringContainsString('NCM-RECAP-ZEND', $zendoCsv);
         $this->assertStringNotContainsString('NCM-RECAP-TODAY', $zendoCsv);
         $this->assertStringNotContainsString('NCM-RECAP-CANCEL', $zendoCsv);
@@ -316,7 +354,9 @@ class KasirRiwayatTabTest extends TestCase
             ->get(route('kasir.orders.recap', ['channel' => 'takeaway', 'status' => 'batal']));
 
         $cancelCsvRes->assertOk();
+
         $cancelCsv = $cancelCsvRes->streamedContent();
+
         $this->assertStringContainsString('NCM-RECAP-CANCEL', $cancelCsv);
         $this->assertStringNotContainsString('NCM-RECAP-TODAY', $cancelCsv);
         $this->assertStringNotContainsString('NCM-RECAP-ZEND', $cancelCsv);
@@ -326,7 +366,9 @@ class KasirRiwayatTabTest extends TestCase
             ->get(route('kasir.orders.recap', ['search' => 'RECAP-TODAY']));
 
         $searchCsvRes->assertOk();
+
         $searchCsv = $searchCsvRes->streamedContent();
+
         $this->assertStringContainsString('NCM-RECAP-TODAY', $searchCsv);
         $this->assertStringNotContainsString('NCM-RECAP-ZEND', $searchCsv);
     }

@@ -8,6 +8,7 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -17,6 +18,15 @@ class KasirBatchCTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(
+            Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta')
+        );
+    }
+
     private function loginAsKasirAndGetCookie(): string
     {
         User::create([
@@ -25,13 +35,18 @@ class KasirBatchCTest extends TestCase
             'password' => Hash::make('password123'),
             'role' => 'kasir',
         ]);
+
         $loginResponse = $this->post(route('kasir.login.post'), [
             'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
+
         $loginResponse->assertRedirect(route('kasir.index'));
 
-        $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
+        $cookieValue = $loginResponse
+            ->getCookie(KasirController::KASIR_COOKIE, false)
+            ->getValue();
+
         Auth::logout();
 
         return $cookieValue;
@@ -47,7 +62,6 @@ class KasirBatchCTest extends TestCase
 
         $response->assertOk();
 
-        // 1. Tombol Bantuan di Desktop & Mobile
         $response->assertSee('id="btnKasirHelp"', false);
         $response->assertSee('id="btnKasirHelpMobile"', false);
         $response->assertSee('aria-label="Bantuan"', false);
@@ -64,7 +78,6 @@ class KasirBatchCTest extends TestCase
 
         $response->assertOk();
 
-        // 2. Modal Bantuan & Panduan 3 Langkah
         $response->assertSee('id="kasirHelpModal"', false);
         $response->assertSee('Panduan Kasir');
         $response->assertSee('Transaksi');
@@ -86,7 +99,6 @@ class KasirBatchCTest extends TestCase
 
         $response->assertOk();
 
-        // 3. Tombol Lihat Detail & Penggunaan Ulang Layar Sukses
         $response->assertSee('showOrderDetailModal', false);
         $response->assertSee('Lihat Detail');
         $response->assertSee('id="successTitleText"', false);
@@ -104,7 +116,6 @@ class KasirBatchCTest extends TestCase
 
         $response->assertOk();
 
-        // 4. Tombol Escape, Stack Modal, dan Penutupan Kamera Scanner
         $response->assertSee('handleEscapeKey()', false);
         $response->assertSee('registerModalOpen', false);
         $response->assertSee('handleModalClosed', false);
@@ -121,7 +132,6 @@ class KasirBatchCTest extends TestCase
 
         $response->assertOk();
 
-        // 5. CSS prefers-reduced-motion mematikan animasi & shimmer skeleton
         $response->assertSee('@media (prefers-reduced-motion: reduce)', false);
         $response->assertSee('animation: none !important;', false);
         $response->assertSee('transition-duration: 0.001ms !important;', false);
@@ -130,6 +140,7 @@ class KasirBatchCTest extends TestCase
     public function test_order_detail_handles_unpaid_order_gracefully(): void
     {
         $cookie = $this->loginAsKasirAndGetCookie();
+
         $cat = Category::create([
             'name' => 'Minuman',
             'slug' => 'minuman-c',
@@ -174,8 +185,13 @@ class KasirBatchCTest extends TestCase
             ->getJson(route('kasir.sync'));
 
         $syncResponse->assertOk();
+
         $recentOrders = $syncResponse->json('recent_orders');
-        $found = collect($recentOrders)->firstWhere('code', 'NCM-DETAIL-001');
+
+        $found = collect($recentOrders)->firstWhere(
+            'code',
+            'NCM-DETAIL-001'
+        );
 
         $this->assertNotNull($found);
         $this->assertEquals('unpaid', $found['payment_status']);
@@ -186,6 +202,7 @@ class KasirBatchCTest extends TestCase
     public function test_order_store_response_includes_notes_and_view_uses_shared_render_component(): void
     {
         $cookie = $this->loginAsKasirAndGetCookie();
+
         $cat = Category::create([
             'name' => 'Makanan',
             'slug' => 'makanan-c-note',
@@ -222,14 +239,18 @@ class KasirBatchCTest extends TestCase
             ]);
 
         $storeResponse->assertOk();
-        $this->assertEquals('Pedas banget tanpa daun bawang', $storeResponse->json('order.items.0.notes'));
+
+        $this->assertEquals(
+            'Pedas banget tanpa daun bawang',
+            $storeResponse->json('order.items.0.notes')
+        );
 
         $indexResponse = $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
             ->get(route('kasir.index'));
 
         $indexResponse->assertOk();
-        // Memastikan render item memakai fungsi shared dan menampilkan awalan Catatan:
+
         $indexResponse->assertSee('renderKasirItemsList', false);
         $indexResponse->assertSee('extractNoteFromItem', false);
         $indexResponse->assertSee('Catatan: ${escapeHtml(note)}', false);
@@ -246,16 +267,11 @@ class KasirBatchCTest extends TestCase
 
         $response->assertOk();
 
-        // 1. Elemen struk tersembunyi
         $response->assertSee('id="receiptPrintArea"', false);
-
-        // 2. Tombol Cetak Struk sekunder di layar sukses / detail
         $response->assertSee('id="btnSuccessPrintReceipt"', false);
         $response->assertSee('handlePrintReceiptClick()', false);
         $response->assertSee('printReceipt', false);
         $response->assertSee('window.print()', false);
-
-        // 3. Stylesheet cetak @media print dan variabel --receipt-width 58mm
         $response->assertSee('@media print', false);
         $response->assertSee('--receipt-width', false);
         $response->assertSee('58mm', false);
@@ -271,16 +287,24 @@ class KasirBatchCTest extends TestCase
             ->get(route('kasir.index'));
 
         $response->assertOk();
+
         $html = $response->getContent();
 
-        preg_match_all('/<script(?![^>]*src=)[^>]*>(.*?)<\/script>/is', $html, $matches);
+        preg_match_all(
+            '/<script(?![^>]*src=)[^>]*>(.*?)<\/script>/is',
+            $html,
+            $matches
+        );
+
         $this->assertNotEmpty($matches[1]);
 
         $nodeBinary = null;
+
         $candidates = [
             'D:\\laragon\\bin\\nodejs\\node-v26.5.1-win-x64\\node.exe',
             'D:\\laragon\\bin\\nodejs\\node-v18\\node.exe',
         ];
+
         foreach ($candidates as $cand) {
             if (file_exists($cand)) {
                 $nodeBinary = $cand;
@@ -290,14 +314,29 @@ class KasirBatchCTest extends TestCase
 
         if ($nodeBinary) {
             foreach ($matches[1] as $idx => $scriptContent) {
-                $tmpFile = sys_get_temp_dir().DIRECTORY_SEPARATOR.'kasir_test_script_'.$idx.'.js';
+                $tmpFile = sys_get_temp_dir()
+                    .DIRECTORY_SEPARATOR
+                    .'kasir_test_script_'.$idx.'.js';
+
                 file_put_contents($tmpFile, $scriptContent);
+
                 $out = [];
                 $ret = 0;
-                exec('"'.$nodeBinary.'" -c "'.$tmpFile.'" 2>&1', $out, $ret);
+
+                exec(
+                    '"'.$nodeBinary.'" -c "'.$tmpFile.'" 2>&1',
+                    $out,
+                    $ret
+                );
+
                 @unlink($tmpFile);
 
-                $this->assertSame(0, $ret, "Syntax error found in inline script {$idx}: ".implode("\n", $out));
+                $this->assertSame(
+                    0,
+                    $ret,
+                    "Syntax error found in inline script {$idx}: "
+                    .implode("\n", $out)
+                );
             }
         }
     }
@@ -306,14 +345,21 @@ class KasirBatchCTest extends TestCase
     {
         $cookie = $this->loginAsKasirAndGetCookie();
 
-        $cat = Category::firstOrCreate(['slug' => 'makanan'], ['name' => 'Makanan']);
-        $menu = Menu::firstOrCreate(['slug' => 'mie-goreng'], [
-            'category_id' => $cat->id,
-            'name' => 'Mie Goreng',
-            'price' => 20000,
-            'stock' => 10,
-            'is_available' => true,
-        ]);
+        $cat = Category::firstOrCreate(
+            ['slug' => 'makanan'],
+            ['name' => 'Makanan']
+        );
+
+        $menu = Menu::firstOrCreate(
+            ['slug' => 'mie-goreng'],
+            [
+                'category_id' => $cat->id,
+                'name' => 'Mie Goreng',
+                'price' => 20000,
+                'stock' => 10,
+                'is_available' => true,
+            ]
+        );
 
         $response = $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
@@ -339,7 +385,11 @@ class KasirBatchCTest extends TestCase
         $response->assertJsonPath('order.service_type', 'takeaway');
         $response->assertJsonPath('order.table_no', null);
 
-        $order = Order::where('code', $response->json('order.code'))->firstOrFail();
+        $order = Order::where(
+            'code',
+            $response->json('order.code')
+        )->firstOrFail();
+
         $this->assertSame('takeaway', $order->service_type);
         $this->assertNull($order->table_id);
         $this->assertNull(data_get($order->form_data, 'table_no'));
@@ -349,14 +399,21 @@ class KasirBatchCTest extends TestCase
     {
         $cookie = $this->loginAsKasirAndGetCookie();
 
-        $cat = Category::firstOrCreate(['slug' => 'makanan'], ['name' => 'Makanan']);
-        $menu = Menu::firstOrCreate(['slug' => 'mie-kuah'], [
-            'category_id' => $cat->id,
-            'name' => 'Mie Kuah',
-            'price' => 18000,
-            'stock' => 10,
-            'is_available' => true,
-        ]);
+        $cat = Category::firstOrCreate(
+            ['slug' => 'makanan'],
+            ['name' => 'Makanan']
+        );
+
+        $menu = Menu::firstOrCreate(
+            ['slug' => 'mie-kuah'],
+            [
+                'category_id' => $cat->id,
+                'name' => 'Mie Kuah',
+                'price' => 18000,
+                'stock' => 10,
+                'is_available' => true,
+            ]
+        );
 
         $response = $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
@@ -404,20 +461,27 @@ class KasirBatchCTest extends TestCase
     {
         $cookie = $this->loginAsKasirAndGetCookie();
 
-        $cat = Category::firstOrCreate(['slug' => 'minuman'], ['name' => 'Minuman']);
-        $menu = Menu::firstOrCreate(['slug' => 'es-teh'], [
-            'category_id' => $cat->id,
-            'name' => 'Es Teh',
-            'price' => 5000,
-            'stock' => 10,
-            'is_available' => true,
-        ]);
+        $cat = Category::firstOrCreate(
+            ['slug' => 'minuman'],
+            ['name' => 'Minuman']
+        );
+
+        $menu = Menu::firstOrCreate(
+            ['slug' => 'es-teh'],
+            [
+                'category_id' => $cat->id,
+                'name' => 'Es Teh',
+                'price' => 5000,
+                'stock' => 10,
+                'is_available' => true,
+            ]
+        );
 
         $response = $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
             ->postJson(route('kasir.orders.store'), [
                 'order_channel' => 'zendo',
-                'service_type' => 'takeaway', // harus diabaikan/dikosongkan untuk Zendo
+                'service_type' => 'takeaway',
                 'payment_method' => 'cash',
                 'payment_status' => 'paid',
                 'cash_received' => 5000,
@@ -434,7 +498,11 @@ class KasirBatchCTest extends TestCase
         $response->assertOk();
         $response->assertJsonPath('order.service_type', null);
 
-        $order = Order::where('code', $response->json('order.code'))->firstOrFail();
+        $order = Order::where(
+            'code',
+            $response->json('order.code')
+        )->firstOrFail();
+
         $this->assertNull($order->service_type);
     }
 
@@ -442,14 +510,21 @@ class KasirBatchCTest extends TestCase
     {
         $cookie = $this->loginAsKasirAndGetCookie();
 
-        $cat = Category::firstOrCreate(['slug' => 'makanan'], ['name' => 'Makanan']);
-        $menu = Menu::firstOrCreate(['slug' => 'roti-bakar'], [
-            'category_id' => $cat->id,
-            'name' => 'Roti Bakar',
-            'price' => 15000,
-            'stock' => 10,
-            'is_available' => true,
-        ]);
+        $cat = Category::firstOrCreate(
+            ['slug' => 'makanan'],
+            ['name' => 'Makanan']
+        );
+
+        $menu = Menu::firstOrCreate(
+            ['slug' => 'roti-bakar'],
+            [
+                'category_id' => $cat->id,
+                'name' => 'Roti Bakar',
+                'price' => 15000,
+                'stock' => 10,
+                'is_available' => true,
+            ]
+        );
 
         $order = Order::create([
             'code' => 'NCM-TEST-SYNC',
@@ -470,15 +545,26 @@ class KasirBatchCTest extends TestCase
             ->getJson(route('kasir.sync'));
 
         $syncRes->assertOk();
-        $syncedOrders = collect($syncRes->json('recent_orders'))->keyBy('code');
-        $this->assertTrue($syncedOrders->has('NCM-TEST-SYNC'));
-        $this->assertSame('takeaway', $syncedOrders['NCM-TEST-SYNC']['service_type']);
+
+        $syncedOrders = collect(
+            $syncRes->json('recent_orders')
+        )->keyBy('code');
+
+        $this->assertTrue(
+            $syncedOrders->has('NCM-TEST-SYNC')
+        );
+
+        $this->assertSame(
+            'takeaway',
+            $syncedOrders['NCM-TEST-SYNC']['service_type']
+        );
 
         $viewRes = $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
             ->get(route('kasir.index'));
 
         $viewRes->assertOk();
+
         $viewRes->assertSee('id="serviceTypeSegmented"', false);
         $viewRes->assertSee('id="serviceTypeBtn-dine_in"', false);
         $viewRes->assertSee('id="serviceTypeBtn-takeaway"', false);
