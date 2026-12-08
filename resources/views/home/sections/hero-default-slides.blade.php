@@ -10,8 +10,8 @@
      data-bg-color="{{ $isDarkHeroDefault ? '#0C0C0C' : '#F9F9F9' }}"
      data-theme="{{ $defaultSlideTheme }}">
     
-    <div class="relative z-20 max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-12 lg:py-14 w-full">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <div class="relative z-20 max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-6 pb-16 sm:py-10 lg:py-14 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-12 items-center">
             
             <!-- Text Column (Left) -->
             <div class="hero-text-content lg:col-span-7 text-left order-2 lg:order-1">
@@ -51,7 +51,7 @@
 
             <!-- Video Column (Right) -->
             <div class="hero-video-container lg:col-span-5 flex justify-center lg:justify-end order-1 lg:order-2">
-                <div class="relative w-full max-w-xs sm:max-w-sm lg:max-w-md aspect-square overflow-hidden bg-transparent group">
+                <div class="relative w-full max-w-[220px] sm:max-w-[270px] md:max-w-sm lg:max-w-md aspect-square overflow-hidden bg-transparent group">
                     <video class="hero-slide-video w-full h-full object-contain rounded-[20px]"
                            autoplay muted loop playsinline preload="metadata"
                            poster="{{ asset('images/reviews/dya-3.jpg') }}">
@@ -76,8 +76,8 @@
      data-bg-color="{{ $isDarkHeroDefault ? '#101010' : '#F7F7F7' }}"
      data-theme="{{ $defaultSlideTheme }}">
     
-    <div class="relative z-20 max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-12 lg:py-14 w-full">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <div class="relative z-20 max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-6 pb-16 sm:py-10 lg:py-14 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-12 items-center">
             
             <!-- Text Column (Left) -->
             <div class="hero-text-content lg:col-span-7 text-left order-2 lg:order-1">
@@ -117,7 +117,7 @@
 
             <!-- Video Column (Right) -->
             <div class="hero-video-container lg:col-span-5 flex justify-center lg:justify-end order-1 lg:order-2">
-                <div class="relative w-full max-w-xs sm:max-w-sm lg:max-w-md aspect-square overflow-hidden bg-transparent group">
+                <div class="relative w-full max-w-[220px] sm:max-w-[270px] md:max-w-sm lg:max-w-md aspect-square overflow-hidden bg-transparent group">
                     <video class="hero-slide-video w-full h-full object-contain rounded-[20px]"
                            autoplay muted loop playsinline preload="metadata"
                            poster="https://lh3.googleusercontent.com/aida-public/AB6AXuCtV8I5EXKu32uYEfKT4WGrWx_ff9JizVDKZYhlBHCpPLkHuYNRdUSoSHGp-Zc4SAAiAjs61tKPWurUmdfI68at-x7a_kiGj4N31Jq8H5rp694k2LcQxExxSptiRnuOudGmFpYVd0rs5YGiZHpPTj5bT-jbZZn5e5gO1l-yYRPKTtp38UzHxVvuLIeBro1FMw5JE-8LnB_Tud6NaQV-TeSFgc40dMGLJpGB2IhhyKBoPCsN5mKB4yZW">
@@ -142,8 +142,8 @@
      data-bg-color="{{ $isDarkHeroDefault ? '#141414' : '#F5F5F5' }}"
      data-theme="{{ $defaultSlideTheme }}">
     
-    <div class="relative z-20 max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-12 lg:py-14 w-full">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <div class="relative z-20 max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-6 pb-16 sm:py-10 lg:py-14 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-12 items-center">
             
             <!-- Text Column (Left) -->
             <div class="hero-text-content lg:col-span-7 text-left order-2 lg:order-1">
@@ -183,7 +183,7 @@
 
             <!-- Video Column (Right) -->
             <div class="hero-video-container lg:col-span-5 flex justify-center lg:justify-end order-1 lg:order-2">
-                <div class="relative w-full max-w-xs sm:max-w-sm lg:max-w-md aspect-square overflow-hidden bg-transparent group">
+                <div class="relative w-full max-w-[220px] sm:max-w-[270px] md:max-w-sm lg:max-w-md aspect-square overflow-hidden bg-transparent group">
                     <video class="hero-slide-video w-full h-full object-contain rounded-[20px]"
                            autoplay muted loop playsinline preload="metadata"
                            poster="https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&q=80&w=800">
@@ -208,8 +208,8 @@
      data-bg-color="{{ $isDarkHeroDefault ? '#121212' : '#FAFAFA' }}"
      data-theme="{{ $defaultSlideTheme }}">
     
-    <div class="relative z-20 max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-12 lg:py-14 w-full">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <div class="relative z-20 max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-6 pb-16 sm:py-10 lg:py-14 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-12 items-center">
             
             <!-- Text Column (Left) -->
             <div class="hero-text-content lg:col-span-7 text-left order-2 lg:order-1">
@@ -249,7 +249,7 @@
 
             <!-- Video Column (Right) -->
             <div class="hero-video-container lg:col-span-5 flex justify-center lg:justify-end order-1 lg:order-2">
-                <div class="relative w-full max-w-xs sm:max-w-sm lg:max-w-md aspect-square overflow-hidden bg-transparent group">
+                <div class="relative w-full max-w-[220px] sm:max-w-[270px] md:max-w-sm lg:max-w-md aspect-square overflow-hidden bg-transparent group">
                     <video class="hero-slide-video w-full h-full object-contain rounded-[20px]"
                            autoplay muted loop playsinline preload="metadata"
                            poster="https://lh3.googleusercontent.com/aida-public/AB6AXuCPqLrA-TY5mFKhRtn4JKGIrRcBH3BdS1fNJjmW2YLU-LfY2vZYIA_IREh3dxqIRd_3_6MPxGC-J7zRVl8pKRzlzudFwVSwuU9vphdP0N_CE1PyBfm3Du_d5hJkNoLQixpClSDb4DslruxOf4KXQRbVYsb7BsgAoHgevN1ubGxFM6t1k9fceENXwk2soL3QsW9DfXM101g70CDkDFHiMpgGjdyd2NpQBTUZONVX29AZoUp8LvPw3fbk">
