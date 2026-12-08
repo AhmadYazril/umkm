@@ -11,10 +11,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
-<<<<<<< HEAD
-=======
 use Illuminate\Support\Facades\Hash;
->>>>>>> dcb1ef84321f568354b1417c994ef92947b4c02b
 use Tests\TestCase;
 
 class KasirBatchBTest extends TestCase
@@ -48,14 +45,9 @@ class KasirBatchBTest extends TestCase
 
         $loginResponse->assertRedirect(route('kasir.index'));
 
-<<<<<<< HEAD
-        $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-=======
         $cookieValue = $loginResponse
             ->getCookie(KasirController::KASIR_COOKIE, false)
             ->getValue();
-
->>>>>>> dcb1ef84321f568354b1417c994ef92947b4c02b
         Auth::logout();
 
         return $cookieValue;
@@ -81,8 +73,8 @@ class KasirBatchBTest extends TestCase
         for ($i = 1; $i <= 5; $i++) {
             $menus[$i] = Menu::create([
                 'category_id' => $cat->id,
-                'name' => 'Menu Populer '.$i,
-                'slug' => 'menu-populer-'.$i,
+                'name' => 'Menu Populer ' . $i,
+                'slug' => 'menu-populer-' . $i,
                 'price' => 20000,
                 'stock' => 20,
                 'is_available' => true,
