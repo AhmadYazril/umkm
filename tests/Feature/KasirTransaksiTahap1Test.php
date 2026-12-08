@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\Table;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class KasirTransaksiTahap1Test extends TestCase
@@ -31,7 +32,7 @@ class KasirTransaksiTahap1Test extends TestCase
         $loginResponse->assertRedirect(route('kasir.index'));
 
         $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+        Auth::logout();
 
         return $cookieValue;
     }

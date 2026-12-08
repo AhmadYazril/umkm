@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class TransactionChannelAndBarcodeTest extends TestCase
@@ -23,7 +24,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
             'password' => 'password123',
         ]);
         $cookie = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+        Auth::logout();
 
         return $cookie;
     }

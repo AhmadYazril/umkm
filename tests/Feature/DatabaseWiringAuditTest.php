@@ -15,6 +15,7 @@ use App\Models\Setting;
 use App\Models\Table;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class DatabaseWiringAuditTest extends TestCase
@@ -283,7 +284,7 @@ class DatabaseWiringAuditTest extends TestCase
         $dashRes->assertSee('Siap');
 
         // Public QR slip detail (as guest) shows "Siap Diambil" for ready status
-        auth()->logout();
+        Auth::logout();
         $qrRes = $this->get(route('admin.orders.qr', $readyOrder->code));
         $qrRes->assertOk();
         $qrRes->assertSee('Siap Diambil');

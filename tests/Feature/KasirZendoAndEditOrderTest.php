@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class KasirZendoAndEditOrderTest extends TestCase
@@ -30,7 +31,7 @@ class KasirZendoAndEditOrderTest extends TestCase
         $loginResponse->assertRedirect(route('kasir.index'));
 
         $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+        Auth::logout();
 
         return $cookieValue;
     }

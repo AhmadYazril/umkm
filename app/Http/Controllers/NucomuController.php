@@ -378,6 +378,7 @@ class NucomuController extends Controller
 
         // Load live menus from database; fall back to config only when database has no active menus
         try {
+            /** @var \Illuminate\Database\Eloquent\Collection<int, Menu> $liveMenus */
             $liveMenus = Menu::available()
                 ->with(['category', 'options'])
                 ->where(function ($query): void {
@@ -1960,10 +1961,10 @@ class NucomuController extends Controller
         }
 
         // Validate Area selection & Guest Capacity against DB
-        $activeAreas = collect();
-        if (Schema::hasTable('reservation_areas')) {
-            $activeAreas = ReservationArea::active()->get();
-        }
+        /** @var \Illuminate\Database\Eloquent\Collection<int, ReservationArea> $activeAreas */
+        $activeAreas = Schema::hasTable('reservation_areas')
+            ? ReservationArea::active()->get()
+            : new \Illuminate\Database\Eloquent\Collection;
 
         $selectedArea = null;
         $submittedAreaId = $request->input('reservation_area_id');

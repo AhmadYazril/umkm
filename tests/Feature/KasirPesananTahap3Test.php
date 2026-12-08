@@ -10,6 +10,7 @@ use App\Models\OrderItem;
 use App\Models\Table;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class KasirPesananTahap3Test extends TestCase
@@ -31,7 +32,7 @@ class KasirPesananTahap3Test extends TestCase
         $loginResponse->assertRedirect(route('kasir.index'));
 
         $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+        Auth::logout();
 
         return $cookieValue;
     }

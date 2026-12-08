@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,7 +53,11 @@ class Menu extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function scopeAvailable($query)
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('is_available', true)
             ->where(function ($q): void {
@@ -60,12 +65,20 @@ class Menu extends Model
             });
     }
 
-    public function scopeFeatured($query)
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true);
     }
 
-    public function scopeBestSeller($query)
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeBestSeller(Builder $query): Builder
     {
         return $query->where('is_best_seller', true);
     }

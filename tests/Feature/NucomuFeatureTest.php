@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class NucomuFeatureTest extends TestCase
@@ -282,7 +283,7 @@ class NucomuFeatureTest extends TestCase
         $adminUser = User::factory()->create(['role' => 'admin']);
         $adminVisitWithoutKasirCookie = $this->actingAs($adminUser)->get(route('kasir.index'));
         $adminVisitWithoutKasirCookie->assertRedirect(route('kasir.login'));
-        auth()->logout();
+        Auth::logout();
 
         // 2. Login page loads cleanly with the Kasir account automatically ready and without exposing any password
         $loginPage = $this->get(route('kasir.login'));
@@ -303,7 +304,7 @@ class NucomuFeatureTest extends TestCase
         $this->assertNotEmpty($kasirCookieValue);
 
         // 4. Simulate browser reopening after session expires: cookie alone restores auth without re-login
-        auth()->logout();
+        Auth::logout();
         $this->assertGuest();
 
         $restoredResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
@@ -313,7 +314,7 @@ class NucomuFeatureTest extends TestCase
         $this->assertSame('kasir@nucomu.com', auth()->user()->email);
 
         // Visiting /kasir/login while holding valid cookie redirects straight to /kasir
-        auth()->logout();
+        Auth::logout();
         $loginRedirect = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
             ->get(route('kasir.login'));
         $loginRedirect->assertRedirect(route('kasir.index'));
@@ -491,7 +492,7 @@ class NucomuFeatureTest extends TestCase
         KasirController::ensureDefaultKasirUser();
         $loginResponse = $this->post(route('kasir.login.post'), ['password' => 'password123']);
         $kasirCookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+        Auth::logout();
 
         $cat = Category::create([
             'name' => 'Minuman Signature',

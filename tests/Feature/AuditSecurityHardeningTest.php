@@ -15,6 +15,7 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -215,7 +216,7 @@ class AuditSecurityHardeningTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertForbidden();
 
-        auth()->logout();
+        Auth::logout();
 
         $this->get(route('admin.dashboard'))
             ->assertRedirect(route('admin.login'));
@@ -256,7 +257,7 @@ class AuditSecurityHardeningTest extends TestCase
         $throttledKasir->assertSessionHasErrors('password');
         $this->assertStringContainsString('Terlalu banyak percobaan masuk', session('errors')->first('password'));
 
-        auth()->logout();
+        Auth::logout();
         KasirController::ensureDefaultKasirUser();
     }
 
