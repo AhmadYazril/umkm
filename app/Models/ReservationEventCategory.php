@@ -28,6 +28,10 @@ class ReservationEventCategory extends Model
         'sort_order' => 'integer',
     ];
 
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('sort_order')->orderBy('id');

@@ -138,7 +138,11 @@
                                 <select name="table_id" id="table_id"
                                     class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white transition-colors">
                                     <option value="">-- Pilih Meja --</option>
-                                    @foreach($tables ?? [] as $table)
+                                    @php
+                                        /** @var iterable<int, \App\Models\Table> $tableList */
+                                        $tableList = $tables ?? [];
+                                    @endphp
+                                    @foreach($tableList as $table)
                                         <option value="{{ $table->id }}">
                                             Meja {{ $table->number }} (Kapasitas {{ $table->capacity }} orang)
                                         </option>

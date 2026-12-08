@@ -34,6 +34,10 @@ class ReservationEventPackage extends Model
         'sort_order' => 'integer',
     ];
 
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('sort_order')->orderBy('id');
@@ -112,7 +116,9 @@ class ReservationEventPackage extends Model
             ];
         }
 
+        /** @var Collection<int, ReservationEventCategory> $categories */
         $categories = ReservationEventCategory::active()->get();
+        /** @var Collection<int, self> $packages */
         $packages = static::active()->with('category')->get();
 
         $categories->each(function (ReservationEventCategory $category) use ($packages): void {

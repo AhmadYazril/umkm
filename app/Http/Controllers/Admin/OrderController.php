@@ -10,7 +10,9 @@ use App\Models\Setting;
 use App\Support\FileUploadHelper;
 use App\Support\TransactionReportPdfGenerator;
 use Carbon\Carbon;
+use Carbon\Constants\UnitValue;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -596,12 +598,12 @@ class OrderController extends Controller
                     $startDate = Carbon::parse((string) $request->query('start_date'))->startOfDay();
                     $endDate = Carbon::parse((string) $request->query('end_date'))->endOfDay();
                 } catch (\Throwable $e) {
-                    $startDate = $refDate->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
-                    $endDate = $refDate->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
+                    $startDate = $refDate->copy()->startOfWeek(UnitValue::MONDAY)->startOfDay();
+                    $endDate = $refDate->copy()->endOfWeek(UnitValue::SUNDAY)->endOfDay();
                 }
             } else {
-                $startDate = $refDate->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
-                $endDate = $refDate->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
+                $startDate = $refDate->copy()->startOfWeek(UnitValue::MONDAY)->startOfDay();
+                $endDate = $refDate->copy()->endOfWeek(UnitValue::SUNDAY)->endOfDay();
             }
 
             $periodLabel = 'Mingguan (Per Minggu)';
@@ -628,6 +630,7 @@ class OrderController extends Controller
 
         $activeChannels = Order::getActiveChannels();
 
+        /** @var Builder<Order> $query */
         $query = Order::with(['table', 'items'])
             ->whereBetween('created_at', [$startDate, $endDate])
             ->where('status', '!=', 'cancelled')
@@ -665,6 +668,7 @@ class OrderController extends Controller
             $query->forChannels($activeChannels);
         }
 
+        /** @var Collection<int, Order> $orders */
         $orders = $query->orderBy('created_at', 'desc')->get();
 
         // Calculate Summary Metrics — HANYA dari pesanan yang sudah lunas dan tidak dibatalkan
