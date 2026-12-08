@@ -8,11 +8,14 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
-use Illuminate\Support\Facades\DB;
 
 class TransactionChannelAndBarcodeTest extends TestCase
 {
@@ -20,10 +23,10 @@ class TransactionChannelAndBarcodeTest extends TestCase
 
     private function createKasirCookie(): string
     {
-        \App\Models\User::create([
+        User::create([
             'name' => 'Test Kasir',
             'email' => 'kasir@nucomu.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'role' => 'kasir',
         ]);
         $loginResponse = $this->post(route('kasir.login.post'), [
@@ -31,7 +34,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
             'password' => 'password123',
         ]);
         $cookie = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+        Auth::logout();
 
         return $cookie;
     }
@@ -157,9 +160,10 @@ class TransactionChannelAndBarcodeTest extends TestCase
             ->assertRedirect(route('nucomu.order'));
     }
 
-
     public function test_kasir_pos_supports_direct_and_zendo_channels_while_removing_grabfood_from_kasir(): void
     {
+        $this->travelTo(Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta'));
+
         $kasirCookie = $this->createKasirCookie();
         $menu = $this->createSampleMenu();
 
@@ -287,6 +291,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->assertContains(Order::CHANNEL_ZENDO, $syncedChannels);
         $this->assertNotContains(Order::CHANNEL_GRAB, $syncedChannels);
     }
+
     public function test_admin_separates_transaction_history_by_direct_zendo_and_grab_and_exports_recap(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -364,7 +369,6 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->assertStringNotContainsString($zendoOrder->code, $pdfRes->getContent());
     }
 
-
     public function test_admin_scan_page_extracts_order_code_from_both_linear_barcode_and_qr_url(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -391,6 +395,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $resQrUrl->assertSee('NCM-20261126-505');
         $resQrUrl->assertSee('Pemindai Barcode');
     }
+
     public function test_legacy_grab_order_with_zendo_form_data_is_not_classified_as_zendo(): void
     {
         $legacyDirect = Order::factory()->create([
@@ -445,7 +450,6 @@ class TransactionChannelAndBarcodeTest extends TestCase
                 ->exists()
         );
     }
-
 
     public function test_explicit_direct_channel_takes_priority_over_legacy_metadata(): void
     {
@@ -655,8 +659,6 @@ class TransactionChannelAndBarcodeTest extends TestCase
         $this->assertSame(Order::CHANNEL_DIRECT, $whitespaceAddressOrder->fresh()->order_channel);
     }
 
-
-
     public function test_legacy_channel_classification_matches_all_channel_scopes(): void
     {
         $cases = [
@@ -739,7 +741,7 @@ class TransactionChannelAndBarcodeTest extends TestCase
             'delivery_address' => null,
         ]);
 
-        \Illuminate\Support\Facades\DB::table('orders')
+        DB::table('orders')
             ->where('id', $order->id)
             ->update([
                 'form_data' => '{ "source": "kasir", "channel": "zendo" }',
@@ -767,7 +769,6 @@ class TransactionChannelAndBarcodeTest extends TestCase
             );
         }
     }
-
 
     public function test_legacy_channel_with_explicit_json_null_and_missing_key_is_direct(): void
     {

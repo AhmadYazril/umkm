@@ -8,10 +8,14 @@ use App\Models\Category;
 use App\Models\Menu;
 use App\Models\MenuOption;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Reservation;
 use App\Models\Setting;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class NucomuFeatureTest extends TestCase
@@ -22,7 +26,7 @@ class NucomuFeatureTest extends TestCase
     {
         $admin = User::factory()->create([
             'email' => 'admin-kasir-test@nucomu.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'role' => 'admin',
         ]);
 
@@ -308,6 +312,8 @@ class NucomuFeatureTest extends TestCase
 
     public function test_kasir_workspace_requires_login_persists_cookie_and_supports_pos_and_qr_features(): void
     {
+        $this->travelTo(Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta'));
+
         // 1. Unauthenticated visit to /kasir redirects to /kasir/login
         $unauthResponse = $this->get(route('kasir.index'));
         $unauthResponse->assertRedirect(route('kasir.login'));
@@ -316,12 +322,12 @@ class NucomuFeatureTest extends TestCase
         $adminUser = User::factory()->create(['role' => 'admin']);
         $adminVisitWithoutKasirCookie = $this->actingAs($adminUser)->get(route('kasir.index'));
         $adminVisitWithoutKasirCookie->assertRedirect(route('kasir.login'));
-        auth()->logout();
+        Auth::logout();
 
-        \App\Models\User::create([
+        User::create([
             'name' => 'Kasir Nucomu',
             'email' => 'kasir@nucomu.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'role' => 'kasir',
         ]);
 
@@ -348,17 +354,20 @@ class NucomuFeatureTest extends TestCase
         $this->assertNotEmpty($kasirCookieValue);
 
         // 4. Simulate browser reopening after session expires: cookie alone restores auth without re-login
-        auth()->logout();
+        Auth::logout();
         $this->assertGuest();
 
         $restoredResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
             ->get(route('kasir.index'));
         $restoredResponse->assertOk();
         $this->assertAuthenticated();
-        $this->assertSame('kasir@nucomu.com', auth()->user()->email);
+        /** @var User|null $authenticatedUser */
+        $authenticatedUser = Auth::user();
+        $this->assertNotNull($authenticatedUser);
+        $this->assertSame('kasir@nucomu.com', $authenticatedUser->email);
 
         // Visiting /kasir/login while holding valid cookie redirects straight to /kasir
-        auth()->logout();
+        Auth::logout();
         $loginRedirect = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
             ->get(route('kasir.login'));
         $loginRedirect->assertRedirect(route('kasir.index'));
@@ -463,7 +472,9 @@ class NucomuFeatureTest extends TestCase
             ],
         ]);
 
-        $this->assertSame('completed', Order::findOrFail($orderId)->status);
+        /** @var Order $completedOrder */
+        $completedOrder = Order::findOrFail((int) $orderId);
+        $this->assertSame('completed', $completedOrder->status);
 
         // 9. Thermal receipt renders properly
         $receiptResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
@@ -494,7 +505,7 @@ class NucomuFeatureTest extends TestCase
         $this->assertTrue($dbMenu->is_available);
 
         // Simulasikan Admin selesai bekerja dan Kasir kembali menggunakan workspace.
-        auth()->logout();
+        Auth::logout();
 
         // Kasir sync endpoint sees the DB menu and its exact stock (20)
         $kasirUser = User::where('email', 'kasir@nucomu.com')->firstOrFail();
@@ -548,7 +559,7 @@ class NucomuFeatureTest extends TestCase
         );
 
         // Logout Admin dari konteks test, lalu pulihkan autentikasi Kasir dari cookie.
-        auth()->logout();
+        Auth::logout();
 
         $logoutResponse = $this->withUnencryptedCookie(
             KasirController::KASIR_COOKIE,
@@ -577,15 +588,17 @@ class NucomuFeatureTest extends TestCase
 
     public function test_kasir_renders_best_sellers_variant_options_and_stores_item_options_cleanly(): void
     {
-        \App\Models\User::create([
+        $this->travelTo(Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta'));
+
+        User::create([
             'name' => 'Kasir Nucomu',
             'email' => 'kasir@nucomu.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'role' => 'kasir',
         ]);
         $loginResponse = $this->post(route('kasir.login.post'), ['email' => 'kasir@nucomu.com', 'password' => 'password123']);
         $kasirCookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+        Auth::logout();
 
         $cat = Category::create([
             'name' => 'Minuman Signature',
@@ -626,7 +639,7 @@ class NucomuFeatureTest extends TestCase
         $pageResponse->assertSee('Extra Shot');
         $pageResponse->assertSee('Lihat Keranjang');
         $pageResponse->assertViewHas('qrisImageUrl');
-        $pageResponse->assertViewHas('bestSellerItems', fn($items) => $items->contains('id', $latte->id));
+        $pageResponse->assertViewHas('bestSellerItems', fn ($items) => $items->contains('id', $latte->id));
 
         $orderResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
             ->postJson(route('kasir.orders.store'), [
@@ -658,14 +671,18 @@ class NucomuFeatureTest extends TestCase
             ],
         ]);
 
-        $orderId = $orderResponse->json('order.id');
+        $orderId = (int) $orderResponse->json('order.id');
+        /** @var Order $order */
         $order = Order::with('items')->findOrFail($orderId);
         $this->assertCount(1, $order->items);
+        /** @var OrderItem|null $firstItem */
+        $firstItem = $order->items->first();
+        $this->assertNotNull($firstItem);
         $this->assertSame([
             ['name' => 'Iced', 'price' => 0],
             ['name' => 'Extra Shot', 'price' => 5000],
             'Catatan: Less ice, Less sugar',
-        ], $order->items->first()->options);
+        ], $firstItem->options);
     }
 
     public function test_admin_kasir_cookie_restores_authentication_after_session_expires(): void
@@ -675,7 +692,7 @@ class NucomuFeatureTest extends TestCase
             'role' => 'admin',
         ]);
 
-        $cookieValue = $admin->id . '|' . KasirController::generateCookieToken($admin);
+        $cookieValue = $admin->id.'|'.KasirController::generateCookieToken($admin);
 
         $response = $this->withUnencryptedCookie(
             KasirController::KASIR_COOKIE,
@@ -696,7 +713,7 @@ class NucomuFeatureTest extends TestCase
             'role' => 'customer',
         ]);
 
-        $cookieValue = $admin->id . '|' . KasirController::generateCookieToken($admin);
+        $cookieValue = $admin->id.'|'.KasirController::generateCookieToken($admin);
 
         $response = $this->actingAs($customer)
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookieValue)
@@ -716,7 +733,7 @@ class NucomuFeatureTest extends TestCase
             'role' => 'kasir',
         ]);
 
-        $cookieValue = $kasirB->id . '|' . KasirController::generateCookieToken($kasirB);
+        $cookieValue = $kasirB->id.'|'.KasirController::generateCookieToken($kasirB);
 
         $response = $this->actingAs($kasirA)
             ->withSession(['kasir_authenticated' => true])
@@ -725,6 +742,6 @@ class NucomuFeatureTest extends TestCase
 
         $response->assertOk();
         $this->assertAuthenticatedAs($kasirA);
-        $this->assertSame($kasirA->id, auth()->id());
+        $this->assertSame($kasirA->id, Auth::id());
     }
 }

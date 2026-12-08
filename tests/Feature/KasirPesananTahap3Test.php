@@ -8,7 +8,10 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Table;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class KasirPesananTahap3Test extends TestCase
@@ -17,10 +20,10 @@ class KasirPesananTahap3Test extends TestCase
 
     private function loginAsKasirAndGetCookie(): string
     {
-        \App\Models\User::create([
+        User::create([
             'name' => 'Kasir Nucomu',
             'email' => 'kasir@nucomu.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'role' => 'kasir',
         ]);
         $loginResponse = $this->post(route('kasir.login.post'), [
@@ -30,7 +33,7 @@ class KasirPesananTahap3Test extends TestCase
         $loginResponse->assertRedirect(route('kasir.index'));
 
         $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-        auth()->logout();
+        Auth::logout();
 
         return $cookieValue;
     }
