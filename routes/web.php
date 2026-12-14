@@ -21,15 +21,10 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\NucomuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
-use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteThemeController;
 use Illuminate\Support\Facades\Route;
 
-// ─────────────────────────────────────────────
-//  SEO & SITEMAP ROUTES
-// ─────────────────────────────────────────────
-Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.xml');
-Route::get('/sitemap-nucomu.xml', [SitemapController::class, 'index'])->name('sitemap.nucomu');
+// Sitemap routes (/sitemap.xml, /sitemap-nucomu.xml) are registered statelessly in bootstrap/app.php.
 
 // ─────────────────────────────────────────────
 //  PUBLIC ROUTES — NUCOMU CAFE (MATCHING NYOBA)
@@ -115,7 +110,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Protected admin routes
     Route::middleware('admin')->group(function () {
 
-        Route::get('/', fn() => redirect()->route('admin.dashboard'));
+        Route::get('/', fn () => redirect()->route('admin.dashboard'));
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // 1. Hero Section / Banner

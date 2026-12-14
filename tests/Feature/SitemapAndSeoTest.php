@@ -42,6 +42,9 @@ class SitemapAndSeoTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+        $this->assertStringContainsString('public', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=3600', (string) $response->headers->get('Cache-Control'));
+        $this->assertEmpty($response->headers->getCookies());
 
         $xml = simplexml_load_string((string) $response->getContent());
         $this->assertNotFalse($xml);
@@ -62,6 +65,9 @@ class SitemapAndSeoTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+        $this->assertStringContainsString('public', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=3600', (string) $response->headers->get('Cache-Control'));
+        $this->assertEmpty($response->headers->getCookies());
 
         $xml = simplexml_load_string((string) $response->getContent());
         $this->assertNotFalse($xml);
@@ -78,6 +84,8 @@ class SitemapAndSeoTest extends TestCase
         $homeResponse->assertSee('property="og:title"', false);
         $homeResponse->assertSee('application/ld+json', false);
         $homeResponse->assertSee('CafeOrCoffeeShop', false);
+        $homeResponse->assertSee('hasMap', false);
+        $homeResponse->assertSee('openingHoursSpecification', false);
         $homeResponse->assertSee('alternateName', false);
         $homeResponse->assertSee('Nucomu Cafe (Nucomu)', false);
 
@@ -97,6 +105,15 @@ class SitemapAndSeoTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('<link rel="canonical" href="https://nucomu.midverse.my.id/menu/nucomu-coffee">', false);
         $response->assertSee('<meta property="og:type" content="product">', false);
+    }
+
+    public function test_http_sitemap_request_on_production_domain_still_outputs_https_urls(): void
+    {
+        $response = $this->get('http://nucomu.midverse.my.id/sitemap.xml');
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('<loc>https://nucomu.midverse.my.id/</loc>', (string) $response->getContent());
+        $this->assertStringNotContainsString('<loc>http://nucomu.midverse.my.id', (string) $response->getContent());
     }
 
     public function test_transactional_pages_are_marked_noindex(): void

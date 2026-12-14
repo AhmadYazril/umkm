@@ -23,6 +23,9 @@
     <meta name="keywords" content="@yield('meta_keywords', 'nucomu, nucomu cafe, nucomu tulungagung, kopi nucomu, menu nucomu, cafe plosokandang tulungagung')">
     <meta name="application-name" content="{{ $layoutBrandName }}">
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large')">
+    @if(config('nucomu.integrations.google_site_verification'))
+        <meta name="google-site-verification" content="{{ config('nucomu.integrations.google_site_verification') }}">
+    @endif
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:locale" content="id_ID">
