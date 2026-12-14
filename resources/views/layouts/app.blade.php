@@ -38,9 +38,7 @@
     <meta name="twitter:title" content="@yield('title', $layoutBrandName . ' — Tempat Kembali, Rasa yang Dirindukan | Tulungagung')">
     <meta name="twitter:description" content="@yield('meta_description', $layoutBrandName . ' — Kafe bernuansa monokrom hangat di Tulungagung untuk menikmati kopi single origin, dessert artisanal, dan waktu yang tenang.')">
     <meta name="twitter:image" content="@yield('og_image', asset('images/nucomu/hero_flatlay_bg.jpg'))">
-    @if(!empty($layoutBrand['favicon_url']))
-        <link rel="icon" href="{{ $layoutBrand['favicon_url'] }}">
-    @endif
+    <link rel="icon" href="{{ !empty($layoutBrand['favicon_url']) ? $layoutBrand['favicon_url'] : asset('favicon.ico') }}">
     @stack('seo_schema')
 
     <!-- Anti-flicker Early State Resolver for Nucomu Opening Intro (Main Page Only) -->
