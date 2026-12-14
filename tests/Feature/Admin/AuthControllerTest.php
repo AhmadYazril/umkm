@@ -48,23 +48,27 @@ class AuthControllerTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
-    public function test_kasir_logging_in_via_admin_login_redirects_to_kasir_workspace(): void
+    public function test_kasir_logging_in_via_admin_login_is_rejected(): void
     {
-        $kasir = User::factory()->create([
+        User::factory()->create([
             'email' => 'kasir@nucomu.test',
             'password' => Hash::make('secret123'),
             'role' => 'kasir',
         ]);
 
-        $response = $this->post(route('admin.login.post'), [
-            'email' => 'kasir@nucomu.test',
-            'password' => 'secret123',
-        ]);
+        $response = $this->from(route('admin.login'))
+            ->post(route('admin.login.post'), [
+                'email' => 'kasir@nucomu.test',
+                'password' => 'secret123',
+            ]);
 
-        $response->assertRedirect(route('kasir.index'));
-        $response->assertSessionHas('kasir_authenticated', true);
-        $response->assertCookie(KasirController::KASIR_COOKIE);
-        $this->assertAuthenticatedAs($kasir);
+        $response->assertRedirect(route('admin.login'));
+        $response->assertSessionHasErrors([
+            'email' => 'Akun Anda tidak memiliki akses admin.',
+        ]);
+        $response->assertSessionMissing('kasir_authenticated');
+        $response->assertCookieMissing(KasirController::KASIR_COOKIE);
+        $this->assertGuest();
     }
 
     public function test_non_privileged_user_is_rejected_at_admin_login(): void
