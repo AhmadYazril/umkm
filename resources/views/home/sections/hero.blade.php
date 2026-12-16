@@ -28,7 +28,7 @@
      style="background-color: var(--hero-bg-color, {{ $initialHeroBgColor }}); transition: background-color 0.8s cubic-bezier(0.16, 1, 0.3, 1);">
 <section id="home"
          data-navbar-theme="{{ $initialHeroNavbarTheme }}"
-         class="relative min-h-[560px] sm:min-h-[580px] lg:min-h-[600px] flex items-center justify-center overflow-hidden border-b border-[var(--border-soft)] select-none group/hero"
+         class="relative min-h-[640px] sm:min-h-[720px] md:min-h-[580px] lg:min-h-[600px] flex items-center justify-center overflow-hidden border-b border-[var(--border-soft)] select-none group/hero"
          style="background-color: {{ $initialHeroBgColor }}; transition: background-color 0.8s ease;">
 
     <!-- Soft feathered ambient glow for subtle dark depth -->
@@ -316,7 +316,7 @@
         @endif
 
         <!-- Mobile Indicator Dots (4 Slide Hero Fallback: Tiramisu, Cheesecake, Spaghetti, Kopi Susu) -->
-        <div class="hero-controls-bar flex md:hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 items-center gap-2 bg-black/60 hover:bg-black/75 backdrop-blur-md pl-3.5 pr-2.5 py-1.5 rounded-full border border-white/20 shadow-md text-white select-none" id="mobile-hero-dots">
+        <div class="hero-controls-bar flex md:hidden absolute bottom-3.5 left-1/2 -translate-x-1/2 z-30 items-center gap-2 bg-black/60 hover:bg-black/75 backdrop-blur-md pl-3.5 pr-2.5 py-1.5 rounded-full border border-white/20 shadow-md text-white select-none" id="mobile-hero-dots">
             <div class="flex items-center gap-1.5" role="tablist" aria-label="Indikator Slide Mobile">
                 @for($mIdx = 0; $mIdx < 4; $mIdx++)
                     <button type="button"
@@ -356,7 +356,7 @@
             </button>
 
             <!-- Bottom Controls Bar: Dots, Pause/Play -->
-            <div class="hero-controls-bar absolute bottom-[76px] md:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 sm:gap-3 bg-black/55 hover:bg-black/70 backdrop-blur-md pl-3.5 pr-2.5 py-1.5 sm:py-2 rounded-full border border-white/20 text-white select-none shadow-md" id="default-hero-dots">
+            <div class="hero-controls-bar absolute bottom-3.5 md:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 sm:gap-3 bg-black/55 hover:bg-black/70 backdrop-blur-md pl-3.5 pr-2.5 py-1.5 sm:py-2 rounded-full border border-white/20 text-white select-none shadow-md" id="default-hero-dots">
                 <div class="flex items-center gap-1.5" role="tablist" aria-label="Indikator Slide Hero">
                     @foreach($slides as $idx => $s)
                         <button type="button"

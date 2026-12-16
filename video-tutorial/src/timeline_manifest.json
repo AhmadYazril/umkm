@@ -1,0 +1,202 @@
+{
+  "fps": 30,
+  "total_duration_s": 76.2,
+  "total_frames": 2286,
+  "scenes": {
+    "1": {
+      "name": "ADEGAN 1 - OPENING",
+      "start": 0.0,
+      "end": 7.1
+    },
+    "2": {
+      "name": "ADEGAN 2 - COMPANY PROFILE",
+      "start": 7.1,
+      "end": 18.4
+    },
+    "3": {
+      "name": "ADEGAN 3 - TRANSAKSI / PEMESANAN",
+      "start": 18.4,
+      "end": 40.6
+    },
+    "4": {
+      "name": "ADEGAN 4 - ULASAN & TESTIMONI",
+      "start": 40.6,
+      "end": 53.6
+    },
+    "5": {
+      "name": "ADEGAN 5 - RESERVASI ACARA",
+      "start": 53.6,
+      "end": 69.6
+    },
+    "6": {
+      "name": "ADEGAN 6 - PENUTUP",
+      "start": 69.6,
+      "end": 76.2
+    }
+  },
+  "cues": [
+    {
+      "id": "s1_1",
+      "scene": 1,
+      "start_s": 0.87,
+      "end_s": 4.377,
+      "subtitle": "Halo, mau ngopi santai tanpa ribet?"
+    },
+    {
+      "id": "s1_2",
+      "scene": 1,
+      "start_s": 4.377,
+      "end_s": 6.633,
+      "subtitle": "Yuk kenalan sama website Nucomu Caffe!"
+    },
+    {
+      "id": "s2_1",
+      "scene": 2,
+      "start_s": 7.7,
+      "end_s": 11.342,
+      "subtitle": "Di beranda ini, kamu bisa kenalan sama cerita Nucomu Caffe,"
+    },
+    {
+      "id": "s2_2",
+      "scene": 2,
+      "start_s": 11.342,
+      "end_s": 15.794,
+      "subtitle": "lihat menu andalan, sampai cek lokasi dan jam buka kami."
+    },
+    {
+      "id": "s3_a_1",
+      "scene": 3,
+      "start_s": 18.8,
+      "end_s": 23.678,
+      "subtitle": "Mau pesan? Pilih aja menu favoritmu, masukkan ke keranjang,"
+    },
+    {
+      "id": "s3_a_2",
+      "scene": 3,
+      "start_s": 23.678,
+      "end_s": 27.51,
+      "subtitle": "lalu buka keranjang dan isi data pemesan sesuai yang diminta."
+    },
+    {
+      "id": "s3_b_1",
+      "scene": 3,
+      "start_s": 28.1,
+      "end_s": 32.762,
+      "subtitle": "Kamu juga bisa tambahkan catatan, tapi ini opsional ya."
+    },
+    {
+      "id": "s3_b_2",
+      "scene": 3,
+      "start_s": 32.762,
+      "end_s": 39.201,
+      "subtitle": "Setelah itu, pilih metode bayar lalu konfirmasi pesanan. Mudah dan cepat banget!"
+    },
+    {
+      "id": "s4_1",
+      "scene": 4,
+      "start_s": 41.02,
+      "end_s": 43.652,
+      "subtitle": "Sudah menikmati kopi kami? Yuk bagikan kesan dan pengalamanmu"
+    },
+    {
+      "id": "s4_2",
+      "scene": 4,
+      "start_s": 43.652,
+      "end_s": 48.879,
+      "subtitle": "lewat ulasan dan testimoni langsung di website."
+    },
+    {
+      "id": "s4_3",
+      "scene": 4,
+      "start_s": 48.879,
+      "end_s": 52.759,
+      "subtitle": "Beri bintang, tulis nama dan komentar, lalu kirim."
+    },
+    {
+      "id": "s5_1",
+      "scene": 5,
+      "start_s": 54.02,
+      "end_s": 59.114,
+      "subtitle": "Punya acara ulang tahun, arisan, atau kumpul bareng teman?"
+    },
+    {
+      "id": "s5_2",
+      "scene": 5,
+      "start_s": 59.114,
+      "end_s": 62.277,
+      "subtitle": "Reservasi tempatnya di sini aja."
+    },
+    {
+      "id": "s5_3",
+      "scene": 5,
+      "start_s": 62.277,
+      "end_s": 68.76,
+      "subtitle": "Pilih paket acara, isi tanggal, jam, area, dan jumlah tamu, lalu kirim."
+    },
+    {
+      "id": "s6_1",
+      "scene": 6,
+      "start_s": 69.95,
+      "end_s": 75.728,
+      "subtitle": "Nucomu Caffe, tempat ngopi yang nyaman. Yuk kunjungi website kami sekarang!"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "s1",
+      "scene": 1,
+      "start_s": 0.85,
+      "end_s": 6.633,
+      "duration": 5.783,
+      "wav": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\bf7476c1-5096-48c3-86c5-171a914c950a\\scratch\\tts_v2\\s1.wav"
+    },
+    {
+      "id": "s2",
+      "scene": 2,
+      "start_s": 7.7,
+      "end_s": 15.794,
+      "duration": 8.094,
+      "wav": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\bf7476c1-5096-48c3-86c5-171a914c950a\\scratch\\tts_v2\\s2.wav"
+    },
+    {
+      "id": "s3_a",
+      "scene": 3,
+      "start_s": 18.8,
+      "end_s": 27.51,
+      "duration": 8.71,
+      "wav": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\bf7476c1-5096-48c3-86c5-171a914c950a\\scratch\\tts_v2\\s3_a.wav"
+    },
+    {
+      "id": "s3_b",
+      "scene": 3,
+      "start_s": 28.1,
+      "end_s": 39.201,
+      "duration": 11.101,
+      "wav": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\bf7476c1-5096-48c3-86c5-171a914c950a\\scratch\\tts_v2\\s3_b.wav"
+    },
+    {
+      "id": "s4",
+      "scene": 4,
+      "start_s": 41.0,
+      "end_s": 52.759,
+      "duration": 11.759,
+      "wav": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\bf7476c1-5096-48c3-86c5-171a914c950a\\scratch\\tts_v2\\s4.wav"
+    },
+    {
+      "id": "s5",
+      "scene": 5,
+      "start_s": 54.0,
+      "end_s": 68.76,
+      "duration": 14.76,
+      "wav": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\bf7476c1-5096-48c3-86c5-171a914c950a\\scratch\\tts_v2\\s5.wav"
+    },
+    {
+      "id": "s6",
+      "scene": 6,
+      "start_s": 69.95,
+      "end_s": 75.728,
+      "duration": 5.778,
+      "wav": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\bf7476c1-5096-48c3-86c5-171a914c950a\\scratch\\tts_v2\\s6.wav"
+    }
+  ]
+}

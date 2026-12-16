@@ -1,0 +1,596 @@
+{
+  "scene2": {
+    "clip": "clips/clip_s2.mp4",
+    "duration": 11.3,
+    "events": [
+      {
+        "t": 0.0,
+        "kind": "cursor",
+        "label": "hero_idle",
+        "pos": {
+          "x": 960,
+          "y": 520
+        }
+      },
+      {
+        "t": 2.098,
+        "kind": "scroll",
+        "label": "at_about",
+        "pos": {
+          "x": 980,
+          "y": 480
+        }
+      },
+      {
+        "t": 5.196,
+        "kind": "scroll",
+        "label": "at_menu",
+        "pos": {
+          "x": 960,
+          "y": 460
+        }
+      },
+      {
+        "t": 7.9,
+        "kind": "cursor",
+        "label": "hover_jam_buka",
+        "pos": {
+          "x": 600.1,
+          "y": 350.5,
+          "w": 72,
+          "h": 28.8,
+          "rx": 564.1,
+          "ry": 336.1
+        }
+      },
+      {
+        "t": 8.095,
+        "kind": "click",
+        "label": "click_jam_buka",
+        "pos": {
+          "x": 600.1,
+          "y": 350.5,
+          "w": 72,
+          "h": 28.8,
+          "rx": 564.1,
+          "ry": 336.1
+        }
+      }
+    ]
+  },
+  "scene3": {
+    "clip": "clips/clip_s3.mp4",
+    "duration": 22.2,
+    "events": [
+      {
+        "t": 0.0,
+        "kind": "cursor",
+        "label": "start_menu",
+        "pos": {
+          "x": 860,
+          "y": 320
+        }
+      },
+      {
+        "t": 1.25,
+        "kind": "cursor",
+        "label": "hover_menu_card",
+        "pos": {
+          "x": 960.0,
+          "y": 339.1,
+          "w": 174.7,
+          "h": 54.2,
+          "rx": 872.7,
+          "ry": 312.0
+        }
+      },
+      {
+        "t": 1.4,
+        "kind": "click",
+        "label": "open_menu_card",
+        "pos": {
+          "x": 960.0,
+          "y": 339.1,
+          "w": 174.7,
+          "h": 54.2,
+          "rx": 872.7,
+          "ry": 312.0
+        }
+      },
+      {
+        "t": 2.4,
+        "kind": "cursor",
+        "label": "hover_add_cart",
+        "pos": {
+          "x": 960.0,
+          "y": 523.2,
+          "w": 174.7,
+          "h": 32,
+          "rx": 872.7,
+          "ry": 507.2
+        }
+      },
+      {
+        "t": 2.566,
+        "kind": "click",
+        "label": "add_to_cart",
+        "pos": {
+          "x": 960.0,
+          "y": 523.2,
+          "w": 174.7,
+          "h": 32,
+          "rx": 872.7,
+          "ry": 507.2
+        }
+      },
+      {
+        "t": 4.65,
+        "kind": "cursor",
+        "label": "hover_floating_cart",
+        "pos": {
+          "x": 1820.6,
+          "y": 1035.8,
+          "w": 150.8,
+          "h": 40.4,
+          "rx": 1745.2,
+          "ry": 1015.6
+        }
+      },
+      {
+        "t": 4.8,
+        "kind": "click",
+        "label": "open_cart_drawer",
+        "pos": {
+          "x": 1820.6,
+          "y": 1035.8,
+          "w": 150.8,
+          "h": 40.4,
+          "rx": 1745.2,
+          "ry": 1015.6
+        }
+      },
+      {
+        "t": 5.7,
+        "kind": "cursor",
+        "label": "hover_checkout_btn",
+        "pos": {
+          "x": 1752.5,
+          "y": 996.8,
+          "w": 303,
+          "h": 44.8,
+          "rx": 1601,
+          "ry": 974.4
+        }
+      },
+      {
+        "t": 5.866,
+        "kind": "click",
+        "label": "open_checkout_form",
+        "pos": {
+          "x": 1752.5,
+          "y": 996.8,
+          "w": 303,
+          "h": 44.8,
+          "rx": 1601,
+          "ry": 974.4
+        }
+      },
+      {
+        "t": 6.132,
+        "kind": "cursor",
+        "label": "focus_name",
+        "pos": {
+          "x": 1752.5,
+          "y": 284.1,
+          "w": 303,
+          "h": 30.8,
+          "rx": 1601,
+          "ry": 268.7
+        }
+      },
+      {
+        "t": 6.399,
+        "kind": "cursor",
+        "label": "focus_phone",
+        "pos": {
+          "x": 1752.5,
+          "y": 340.5,
+          "w": 303,
+          "h": 30.8,
+          "rx": 1601,
+          "ry": 325.1
+        }
+      },
+      {
+        "t": 7.199,
+        "kind": "cursor",
+        "label": "focus_table",
+        "pos": {
+          "x": 1752.5,
+          "y": 396.8,
+          "w": 303,
+          "h": 30.8,
+          "rx": 1601,
+          "ry": 381.4
+        }
+      },
+      {
+        "t": 9.85,
+        "kind": "cursor",
+        "label": "focus_notes",
+        "pos": {
+          "x": 1752.5,
+          "y": 605.4,
+          "w": 303,
+          "h": 30.8,
+          "rx": 1601,
+          "ry": 590
+        }
+      },
+      {
+        "t": 11.067,
+        "kind": "typed",
+        "label": "notes_done",
+        "pos": {
+          "x": 1752.5,
+          "y": 605.4,
+          "w": 303,
+          "h": 30.8,
+          "rx": 1601,
+          "ry": 590
+        }
+      },
+      {
+        "t": 14.65,
+        "kind": "cursor",
+        "label": "hover_qris",
+        "pos": {
+          "x": 1752.5,
+          "y": 549.0,
+          "w": 96.7,
+          "h": 30.8,
+          "rx": 1704.1,
+          "ry": 533.6
+        }
+      },
+      {
+        "t": 14.8,
+        "kind": "click",
+        "label": "select_qris",
+        "pos": {
+          "x": 1752.5,
+          "y": 549.0,
+          "w": 96.7,
+          "h": 30.8,
+          "rx": 1704.1,
+          "ry": 533.6
+        }
+      },
+      {
+        "t": 16.05,
+        "kind": "cursor",
+        "label": "hover_submit_order",
+        "pos": {
+          "x": 1752.5,
+          "y": 1012.8,
+          "w": 303,
+          "h": 38.4,
+          "rx": 1601,
+          "ry": 993.7
+        }
+      },
+      {
+        "t": 16.2,
+        "kind": "click",
+        "label": "submit_order",
+        "pos": {
+          "x": 1752.5,
+          "y": 1012.8,
+          "w": 303,
+          "h": 38.4,
+          "rx": 1601,
+          "ry": 993.7
+        }
+      },
+      {
+        "t": 16.533,
+        "kind": "state",
+        "label": "order_success_visible",
+        "pos": {
+          "x": 1750,
+          "y": 420
+        }
+      }
+    ]
+  },
+  "scene4": {
+    "clip": "clips/clip_s4.mp4",
+    "duration": 13.0,
+    "events": [
+      {
+        "t": 0.0,
+        "kind": "cursor",
+        "label": "start_reviews",
+        "pos": {
+          "x": 960,
+          "y": 460
+        }
+      },
+      {
+        "t": 1.8,
+        "kind": "cursor",
+        "label": "hover_next_review",
+        "pos": {
+          "x": 1110.4,
+          "y": 683.1,
+          "w": 28.8,
+          "h": 28.8,
+          "rx": 1096,
+          "ry": 668.7
+        }
+      },
+      {
+        "t": 1.933,
+        "kind": "click",
+        "label": "next_review",
+        "pos": {
+          "x": 1110.4,
+          "y": 683.1,
+          "w": 28.8,
+          "h": 28.8,
+          "rx": 1096,
+          "ry": 668.7
+        }
+      },
+      {
+        "t": 4.85,
+        "kind": "cursor",
+        "label": "hover_tulis_ulasan",
+        "pos": {
+          "x": 1039.2,
+          "y": 212.5,
+          "w": 113.7,
+          "h": 33.6,
+          "rx": 982.4,
+          "ry": 195.8
+        }
+      },
+      {
+        "t": 5.0,
+        "kind": "click",
+        "label": "open_review_modal",
+        "pos": {
+          "x": 1039.2,
+          "y": 212.5,
+          "w": 113.7,
+          "h": 33.6,
+          "rx": 982.4,
+          "ry": 195.8
+        }
+      },
+      {
+        "t": 7.95,
+        "kind": "cursor",
+        "label": "hover_star_5",
+        "pos": {
+          "x": 898.2,
+          "y": 377.7,
+          "w": 21.6,
+          "h": 25.6,
+          "rx": 887.4,
+          "ry": 364.9
+        }
+      },
+      {
+        "t": 8.099,
+        "kind": "click",
+        "label": "select_5_stars",
+        "pos": {
+          "x": 898.2,
+          "y": 377.7,
+          "w": 21.6,
+          "h": 25.6,
+          "rx": 887.4,
+          "ry": 364.9
+        }
+      },
+      {
+        "t": 8.266,
+        "kind": "cursor",
+        "label": "focus_reviewer_name",
+        "pos": {
+          "x": 960.0,
+          "y": 434.6,
+          "w": 369.2,
+          "h": 30.8,
+          "rx": 775.4,
+          "ry": 419.2
+        }
+      },
+      {
+        "t": 8.532,
+        "kind": "cursor",
+        "label": "focus_review_comment",
+        "pos": {
+          "x": 960.0,
+          "y": 632.6,
+          "w": 369.2,
+          "h": 69.2,
+          "rx": 775.4,
+          "ry": 598.0
+        }
+      },
+      {
+        "t": 11.7,
+        "kind": "cursor",
+        "label": "hover_kirim_ulasan",
+        "pos": {
+          "x": 1099.2,
+          "y": 806.3,
+          "w": 90.9,
+          "h": 25.6,
+          "rx": 1053.8,
+          "ry": 793.5
+        }
+      },
+      {
+        "t": 11.865,
+        "kind": "click",
+        "label": "submit_review",
+        "pos": {
+          "x": 1099.2,
+          "y": 806.3,
+          "w": 90.9,
+          "h": 25.6,
+          "rx": 1053.8,
+          "ry": 793.5
+        }
+      }
+    ]
+  },
+  "scene5": {
+    "clip": "clips/clip_s5.mp4",
+    "duration": 16.0,
+    "events": [
+      {
+        "t": 0.0,
+        "kind": "cursor",
+        "label": "start_reservasi",
+        "pos": {
+          "x": 960,
+          "y": 380
+        }
+      },
+      {
+        "t": 7.95,
+        "kind": "cursor",
+        "label": "hover_paket_birthday",
+        "pos": {
+          "x": 1104.2,
+          "y": 564.8,
+          "w": 277.2,
+          "h": 83.5,
+          "rx": 965.6,
+          "ry": 523.0
+        }
+      },
+      {
+        "t": 8.166,
+        "kind": "click",
+        "label": "select_paket_birthday",
+        "pos": {
+          "x": 1104.2,
+          "y": 564.8,
+          "w": 277.2,
+          "h": 83.5,
+          "rx": 965.6,
+          "ry": 523.0
+        }
+      },
+      {
+        "t": 9.698,
+        "kind": "cursor",
+        "label": "focus_res_name",
+        "pos": {
+          "x": 806.9,
+          "y": 159.7,
+          "w": 293.4,
+          "h": 48,
+          "rx": 660.2,
+          "ry": 135.7
+        }
+      },
+      {
+        "t": 10.364,
+        "kind": "cursor",
+        "label": "set_res_date",
+        "pos": {
+          "x": 806.9,
+          "y": 241.3,
+          "w": 293.4,
+          "h": 48,
+          "rx": 660.2,
+          "ry": 217.3
+        }
+      },
+      {
+        "t": 10.764,
+        "kind": "cursor",
+        "label": "set_res_time",
+        "pos": {
+          "x": 1113.1,
+          "y": 241.3,
+          "w": 293.4,
+          "h": 48,
+          "rx": 966.4,
+          "ry": 217.3
+        }
+      },
+      {
+        "t": 11.165,
+        "kind": "cursor",
+        "label": "select_area_indoor",
+        "pos": {
+          "x": 807.7,
+          "y": 423.3,
+          "w": 295,
+          "h": 79.2,
+          "rx": 660.2,
+          "ry": 383.7
+        }
+      },
+      {
+        "t": 11.165,
+        "kind": "click",
+        "label": "click_area_indoor",
+        "pos": {
+          "x": 807.7,
+          "y": 423.3,
+          "w": 295,
+          "h": 79.2,
+          "rx": 660.2,
+          "ry": 383.7
+        }
+      },
+      {
+        "t": 11.565,
+        "kind": "cursor",
+        "label": "focus_res_guests",
+        "pos": {
+          "x": 806.9,
+          "y": 322.9,
+          "w": 293.4,
+          "h": 48,
+          "rx": 660.2,
+          "ry": 298.9
+        }
+      },
+      {
+        "t": 14.4,
+        "kind": "cursor",
+        "label": "hover_res_submit",
+        "pos": {
+          "x": 960.0,
+          "y": 887.1,
+          "w": 599.6,
+          "h": 48,
+          "rx": 660.2,
+          "ry": 863.1
+        }
+      },
+      {
+        "t": 14.697,
+        "kind": "click",
+        "label": "submit_res",
+        "pos": {
+          "x": 960.0,
+          "y": 887.1,
+          "w": 599.6,
+          "h": 48,
+          "rx": 660.2,
+          "ry": 863.1
+        }
+      }
+    ]
+  }
+}

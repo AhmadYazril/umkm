@@ -1,0 +1,37 @@
+NASKAH DUBBING (VOICE OVER) — PANDUAN WEBSITE NUCOMU CAFFE
+Durasi Target: 76.20 detik (30 fps, 1920x1080)
+Suara: Perempuan (Bahasa Indonesia, ramah, hangat seperti barista, tempo sedang & natural)
+================================================================
+
+ADEGAN 1 - OPENING (00.00s - 07.10s)
+Narasi: "Halo, mau ngopi santai tanpa ribet? Yuk kenalan sama website Nucomu Caffe!"
+  - [00.87s - 04.38s] Halo, mau ngopi santai tanpa ribet?
+  - [04.38s - 06.63s] Yuk kenalan sama website Nucomu Caffe!
+
+ADEGAN 2 - COMPANY PROFILE (07.10s - 18.40s)
+Narasi: "Di beranda ini, kamu bisa kenalan sama cerita Nucomu Caffe, lihat menu andalan, sampai cek lokasi dan jam buka kami."
+  - [07.70s - 11.34s] Di beranda ini, kamu bisa kenalan sama cerita Nucomu Caffe,
+  - [11.34s - 15.79s] lihat menu andalan, sampai cek lokasi dan jam buka kami.
+
+ADEGAN 3 - TRANSAKSI / PEMESANAN (18.40s - 40.60s)
+Narasi: "Mau pesan? Pilih aja menu favoritmu, masukkan ke keranjang, lalu buka keranjang dan isi data pemesan sesuai yang diminta. Kamu juga bisa tambahkan catatan, tapi ini opsional ya. Setelah itu, pilih metode bayar lalu konfirmasi pesanan. Mudah dan cepat banget!"
+  - [18.80s - 23.68s] Mau pesan? Pilih aja menu favoritmu, masukkan ke keranjang,
+  - [23.68s - 27.51s] lalu buka keranjang dan isi data pemesan sesuai yang diminta.
+  - [28.10s - 32.76s] Kamu juga bisa tambahkan catatan, tapi ini opsional ya.
+  - [32.76s - 39.20s] Setelah itu, pilih metode bayar lalu konfirmasi pesanan. Mudah dan cepat banget!
+
+ADEGAN 4 - ULASAN & TESTIMONI (40.60s - 53.60s)
+Narasi: "Sudah menikmati kopi kami? Yuk bagikan kesan dan pengalamanmu lewat ulasan dan testimoni langsung di website. Beri bintang, tulis nama dan komentar, lalu kirim."
+  - [41.02s - 43.65s] Sudah menikmati kopi kami? Yuk bagikan kesan dan pengalamanmu
+  - [43.65s - 48.88s] lewat ulasan dan testimoni langsung di website.
+  - [48.88s - 52.76s] Beri bintang, tulis nama dan komentar, lalu kirim.
+
+ADEGAN 5 - RESERVASI ACARA (53.60s - 69.60s)
+Narasi: "Punya acara ulang tahun, arisan, atau kumpul bareng teman? Reservasi tempatnya di sini aja. Pilih paket acara, isi tanggal, jam, area, dan jumlah tamu, lalu kirim."
+  - [54.02s - 59.11s] Punya acara ulang tahun, arisan, atau kumpul bareng teman?
+  - [59.11s - 62.28s] Reservasi tempatnya di sini aja.
+  - [62.28s - 68.76s] Pilih paket acara, isi tanggal, jam, area, dan jumlah tamu, lalu kirim.
+
+ADEGAN 6 - PENUTUP (69.60s - 76.20s)
+Narasi: "Nucomu Caffe, tempat ngopi yang nyaman. Yuk kunjungi website kami sekarang!"
+  - [69.95s - 75.73s] Nucomu Caffe, tempat ngopi yang nyaman. Yuk kunjungi website kami sekarang!
