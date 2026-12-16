@@ -1,5 +1,0 @@
-<?php
-
-$nama = "Alma";
-
-echo ;

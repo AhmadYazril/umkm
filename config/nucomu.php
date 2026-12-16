@@ -53,6 +53,7 @@ return [
     'integrations' => [
         'google_places_api_key' => env('GOOGLE_PLACES_API_KEY', null),
         'google_place_id' => env('GOOGLE_PLACE_ID', null),
+        'google_site_verification' => env('GOOGLE_SITE_VERIFICATION', null),
     ],
 
     'facilities' => [

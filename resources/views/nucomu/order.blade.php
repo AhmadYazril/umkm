@@ -172,11 +172,15 @@
                 {{-- MENU CARDS GRID (2-column compact on mobile, 2 on sm, 3 on xl) --}}
                 <div class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4" id="menuGrid">
                     @forelse($menus as $menu)
+                        @php
+                            $menuStockVal = isset($menu->stock) && $menu->stock !== null ? max(0, (int) $menu->stock) : 25;
+                        @endphp
                         <div class="menu-card glass-card rounded-2xl overflow-hidden border border-[var(--border)] transition-all duration-200 hover:border-[var(--border-strong)] flex flex-col"
                              data-cat="{{ $menu->category?->slug ?? 'other' }}"
                              data-id="{{ $menu->id }}"
                              data-name="{{ $menu->name }}"
-                             data-price="{{ $menu->price }}">
+                             data-price="{{ $menu->price }}"
+                             data-stock="{{ $menuStockVal }}">
 
                             {{-- Image --}}
                             <div class="relative h-32 sm:h-44 bg-[var(--media-bg)] overflow-hidden">
@@ -256,10 +260,17 @@
                                 @endif
 
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mt-2.5 sm:mt-3">
-                                    <span class="text-[var(--text)] font-black text-xs sm:text-base font-mono tabular-nums">
-                                        Rp {{ number_format($menu->price, 0, ',', '.') }}
-                                    </span>
-                                    <button type="button" onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->price }})"
+                                    <div>
+                                        <span class="text-[var(--text)] font-black text-xs sm:text-base font-mono tabular-nums block">
+                                            Rp {{ number_format($menu->price, 0, ',', '.') }}
+                                        </span>
+                                        @if($menuStockVal > 0 && $menuStockVal <= 5)
+                                            <span class="inline-block mt-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                                                Stok tinggal {{ $menuStockVal }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <button type="button" onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->price }}, {{ $menuStockVal }})"
                                             class="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] text-[11px] sm:text-xs font-bold hover:bg-[var(--accent-solid-hover)] active:scale-95 transition-all">
                                         <i class="fa-solid fa-plus text-[10px] sm:text-xs"></i> Tambah
                                     </button>
@@ -1119,14 +1130,38 @@
         // ============================================
         // CART STATE & TOTAL CALCULATION
         // ============================================
-        function addToCart(id, name, price) {
+        function addToCart(id, name, price, stock = null) {
+            const cardEl = document.querySelector(`.menu-card[data-id="${id}"]`);
+            const resolvedStock = stock !== null && stock !== undefined
+                ? parseInt(stock, 10)
+                : (cardEl && cardEl.dataset.stock !== undefined ? parseInt(cardEl.dataset.stock, 10) : null);
+            const currentQty = cart[id] ? cart[id].qty : 0;
+
+            if (resolvedStock !== null && !Number.isNaN(resolvedStock)) {
+                if (resolvedStock <= 0) {
+                    showAddedToast(`Stok ${name} sedang habis.`);
+                    return;
+                }
+                if (currentQty >= resolvedStock) {
+                    showAddedToast(`Stok ${name} tinggal ${resolvedStock} lagi (batas maksimal tercapai).`);
+                    return;
+                }
+            }
+
             if (cart[id]) {
                 cart[id].qty += 1;
+                if (resolvedStock !== null && !Number.isNaN(resolvedStock)) {
+                    cart[id].stock = resolvedStock;
+                }
             } else {
-                cart[id] = { name, price, qty: 1 };
+                cart[id] = { name, price, qty: 1, stock: resolvedStock };
             }
             renderCart();
-            showAddedToast(name);
+            if (resolvedStock !== null && !Number.isNaN(resolvedStock) && resolvedStock <= 5) {
+                showAddedToast(`${name} (Stok tinggal ${resolvedStock} lagi!)`);
+            } else {
+                showAddedToast(name);
+            }
         }
 
         function showAddedToast(itemName) {
@@ -1138,12 +1173,16 @@
                 clearTimeout(window.toastTimer);
                 window.toastTimer = setTimeout(() => {
                     toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
-                }, 2200);
+                }, 2600);
             }
         }
 
         function updateQty(id, delta) {
             if (!cart[id]) return;
+            if (delta > 0 && cart[id].stock !== null && cart[id].stock !== undefined && cart[id].qty + delta > cart[id].stock) {
+                showAddedToast(`Stok ${cart[id].name} hanya tersisa ${cart[id].stock}.`);
+                return;
+            }
             cart[id].qty += delta;
             if (cart[id].qty <= 0) {
                 delete cart[id];
@@ -1190,17 +1229,26 @@
                 const lineTotal = item.price * item.qty;
                 subtotal += lineTotal;
                 totalQty += item.qty;
+                const itemStock = (item.stock !== null && item.stock !== undefined) ? parseInt(item.stock, 10) : null;
+                const atMaxStock = itemStock !== null && !Number.isNaN(itemStock) && item.qty >= itemStock;
+                const stockNoteHtml = (itemStock !== null && !Number.isNaN(itemStock) && itemStock <= 5)
+                    ? `<p class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Stok tinggal ${itemStock}${atMaxStock ? ' (maks.)' : ''}</p>`
+                    : '';
+                const plusBtnClass = atMaxStock
+                    ? 'qty-btn w-6 h-6 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text-muted)] opacity-55 text-xs flex items-center justify-center font-bold cursor-not-allowed'
+                    : 'qty-btn w-6 h-6 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] text-xs flex items-center justify-center font-bold transition-colors';
 
                 html += `
                 <div class="flex items-center justify-between py-2 border-b border-[var(--border-soft)] last:border-0">
                     <div class="flex-1 min-w-0 pr-2">
                         <p class="text-xs font-bold text-[var(--text)] truncate">${item.name}</p>
                         <p class="text-[10px] text-[var(--text-muted)] font-mono">Rp ${item.price.toLocaleString('id-ID')} × ${item.qty} = <span class="text-[var(--text)] font-bold">Rp ${lineTotal.toLocaleString('id-ID')}</span></p>
+                        ${stockNoteHtml}
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button type="button" onclick="updateQty(${id}, -1)" class="qty-btn w-6 h-6 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--text)] text-xs flex items-center justify-center font-bold transition-colors">−</button>
                         <span class="text-xs font-bold text-[var(--text)] w-5 text-center font-mono">${item.qty}</span>
-                        <button type="button" onclick="updateQty(${id}, 1)" class="qty-btn w-6 h-6 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] text-xs flex items-center justify-center font-bold transition-colors">+</button>
+                        <button type="button" onclick="updateQty(${id}, 1)" ${atMaxStock ? 'aria-disabled="true"' : ''} class="${plusBtnClass}">+</button>
                     </div>
                 </div>`;
             });
@@ -1460,7 +1508,7 @@
                 for (const card of cards) {
                     const cardName = (card.dataset.name || '').trim().toLowerCase();
                     if (cardName && (cardName === targetLower || cardName.includes(targetLower) || targetLower.includes(cardName))) {
-                        addToCart(parseInt(card.dataset.id), card.dataset.name, parseInt(card.dataset.price));
+                        addToCart(parseInt(card.dataset.id), card.dataset.name, parseInt(card.dataset.price), card.dataset.stock !== undefined ? parseInt(card.dataset.stock) : null);
                         break;
                     }
                 }

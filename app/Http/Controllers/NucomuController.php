@@ -1653,6 +1653,8 @@ class NucomuController extends Controller
                     'id' => $index + 1,
                     'name' => $m['name'],
                     'price' => (int) $m['price'],
+                    'stock' => 25,
+                    'is_available' => true,
                     'description' => $m['short_info'] ?? '',
                     'image' => $m['image'] ?? null,
                     'is_featured' => false,
@@ -1791,6 +1793,7 @@ class NucomuController extends Controller
 
         $normalizedItems = [];
         $menuExistsInDb = Menu::exists();
+        $requestedQtyByMenu = [];
 
         foreach ($request->input('items') as $idx => $item) {
             $rawQty = $item['qty'] ?? null;
@@ -1835,6 +1838,28 @@ class NucomuController extends Controller
                     return response()->json([
                         'success' => false,
                         'message' => "Menu '{$menu->name}' sedang tidak tersedia saat ini.",
+                    ], 422);
+                }
+
+                $availableStock = $menu->stock !== null ? max(0, (int) $menu->stock) : null;
+                if ($availableStock !== null && $availableStock <= 0) {
+                    return response()->json([
+                        'success' => false,
+                        'code' => 'OUT_OF_STOCK',
+                        'menu_id' => $menu->id,
+                        'available_stock' => 0,
+                        'message' => "Stok '{$menu->name}' sedang habis saat ini.",
+                    ], 422);
+                }
+
+                $requestedQtyByMenu[$menu->id] = ($requestedQtyByMenu[$menu->id] ?? 0) + $qty;
+                if ($availableStock !== null && $requestedQtyByMenu[$menu->id] > $availableStock) {
+                    return response()->json([
+                        'success' => false,
+                        'code' => 'INSUFFICIENT_STOCK',
+                        'menu_id' => $menu->id,
+                        'available_stock' => $availableStock,
+                        'message' => "Stok '{$menu->name}' tinggal {$availableStock} lagi. Jumlah pesanan Anda melebihi stok yang tersedia.",
                     ], 422);
                 }
 
@@ -2837,6 +2862,10 @@ class NucomuController extends Controller
     {
         return $liveMenus->map(function (Menu $menu): array {
             $catSlug = $menu->category ? ($menu->category->slug ?: Str::slug($menu->category->name)) : 'coffee';
+            $stock = $menu->stock !== null ? max(0, (int) $menu->stock) : ($menu->is_available ? 25 : 0);
+            if (! $menu->is_available) {
+                $stock = 0;
+            }
 
             return [
                 'id' => $menu->slug ?: 'menu-'.$menu->id,
@@ -2848,7 +2877,8 @@ class NucomuController extends Controller
                 'price_formatted' => 'Rp '.number_format((int) $menu->price, 0, ',', '.'),
                 'short_info' => $menu->description ?: 'Racikan pilihan Nucomu Cafe.',
                 'image' => $menu->image_url,
-                'is_available' => (bool) $menu->is_available,
+                'stock' => $stock,
+                'is_available' => $stock > 0 && (bool) $menu->is_available,
                 'options' => $menu->options->isNotEmpty()
                     ? $this->formatMenuOptionsForCard($menu->options)
                     : [],
@@ -2862,6 +2892,7 @@ class NucomuController extends Controller
      * @param  Collection<int, Menu>  $liveMenus
      * @return array<int, array{
      *     id: string,
+     *     menu_id: int,
      *     name: string,
      *     display_title: string,
      *     category: string,
@@ -2870,13 +2901,19 @@ class NucomuController extends Controller
      *     price_formatted: string,
      *     description: string,
      *     image: string,
-     *     video: null
+     *     video: null,
+     *     stock: int,
+     *     is_available: bool
      * }>
      */
     private function buildHomeBestMenu(Collection $liveMenus): array
     {
         return $liveMenus->take(4)->map(function (Menu $menu): array {
             $catSlug = $menu->category ? ($menu->category->slug ?: Str::slug($menu->category->name)) : 'coffee';
+            $stock = $menu->stock !== null ? max(0, (int) $menu->stock) : ($menu->is_available ? 25 : 0);
+            if (! $menu->is_available) {
+                $stock = 0;
+            }
 
             return [
                 'id' => $menu->slug ?: 'menu-'.$menu->id,
@@ -2890,6 +2927,8 @@ class NucomuController extends Controller
                 'description' => $menu->description ?: 'Racikan pilihan terbaik dari dapur Nucomu Cafe.',
                 'image' => $menu->image_url,
                 'video' => null,
+                'stock' => $stock,
+                'is_available' => $stock > 0 && (bool) $menu->is_available,
             ];
         })->values()->all();
     }

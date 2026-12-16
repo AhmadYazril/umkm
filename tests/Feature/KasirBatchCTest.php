@@ -11,10 +11,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
-<<<<<<< HEAD
-=======
 use Illuminate\Support\Facades\Hash;
->>>>>>> dcb1ef84321f568354b1417c994ef92947b4c02b
 use Tests\TestCase;
 
 class KasirBatchCTest extends TestCase
@@ -46,14 +43,9 @@ class KasirBatchCTest extends TestCase
 
         $loginResponse->assertRedirect(route('kasir.index'));
 
-<<<<<<< HEAD
-        $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
-=======
         $cookieValue = $loginResponse
             ->getCookie(KasirController::KASIR_COOKIE, false)
             ->getValue();
-
->>>>>>> dcb1ef84321f568354b1417c994ef92947b4c02b
         Auth::logout();
 
         return $cookieValue;
@@ -322,8 +314,8 @@ class KasirBatchCTest extends TestCase
         if ($nodeBinary) {
             foreach ($matches[1] as $idx => $scriptContent) {
                 $tmpFile = sys_get_temp_dir()
-                    .DIRECTORY_SEPARATOR
-                    .'kasir_test_script_'.$idx.'.js';
+                    . DIRECTORY_SEPARATOR
+                    . 'kasir_test_script_' . $idx . '.js';
 
                 file_put_contents($tmpFile, $scriptContent);
 
@@ -331,7 +323,7 @@ class KasirBatchCTest extends TestCase
                 $ret = 0;
 
                 exec(
-                    '"'.$nodeBinary.'" -c "'.$tmpFile.'" 2>&1',
+                    '"' . $nodeBinary . '" -c "' . $tmpFile . '" 2>&1',
                     $out,
                     $ret
                 );
@@ -342,7 +334,7 @@ class KasirBatchCTest extends TestCase
                     0,
                     $ret,
                     "Syntax error found in inline script {$idx}: "
-                    .implode("\n", $out)
+                        . implode("\n", $out)
                 );
             }
         }

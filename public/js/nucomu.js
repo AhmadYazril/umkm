@@ -2429,6 +2429,18 @@ window.switchBestMenuItem = function(index) {
             orderBtn.setAttribute('aria-label', `Pesan ${item.name} ke Keranjang`);
         }
 
+        const stockBadge = document.getElementById('best-hero-stock-badge');
+        const stockText = document.getElementById('best-hero-stock-text');
+        const itemStock = (item && item.stock !== undefined && item.stock !== null) ? parseInt(item.stock, 10) : null;
+        if (stockBadge && stockText) {
+            if (itemStock !== null && !Number.isNaN(itemStock) && itemStock > 0 && itemStock <= 5) {
+                stockText.textContent = `Stok tinggal ${itemStock}`;
+                stockBadge.classList.remove('hidden');
+            } else {
+                stockBadge.classList.add('hidden');
+            }
+        }
+
         const videoEl = document.getElementById('best-hero-video');
         if (item.video && videoEl) {
             const source = videoEl.querySelector('source');
@@ -2523,11 +2535,18 @@ window.orderCurrentBestMenuItem = function() {
         ? activeItem.image
         : (imgEl ? (imgEl.currentSrc || imgEl.getAttribute('src') || '') : '');
 
+    const itemStock = (activeItem && activeItem.stock !== undefined && activeItem.stock !== null)
+        ? parseInt(activeItem.stock, 10)
+        : null;
+
     if (typeof window.addToCart !== 'function') {
         return;
     }
 
-    window.addToCart(itemId, name, numericPrice, [], imgSrc);
+    const added = window.addToCart(itemId, name, numericPrice, [], imgSrc, itemStock) !== false;
+    if (!added) {
+        return;
+    }
 
     if (orderBtn) {
         orderBtn.classList.add('is-added');

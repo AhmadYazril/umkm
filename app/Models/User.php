@@ -44,7 +44,7 @@ class User extends Authenticatable
 
     public function isKasir(): bool
     {
-        return in_array($this->role, ['kasir', 'admin'], true);
+        return $this->role === 'kasir';
     }
 
     /**
@@ -58,10 +58,10 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute(): string
     {
-        if ($this->avatar && file_exists(public_path('uploads/avatars/'.$this->avatar))) {
-            return asset('uploads/avatars/'.$this->avatar);
+        if ($this->avatar && file_exists(public_path('uploads/avatars/' . $this->avatar))) {
+            return asset('uploads/avatars/' . $this->avatar);
         }
 
-        return 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&background=191919&color=ffffff&bold=true';
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=191919&color=ffffff&bold=true';
     }
 }

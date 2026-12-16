@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Support\FileUploadHelper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
+
 
 class ProfileController extends Controller
 {
@@ -15,7 +18,8 @@ class ProfileController extends Controller
      */
     public function index()
     {
-        $user = auth()->user();
+        /** @var User $user */
+        $user = Auth::user();
 
         return view('admin.profile.index', compact('user'));
     }
@@ -25,11 +29,12 @@ class ProfileController extends Controller
      */
     public function update(Request $request)
     {
-        $user = auth()->user();
+        /** @var User $user */
+        $user = Auth::user();
 
         $request->validate([
             'name' => 'required|string|max:100',
-            'email' => 'required|email|max:150|unique:users,email,'.$user->id,
+            'email' => 'required|email|max:150|unique:users,email,' . $user->id,
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'name.required' => 'Nama lengkap admin wajib diisi.',
@@ -54,11 +59,11 @@ class ProfileController extends Controller
                 $file = $request->file('avatar');
 
                 // Delete old avatar if exists
-                if ($user->avatar && file_exists(public_path('uploads/avatars/'.$user->avatar))) {
-                    @unlink(public_path('uploads/avatars/'.$user->avatar));
+                if ($user->avatar && file_exists(public_path('uploads/avatars/' . $user->avatar))) {
+                    @unlink(public_path('uploads/avatars/' . $user->avatar));
                 }
 
-                $filename = 'avatar_'.$user->id.'_'.time().'.'.$file->getClientOriginalExtension();
+                $filename = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
                 $file->move($uploadDir, $filename);
                 $user->avatar = $filename;
             }
@@ -67,7 +72,7 @@ class ProfileController extends Controller
 
             return back()->with('success', 'Profil admin berhasil diperbarui.');
         } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Gagal memperbarui profil: '.$e->getMessage());
+            return back()->withInput()->with('error', 'Gagal memperbarui profil: ' . $e->getMessage());
         }
     }
 
@@ -76,7 +81,8 @@ class ProfileController extends Controller
      */
     public function updatePassword(Request $request)
     {
-        $user = auth()->user();
+        /** @var User $user */
+        $user = Auth::user();
 
         $request->validate([
             'current_password' => 'required|string',
@@ -105,10 +111,11 @@ class ProfileController extends Controller
      */
     public function removeAvatar()
     {
-        $user = auth()->user();
+        /** @var User $user */
+        $user = Auth::user();
 
-        if ($user->avatar && file_exists(public_path('uploads/avatars/'.$user->avatar))) {
-            @unlink(public_path('uploads/avatars/'.$user->avatar));
+        if ($user->avatar && file_exists(public_path('uploads/avatars/' . $user->avatar))) {
+            @unlink(public_path('uploads/avatars/' . $user->avatar));
         }
 
         $user->avatar = null;

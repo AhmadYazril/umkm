@@ -14,7 +14,7 @@ class SitemapController extends Controller
      */
     public function index(Request $request): Response
     {
-        $baseUrl = rtrim($request->getSchemeAndHttpHost(), '/');
+        $baseUrl = $this->resolveBaseUrl($request);
         $entries = $this->buildUrlEntries($baseUrl);
         $xml = $this->renderXml($entries);
 
@@ -22,6 +22,25 @@ class SitemapController extends Controller
             'Content-Type' => 'application/xml; charset=UTF-8',
             'Cache-Control' => 'public, max-age=3600',
         ]);
+    }
+
+    /**
+     * Resolve canonical HTTPS base URL in production while preserving local dev hosts.
+     */
+    private function resolveBaseUrl(Request $request): string
+    {
+        $host = strtolower($request->getHost());
+        $schemeAndHost = rtrim($request->getSchemeAndHttpHost(), '/');
+
+        if ($host === 'nucomu.midverse.my.id' || $host === 'www.nucomu.midverse.my.id') {
+            return 'https://nucomu.midverse.my.id';
+        }
+
+        if (app()->environment('production') && ! str_ends_with($host, '.test') && ! in_array($host, ['localhost', '127.0.0.1'], true)) {
+            return preg_replace('/^http:/i', 'https:', $schemeAndHost) ?? $schemeAndHost;
+        }
+
+        return $schemeAndHost;
     }
 
     /**

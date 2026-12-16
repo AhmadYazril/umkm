@@ -22,7 +22,7 @@ class NucomuFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_account_can_login_to_kasir_with_explicit_credentials(): void
+    public function test_admin_account_cannot_login_to_kasir(): void
     {
         $admin = User::factory()->create([
             'email' => 'admin-kasir-test@nucomu.com',
@@ -35,12 +35,10 @@ class NucomuFeatureTest extends TestCase
             'password' => 'password123',
         ]);
 
-        $response->assertRedirect(route('kasir.index'));
-        $response->assertSessionHas('kasir_authenticated', true);
-        $response->assertCookie(KasirController::KASIR_COOKIE);
-        $this->assertAuthenticatedAs($admin);
+        $response->assertSessionHasErrors(['password']);
+        $response->assertSessionMissing('kasir_authenticated');
+        $this->assertGuest();
     }
-
     public function test_nucomu_home_page_loads_successfully(): void
     {
         $response = $this->get('/');
@@ -639,7 +637,7 @@ class NucomuFeatureTest extends TestCase
         $pageResponse->assertSee('Extra Shot');
         $pageResponse->assertSee('Lihat Keranjang');
         $pageResponse->assertViewHas('qrisImageUrl');
-        $pageResponse->assertViewHas('bestSellerItems', fn ($items) => $items->contains('id', $latte->id));
+        $pageResponse->assertViewHas('bestSellerItems', fn($items) => $items->contains('id', $latte->id));
 
         $orderResponse = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookieValue)
             ->postJson(route('kasir.orders.store'), [
@@ -685,24 +683,23 @@ class NucomuFeatureTest extends TestCase
         ], $firstItem->options);
     }
 
-    public function test_admin_kasir_cookie_restores_authentication_after_session_expires(): void
+    public function test_admin_cookie_cannot_restore_kasir_authentication(): void
     {
         $admin = User::factory()->create([
             'email' => 'admin-cookie-test@nucomu.com',
             'role' => 'admin',
         ]);
 
-        $cookieValue = $admin->id.'|'.KasirController::generateCookieToken($admin);
+        $cookieValue = $admin->id . '|' . KasirController::generateCookieToken($admin);
 
         $response = $this->withUnencryptedCookie(
             KasirController::KASIR_COOKIE,
             $cookieValue
         )->get(route('kasir.index'));
 
-        $response->assertOk();
-        $this->assertAuthenticatedAs($admin);
+        $response->assertRedirect(route('kasir.login'));
+        $this->assertGuest();
     }
-
     public function test_admin_kasir_cookie_cannot_authorize_another_active_user(): void
     {
         $admin = User::factory()->create([
@@ -713,7 +710,7 @@ class NucomuFeatureTest extends TestCase
             'role' => 'customer',
         ]);
 
-        $cookieValue = $admin->id.'|'.KasirController::generateCookieToken($admin);
+        $cookieValue = $admin->id . '|' . KasirController::generateCookieToken($admin);
 
         $response = $this->actingAs($customer)
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookieValue)
@@ -733,7 +730,7 @@ class NucomuFeatureTest extends TestCase
             'role' => 'kasir',
         ]);
 
-        $cookieValue = $kasirB->id.'|'.KasirController::generateCookieToken($kasirB);
+        $cookieValue = $kasirB->id . '|' . KasirController::generateCookieToken($kasirB);
 
         $response = $this->actingAs($kasirA)
             ->withSession(['kasir_authenticated' => true])

@@ -470,11 +470,68 @@
     .drawer-scroll::-webkit-scrollbar-track { background: var(--surface-solid); }
     .drawer-scroll::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
 
+    /* Accessible Top-Layer Stock & Cart Notification Toast */
+    @supports not selector(:popover-open) {
+        .nucomu-stock-toast[popover]:not(.\:popover-open):not(.is-toast-visible) {
+            display: none;
+        }
+    }
+    .nucomu-stock-toast {
+        position: fixed;
+        inset: auto;
+        top: 5.25rem;
+        right: 1rem;
+        margin: 0;
+        inline-size: min(25rem, calc(100vw - 2rem));
+        max-inline-size: calc(100vw - 2rem);
+        padding: 0.875rem 1rem;
+        border-radius: 1rem;
+        border: 1px solid var(--border-strong);
+        background-color: var(--surface-solid);
+        color: var(--text);
+        box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.28);
+        opacity: 0;
+        transform: translateY(-0.5rem);
+        transition: opacity 220ms ease, transform 220ms ease;
+        transition-behavior: allow-discrete;
+        z-index: 60;
+    }
+    .nucomu-stock-toast[data-variant="warning"] {
+        border-color: rgba(217, 119, 6, 0.45);
+        background-color: #fffbeb;
+        color: #78350f;
+    }
+    .dark .nucomu-stock-toast[data-variant="warning"],
+    [data-theme="dark"] .nucomu-stock-toast[data-variant="warning"] {
+        border-color: rgba(245, 158, 11, 0.45);
+        background-color: #291d09;
+        color: #fde68a;
+    }
+    .nucomu-stock-toast:is(:popover-open, .\:popover-open),
+    .nucomu-stock-toast.is-toast-visible {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.625rem;
+        opacity: 1;
+        transform: translateY(0);
+    }
+    @starting-style {
+        .nucomu-stock-toast:is(:popover-open, .\:popover-open),
+        .nucomu-stock-toast.is-toast-visible {
+            opacity: 0;
+            transform: translateY(-0.5rem);
+        }
+    }
+
     /* Reduced Motion: matikan zoom dan gerak naik, ganti dengan perubahan garis tepi dan bayangan saja */
     @media (prefers-reduced-motion: reduce) {
-        .menu-card, .menu-card-drawer, #cart-drawer-panel, .floating-cart-pill {
+        .menu-card, .menu-card-drawer, #cart-drawer-panel, .floating-cart-pill, .nucomu-stock-toast {
             transition: none !important;
             animation: none !important;
+        }
+        .nucomu-stock-toast:is(:popover-open, .\:popover-open),
+        .nucomu-stock-toast.is-toast-visible {
+            transform: none !important;
         }
         .menu-card-avatar {
             transition: box-shadow 0.2s ease !important;
@@ -490,6 +547,25 @@
 
 <!-- Accessibility Announcer for Screen Readers -->
 <div id="cart-aria-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Persistent Non-Intrusive Toast Region (Outside Drawer) -->
+<div id="nucomu-toast-region" role="region" aria-label="Notifikasi Stok dan Keranjang">
+    <div id="nucomu-stock-toast"
+         popover="manual"
+         class="nucomu-stock-toast"
+         data-variant="warning">
+        <span class="material-symbols-outlined text-lg shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" aria-hidden="true">warning</span>
+        <p id="nucomu-stock-toast-msg" class="text-xs sm:text-[13px] font-semibold leading-snug flex-1 min-w-0 break-words"></p>
+        <button type="button"
+                id="nucomu-stock-toast-close"
+                popovertarget="nucomu-stock-toast"
+                popovertargetaction="hide"
+                class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Tutup notifikasi">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+        </button>
+    </div>
+</div>
 
 <!-- =========================================================================
      1. FLOATING BOTTOM-RIGHT CAPSULE BUTTON
@@ -587,6 +663,21 @@
     <div id="cart-view-items" class="flex flex-col flex-1 min-h-0 overflow-hidden">
         <!-- Scrollable Items Area -->
         <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 drawer-scroll" id="cart-scroll-area">
+
+            <!-- Inline Stock Limit / Low Stock Notice (inside drawer when open) -->
+            <div id="cart-stock-alert"
+                 role="status"
+                 aria-live="polite"
+                 class="hidden items-start gap-2.5 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/55 dark:text-amber-200 text-xs font-medium leading-snug">
+                <span class="material-symbols-outlined text-base shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" aria-hidden="true">warning</span>
+                <p id="cart-stock-alert-msg" class="flex-1 min-w-0 break-words"></p>
+                <button type="button"
+                        onclick="hideDrawerStockAlert()"
+                        class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                        aria-label="Tutup pemberitahuan stok">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+                </button>
+            </div>
             
             <!-- Empty State -->
             <div id="cart-empty-state" class="py-16 text-center">
@@ -973,11 +1064,187 @@
      ========================================================================= -->
 <script>
     window.nucomuCart = {};
+    window.nucomuMenuStocks = window.nucomuMenuStocks || {};
     window.currentDrawerMethod = '{{ $initialProcessMethod }}';
     window.currentDrawerBarcodeType = 'qr';
     window.lastSuccessOrderCode = '';
     window.lastSuccessSlipUrl = '';
     let previousActiveElement = null;
+    let stockToastTimer = null;
+    let stockToastPreviousFocus = null;
+    const supportsPopoverApi = typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
+
+    function escapeCartHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function hydrateMenuStocksFromDom() {
+        document.querySelectorAll('[data-id][data-stock]').forEach(el => {
+            const rawId = el.dataset.id;
+            const rawMenuId = el.dataset.menuId;
+            const parsedStock = parseInt(el.dataset.stock, 10);
+            if (!Number.isNaN(parsedStock) && parsedStock >= 0) {
+                if (rawId) window.nucomuMenuStocks[String(rawId)] = parsedStock;
+                if (rawMenuId) window.nucomuMenuStocks[String(rawMenuId)] = parsedStock;
+            }
+        });
+        if (Array.isArray(window.nucomuBestMenuItems)) {
+            window.nucomuBestMenuItems.forEach(item => {
+                if (!item || item.stock === undefined || item.stock === null) return;
+                const parsedStock = parseInt(item.stock, 10);
+                if (!Number.isNaN(parsedStock) && parsedStock >= 0) {
+                    if (item.id) window.nucomuMenuStocks[String(item.id)] = parsedStock;
+                    if (item.menu_id) window.nucomuMenuStocks[String(item.menu_id)] = parsedStock;
+                }
+            });
+        }
+    }
+
+    function resolveMenuStock(itemId, fallbackStock) {
+        const key = String(itemId ?? '');
+        if (key && Object.prototype.hasOwnProperty.call(window.nucomuMenuStocks, key)) {
+            const mapped = parseInt(window.nucomuMenuStocks[key], 10);
+            if (!Number.isNaN(mapped) && mapped >= 0) return mapped;
+        }
+        const domCard = key ? document.querySelector(`[data-id="${CSS.escape ? CSS.escape(key) : key}"][data-stock]`) : null;
+        if (domCard && domCard.dataset.stock !== undefined) {
+            const domStock = parseInt(domCard.dataset.stock, 10);
+            if (!Number.isNaN(domStock) && domStock >= 0) {
+                window.nucomuMenuStocks[key] = domStock;
+                return domStock;
+            }
+        }
+        if (fallbackStock !== undefined && fallbackStock !== null && fallbackStock !== '') {
+            const parsedFallback = parseInt(fallbackStock, 10);
+            if (!Number.isNaN(parsedFallback) && parsedFallback >= 0) {
+                if (key) window.nucomuMenuStocks[key] = parsedFallback;
+                return parsedFallback;
+            }
+        }
+        return null;
+    }
+
+    function getTotalQtyForMenu(itemId) {
+        const targetId = String(itemId ?? '');
+        return Object.values(window.nucomuCart || {}).reduce((sum, it) => {
+            if (it && String(it.id ?? '') === targetId) {
+                return sum + (parseInt(it.qty, 10) || 0);
+            }
+            return sum;
+        }, 0);
+    }
+
+    function announceCartMessage(message) {
+        if (!message) return;
+        if (typeof document.ariaNotify === 'function') {
+            try {
+                document.ariaNotify(message);
+                return;
+            } catch (e) {}
+        }
+        const announcer = document.getElementById('cart-aria-announcer');
+        if (announcer) {
+            announcer.textContent = '';
+            setTimeout(() => {
+                announcer.textContent = message;
+            }, 20);
+        }
+    }
+
+    window.hideDrawerStockAlert = function() {
+        const alertBox = document.getElementById('cart-stock-alert');
+        if (alertBox) {
+            alertBox.classList.add('hidden');
+            alertBox.classList.remove('flex');
+        }
+    };
+
+    function showDrawerStockAlert(message) {
+        const alertBox = document.getElementById('cart-stock-alert');
+        const alertMsg = document.getElementById('cart-stock-alert-msg');
+        if (alertBox && alertMsg) {
+            alertMsg.textContent = message;
+            alertBox.classList.remove('hidden');
+            alertBox.classList.add('flex');
+        }
+        announceCartMessage(message);
+    }
+
+    function hideStockToast(restoreFocus = false) {
+        const toast = document.getElementById('nucomu-stock-toast');
+        if (!toast) return;
+        if (stockToastTimer) {
+            clearTimeout(stockToastTimer);
+            stockToastTimer = null;
+        }
+        const wasFocusedInside = toast.contains(document.activeElement);
+        if (supportsPopoverApi) {
+            try {
+                if (toast.matches(':popover-open')) {
+                    toast.hidePopover();
+                }
+            } catch (e) {}
+        }
+        toast.classList.remove('is-toast-visible');
+        if (restoreFocus && wasFocusedInside && stockToastPreviousFocus && typeof stockToastPreviousFocus.focus === 'function' && document.contains(stockToastPreviousFocus)) {
+            stockToastPreviousFocus.focus();
+        }
+    }
+
+    function scheduleStockToastDismiss() {
+        const toast = document.getElementById('nucomu-stock-toast');
+        if (!toast) return;
+        if (stockToastTimer) clearTimeout(stockToastTimer);
+        stockToastTimer = setTimeout(() => {
+            if (toast.matches(':hover') || toast.contains(document.activeElement)) {
+                scheduleStockToastDismiss();
+                return;
+            }
+            hideStockToast(false);
+        }, 4200);
+    }
+
+    window.showStockNotification = function(message, variant = 'warning') {
+        if (!message) return;
+        const panel = document.getElementById('cart-drawer-panel');
+        const isDrawerOpen = panel && panel.classList.contains('translate-x-0');
+
+        if (isDrawerOpen) {
+            showDrawerStockAlert(message);
+            return;
+        }
+
+        const toast = document.getElementById('nucomu-stock-toast');
+        const msgEl = document.getElementById('nucomu-stock-toast-msg');
+        if (!toast || !msgEl) {
+            announceCartMessage(message);
+            return;
+        }
+
+        stockToastPreviousFocus = document.activeElement;
+        toast.setAttribute('data-variant', variant);
+        msgEl.textContent = message;
+
+        if (supportsPopoverApi) {
+            try {
+                if (!toast.matches(':popover-open')) {
+                    toast.showPopover();
+                }
+            } catch (e) {
+                toast.classList.add('is-toast-visible');
+            }
+        } else {
+            toast.classList.add('is-toast-visible');
+        }
+
+        announceCartMessage(message);
+        scheduleStockToastDismiss();
+    };
 
     // Load cart from localStorage
     try {
@@ -1010,6 +1277,7 @@
         // Focus trap initial focus
         const closeBtn = document.getElementById('cart-drawer-close-btn');
         if (closeBtn) closeBtn.focus();
+        hideStockToast(false);
     };
 
     window.closeCartDrawer = function() {
@@ -1063,10 +1331,23 @@
     // ============================================
     // CART STATE: ADD, UPDATE, REMOVE
     // ============================================
-    window.addToCart = function(itemId, name, price, options, image) {
+    window.addToCart = function(itemId, name, price, options, image, stock) {
         const optArray = Array.isArray(options) ? options.filter(Boolean) : [];
         const optKey = optArray.slice().sort().join('__');
         const key = itemId + (optKey ? '::' + optKey : '');
+
+        const maxStock = resolveMenuStock(itemId, stock);
+        const currentTotalForMenu = getTotalQtyForMenu(itemId);
+
+        if (maxStock !== null && maxStock <= 0) {
+            window.showStockNotification(`Maaf, stok ${name} sedang habis.`, 'warning');
+            return false;
+        }
+
+        if (maxStock !== null && currentTotalForMenu >= maxStock) {
+            window.showStockNotification(`Stok ${name} tinggal ${maxStock} lagi. Jumlah di keranjang sudah mencapai batas maksimal.`, 'warning');
+            return false;
+        }
 
         if (!window.nucomuCart[key]) {
             window.nucomuCart[key] = {
@@ -1076,25 +1357,35 @@
                 options: optArray,
                 optionsStr: optArray.join(', '),
                 image: image || '',
+                stock: maxStock,
                 qty: 1
             };
         } else {
             window.nucomuCart[key].qty += 1;
+            if (maxStock !== null) {
+                window.nucomuCart[key].stock = maxStock;
+            }
         }
 
         try {
             localStorage.setItem('nucomu_cart', JSON.stringify(window.nucomuCart));
         } catch (e) {}
 
-        // Announce to screen reader
-        const announcer = document.getElementById('cart-aria-announcer');
-        if (announcer) {
-            announcer.textContent = `${name} berhasil ditambahkan ke keranjang.`;
+        const updatedTotalForMenu = currentTotalForMenu + 1;
+        if (maxStock !== null && maxStock > 0 && maxStock <= 5) {
+            if (updatedTotalForMenu >= maxStock) {
+                window.showStockNotification(`Stok ${name} tinggal ${maxStock} lagi — seluruh stok tersisa sudah ada di keranjang.`, 'warning');
+            } else {
+                window.showStockNotification(`Perhatian: Stok ${name} tinggal ${maxStock} lagi.`, 'warning');
+            }
+        } else {
+            announceCartMessage(`${name} berhasil ditambahkan ke keranjang.`);
         }
 
         // Pop bump animation on header and floating badge
         triggerCartBadgeBump();
         renderCartDrawer();
+        return true;
     };
 
     function triggerCartBadgeBump() {
@@ -1114,9 +1405,21 @@
 
     window.updateDrawerQty = function(key, delta) {
         if (!window.nucomuCart[key]) return;
-        window.nucomuCart[key].qty += delta;
-        if (window.nucomuCart[key].qty <= 0) {
+        const item = window.nucomuCart[key];
+
+        if (delta > 0) {
+            const maxStock = resolveMenuStock(item.id, item.stock);
+            const currentTotalForMenu = getTotalQtyForMenu(item.id);
+            if (maxStock !== null && currentTotalForMenu + delta > maxStock) {
+                window.showStockNotification(`Stok ${item.name} hanya tersisa ${maxStock}. Tidak dapat menambah melebihi stok tersedia.`, 'warning');
+                return;
+            }
+        }
+
+        item.qty += delta;
+        if (item.qty <= 0) {
             delete window.nucomuCart[key];
+            window.hideDrawerStockAlert();
         }
         try {
             localStorage.setItem('nucomu_cart', JSON.stringify(window.nucomuCart));
@@ -1672,8 +1975,13 @@
 
         const imgEl = cardEl.querySelector('img');
         const imgSrc = imgEl ? imgEl.src : '';
+        const rawStock = cardEl.dataset.stock ?? wrapperEl.dataset.stock;
+        const itemStock = rawStock !== undefined && rawStock !== '' ? parseInt(rawStock, 10) : null;
 
-        window.addToCart(itemId, name, numericPrice, options, imgSrc);
+        const added = window.addToCart(itemId, name, numericPrice, options, imgSrc, itemStock) !== false;
+        if (!added) {
+            return;
+        }
 
         // Visual feedback on button (Exact match to video Scene 3: "Masuk Keranjang!" for 1.5s)
         const btn = cardEl.querySelector('.btn-add-cart');
@@ -1715,14 +2023,13 @@
         let subtotal = 0;
         let totalQty = 0;
 
-        if (keys.length === 0) {
+        const resetEmptyDrawerUi = () => {
             if (emptyState) emptyState.classList.remove('hidden');
             if (itemsContainer) itemsContainer.innerHTML = '';
             if (headerCount) headerCount.innerText = '0';
             if (subtotalEl) subtotalEl.innerText = 'Rp 0';
             if (finalTotalEl) finalTotalEl.innerText = 'Rp 0';
 
-            // Hide floating button when empty
             if (floatingBtn) {
                 floatingBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
                 floatingBtn.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
@@ -1738,39 +2045,107 @@
                 mobileNavBadge.classList.add('hidden');
             }
             if (drawerBadge) drawerBadge.innerText = '0';
+        };
+
+        if (keys.length === 0) {
+            resetEmptyDrawerUi();
             return;
         }
 
         if (emptyState) emptyState.classList.add('hidden');
 
         let html = '';
+        let adjustedNotice = '';
+        let cartMutated = false;
+
+        // Clamp stale localStorage quantities against current stock limits
         keys.forEach(key => {
+            const item = window.nucomuCart[key];
+            if (!item) return;
+            const maxStock = resolveMenuStock(item.id, item.stock);
+            if (maxStock === null) return;
+            item.stock = maxStock;
+            if (maxStock <= 0) {
+                adjustedNotice = `Menu ${item.name} dihapus dari keranjang karena stok sedang habis.`;
+                delete window.nucomuCart[key];
+                cartMutated = true;
+                return;
+            }
+            const totalForMenu = getTotalQtyForMenu(item.id);
+            if (totalForMenu > maxStock) {
+                const excess = totalForMenu - maxStock;
+                item.qty = Math.max(0, item.qty - excess);
+                if (item.qty <= 0) {
+                    delete window.nucomuCart[key];
+                }
+                adjustedNotice = `Jumlah ${item.name} disesuaikan menjadi ${maxStock} sesuai sisa stok tersedia.`;
+                cartMutated = true;
+            }
+        });
+
+        if (cartMutated) {
+            try {
+                localStorage.setItem('nucomu_cart', JSON.stringify(window.nucomuCart));
+            } catch (e) {}
+            if (adjustedNotice) {
+                window.showStockNotification(adjustedNotice, 'warning');
+            }
+        }
+
+        const activeKeys = Object.keys(window.nucomuCart);
+        if (activeKeys.length === 0) {
+            resetEmptyDrawerUi();
+            return;
+        }
+
+        activeKeys.forEach(key => {
             const item = window.nucomuCart[key];
             const lineTotal = item.price * item.qty;
             subtotal += lineTotal;
             totalQty += item.qty;
+
+            const maxStock = resolveMenuStock(item.id, item.stock);
+            const totalForMenu = getTotalQtyForMenu(item.id);
+            const atMaxStock = maxStock !== null && totalForMenu >= maxStock;
+            const isLowStock = maxStock !== null && maxStock > 0 && maxStock <= 5;
+
+            let stockBadgeHtml = '';
+            if (atMaxStock) {
+                stockBadgeHtml = `<p class="text-[10px] font-semibold text-amber-700 dark:text-amber-400 mt-1">Stok tinggal ${maxStock} (maks. di keranjang)</p>`;
+            } else if (isLowStock) {
+                stockBadgeHtml = `<p class="text-[10px] font-semibold text-amber-700 dark:text-amber-400 mt-1">Stok tinggal ${maxStock}</p>`;
+            }
 
             // Render option chips
             let chipsHtml = '';
             if (item.options && item.options.length > 0) {
                 chipsHtml = '<div class="flex flex-wrap gap-1 mt-1">';
                 item.options.forEach(opt => {
-                    chipsHtml += `<span class="inline-block px-2 py-0.5 rounded-full bg-[var(--badge-bg)] text-[var(--text-muted)] text-[10px] font-medium leading-none">${opt}</span>`;
+                    chipsHtml += `<span class="inline-block px-2 py-0.5 rounded-full bg-[var(--badge-bg)] text-[var(--text-muted)] text-[10px] font-medium leading-none">${escapeCartHtml(opt)}</span>`;
                 });
                 chipsHtml += '</div>';
             }
 
+            const plusBtnClasses = atMaxStock
+                ? 'w-6 h-6 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] text-[var(--text-muted)] opacity-55 text-xs flex items-center justify-center font-bold transition-all cursor-not-allowed'
+                : 'w-6 h-6 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] text-xs flex items-center justify-center font-bold transition-all cursor-pointer';
+            const plusBtnAriaDisabled = atMaxStock ? ' aria-disabled="true"' : '';
+            const plusBtnLabel = atMaxStock
+                ? `Batas stok ${escapeCartHtml(item.name)} (${maxStock}) tercapai`
+                : `Tambah jumlah ${escapeCartHtml(item.name)}`;
+
             html += `
             <div class="flex items-center gap-3 p-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] transition-all">
                 <img src="${item.image || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&q=80&w=200'}" 
-                     alt="${item.name}" 
+                     alt="${escapeCartHtml(item.name)}" 
                      class="w-12 h-12 rounded-xl object-cover shrink-0 border border-[var(--border)] shadow-xs">
                 
                 <div class="flex-1 min-w-0">
                     <p class="text-xs font-bold text-[var(--text)] leading-tight truncate">
-                        ${item.qty}× ${item.name}
+                        ${item.qty}× ${escapeCartHtml(item.name)}
                     </p>
                     ${chipsHtml}
+                    ${stockBadgeHtml}
                     <p class="text-[11px] font-bold text-[var(--text-muted)] font-editorial-num mt-1">
                         Rp ${lineTotal.toLocaleString('id-ID')}
                     </p>
@@ -1780,17 +2155,17 @@
                     <button type="button" 
                             onclick="updateDrawerQty('${key}', -1)" 
                             class="w-6 h-6 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--text)] text-xs flex items-center justify-center font-bold transition-all cursor-pointer" 
-                            aria-label="Kurangi jumlah">−</button>
+                            aria-label="Kurangi jumlah ${escapeCartHtml(item.name)}">−</button>
                     <span class="text-xs font-bold text-[var(--text)] w-4 text-center font-mono">${item.qty}</span>
                     <button type="button" 
                             onclick="updateDrawerQty('${key}', 1)" 
-                            class="w-6 h-6 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] text-xs flex items-center justify-center font-bold transition-all cursor-pointer" 
-                            aria-label="Tambah jumlah">+</button>
+                            class="${plusBtnClasses}"${plusBtnAriaDisabled}
+                            aria-label="${plusBtnLabel}">+</button>
                     <button type="button" 
                             onclick="removeDrawerCartItem('${key}')" 
                             class="w-6 h-6 rounded-full text-[var(--text-faint)] hover:text-[var(--error-text)] flex items-center justify-center ml-1 text-xs transition-colors cursor-pointer" 
                             title="Hapus menu" 
-                            aria-label="Hapus menu">
+                            aria-label="Hapus ${escapeCartHtml(item.name)}">
                         <span class="material-symbols-outlined text-sm">delete</span>
                     </button>
                 </div>
@@ -2146,6 +2521,16 @@
             const data = await res.json();
 
             if (!res.ok || !data.success) {
+                if ((data.code === 'INSUFFICIENT_STOCK' || data.code === 'OUT_OF_STOCK') && data.menu_id !== undefined && data.available_stock !== undefined) {
+                    const updatedStock = Math.max(0, parseInt(data.available_stock, 10) || 0);
+                    window.nucomuMenuStocks[String(data.menu_id)] = updatedStock;
+                    Object.values(window.nucomuCart || {}).forEach(it => {
+                        if (it && String(it.id) === String(data.menu_id)) {
+                            it.stock = updatedStock;
+                        }
+                    });
+                    renderCartDrawer();
+                }
                 throw new Error(data.message || 'Gagal memproses pesanan.');
             }
 
@@ -2286,6 +2671,14 @@
 
     // Initial render on page load
     document.addEventListener('DOMContentLoaded', () => {
+        hydrateMenuStocksFromDom();
         renderCartDrawer();
+
+        const toastCloseBtn = document.getElementById('nucomu-stock-toast-close');
+        if (toastCloseBtn) {
+            toastCloseBtn.addEventListener('click', () => {
+                hideStockToast(true);
+            });
+        }
     });
 </script>
