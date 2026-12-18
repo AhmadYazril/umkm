@@ -48,7 +48,7 @@ class AuthControllerTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
-    public function test_kasir_logging_in_via_admin_login_is_rejected(): void
+    public function test_kasir_cannot_login_via_admin_login(): void
     {
         User::factory()->create([
             'email' => 'kasir@nucomu.test',
@@ -67,6 +67,7 @@ class AuthControllerTest extends TestCase
             'email' => 'Akun Anda tidak memiliki akses admin.',
         ]);
         $response->assertSessionMissing('kasir_authenticated');
+        $response->assertCookieMissing(AuthController::ADMIN_COOKIE);
         $response->assertCookieMissing(KasirController::KASIR_COOKIE);
         $this->assertGuest();
     }

@@ -16,12 +16,12 @@ class AuthController extends Controller
 
     public static function generateAdminCookieToken(User $user): string
     {
-        return hash_hmac('sha256', 'nucomu_admin|' . $user->id . '|' . $user->email, (string) config('app.key'));
+        return hash_hmac('sha256', 'nucomu_admin|'.$user->id.'|'.$user->email, (string) config('app.key'));
     }
 
     public static function queueAdminAuthCookie(User $user): string
     {
-        $cookieValue = $user->id . '|' . self::generateAdminCookieToken($user);
+        $cookieValue = $user->id.'|'.self::generateAdminCookieToken($user);
 
         Cookie::queue(
             Cookie::make(
@@ -82,17 +82,24 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials, false)) {
+        $wrongRole = false;
+        $authenticated = Auth::attemptWhen(
+            $credentials,
+            function (User $user) use (&$wrongRole): bool {
+                if (! $user->isAdmin()) {
+                    $wrongRole = true;
+
+                    return false;
+                }
+
+                return true;
+            },
+            false
+        );
+
+        if ($authenticated) {
+            /** @var User $user */
             $user = Auth::user();
-
-            if ($user->role !== 'admin') {
-                Auth::logout();
-
-                return back()->withErrors([
-                    'email' => 'Akun Anda tidak memiliki akses admin.',
-                ]);
-            }
-
             $request->session()->regenerate();
             self::queueAdminAuthCookie($user);
 
@@ -108,9 +115,13 @@ class AuthController extends Controller
             return redirect()->to($intended);
         }
 
-        return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ])->onlyInput('email');
+        if ($wrongRole) {
+            return back()
+                ->withErrors(['email' => 'Akun Anda tidak memiliki akses admin.'])
+                ->onlyInput('email');
+        }
+
+        return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
     }
 
     public function logout(Request $request)
