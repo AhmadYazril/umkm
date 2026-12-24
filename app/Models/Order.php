@@ -12,6 +12,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * @method static Builder forChannels(array<int, string> $allowedChannels)
+ * @method static Builder forChannel(string $channel)
+ */
 class Order extends Model
 {
     use HasFactory;
@@ -77,6 +81,8 @@ class Order extends Model
             $hasBarcode = Schema::hasColumn('orders', 'barcode_type');
             $hasServiceType = Schema::hasColumn('orders', 'service_type');
 
+            $channelColumnCreated = ! $hasChannel;
+
             if (! $hasChannel || ! $hasBarcode || ! $hasServiceType) {
                 Schema::table('orders', function (Blueprint $table) use ($hasChannel, $hasBarcode, $hasServiceType): void {
                     if (! $hasChannel) {
@@ -89,31 +95,32 @@ class Order extends Model
                         $table->string('service_type', 20)->nullable()->default(self::SERVICE_DINE_IN)->after('order_channel');
                     }
                 });
+            }
 
-                if (Schema::hasColumn('orders', 'order_channel')) {
-                    DB::table('orders')
-                        ->where(function ($q): void {
-                            $q->whereNull('order_channel')
-                                ->orWhere('order_channel', self::CHANNEL_DIRECT);
-                        })
-                        ->where(function ($q): void {
-                            $q->where('notes', 'like', '%[KURIR ZENDO]%')
-                                ->orWhereNotNull('delivery_address')
-                                ->orWhere('form_data', 'like', '%"channel":"zendo"%');
-                        })
-                        ->update(['order_channel' => self::CHANNEL_ZENDO]);
+            if ($channelColumnCreated && Schema::hasColumn('orders', 'order_channel')) {
+                // Prioritaskan Grab agar tidak tertimpa klasifikasi Zendo.
+                DB::table('orders')
+                    ->where(function ($q): void {
+                        $q->whereNull('order_channel')
+                            ->orWhere('order_channel', self::CHANNEL_DIRECT);
+                    })
+                    ->where(function ($q): void {
+                        $q->where('notes', 'like', '%[GRAB%')
+                            ->orWhere('form_data->channel', self::CHANNEL_GRAB);
+                    })
+                    ->update(['order_channel' => self::CHANNEL_GRAB]);
 
-                    DB::table('orders')
-                        ->where(function ($q): void {
-                            $q->whereNull('order_channel')
-                                ->orWhere('order_channel', self::CHANNEL_DIRECT);
-                        })
-                        ->where(function ($q): void {
-                            $q->where('notes', 'like', '%[GRAB%')
-                                ->orWhere('form_data', 'like', '%"channel":"grab"%');
-                        })
-                        ->update(['order_channel' => self::CHANNEL_GRAB]);
-                }
+                DB::table('orders')
+                    ->where(function ($q): void {
+                        $q->whereNull('order_channel')
+                            ->orWhere('order_channel', self::CHANNEL_DIRECT);
+                    })
+                    ->where(function ($q): void {
+                        $q->where('notes', 'like', '%[KURIR ZENDO]%')
+                            ->orWhereRaw("TRIM(delivery_address) <> ''")
+                            ->orWhere('form_data->channel', self::CHANNEL_ZENDO);
+                    })
+                    ->update(['order_channel' => self::CHANNEL_ZENDO]);
             }
 
             return true;
@@ -127,6 +134,9 @@ class Order extends Model
         return $this->belongsTo(Table::class);
     }
 
+    /**
+     * @return HasMany<OrderItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
@@ -134,9 +144,6 @@ class Order extends Model
 
     /**
      * Scope query to a specific transaction channel: 'direct', 'zendo', or 'grab'.
-     *
-     * @param  Builder<self>  $query
-     * @return Builder<self>
      */
     #[Scope]
     protected function forChannel(Builder $query, string $channel): Builder
@@ -147,34 +154,86 @@ class Order extends Model
             return $query->where(function (Builder $q) use ($hasChannelCol): void {
                 if ($hasChannelCol) {
                     $q->where('order_channel', self::CHANNEL_GRAB)
-                        ->orWhere('notes', 'like', '%[GRAB%')
-                        ->orWhere('form_data', 'like', '%"channel":"grab"%');
+                        ->orWhere(function (Builder $legacy): void {
+                            $legacy->where(function (Builder $raw): void {
+                                $raw->whereNull('order_channel')
+                                    ->orWhereNotIn('order_channel', [
+                                        self::CHANNEL_DIRECT,
+                                        self::CHANNEL_ZENDO,
+                                        self::CHANNEL_GRAB,
+                                    ]);
+                            })->where(function (Builder $metadata): void {
+                                $metadata->where('notes', 'like', '%[GRAB%')
+                                    ->orWhere('form_data->channel', self::CHANNEL_GRAB);
+                            });
+                        });
                 } else {
                     $q->where('notes', 'like', '%[GRAB%')
-                        ->orWhere('form_data', 'like', '%"channel":"grab"%');
+                        ->orWhere('form_data->channel', self::CHANNEL_GRAB);
                 }
             });
         }
 
         if ($channel === self::CHANNEL_ZENDO) {
             return $query->where(function (Builder $q) use ($hasChannelCol): void {
+                // Channel Zendo eksplisit tetap menjadi sumber utama.
                 if ($hasChannelCol) {
                     $q->where('order_channel', self::CHANNEL_ZENDO)
-                        ->orWhere('notes', 'like', '%[KURIR ZENDO]%')
-                        ->orWhereNotNull('delivery_address')
-                        ->orWhere('form_data', 'like', '%"channel":"zendo"%');
+                        ->orWhere(function (Builder $legacy): void {
+                            $legacy->where(function (Builder $raw): void {
+                                $raw->whereNull('order_channel')
+                                    ->orWhereNotIn('order_channel', [
+                                        self::CHANNEL_DIRECT,
+                                        self::CHANNEL_GRAB,
+                                        self::CHANNEL_ZENDO,
+                                    ]);
+                            });
+
+                            // Pesanan legacy yang memiliki penanda Grab harus dikecualikan.
+                            $legacy->where(function (Builder $notes): void {
+                                $notes->whereNull('notes')
+                                    ->orWhere('notes', 'not like', '%[GRAB%');
+                            })->where(function (Builder $data): void {
+                                $data->whereNull('form_data->channel')
+                                    ->orWhere('form_data->channel', '!=', self::CHANNEL_GRAB);
+                            });
+
+                            // Bukti bahwa pesanan legacy berasal dari Zendo.
+                            $legacy->where(function (Builder $source): void {
+                                $source->where('form_data->channel', self::CHANNEL_ZENDO)
+                                    ->orWhere(function (Builder $fallback): void {
+                                        $fallback->where(function (Builder $data): void {
+                                            $data->whereNull('form_data->channel')
+                                                ->orWhere('form_data->channel', '!=', self::CHANNEL_ZENDO);
+                                        })->where(function (Builder $notes): void {
+                                            $notes->where('notes', 'like', '%[KURIR ZENDO]%')
+                                                ->orWhereRaw("TRIM(delivery_address) <> ''");
+                                        });
+                                    });
+                            });
+                        });
                 } else {
-                    $q->where('notes', 'like', '%[KURIR ZENDO]%')
-                        ->orWhereNotNull('delivery_address')
-                        ->orWhere('form_data', 'like', '%"channel":"zendo"%');
-                }
-            })->where(function (Builder $q) use ($hasChannelCol): void {
-                if ($hasChannelCol) {
-                    $q->whereNull('order_channel')
-                        ->orWhere('order_channel', '!=', self::CHANNEL_GRAB);
-                } else {
-                    $q->whereNull('notes')
-                        ->orWhere('notes', 'not like', '%[GRAB%');
+                    // Kompatibilitas database lama tanpa kolom order_channel.
+                    $q->where(function (Builder $legacy): void {
+                        $legacy->where(function (Builder $notes): void {
+                            $notes->whereNull('notes')
+                                ->orWhere('notes', 'not like', '%[GRAB%');
+                        })->where(function (Builder $data): void {
+                            $data->whereNull('form_data->channel')
+                                ->orWhere('form_data->channel', '!=', self::CHANNEL_GRAB);
+                        })->where(function (Builder $source): void {
+                            $source->where('form_data->channel', self::CHANNEL_ZENDO)
+                                ->orWhere(function (Builder $fallback): void {
+                                    $fallback->where(function (Builder $data): void {
+                                        $data->whereNull('form_data->channel')
+                                            ->orWhere('form_data->channel', '!=', self::CHANNEL_ZENDO);
+                                    })->where(function (Builder $notes): void {
+                                        $notes->where('notes', 'like', '%[KURIR ZENDO]%')
+                                            ->orWhereRaw("TRIM(delivery_address) <> ''");
+                                    });
+                                });
+                        });
+                    });
                 }
             });
         }
@@ -182,40 +241,77 @@ class Order extends Model
         // Default: direct (Di Tempat / Barcode)
         return $query->where(function (Builder $q) use ($hasChannelCol): void {
             if ($hasChannelCol) {
-                $q->whereNull('order_channel')
-                    ->orWhere('order_channel', self::CHANNEL_DIRECT);
+                // Channel Direct eksplisit selalu menjadi prioritas.
+                $q->where('order_channel', self::CHANNEL_DIRECT)
+                    ->orWhere(function (Builder $legacy): void {
+                        // Hanya pesanan legacy yang diperiksa melalui metadata.
+                        $legacy->where(function (Builder $raw): void {
+                            $raw->whereNull('order_channel')
+                                ->orWhereNotIn('order_channel', [
+                                    self::CHANNEL_DIRECT,
+                                    self::CHANNEL_ZENDO,
+                                    self::CHANNEL_GRAB,
+                                ]);
+                        })
+                            ->where(function (Builder $address): void {
+                                $address->whereNull('delivery_address')
+                                    ->orWhereRaw("TRIM(delivery_address) = ''");
+                            })
+                            ->where(function (Builder $n): void {
+                                $n->whereNull('notes')
+                                    ->orWhere(function (Builder $n2): void {
+                                        $n2->where('notes', 'not like', '%[KURIR ZENDO]%')
+                                            ->where('notes', 'not like', '%[GRAB%');
+                                    });
+                            })
+                            ->where(function (Builder $f): void {
+                                $f->whereNull('form_data')
+                                    ->orWhere(function (Builder $f2): void {
+                                        $f2->where(function (Builder $json): void {
+                                            $json->whereNull('form_data->channel')
+                                                ->orWhere(function (Builder $channel): void {
+                                                    $channel->where('form_data->channel', '!=', self::CHANNEL_ZENDO)
+                                                        ->where('form_data->channel', '!=', self::CHANNEL_GRAB);
+                                                });
+                                        });
+                                    });
+                            });
+                    });
             } else {
-                $q->whereNotNull('id');
-            }
-        })->where(function (Builder $q) use ($hasChannelCol): void {
-            if ($hasChannelCol) {
-                $q->whereNull('order_channel')
-                    ->orWhereNotIn('order_channel', [self::CHANNEL_ZENDO, self::CHANNEL_GRAB]);
-            }
-        })->whereNull('delivery_address')
-            ->where(function (Builder $n): void {
-                $n->whereNull('notes')
-                    ->orWhere(function (Builder $n2): void {
-                        $n2->where('notes', 'not like', '%[KURIR ZENDO]%')
-                            ->where('notes', 'not like', '%[GRAB%');
+                // Database lama tanpa kolom order_channel.
+                $q->whereNotNull('id')
+                    ->where(function (Builder $address): void {
+                        $address->whereNull('delivery_address')
+                            ->orWhereRaw("TRIM(delivery_address) = ''");
+                    })
+                    ->where(function (Builder $n): void {
+                        $n->whereNull('notes')
+                            ->orWhere(function (Builder $n2): void {
+                                $n2->where('notes', 'not like', '%[KURIR ZENDO]%')
+                                    ->where('notes', 'not like', '%[GRAB%');
+                            });
+                    })
+                    ->where(function (Builder $f): void {
+                        $f->whereNull('form_data')
+                            ->orWhere(function (Builder $f2): void {
+                                $f2->where(function (Builder $json): void {
+                                    $json->whereNull('form_data->channel')
+                                        ->orWhere(function (Builder $channel): void {
+                                            $channel->where('form_data->channel', '!=', self::CHANNEL_ZENDO)
+                                                ->where('form_data->channel', '!=', self::CHANNEL_GRAB);
+                                        });
+                                });
+                            });
                     });
-            })
-            ->where(function (Builder $f): void {
-                $f->whereNull('form_data')
-                    ->orWhere(function (Builder $f2): void {
-                        $f2->where('form_data', 'not like', '%"channel":"zendo"%')
-                            ->where('form_data', 'not like', '%"channel":"grab"%');
-                    });
-            });
+            }
+        });
     }
 
     /**
      * Scope query to only allowed transaction channels (e.g. direct, zendo, grab).
      * If $allowedChannels is empty, no orders will match.
      *
-     * @param  Builder<self>  $query
      * @param  array<int, string>  $allowedChannels
-     * @return Builder<self>
      */
     #[Scope]
     protected function forChannels(Builder $query, array $allowedChannels): Builder
@@ -248,11 +344,25 @@ class Order extends Model
         try {
             $dbSettings = Setting::pluck('value', 'key');
             $dineIn = in_array((string) ($dbSettings['order_mode_dine_in'] ?? '1'), ['1', 'true', 'yes'], true);
+
+            $hasChatSetting = isset($dbSettings['order_mode_zendo_chat']);
+            $hasLegacyZendoSetting = isset($dbSettings['order_mode_zendo']);
+            if ($hasChatSetting) {
+                $zendo = in_array((string) $dbSettings['order_mode_zendo_chat'], ['1', 'true', 'yes'], true);
+            } elseif ($hasLegacyZendoSetting) {
+                $zendo = in_array((string) $dbSettings['order_mode_zendo'], ['1', 'true', 'yes'], true);
+            } else {
+                $zendo = true;
+            }
+
             $grab = in_array((string) ($dbSettings['order_mode_grabfood'] ?? '1'), ['1', 'true', 'yes'], true);
 
             $active = [];
             if ($dineIn) {
                 $active[] = self::CHANNEL_DIRECT;
+            }
+            if ($zendo) {
+                $active[] = self::CHANNEL_ZENDO;
             }
             if ($grab) {
                 $active[] = self::CHANNEL_GRAB;
@@ -260,7 +370,7 @@ class Order extends Model
 
             return $active;
         } catch (\Throwable $e) {
-            return [self::CHANNEL_DIRECT, self::CHANNEL_GRAB];
+            return [self::CHANNEL_DIRECT, self::CHANNEL_ZENDO, self::CHANNEL_GRAB];
         }
     }
 
@@ -270,21 +380,34 @@ class Order extends Model
     public function getChannelAttribute(): string
     {
         $rawChannel = strtolower(trim((string) ($this->attributes['order_channel'] ?? '')));
-        if (in_array($rawChannel, [self::CHANNEL_GRAB, self::CHANNEL_ZENDO], true)) {
+
+        // Semua channel valid yang tersimpan secara eksplisit menjadi prioritas utama.
+        if (in_array($rawChannel, [
+            self::CHANNEL_DIRECT,
+            self::CHANNEL_ZENDO,
+            self::CHANNEL_GRAB,
+        ], true)) {
             return $rawChannel;
         }
-
         $formChannel = strtolower(trim((string) data_get($this->form_data, 'channel', '')));
-        if (in_array($formChannel, [self::CHANNEL_GRAB, self::CHANNEL_ZENDO], true)) {
-            return $formChannel;
-        }
-
         $notes = (string) ($this->notes ?? '');
-        if (str_contains(strtoupper($notes), '[GRAB')) {
+
+        // Deteksi Grab legacy sebelum fallback Zendo.
+        if (
+            $formChannel === self::CHANNEL_GRAB
+            || str_contains(strtoupper($notes), '[GRAB')
+        ) {
             return self::CHANNEL_GRAB;
         }
 
-        if (str_starts_with($notes, '[KURIR ZENDO]') || str_contains($notes, '[KURIR ZENDO]') || ! empty($this->delivery_address)) {
+        if ($formChannel === self::CHANNEL_ZENDO) {
+            return self::CHANNEL_ZENDO;
+        }
+
+        if (
+            str_contains($notes, '[KURIR ZENDO]')
+            || trim((string) $this->delivery_address) !== ''
+        ) {
             return self::CHANNEL_ZENDO;
         }
 
@@ -303,6 +426,7 @@ class Order extends Model
     public function getChannelLogoAttribute(): ?string
     {
         return match ($this->channel) {
+            self::CHANNEL_ZENDO => asset('images/logos/zendo-courier.png'),
             self::CHANNEL_GRAB => asset('images/logos/grabfood.png'),
             default => null,
         };
@@ -328,7 +452,7 @@ class Order extends Model
     }
 
     /**
-     * Determine granular transaction kind: 'dine_in', 'zendo_tracking', 'zendo_chat', 'zendo_kasir', or 'grab'.
+     * Determine granular transaction kind: 'dine_in', 'zendo_chat', 'zendo_kasir', or 'grab'.
      */
     public function getKindAttribute(): string
     {
@@ -343,14 +467,6 @@ class Order extends Model
         }
 
         $notes = (string) ($this->notes ?? '');
-        $hasTrackingMarkers = str_contains($notes, 'Pin:')
-            || str_contains($notes, 'Tahap_Zendo:')
-            || ! empty(data_get($this->form_data, 'customer_lat'));
-
-        if ($hasTrackingMarkers) {
-            return 'zendo_tracking';
-        }
-
         if (data_get($this->form_data, 'source') === 'kasir' || str_contains($notes, '[KASIR ZENDO]')) {
             return 'zendo_kasir';
         }
@@ -362,7 +478,6 @@ class Order extends Model
     {
         return match ($this->kind) {
             'grab' => 'GrabFood (Kasir)',
-            'zendo_tracking' => 'Antar Zendo (Pelacakan)',
             'zendo_kasir' => 'Zendo (Kasir)',
             'zendo_chat' => 'Chat Zendo (WA)',
             default => 'Di Tempat (Barcode)',
@@ -371,7 +486,7 @@ class Order extends Model
 
     public function isZendo(): bool
     {
-        return in_array($this->kind, ['zendo_tracking', 'zendo_chat', 'zendo_kasir'], true);
+        return $this->channel === self::CHANNEL_ZENDO;
     }
 
     public function getServiceTypeAttribute(?string $value): ?string

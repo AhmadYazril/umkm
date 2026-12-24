@@ -22,7 +22,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/nucomu.css') }}?v={{ filemtime(public_path('css/nucomu.css')) }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -39,9 +39,9 @@
                         warmStone: 'var(--border)'
                     },
                     fontFamily: {
-                        sans: ['"Montserrat"', 'sans-serif'],
-                        editorial: ['"Playfair Display"', 'Georgia', 'serif'],
-                        body: ['"Montserrat"', 'sans-serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                        editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        body: ['"DM Sans"', 'sans-serif'],
                     },
                     borderRadius: {
                         'story': '2rem',
@@ -76,16 +76,16 @@
 <body class="bg-[var(--bg-page)] text-[var(--text)] font-sans selection:bg-[var(--accent-solid)] selection:text-[var(--accent-solid-text)] min-h-screen relative overflow-x-hidden">
 
     {{-- HEADER / NAVIGATION --}}
-    <header class="sticky top-0 z-50 bg-[var(--glass-surface-bg)] backdrop-blur-md border-b border-[var(--border-soft)] px-6 py-4">
+    <header class="sticky top-0 z-50 bg-[var(--glass-surface-bg)] backdrop-blur-md border-b border-[var(--border-soft)] px-4 sm:px-6 py-3">
         <div class="max-w-6xl mx-auto flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-0.5 shadow-2xs group-hover:scale-105 transition-transform duration-300">
-                    <div class="w-full h-full bg-[var(--surface-strong-solid)] rounded-[14px] flex items-center justify-center">
+                <div class="w-10 h-10 rounded-[10px] bg-[var(--surface)] border border-[var(--border)] p-0.5 shadow-sm group-hover:scale-105 transition-transform duration-300">
+                    <div class="w-full h-full bg-[var(--surface-strong-solid)] rounded-[8px] flex items-center justify-center">
                         <i class="fa-solid fa-mug-hot text-[var(--text)] text-lg"></i>
                     </div>
                 </div>
                 <div class="flex flex-col">
-                    <span class="text-xl font-bold tracking-tight text-[var(--text)] font-editorial">NUCOMU</span>
+                    <span class="text-xl font-semibold tracking-tight text-[var(--text)] font-editorial">NUCOMU</span>
                     <span class="text-[9px] uppercase tracking-widest text-[var(--text-muted)] font-semibold -mt-1 font-body">Coffee &amp; Stories</span>
                 </div>
             </a>
@@ -98,7 +98,7 @@
                 </a>
             </nav>
 
-            <button onclick="openReviewModal()" class="px-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider text-[var(--accent-solid-text)] bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] shadow-xs hover:scale-105 active:scale-95 transition-all font-body">
+            <button onclick="openReviewModal()" class="min-h-[44px] px-5 py-2.5 rounded-full font-semibold text-xs uppercase tracking-wider text-[var(--accent-solid-text)] bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] shadow-sm active:scale-95 transition-all font-body">
                 <i class="fa-solid fa-pen-nib mr-1.5"></i> Tulis Ulasan
             </button>
         </div>
@@ -109,16 +109,16 @@
         $nucomuContact = $contact ?? \App\Http\Controllers\NucomuController::getContactSettings();
         $nucomuBrand = $brand ?? \App\Http\Controllers\NucomuController::resolveBrandSettings();
     @endphp
-    <section class="pt-10 pb-6 px-6 text-center relative z-10 bg-[var(--bg-page)]">
-        <div class="max-w-4xl mx-auto flex flex-col items-center">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[11px] font-semibold text-[var(--text)] shadow-2xs font-body mb-3">
-                <span class="w-2 h-2 rounded-full bg-[var(--accent-solid)] animate-pulse"></span> {{ $nucomuContact['hours'] ?? config('nucomu.contact.hours', 'Senin – Sabtu: 11:00 – 21:00 WIB | Minggu: 11:00 – 22:00 WIB') }}
-            </div>
-            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-[var(--text)] font-editorial mx-auto">
-                Suasana, Rasa, &amp; 
-                <span>Cerita {{ $nucomuBrand['name'] ?? 'Nucomu Cafe' }}</span>
+    <section class="pt-7 pb-6 px-4 sm:px-6 text-left md:text-center relative z-10 bg-[var(--bg-page)]">
+        <div class="max-w-4xl md:mx-auto flex flex-col items-start md:items-center">
+            <span class="nu-eyebrow mb-2">Coffee &amp; Stories</span>
+            <h1 class="nu-page-title !mt-0 md:text-5xl md:mx-auto">
+                Suasana, Rasa, &amp; Cerita {{ $nucomuBrand['name'] ?? 'Nucomu Cafe' }}
             </h1>
-            <p class="text-[var(--text-muted)] text-xs sm:text-sm font-body max-w-3xl mx-auto mt-3.5 leading-relaxed">Nikmati momen harian dan ulasan pengunjung yang berganti otomatis.</p>
+            <p class="nu-page-subtitle md:mx-auto md:max-w-3xl">
+                Nikmati momen harian dan ulasan pengunjung yang berganti otomatis.
+                <span class="block text-xs text-[var(--text-muted)] mt-1">{{ $nucomuContact['hours'] ?? config('nucomu.contact.hours', 'Senin – Sabtu: 11:00 – 21:00 WIB | Minggu: 11:00 – 22:00 WIB') }}</span>
+            </p>
         </div>
     </section>
 
@@ -129,13 +129,13 @@
     <section class="py-4 px-4 relative z-10 bg-[var(--bg-page)]">
         <div class="max-w-3xl mx-auto">
             <a href="{{ route('nucomu.order') }}"
-               class="nu-glass-card flex items-center justify-between w-full px-6 py-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--border-strong)] shadow-2xs hover:shadow-xs transition-all group font-body">
+               class="flex items-center justify-between w-full min-h-[44px] px-5 py-4 rounded-[14px] bg-[var(--surface-solid)] border border-[var(--border)] hover:border-[var(--border-strong)] shadow-sm transition-all group font-body">
                 <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--text)]">
+                    <div class="w-10 h-10 rounded-[10px] bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--text)]">
                         <i class="fa-solid fa-utensils"></i>
                     </div>
                     <div>
-                        <span class="font-bold text-[var(--text)] block text-sm">Pesan Menu Sekarang</span>
+                        <span class="font-semibold text-[var(--text)] block text-sm">Pesan Menu Sekarang</span>
                         <span class="text-xs text-[var(--text-muted)]">Pilih menu, isi nama — tampilkan ke kasir</span>
                     </div>
                 </div>
@@ -149,17 +149,17 @@
 
     {{-- MODAL ULASAN (MONOCHROME) --}}
     <div id="reviewModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300" onclick="closeReviewModal()">
-        <div class="bg-[var(--surface-solid)] w-full max-w-md rounded-3xl p-6 sm:p-8 border border-[var(--border)] shadow-[var(--shadow)] relative transform scale-95 transition-transform duration-300 max-h-[92vh] overflow-y-auto font-body" id="modalContent" onclick="event.stopPropagation()">
-            <button onclick="closeReviewModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--text)] hover:bg-[var(--accent-solid)] hover:text-[var(--accent-solid-text)] transition-colors shadow-2xs">
+        <div class="bg-[var(--surface-solid)] w-full max-w-md rounded-[14px] p-6 sm:p-8 border border-[var(--border)] shadow-[var(--shadow)] relative transform scale-95 transition-transform duration-300 max-h-[92vh] overflow-y-auto font-body" id="modalContent" onclick="event.stopPropagation()">
+            <button onclick="closeReviewModal()" aria-label="Tutup form ulasan" class="absolute top-4 right-4 w-11 h-11 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--text)] hover:bg-[var(--accent-solid)] hover:text-[var(--accent-solid-text)] transition-colors shadow-sm">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
 
             <div class="flex items-center gap-3 mb-5">
-                <div class="w-10 h-10 rounded-xl bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--text)]">
+                <div class="w-10 h-10 rounded-[10px] bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--text)]">
                     <i class="fa-solid fa-pen-to-square text-base"></i>
                 </div>
                 <div>
-                    <h3 class="text-base font-bold text-[var(--text)]">Tulis Ulasan Nucomu</h3>
+                    <h3 class="font-editorial text-xl font-semibold text-[var(--text)]">Tulis Ulasan Nucomu</h3>
                     <p class="text-[11px] text-[var(--text-muted)]">Bagikan kesan &amp; foto pengalaman Anda</p>
                 </div>
             </div>
@@ -245,13 +245,13 @@
                     <div id="reviewImageFeedback" class="mt-1 text-left"></div>
                     <p class="text-[10.5px] text-[var(--text-faint)] mt-1">Format: JPG, PNG, WebP &bull; Maksimal {{ $reviewLimits['formatted'] ?? $reviewLimits['limit_formatted'] ?? '5 MB' }}.</p>
                     @if(!empty($reviewLimits['is_throttled'] ?? $reviewLimits['is_limited_by_server']))
-                        <p class="text-[10px] text-amber-600 dark:text-amber-300 font-medium mt-0.5">
-                            <i class="fa-solid fa-triangle-exclamation text-amber-600 dark:text-amber-300"></i> Batas server PHP saat ini ({{ $reviewLimits['server_limit_formatted'] ?? '2 MB' }}) lebih kecil dari batas aplikasi (5 MB).
+                        <p class="text-[11px] text-[var(--text)] font-medium mt-0.5">
+                            <i class="fa-solid fa-triangle-exclamation text-[var(--text)]"></i> Batas server PHP saat ini ({{ $reviewLimits['server_limit_formatted'] ?? '2 MB' }}) lebih kecil dari batas aplikasi (5 MB).
                         </p>
                     @endif
                 </div>
 
-                <button type="submit" class="w-full py-3.5 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-md active:scale-95">
+                <button type="submit" class="min-h-[48px] w-full py-3.5 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-md active:scale-95 cursor-pointer">
                     Kirim Ulasan Sekarang
                 </button>
             </form>

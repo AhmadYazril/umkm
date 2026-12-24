@@ -2,9 +2,9 @@
 <section id="menu" class="pt-16 sm:pt-20 lg:pt-24 pb-12 sm:pb-16 lg:pb-20 bg-[#FFFFFF] dark:bg-[var(--bg-page)] border-t border-b border-[var(--border)] relative overflow-x-clip">
 
     <!-- =========================================================================
-         PART 0: BEST MENU INTERACTIVE SHOWCASE (EDITORIAL MONOCHROME — LIGHT & DARK)
+         PART 0: BEST MENU INTERACTIVE SHOWCASE (DESKTOP & TABLET ONLY)
          ========================================================================= -->
-    <div class="relative z-10 max-w-7xl xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-14 lg:mb-16">
+    <div class="hidden md:block relative z-10 max-w-7xl xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-14 lg:mb-16">
         
         <!-- Section Title & Subtitle (Editorial Cormorant Garamond + DM Sans) -->
         <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 reveal-on-scroll flex flex-col items-center">
@@ -102,12 +102,13 @@
                     </div>
 
                     <!-- Slide Dots Indicator -->
-                    <div class="flex items-center space-x-1.5 mt-4 sm:mt-6" id="best-dots-container">
+                    <div class="flex items-center space-x-2 mt-4 sm:mt-6" id="best-dots-container">
                         @foreach($bestMenu as $idx => $m)
                             <button type="button" 
                                     onclick="switchBestMenuItem({{ $idx }})" 
-                                    class="best-menu-dot {{ $idx === 0 ? 'w-5 h-1.5 bg-[var(--menu-ink)]' : 'w-1.5 h-1.5 bg-[var(--menu-dot-idle)] hover:opacity-80' }} rounded-full transition-all duration-300" 
+                                    class="min-h-[36px] min-w-[24px] inline-flex items-center justify-center px-0.5 cursor-pointer" 
                                     aria-label="Menu {{ $idx + 1 }}">
+                                <span class="best-menu-dot {{ $idx === 0 ? 'w-5 h-1.5 bg-[var(--menu-ink)]' : 'w-1.5 h-1.5 bg-[var(--menu-dot-idle)] hover:opacity-80' }} rounded-full transition-all duration-300"></span>
                             </button>
                         @endforeach
                     </div>
@@ -117,10 +118,10 @@
                 <div class="lg:col-span-3 grid grid-cols-2 gap-2.5 lg:flex lg:flex-col lg:gap-0 lg:space-y-2.5 lg:-mr-14">
                     @foreach($bestMenu as $idx => $m)
                         <div onclick="switchBestMenuItem({{ $idx }})" 
-                             class="best-menu-pill {{ $idx === 0 ? 'active bg-[var(--menu-ink)] text-[var(--menu-btn-text)] shadow-md' : 'bg-[var(--menu-white)] hover:bg-[var(--menu-surface-subtle)] text-[var(--menu-ink)] border border-[var(--menu-border)]' }} flex items-center justify-between p-2 sm:p-2.5 pl-2.5 sm:pl-4 rounded-2xl lg:rounded-l-full transition-all duration-300 cursor-pointer group hover:-translate-x-1">
+                             class="best-menu-pill {{ $idx === 0 ? 'active bg-[var(--menu-ink)] text-[var(--menu-btn-text)] shadow-md' : 'bg-[var(--menu-white)] hover:bg-[var(--menu-surface-subtle)] text-[var(--menu-ink)] border border-[var(--menu-border)]' }} min-h-[52px] flex items-center justify-between p-2.5 sm:p-2.5 pl-3 sm:pl-4 rounded-2xl lg:rounded-l-full transition-all duration-300 cursor-pointer group lg:hover:-translate-x-1">
                             
                             <!-- Left: Thumbnail -->
-                            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden p-0.5 bg-[var(--menu-white)] border border-[var(--menu-border)] shadow-2xs shrink-0">
+                            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden p-0.5 bg-[var(--menu-white)] border border-[var(--menu-border)] shadow-sm shrink-0">
                                 <img src="{{ $m['image'] }}" 
                                      alt="{{ $m['name'] }}" 
                                      class="w-full h-full object-cover rounded-full group-hover:scale-[1.06] transition-transform duration-300">
@@ -128,10 +129,10 @@
 
                             <!-- Right Info: Title & Price -->
                             <div class="flex-1 ml-2 sm:ml-3 mr-1 sm:mr-2 text-left min-w-0">
-                                <span class="pill-title nucomu-sans text-[10px] sm:text-xs font-bold uppercase tracking-wider block leading-tight truncate {{ $idx === 0 ? 'text-[var(--menu-btn-text)]' : 'text-[var(--menu-ink)]' }}">
+                                <span class="pill-title nucomu-sans text-xs font-bold uppercase tracking-wider block leading-tight truncate {{ $idx === 0 ? 'text-[var(--menu-btn-text)]' : 'text-[var(--menu-ink)]' }}">
                                     {{ $m['name'] }}
                                 </span>
-                                <span class="pill-price nucomu-sans text-[11px] sm:text-[13px] font-medium block mt-0.5 tabular-nums {{ $idx === 0 ? 'text-[var(--menu-btn-price)]' : 'text-[var(--menu-muted)]' }}">
+                                <span class="pill-price nucomu-sans text-xs sm:text-[13px] font-medium block mt-0.5 tabular-nums {{ $idx === 0 ? 'text-[var(--menu-btn-price)]' : 'text-[var(--menu-muted)]' }}">
                                     {{ $m['price_formatted'] }}
                                 </span>
                             </div>
@@ -251,8 +252,9 @@
             background-color: var(--menu-ink) !important;
         }
         #menu #best-hero-order-btn.is-added {
-            background-color: #15803d !important;
-            color: #ffffff !important;
+            background-color: var(--menu-ink) !important;
+            color: var(--menu-btn-text) !important;
+            box-shadow: inset 0 0 0 2px var(--menu-border);
         }
 
         /* Editorial Food Gallery Heading: EXPLORE OUR / Menu */
@@ -284,10 +286,10 @@
         }
         #menu .nucomu-explore-display {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(2.625rem, 4.6vw, 3.5rem);
+            font-size: clamp(2rem, 4.6vw, 3.5rem);
             font-weight: 600;
             font-style: italic;
-            line-height: 1.02;
+            line-height: 1.04;
             letter-spacing: -0.02em;
             color: var(--menu-ink);
             display: block;
@@ -303,13 +305,38 @@
             color: var(--menu-ink);
         }
 
-        /* Circular Category Navigation */
-        #menu .nucomu-cat-scroll {
+        #menu .nucomu-cat-scroll,
+        .nucomu-pill-scroll {
             scrollbar-width: none;
             -ms-overflow-style: none;
+            scroll-behavior: smooth;
         }
-        #menu .nucomu-cat-scroll::-webkit-scrollbar {
+        #menu .nucomu-cat-scroll::-webkit-scrollbar,
+        .nucomu-pill-scroll::-webkit-scrollbar {
             display: none;
+        }
+        .nucomu-pill-scroll-wrap {
+            position: relative;
+        }
+        .nucomu-pill-scroll-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 1.75rem;
+            background: linear-gradient(to left, var(--menu-ivory, #FFFFFF), rgba(255, 255, 255, 0));
+            pointer-events: none;
+            z-index: 2;
+        }
+        [data-theme="dark"] .nucomu-pill-scroll-wrap::after,
+        .dark .nucomu-pill-scroll-wrap::after {
+            background: linear-gradient(to left, #0C0C0C, rgba(12, 12, 12, 0));
+        }
+        @media (max-width: 767px) {
+            #menu #recommendations-carousel-controls {
+                display: none !important;
+            }
         }
         #menu .cat-circle-img-wrap {
             background-color: var(--menu-white);
@@ -357,8 +384,8 @@
 
         /* Editorial Monochrome Carousel Controls (Placed cleanly ABOVE menu grid) */
         #menu .nucomu-menu-nav-arrow {
-            width: 2.125rem;
-            height: 2.125rem;
+            width: 2.75rem;
+            height: 2.75rem;
             border-radius: 9999px;
             display: inline-flex;
             align-items: center;
@@ -646,24 +673,98 @@
 
     @php
         $guideDineIn = (bool) ($txSettings['order_mode_dine_in'] ?? true);
-        $guideActive = (bool) ($txSettings['is_any_mode_active'] ?? $guideDineIn);
-        $guideStep2Desc = 'Isi data & pilih Dine-In atau Takeaway.';
-        $guideStep3Desc = 'Tunjukkan QR slip pesanan Anda di kasir.';
+        $guideZendo = (bool) ($txSettings['order_mode_zendo_chat'] ?? ($txSettings['order_mode_zendo'] ?? false));
+        $guideActive = (bool) ($txSettings['is_any_mode_active'] ?? ($guideDineIn || $guideZendo));
+        $guideStep2Desc = match (true) {
+            $guideDineIn && $guideZendo => 'Isi data & pilih Dine-In, Takeaway, atau Antar.',
+            $guideZendo => 'Lengkapi alamat pengantaran Kurir Zendo.',
+            default => 'Isi data & pilih Dine-In atau Takeaway.',
+        };
+        $guideStep3Desc = match (true) {
+            $guideDineIn && $guideZendo => 'Tunjukkan QR slip ke kasir atau tunggu kurir.',
+            $guideZendo => 'Konfirmasi pesanan & pantau pengantaran kurir.',
+            default => 'Tunjukkan QR slip pesanan Anda di kasir.',
+        };
     @endphp
 
     <div class="relative z-10 max-w-7xl xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- 1. Menu Navigation: Editorial Food Gallery -->
-        <div class="text-center max-w-2xl mx-auto reveal-on-scroll flex flex-col items-center">
+        <!-- 1. Menu Navigation: Editorial Header (Desktop centered + Mobile compact left-aligned editorial) -->
+        <div class="hidden md:flex text-center max-w-2xl mx-auto reveal-on-scroll flex-col items-center">
             <h2 class="nucomu-explore-title mx-auto flex flex-col items-center" aria-label="Explore Our Menu">
-                <span class="nucomu-explore-kicker">Explore Our</span> <span class="nucomu-explore-display">Menu</span>
+                <span class="nucomu-explore-kicker">Explore Our</span>
+                <span class="nucomu-explore-display">Menu</span>
             </h2>
-            <svg class="w-24 sm:w-28 h-2.5 mt-1.5 text-[var(--menu-ink)] opacity-35" viewBox="0 0 120 10" fill="none" aria-hidden="true">
+            <svg class="w-28 h-2.5 mt-1.5 text-[var(--menu-ink)] opacity-35" viewBox="0 0 120 10" fill="none" aria-hidden="true">
                 <path d="M4 7.5C36 2 84 2 116 7.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
             </svg>
         </div>
 
-        <div class="max-w-4xl mx-auto">
-            <div class="nucomu-cat-scroll mt-6 sm:mt-8 flex flex-nowrap items-start justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-5 sm:gap-8 md:gap-10 lg:gap-12 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 reveal-on-scroll"
+        <!-- MOBILE (< 768px): Editorial Top Header, Compact Search & Underline Category Tabs -->
+        <div class="md:hidden pt-1 space-y-3">
+            <!-- Harmonious Editorial Title (Full-width horizontal on mobile, count removed) -->
+            <div class="w-full">
+                <span class="nucomu-sans block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8A8A86] dark:text-[var(--menu-muted)] mb-0.5">
+                    Explore Our
+                </span>
+                <h2 class="nucomu-serif-display text-[32px] leading-[1.02] font-semibold tracking-[-0.02em] text-[#191919] dark:text-[var(--menu-ink)]">
+                    Menu
+                </h2>
+            </div>
+
+            <!-- Compact Search Bar (Clean Warm Ivory surface, subtle hairline border) -->
+            <div class="relative flex items-center">
+                <span class="pointer-events-none absolute left-3 text-[#8A8A86] dark:text-[var(--menu-muted)] flex items-center" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7.5"/>
+                        <path d="m20 20-3.5-3.5"/>
+                    </svg>
+                </span>
+                <input type="search"
+                       id="home-mobile-menu-search"
+                       placeholder="Cari menu favoritmu..."
+                       aria-label="Cari menu Nucomu"
+                       oninput="window.updateHomeMobileMenuFilter({ query: this.value, resetPage: true })"
+                       class="nucomu-sans w-full min-h-[44px] h-[44px] pl-9 pr-10 rounded-[10px] bg-[#F5F5F3] dark:bg-[var(--menu-surface-subtle)] border border-[#E5E4E0] dark:border-[var(--menu-border)] text-[16px] text-[#191919] dark:text-[var(--menu-ink)] placeholder:text-[#8A8A86] focus:outline-none focus:bg-[#FFFFFF] dark:focus:bg-[var(--menu-white)] focus:border-[#191919] dark:focus:border-[var(--menu-ink)] transition-colors">
+                <button type="button"
+                        id="home-mobile-search-clear"
+                        onclick="window.clearHomeMobileSearch()"
+                        aria-label="Hapus pencarian"
+                        class="hidden absolute right-0.5 w-10 h-10 rounded-lg text-[#8A8A86] hover:text-[#191919] items-center justify-center cursor-pointer">
+                    <span class="material-symbols-outlined text-base">close</span>
+                </button>
+            </div>
+
+            <!-- Minimalist Editorial Underline Category Tabs (No Heavy Capsules) -->
+            <div class="nucomu-pill-scroll-wrap -mx-4 border-b border-[#E5E4E0] dark:border-[var(--menu-border)]">
+                <div id="home-mobile-cat-strip"
+                     class="nucomu-pill-scroll flex flex-nowrap items-center gap-5 overflow-x-auto px-4 pr-8"
+                     role="tablist"
+                     aria-label="Filter Kategori Menu">
+                    <button type="button"
+                            role="tab"
+                            aria-selected="true"
+                            data-mobile-cat="all"
+                            onclick="window.selectHomeMobileCategory('all', this)"
+                            class="home-mobile-cat-pill is-active nucomu-sans min-h-[44px] px-0.5 border-b-2 border-[#191919] dark:border-[var(--menu-ink)] text-[#191919] dark:text-[var(--menu-ink)] text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors">
+                        Semua
+                    </button>
+                    @foreach($menuCategories as $cat)
+                        <button type="button"
+                                role="tab"
+                                aria-selected="false"
+                                data-mobile-cat="{{ $cat['id'] }}"
+                                onclick="window.selectHomeMobileCategory('{{ $cat['id'] }}', this)"
+                                class="home-mobile-cat-pill nucomu-sans min-h-[44px] px-0.5 border-b-2 border-transparent text-[#686868] dark:text-[var(--menu-muted)] text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors">
+                            {{ $cat['name'] }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        <!-- DESKTOP & TABLET (>= 768px): Circular Category Navigation -->
+        <div class="hidden md:block max-w-4xl mx-auto">
+            <div class="nucomu-cat-scroll mt-8 flex flex-nowrap items-start justify-center overflow-visible gap-8 lg:gap-12 py-3 reveal-on-scroll"
                  role="tablist"
                  aria-label="Kategori Menu">
                 @foreach($menuCategories as $cat)
@@ -671,7 +772,7 @@
                             onclick="handleCircularCategoryClick('{{ $cat['id'] }}', this)"
                             class="cat-circle-btn group shrink-0 flex flex-col items-center cursor-pointer focus:outline-none rounded-2xl transition-transform duration-300 hover:-translate-y-1"
                             data-cat-id="{{ $cat['id'] }}">
-                        <div class="cat-circle-img-wrap w-[4.875rem] h-[4.875rem] sm:w-[5.625rem] sm:h-[5.625rem] md:w-[6rem] md:h-[6rem] lg:w-[6.25rem] lg:h-[6.25rem] shrink-0 rounded-full overflow-hidden p-[0.25rem] bg-[var(--menu-white)] border border-[var(--menu-border)] transition-all duration-300">
+                        <div class="cat-circle-img-wrap w-[5.625rem] h-[5.625rem] md:w-[6rem] md:h-[6rem] lg:w-[6.25rem] lg:h-[6.25rem] shrink-0 rounded-full overflow-hidden p-[0.25rem] bg-[var(--menu-white)] border border-[var(--menu-border)] transition-all duration-300">
                             <img src="{{ $cat['image'] }}"
                                  alt="{{ $cat['name'] }}"
                                  class="w-full h-full object-cover rounded-full group-hover:scale-[1.06] transition-transform duration-500 ease-out">
@@ -684,8 +785,8 @@
             </div>
         </div>
 
-        <!-- 2. Top Checkout Guide & Slide Controls Bar (Above Menu Cards) -->
-        <div class="w-full mt-7 sm:mt-9 pb-3.5 border-b border-[var(--menu-border)] flex items-center justify-between gap-3 sm:gap-4 reveal-on-scroll">
+        <!-- 2. Top Checkout Guide & Slide Controls Bar (Shared trigger, Desktop carousel controls) -->
+        <div class="w-full mt-3 md:mt-9 pb-2.5 md:pb-3.5 border-b border-[var(--menu-border)] flex items-center justify-between gap-3 sm:gap-4 reveal-on-scroll">
             <!-- Left: Checkout Guide Toggle Trigger -->
             <div class="flex items-center shrink-0">
                 @if($guideActive)
@@ -694,7 +795,7 @@
                             onclick="window.toggleCaraPemesananGuide(this)"
                             aria-controls="cara-pemesanan-panel"
                             aria-expanded="false"
-                            class="nucomu-sans group shrink-0 inline-flex items-center gap-1.5 bg-transparent p-0 border-0 text-[13px] font-medium text-[var(--menu-charcoal)] hover:text-[var(--menu-ink)] transition-colors duration-200 cursor-pointer">
+                            class="nucomu-sans group shrink-0 min-h-[44px] inline-flex items-center gap-1.5 bg-transparent py-1 pr-2 pl-0 border-0 text-[13px] font-medium text-[var(--menu-charcoal)] hover:text-[var(--menu-ink)] transition-colors duration-200 cursor-pointer">
                         <svg class="w-3.5 h-3.5 text-[var(--menu-muted)] group-hover:text-[var(--menu-ink)] transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
                             <line x1="3" y1="6" x2="21" y2="6"/>
@@ -707,15 +808,17 @@
                         </svg>
                     </button>
                 @else
-                    <span class="nucomu-sans text-[13px] font-medium text-[var(--menu-muted)] shrink-0">
+                    <span class="nucomu-sans min-h-[44px] inline-flex items-center text-[13px] font-medium text-[var(--menu-muted)] shrink-0">
                         Pemesanan langsung di kasir
                     </span>
                 @endif
             </div>
 
-            <!-- Right: Editorial Horizontal Pager Controls (Counter + Arrows + Capsule Dots) -->
+            <!-- Mobile right count indicator removed -->
+
+            <!-- Right (Desktop/Tablet >= 768px): Editorial Horizontal Pager Controls -->
             <div id="recommendations-carousel-controls"
-                 class="hidden items-center gap-2 sm:gap-2.5 ml-auto shrink-0"
+                 class="hidden md:flex items-center gap-2.5 ml-auto shrink-0"
                  role="group"
                  aria-label="Navigasi halaman menu">
                 <span id="rec-page-counter"
@@ -883,6 +986,12 @@
                     $hasOptions = !empty($item['options']);
                     $opt1 = $hasOptions ? ($item['options'][0] ?? null) : null;
                     $opt2 = $hasOptions ? ($item['options'][1] ?? null) : null;
+                    $optionPriceLookup = [];
+                    foreach (($item['option_groups'] ?? []) as $og) {
+                        foreach (($og['choices'] ?? []) as $ch) {
+                            $optionPriceLookup[$ch['name']] = (int) ($ch['price'] ?? 0);
+                        }
+                    }
                     $isAvailable = $item['is_available'] ?? true;
                 @endphp
                 <div class="menu-card-wrapper rec-card" 
@@ -890,13 +999,15 @@
                      data-category="{{ $item['filter_categories'] ?? $item['category'] ?? '' }}"
                      data-id="{{ $item['id'] ?? $itemSlug }}"
                      data-name="{{ $item['name'] }}"
-                     data-price="{{ $item['price'] }}">
+                     data-price="{{ $item['price'] }}"
+                     @if(isset($item['stock'])) data-stock="{{ (int) $item['stock'] }}" @endif>
                     
                     <article class="menu-card {{ !$isAvailable ? 'opacity-65 grayscale-[30%]' : '' }}"
                              data-card-id="rec-{{ $itemSlug }}-{{ $index }}"
                              data-id="{{ $item['id'] ?? $itemSlug }}"
                              data-name="{{ $item['name'] }}"
-                             data-price="{{ $item['price'] }}">
+                             data-price="{{ $item['price'] }}"
+                             @if(isset($item['stock'])) data-stock="{{ (int) $item['stock'] }}" @endif>
                         
                         <!-- Foto Bulat Menembus Tepi Atas Kartu (Klik untuk melihat foto menu) -->
                         <button type="button"
@@ -958,6 +1069,7 @@
                                                         <input type="radio" 
                                                                name="opt1_rec_{{ $itemSlug }}_{{ $index }}" 
                                                                value="{{ $choice }}" 
+                                                               data-option-price="{{ $optionPriceLookup[$choice] ?? 0 }}"
                                                                {{ $cIdx === 0 ? 'checked' : '' }}>
                                                         <span class="truncate">{{ $choice }}</span>
                                                     </label>
@@ -975,6 +1087,7 @@
                                                         <input type="radio" 
                                                                name="opt2_rec_{{ $itemSlug }}_{{ $index }}" 
                                                                value="{{ $choice }}" 
+                                                               data-option-price="{{ $optionPriceLookup[$choice] ?? 0 }}"
                                                                {{ $cIdx === 0 ? 'checked' : '' }}>
                                                         <span class="truncate">{{ $choice }}</span>
                                                     </label>
@@ -1013,8 +1126,257 @@
             @endforeach
         </div>
 
-        <!-- Dynamic 2-Row Paginated Horizontal Carousel Viewport -->
-        <div id="recommendations-viewport" class="relative w-full overflow-x-clip">
+        <!-- MOBILE (< 768px): Editorial Independent 2-Column Masonry Cards + Working Pagination -->
+        <div class="md:hidden mt-4">
+            <div id="home-mobile-cards-pool" class="hidden" aria-hidden="true"></div>
+            <div id="home-mobile-menu-list" class="nucomu-mobile-card-grid flex items-start gap-3">
+                <div id="home-mobile-col-left" data-mobile-col="left" class="nucomu-mobile-col flex-1 min-w-0 flex flex-col gap-4">
+                    @foreach($recommendations as $index => $item)
+                        @if($index % 2 === 0)
+                            @include('menu.partials.mobile-menu-card', [
+                                'item' => $item,
+                                'index' => $index,
+                                'contextPrefix' => 'rec',
+                                'txSettings' => $txSettings,
+                            ])
+                        @endif
+                    @endforeach
+                </div>
+                <div id="home-mobile-col-right" data-mobile-col="right" class="nucomu-mobile-col flex-1 min-w-0 flex flex-col gap-4">
+                    @foreach($recommendations as $index => $item)
+                        @if($index % 2 === 1)
+                            @include('menu.partials.mobile-menu-card', [
+                                'item' => $item,
+                                'index' => $index,
+                                'contextPrefix' => 'rec',
+                                'txSettings' => $txSettings,
+                            ])
+                        @endif
+                    @endforeach
+                </div>
+            </div>
+
+            <div id="home-mobile-menu-empty" class="hidden text-center py-8 px-4 rounded-2xl bg-[#FAFAF9] dark:bg-[var(--menu-white)] border border-[#E5E4E0] dark:border-[var(--menu-border)] mt-3">
+                <p class="nucomu-serif-display text-xl font-semibold text-[#191919] dark:text-[var(--menu-ink)]">Menu Tidak Ditemukan</p>
+                <p class="nucomu-sans text-xs text-[#8A8A86] dark:text-[var(--menu-muted)] mt-1">Coba kata kunci lain atau pilih kategori berbeda.</p>
+                <button type="button"
+                        onclick="window.resetHomeMobileFilters()"
+                        class="nucomu-sans mt-3.5 min-h-[44px] px-4 rounded-full bg-[#191919] dark:bg-[var(--menu-ink)] text-[#FFFFFF] dark:text-[var(--menu-btn-text)] text-xs font-semibold cursor-pointer">
+                    Tampilkan Semua Menu
+                </button>
+            </div>
+
+            <!-- Mobile Unclipped Pagination Controls (44x44px touch targets) -->
+            <div id="home-mobile-pagination"
+                 class="mt-6 pt-3.5 border-t border-[#E5E4E0] dark:border-[var(--menu-border)] flex items-center justify-between gap-2"
+                 role="group"
+                 aria-label="Navigasi halaman menu">
+                <button type="button"
+                        id="home-mobile-prev-btn"
+                        onclick="window.stepHomeMobilePage(-1)"
+                        aria-label="Halaman menu sebelumnya"
+                        class="w-11 h-11 rounded-full bg-[#FFFFFF] dark:bg-[var(--menu-white)] border border-[#E5E4E0] dark:border-[var(--menu-border)] text-[#191919] dark:text-[var(--menu-ink)] inline-flex items-center justify-center shrink-0 disabled:opacity-35 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+
+                <div class="flex flex-col items-center justify-center min-w-0">
+                    <span id="home-mobile-page-counter" class="nucomu-sans text-xs font-semibold text-[#30302D] dark:text-[var(--menu-charcoal)] tabular-nums">
+                        Halaman 01 / 01
+                    </span>
+                </div>
+
+                <button type="button"
+                        id="home-mobile-next-btn"
+                        onclick="window.stepHomeMobilePage(1)"
+                        aria-label="Halaman menu berikutnya"
+                        class="w-11 h-11 rounded-full bg-[#FFFFFF] dark:bg-[var(--menu-white)] border border-[#E5E4E0] dark:border-[var(--menu-border)] text-[#191919] dark:text-[var(--menu-ink)] inline-flex items-center justify-center shrink-0 disabled:opacity-35 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+
+            <script>
+                (function () {
+                    const MOBILE_PAGE_SIZE = 6;
+                    const state = {
+                        category: 'all',
+                        query: '',
+                        page: 0
+                    };
+
+                    const list = document.getElementById('home-mobile-menu-list');
+                    const pool = document.getElementById('home-mobile-cards-pool');
+                    const colLeft = document.getElementById('home-mobile-col-left');
+                    const colRight = document.getElementById('home-mobile-col-right');
+                    const allCards = list
+                        ? Array.from(list.querySelectorAll('.nucomu-mobile-card-slot')).sort(
+                            (a, b) => (parseInt(a.dataset.index || '0', 10) || 0) - (parseInt(b.dataset.index || '0', 10) || 0)
+                        )
+                        : [];
+
+                    const closeSlotCardIfOpen = function (slotEl) {
+                        const openInner = slotEl?.querySelector('.menu-card.is-open');
+                        if (openInner && typeof window.closeMenuCard === 'function') {
+                            window.closeMenuCard(openInner);
+                        }
+                    };
+
+                    const renderHomeMobileMenuList = function () {
+                        if (!list || !colLeft || !colRight) return;
+
+                        const cards = allCards;
+                        const emptyEl = document.getElementById('home-mobile-menu-empty');
+                        const paginationEl = document.getElementById('home-mobile-pagination');
+                        const prevBtn = document.getElementById('home-mobile-prev-btn');
+                        const nextBtn = document.getElementById('home-mobile-next-btn');
+                        const counterEl = document.getElementById('home-mobile-page-counter');
+                        const countBadge = document.getElementById('home-mobile-menu-count');
+                        const countSubBadge = document.getElementById('home-mobile-menu-count-sub');
+
+                        const normalizedQuery = state.query.trim().toLowerCase();
+                        const matched = [];
+                        const hasSnacksCard = cards.some((c) => ((c.dataset.category || '').toLowerCase().split(/\s+/)).includes('snacks'));
+
+                        cards.forEach((card) => {
+                            const cats = (card.dataset.category || '').toLowerCase().split(/\s+/);
+                            const searchHaystack = (card.dataset.search || '').toLowerCase();
+                            const catMatches = state.category === 'all'
+                                || cats.includes(state.category)
+                                || (state.category === 'snacks' && !hasSnacksCard && cats.includes('meals'));
+                            const queryMatches = !normalizedQuery || searchHaystack.includes(normalizedQuery);
+
+                            if (catMatches && queryMatches) {
+                                matched.push(card);
+                            } else {
+                                card.style.display = 'none';
+                                closeSlotCardIfOpen(card);
+                                if (pool) pool.appendChild(card);
+                            }
+                        });
+
+                        const countLabel = `${matched.length} Sajian`;
+                        if (countBadge) {
+                            countBadge.textContent = countLabel;
+                        }
+                        if (countSubBadge) {
+                            countSubBadge.textContent = countLabel;
+                        }
+
+                        if (matched.length === 0) {
+                            if (emptyEl) emptyEl.classList.remove('hidden');
+                            if (paginationEl) paginationEl.classList.add('hidden');
+                            return;
+                        }
+
+                        if (emptyEl) emptyEl.classList.add('hidden');
+
+                        const totalPages = Math.max(1, Math.ceil(matched.length / MOBILE_PAGE_SIZE));
+                        if (state.page >= totalPages) state.page = totalPages - 1;
+                        if (state.page < 0) state.page = 0;
+
+                        const startIdx = state.page * MOBILE_PAGE_SIZE;
+                        const endIdx = startIdx + MOBILE_PAGE_SIZE;
+
+                        let visibleOrder = 0;
+                        matched.forEach((card, idx) => {
+                            const visible = (idx >= startIdx && idx < endIdx);
+                            if (visible) {
+                                card.style.display = 'block';
+                                const targetCol = (visibleOrder % 2 === 0) ? colLeft : colRight;
+                                if (card.parentElement !== targetCol || targetCol.children[Math.floor(visibleOrder / 2)] !== card) {
+                                    targetCol.appendChild(card);
+                                }
+                                visibleOrder++;
+                            } else {
+                                card.style.display = 'none';
+                                closeSlotCardIfOpen(card);
+                                if (pool) pool.appendChild(card);
+                            }
+                        });
+
+                        if (paginationEl) {
+                            if (totalPages <= 1) {
+                                paginationEl.classList.add('hidden');
+                            } else {
+                                paginationEl.classList.remove('hidden');
+                                paginationEl.classList.add('flex');
+                            }
+                        }
+                        if (prevBtn) prevBtn.disabled = state.page <= 0;
+                        if (nextBtn) nextBtn.disabled = state.page >= totalPages - 1;
+                        if (counterEl) {
+                            counterEl.textContent = `Halaman ${String(state.page + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`;
+                        }
+                    };
+
+                    window.updateHomeMobileMenuFilter = function (opts = {}) {
+                        if (typeof opts.category === 'string') state.category = opts.category;
+                        if (typeof opts.query === 'string') {
+                            state.query = opts.query;
+                            const clearBtn = document.getElementById('home-mobile-search-clear');
+                            if (clearBtn) {
+                                clearBtn.classList.toggle('hidden', state.query.trim().length === 0);
+                                clearBtn.classList.toggle('inline-flex', state.query.trim().length > 0);
+                            }
+                        }
+                        if (opts.resetPage) state.page = 0;
+                        renderHomeMobileMenuList();
+                    };
+
+                    window.selectHomeMobileCategory = function (catId, btnEl) {
+                        const normalized = (catId || 'all').toLowerCase();
+                        document.querySelectorAll('#home-mobile-cat-strip .home-mobile-cat-pill').forEach((pill) => {
+                            const active = pill.getAttribute('data-mobile-cat') === normalized;
+                            pill.classList.toggle('is-active', active);
+                            pill.setAttribute('aria-selected', active ? 'true' : 'false');
+                            if (active) {
+                                pill.className = 'home-mobile-cat-pill is-active nucomu-sans min-h-[44px] px-0.5 border-b-2 border-[#191919] dark:border-[var(--menu-ink)] text-[#191919] dark:text-[var(--menu-ink)] text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+                            } else {
+                                pill.className = 'home-mobile-cat-pill nucomu-sans min-h-[44px] px-0.5 border-b-2 border-transparent text-[#686868] dark:text-[var(--menu-muted)] text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+                            }
+                        });
+                        if (btnEl && typeof btnEl.scrollIntoView === 'function') {
+                            btnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                        }
+                        window.updateHomeMobileMenuFilter({ category: normalized, resetPage: true });
+                    };
+
+                    window.clearHomeMobileSearch = function () {
+                        const input = document.getElementById('home-mobile-menu-search');
+                        if (input) {
+                            input.value = '';
+                            input.focus();
+                        }
+                        window.updateHomeMobileMenuFilter({ query: '', resetPage: true });
+                    };
+
+                    window.resetHomeMobileFilters = function () {
+                        const input = document.getElementById('home-mobile-menu-search');
+                        if (input) input.value = '';
+                        const clearBtn = document.getElementById('home-mobile-search-clear');
+                        if (clearBtn) {
+                            clearBtn.classList.add('hidden');
+                            clearBtn.classList.remove('inline-flex');
+                        }
+                        const allBtn = document.querySelector('#home-mobile-cat-strip .home-mobile-cat-pill[data-mobile-cat="all"]');
+                        window.selectHomeMobileCategory('all', allBtn);
+                    };
+
+                    window.stepHomeMobilePage = function (delta) {
+                        state.page += delta;
+                        renderHomeMobileMenuList();
+                        const anchor = document.getElementById('home-mobile-cat-strip') || document.getElementById('menu');
+                        if (anchor && typeof anchor.scrollIntoView === 'function') {
+                            anchor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                    };
+
+                    renderHomeMobileMenuList();
+                })();
+            </script>
+        </div>
+
+        <!-- DESKTOP & TABLET (>= 768px): Dynamic 2-Row Paginated Horizontal Carousel Viewport -->
+        <div id="recommendations-viewport" class="hidden md:block relative w-full overflow-x-clip">
             <div id="recommendations-columns-container" class="mt-2 sm:mt-3 pt-14 sm:pt-16 pb-4 sm:pb-6 transition-opacity duration-200">
                 <!-- Distributed into paginated 2-row horizontal slides by script -->
             </div>
@@ -1033,20 +1395,11 @@
             }
         </script>
 
-        <!-- Empty State Fallback -->
+        <!-- Empty State Fallback (Desktop/Tablet) -->
         <div id="recommendations-empty-state" class="hidden text-center py-12 bg-[var(--menu-white)] rounded-2xl border border-[var(--menu-border)] mt-6 mb-8 p-8 shadow-[var(--menu-card-shadow)]">
             <span class="material-symbols-outlined text-[var(--menu-muted)] text-4xl mb-2">restaurant_menu</span>
             <p class="nucomu-serif-display text-2xl font-semibold text-[var(--menu-ink)]">Sajian Sedang Disiapkan</p>
             <p class="nucomu-sans text-[13px] text-[var(--menu-muted)] mt-1">Daftar sajian untuk kategori ini sedang diperbarui bersama barista kami.</p>
-        </div>
-
-        <!-- Mobile Shortcut to Full Menu Catalog -->
-        <div class="md:hidden text-center pb-4">
-            <a href="{{ route('menu.all') }}"
-               class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] text-xs font-bold uppercase tracking-wider shadow-md active:scale-95 transition-transform">
-                <span class="material-symbols-outlined text-base">menu_book</span>
-                <span>Buka Katalog Menu Lengkap</span>
-            </a>
         </div>
     </div>
 </section>

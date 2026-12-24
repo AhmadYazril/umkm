@@ -12,7 +12,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/nucomu.css') }}?v={{ filemtime(public_path('css/nucomu.css')) }}">
     
@@ -23,9 +23,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Montserrat"', 'sans-serif'],
-                        editorial: ['"Playfair Display"', 'Georgia', 'serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                        editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
                     },
                 }
             }
@@ -51,12 +50,12 @@
         </p>
 
         <div class="space-y-3">
-            <button onclick="handleReload()" class="w-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition shadow-xs flex items-center justify-center gap-2 cursor-pointer">
+            <button onclick="handleReload()" class="min-h-[44px] w-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition shadow-xs flex items-center justify-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-arrow-rotate-right text-xs"></i>
                 <span id="btnText">Muat Ulang Halaman Baru</span>
             </button>
 
-            <a href="{{ url('/') }}" class="w-full bg-[var(--badge-bg)] hover:bg-[var(--btn-outline-hover-bg)] text-[var(--text)] font-semibold text-xs py-3 rounded-xl transition border border-[var(--border)] flex items-center justify-center gap-2">
+            <a href="{{ url('/') }}" class="min-h-[44px] w-full bg-[var(--badge-bg)] hover:bg-[var(--btn-outline-hover-bg)] text-[var(--text)] font-semibold text-xs py-3 rounded-xl transition border border-[var(--border)] flex items-center justify-center gap-2">
                 <i class="fa-solid fa-house text-xs"></i>
                 <span>Kembali ke Beranda Utama</span>
             </a>

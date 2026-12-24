@@ -39,27 +39,33 @@
         </div>
 
         <!-- Giant Translucent Serif Watermark Behind Cup -->
-        <div class="hero-giant-headline absolute inset-x-0 top-[23%] sm:top-[25%] md:top-[30%] -translate-y-1/2 flex items-center justify-center z-10 pointer-events-none select-none px-2">
+        <div class="hero-giant-headline absolute inset-x-0 top-[20%] sm:top-[25%] md:top-[30%] -translate-y-1/2 flex items-center justify-center z-10 pointer-events-none select-none px-2">
             <span id="hero-variant-watermark"
-                  class="hero-glace-watermark font-editorial font-medium whitespace-nowrap text-[clamp(4.2rem,13.5vw,13rem)] leading-none tracking-[-0.02em] text-[#E8D5C4]/[0.11] text-center">
+                  class="hero-glace-watermark font-editorial font-medium whitespace-nowrap text-[clamp(2.8rem,12.5vw,13rem)] leading-none tracking-[-0.02em] text-white/[0.08] text-center">
                 {{ $initialVariant['watermark'] ?? 'Signature Blend' }}
             </span>
         </div>
 
         <!-- 3-Column Editorial Stage: Left Info — Center Cup — Right Variant Boxes -->
-        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
+        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-3 md:gap-4 pt-5 pb-10 md:py-0">
 
             <!-- LEFT COLUMN: Active Variant Title & Description (Display Only) -->
             <div class="hero-glace-text-anim md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">
                 <{{ $glaceHeadingTag }} id="hero-variant-title"
-                    class="font-editorial font-semibold text-white text-[2rem] sm:text-[2.5rem] lg:text-[3.1rem] leading-[1.06] tracking-[-0.015em] mb-3.5">
+                    class="font-editorial font-semibold text-white text-[1.85rem] sm:text-[2.5rem] lg:text-[3.1rem] leading-[1.06] tracking-[-0.015em] mb-2.5 sm:mb-3.5">
                     {!! $initialVariant['title_html'] ?? 'Nucomu Coffee<br>&amp; Signature Blend' !!}
                 </{{ $glaceHeadingTag }}>
 
                 <p id="hero-variant-desc"
-                   class="font-body text-xs sm:text-[13.5px] text-[#D7CCC2]/85 leading-relaxed max-w-[330px]">
+                   class="font-body text-xs sm:text-[13.5px] text-[#E0E0DE]/85 leading-relaxed max-w-[330px] mb-4">
                     {{ $initialVariant['description'] ?? '' }}
                 </p>
+
+                <a href="{{ $slide['cta_primary']['url'] ?? '#menu' }}"
+                   class="min-h-[44px] inline-flex items-center gap-2 font-semibold text-xs sm:text-sm uppercase tracking-wider px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white text-[#111111] hover:bg-[#EEEEEC] transition-all duration-200 active:scale-95 shadow-[0_12px_28px_rgba(0,0,0,0.38)] group/btn cursor-pointer">
+                    <span>{{ $slide['cta_primary']['text'] ?? 'Lihat Menu' }}</span>
+                    <span class="material-symbols-outlined text-base transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
+                </a>
             </div>
 
             <!-- CENTER COLUMN: Tall Isolated Iced Coffee Cup Anchored at Bottom -->
@@ -71,7 +77,7 @@
                          alt="{{ $initialVariant['name'] ?? 'Nucomu Coffee' }}"
                          loading="eager"
                          decoding="async"
-                         class="hero-glace-cup-img w-auto h-[250px] sm:h-[340px] md:h-[435px] lg:h-[495px] xl:h-[525px] object-contain select-none">
+                         class="hero-glace-cup-img w-auto h-[190px] sm:h-[320px] md:h-[435px] lg:h-[495px] xl:h-[525px] object-contain select-none">
                 </div>
             </div>
 
@@ -79,17 +85,17 @@
             <div class="md:col-span-4 z-30 order-3 flex flex-col items-center md:items-start justify-center md:pl-4 lg:pl-8">
                 <div class="hero-glace-text-anim w-full flex flex-col items-center md:items-start">
                     <h2 id="hero-variant-tagline"
-                        class="font-editorial italic font-medium text-xl sm:text-2xl lg:text-[1.75rem] text-[#F5EFE9] leading-snug mb-2 text-center md:text-left">
+                        class="font-editorial italic font-medium text-lg sm:text-2xl lg:text-[1.75rem] text-[#F5F5F3] leading-snug mb-1.5 sm:mb-2 text-center md:text-left">
                         {{ $initialVariant['tagline'] ?? 'Slow Brewed, Served Cold' }}
                     </h2>
                     <p id="hero-variant-tagline-sub"
-                       class="font-body text-xs sm:text-[13px] text-[#C8BCB2]/80 leading-relaxed max-w-[310px] mb-5 text-center md:text-left">
+                       class="font-body text-xs sm:text-[13px] text-[#B8B8B6]/85 leading-relaxed max-w-[310px] mb-4 sm:mb-5 text-center md:text-left">
                         {{ $initialVariant['tagline_sub'] ?? '' }}
                     </p>
                 </div>
 
                 <!-- 4 Small Rounded-Square Coffee Variant Boxes (Click-Only Switcher) -->
-                <div class="grid grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-[320px] sm:max-w-[356px]"
+                <div class="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-[300px] sm:max-w-[356px]"
                      role="tablist"
                      aria-label="Pilih Varian Menu Kopi Nucomu">
                     @foreach($coffeeVariants as $idx => $variant)
@@ -100,7 +106,7 @@
                                 aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
                                 aria-label="Pilih varian {{ $variant['name'] }}"
                                 title="{{ $variant['name'] }} — {{ $variant['price_formatted'] }}"
-                                class="hero-variant-thumb {{ $idx === 0 ? 'is-active' : '' }} group relative aspect-square rounded-[14px] p-1.5 sm:p-2 flex items-center justify-center overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C59E]">
+                                class="hero-variant-thumb {{ $idx === 0 ? 'is-active' : '' }} min-h-[48px] group relative aspect-square rounded-[14px] p-1.5 sm:p-2 flex items-center justify-center overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                             <img src="{{ $variant['image_url'] }}"
                                  alt="{{ $variant['name'] }}"
                                  loading="eager"
@@ -109,30 +115,6 @@
                         </button>
                     @endforeach
                 </div>
-
-                <!-- Subtle Social Links (Bottom-Right Anchor) -->
-                @if(!empty($heroInstagramUrl) || !empty($heroTiktokUrl))
-                    <div class="hidden md:flex items-center gap-4 mt-8 self-end mr-1">
-                        @if(!empty($heroInstagramUrl))
-                            <a href="{{ $heroInstagramUrl }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               aria-label="Instagram Nucomu Cafe"
-                               class="text-white/55 hover:text-[#E6C59E] transition-colors duration-200 text-base">
-                                <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                        @if(!empty($heroTiktokUrl))
-                            <a href="{{ $heroTiktokUrl }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               aria-label="TikTok Nucomu Cafe"
-                               class="text-white/55 hover:text-[#E6C59E] transition-colors duration-200 text-base">
-                                <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                    </div>
-                @endif
             </div>
 
         </div>
@@ -282,14 +264,14 @@
         </div>
 
         <!-- Giant Bold Sans Headline Behind Glass: MATCHA (z-10) -->
-        <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 max-md:pb-24 transition-transform duration-300">
-            <{{ $matchaHeadingTag }} class="hero-matcha-headline-text font-sans font-black uppercase text-[clamp(3.6rem,17.5vw,16.5rem)] leading-[0.86] tracking-[0.035em] text-center whitespace-nowrap select-none">
+        <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 max-md:pb-16 transition-transform duration-300">
+            <{{ $matchaHeadingTag }} class="hero-matcha-headline-text font-sans font-black uppercase text-[clamp(2.8rem,15.5vw,16.5rem)] leading-[0.86] tracking-[0.035em] text-center whitespace-nowrap select-none">
                 {{ $slide['giant_headline'] ?? 'MATCHA' }}
             </{{ $matchaHeadingTag }}>
         </div>
 
         <!-- Center Stage: Iced Matcha Latte Glass + Layered Realistic 3D Matcha Leaves -->
-        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-28 max-md:-mt-8">
+        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-12 max-md:-mt-4">
             <div class="relative flex items-center justify-center">
 
                 <!-- Glass-anchored 3D Floating Matcha Leaves (Midground & Foreground Planes) -->
@@ -302,7 +284,7 @@
                                  alt=""
                                  width="{{ $leaf['w'] }}"
                                  height="{{ $leaf['h'] }}"
-                                 loading="eager"
+                                 loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}"
                                  decoding="async"
                                  fetchpriority="low"
                                  class="w-full h-auto object-contain hero-matcha-leaf {{ $leaf['anim'] }}"
@@ -317,10 +299,10 @@
                          alt="{{ $slide['product_name'] ?? 'Iced Matcha Latte' }}"
                          width="{{ $slide['img_width'] ?? 667 }}"
                          height="{{ $slide['img_height'] ?? 857 }}"
-                         loading="eager"
+                         loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}"
                          decoding="async"
                          fetchpriority="{{ $matchaFetchPriority }}"
-                         class="hero-matcha-glass w-auto h-[205px] sm:h-[275px] md:h-[320px] lg:h-[360px] xl:h-[390px] object-contain select-none">
+                         class="hero-matcha-glass w-auto h-[195px] sm:h-[275px] md:h-[320px] lg:h-[360px] xl:h-[390px] object-contain select-none">
                 </div>
 
                 <!-- Grounded ambient glass shadow -->
@@ -329,9 +311,9 @@
         </div>
 
         <!-- Bottom-Left Product Label & Pill CTA (Exact Mockup Composition) -->
-        <div class="hero-product-info absolute max-md:bottom-[122px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
-            <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
-                <p class="text-[10px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-white/75">
+        <div class="hero-product-info absolute max-md:bottom-7 bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
+            <div class="flex items-center gap-2.5 sm:gap-3 mb-2 sm:mb-3.5">
+                <p class="text-[11px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.20em] sm:tracking-[0.25em] text-white/75">
                     {{ $slide['label'] ?? '02 / ICED MATCHA LATTE' }}
                 </p>
                 <span class="hidden sm:block w-16 lg:w-[96px] h-[1px] bg-white/25" aria-hidden="true"></span>
@@ -339,7 +321,7 @@
 
             <div>
                 <a href="{{ $slide['cta_primary']['url'] ?? '#menu' }}"
-                   class="inline-flex items-center gap-2 font-semibold text-xs sm:text-sm lg:text-[14px] uppercase tracking-wider px-5 sm:px-7 lg:px-[28px] py-2.5 sm:py-3.5 lg:py-[14px] rounded-full bg-white text-[#0D2114] hover:bg-[#ECF4EE] transition-all duration-200 active:scale-95 shadow-[0_12px_28px_rgba(0,0,0,0.38)] group/btn cursor-pointer">
+                   class="min-h-[44px] inline-flex items-center gap-2 font-semibold text-xs sm:text-sm lg:text-[14px] uppercase tracking-wider px-5 sm:px-7 lg:px-[28px] py-2.5 sm:py-3.5 lg:py-[14px] rounded-full bg-white text-[#111111] hover:bg-[#EEEEEC] transition-all duration-200 active:scale-95 shadow-[0_12px_28px_rgba(0,0,0,0.38)] group/btn cursor-pointer">
                     <span>{{ $slide['cta_primary']['text'] ?? 'Lihat Menu' }}</span>
                     <span class="material-symbols-outlined text-base lg:text-[16px] transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </a>
@@ -353,41 +335,41 @@
          SLIDE 3: ARTISANAL PASTRY - SWEET MOMENT
          ----------------------------------------------------------------- -->
     <div class="relative w-full h-full flex items-center justify-center overflow-hidden select-none"
-         style="background: {{ $isDarkTheme ? 'linear-gradient(145deg, #1A1113 0%, #110C0E 55%, #0A0608 100%)' : 'linear-gradient(145deg, #FFFFFF 0%, #FAF7F6 55%, #F4EEEC 100%)' }};">
+         style="background: {{ $isDarkTheme ? 'linear-gradient(145deg, #202020 0%, #171717 55%, #111111 100%)' : 'linear-gradient(145deg, #FFFFFF 0%, #FAFAF9 55%, #F5F5F3 100%)' }};">
 
-        <!-- Crimson / Blush Spotlight Glow (subtle) -->
-        <div class="absolute inset-0 pointer-events-none z-5" style="background: {{ $isDarkTheme ? 'radial-gradient(circle 480px at 50% 48%, rgba(180,20,40,0.13) 0%, rgba(120,10,25,0.05) 45%, transparent 72%)' : 'radial-gradient(circle 480px at 50% 48%, rgba(215,65,85,0.09) 0%, rgba(180,40,60,0.03) 45%, transparent 72%)' }};" aria-hidden="true"></div>
+        <!-- Monochrome Spotlight Glow (subtle) -->
+        <div class="absolute inset-0 pointer-events-none z-5" style="background: {{ $isDarkTheme ? 'radial-gradient(circle 480px at 50% 48%, rgba(255,255,255,0.10) 0%, rgba(184,184,182,0.04) 45%, transparent 72%)' : 'radial-gradient(circle 480px at 50% 48%, rgba(17,17,17,0.06) 0%, rgba(104,104,104,0.03) 45%, transparent 72%)' }};" aria-hidden="true"></div>
 
         <!-- 1. Giant Headline Behind Product: SWEET MOMENT (z-10) -->
-        <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 transition-transform duration-300">
-            <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(3.2rem,11vw,9.8rem)]' }} leading-none tracking-tight text-center whitespace-nowrap {{ $isDarkTheme ? 'hero-giant-headline-text' : 'text-[#1C1C1C]/12' }} select-none">
+        <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 max-md:pb-16 transition-transform duration-300">
+            <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(2.35rem,9.5vw,9.8rem)]' }} leading-none tracking-tight text-center whitespace-nowrap {{ $isDarkTheme ? 'hero-giant-headline-text' : 'text-[#171717]/12' }} select-none">
                 SWEET MOMENT
             </span>
         </div>
 
         <!-- 2 & 3. Central Cheesecake + Scattered Strawberries -->
-        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-24 max-md:-mt-6">
+        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-12 max-md:-mt-4">
             <div class="relative flex items-center justify-center">
                 <div class="hero-floater absolute -left-16 sm:-left-28 lg:-left-36 top-4 sm:top-8 w-10 sm:w-14 lg:w-16 z-25 hero-bean-anim-1 drop-shadow-[0_8px_18px_rgba(0,0,0,0.3)] pointer-events-none select-none" data-depth="24" aria-hidden="true">
-                    <img src="{{ asset('images/hero/strawberry-1.webp') }}" alt="" loading="eager" decoding="async" class="w-full h-auto object-contain transform -rotate-12">
+                    <img src="{{ asset('images/hero/strawberry-1.webp') }}" alt="" loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}" decoding="async" class="w-full h-auto object-contain transform -rotate-12">
                 </div>
                 <div class="hero-floater absolute -right-10 sm:-right-18 lg:-right-24 top-8 sm:top-12 w-9 sm:w-12 lg:w-14 z-25 hero-bean-anim-3 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)] pointer-events-none select-none" data-depth="20" aria-hidden="true">
-                    <img src="{{ asset('images/hero/strawberry-4.webp') }}" alt="" loading="eager" decoding="async" class="w-full h-auto object-contain transform rotate-20">
+                    <img src="{{ asset('images/hero/strawberry-4.webp') }}" alt="" loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}" decoding="async" class="w-full h-auto object-contain transform rotate-20">
                 </div>
                 <div class="hero-floater absolute left-1/2 translate-x-10 sm:translate-x-16 -top-10 sm:-top-14 w-7 sm:w-9 lg:w-11 z-25 hero-bean-anim-4 drop-shadow-[0_8px_16px_rgba(0,0,0,0.22)] pointer-events-none select-none" data-depth="22" aria-hidden="true">
-                    <img src="{{ asset('images/hero/strawberry-2.webp') }}" alt="" loading="eager" decoding="async" class="w-full h-auto object-contain transform -rotate-25">
+                    <img src="{{ asset('images/hero/strawberry-2.webp') }}" alt="" loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}" decoding="async" class="w-full h-auto object-contain transform -rotate-25">
                 </div>
                 <div class="hero-floater absolute -right-16 sm:-right-26 lg:-right-34 top-1/2 w-9 sm:w-12 lg:w-14 z-25 hero-bean-anim-2 drop-shadow-[0_6px_14px_rgba(0,0,0,0.25)] pointer-events-none select-none" data-depth="16" aria-hidden="true">
-                    <img src="{{ asset('images/hero/strawberry-5.webp') }}" alt="" loading="eager" decoding="async" class="w-full h-auto object-contain transform rotate-40">
+                    <img src="{{ asset('images/hero/strawberry-5.webp') }}" alt="" loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}" decoding="async" class="w-full h-auto object-contain transform rotate-40">
                 </div>
                 <div class="hero-floater absolute -right-12 sm:-right-20 lg:-right-28 -bottom-8 sm:-bottom-12 w-10 sm:w-13 lg:w-15 z-20 hero-bean-anim-4 drop-shadow-[0_10px_20px_rgba(0,0,0,0.25)] pointer-events-none select-none" data-depth="19" aria-hidden="true">
-                    <img src="{{ asset('images/hero/strawberry-3.webp') }}" alt="" loading="eager" decoding="async" class="w-full h-auto object-contain transform rotate-15">
+                    <img src="{{ asset('images/hero/strawberry-3.webp') }}" alt="" loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}" decoding="async" class="w-full h-auto object-contain transform rotate-15">
                 </div>
                 <div class="hero-floater absolute -left-8 sm:-left-14 lg:-left-18 -bottom-6 sm:-bottom-10 w-9 sm:w-12 lg:w-14 z-25 hero-bean-anim-1 drop-shadow-[0_8px_16px_rgba(0,0,0,0.28)] pointer-events-none select-none" data-depth="17" aria-hidden="true">
-                    <img src="{{ asset('images/hero/strawberry-1.webp') }}" alt="" loading="eager" decoding="async" class="w-full h-auto object-contain transform -rotate-30">
+                    <img src="{{ asset('images/hero/strawberry-1.webp') }}" alt="" loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}" decoding="async" class="w-full h-auto object-contain transform -rotate-30">
                 </div>
                 <div class="hero-floater absolute -left-20 sm:-left-34 lg:-left-42 bottom-10 sm:bottom-16 w-12 sm:w-15 lg:w-17 z-30 hero-bean-anim-3 drop-shadow-[0_14px_28px_rgba(0,0,0,0.35)] blur-[0.5px] opacity-85 pointer-events-none select-none" data-depth="32" aria-hidden="true">
-                    <img src="{{ asset('images/hero/strawberry-2.webp') }}" alt="" loading="eager" decoding="async" class="w-full h-auto object-contain transform -rotate-10">
+                    <img src="{{ asset('images/hero/strawberry-2.webp') }}" alt="" loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}" decoding="async" class="w-full h-auto object-contain transform -rotate-10">
                 </div>
 
                 <!-- Central Cheesecake with Float Animation -->
@@ -396,18 +378,18 @@
                          alt="{{ $slide['product_name'] }}"
                          width="{{ $slide['img_width'] ?? 730 }}"
                          height="{{ $slide['img_height'] ?? 667 }}"
-                         loading="eager"
+                         loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}"
                          decoding="async"
-                         class="w-auto max-h-[220px] sm:max-h-[300px] lg:max-h-[360px] xl:max-h-[400px] object-contain hero-float-cake select-none">
+                         class="w-auto max-h-[195px] sm:max-h-[300px] lg:max-h-[360px] xl:max-h-[400px] object-contain hero-float-cake select-none">
                 </div>
                 <div class="hero-cake-shadow-warm" aria-hidden="true"></div>
             </div>
         </div>
 
         <!-- 4. Left Product Information & CTA in Bottom Left -->
-        <div class="hero-product-info absolute max-md:bottom-[92px] bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
-            <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
-                <p class="text-[10px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] {{ $isDarkTheme ? 'text-white/70' : 'text-[#4A4A4A]' }}">
+        <div class="hero-product-info absolute max-md:bottom-7 bottom-10 lg:bottom-[56px] left-5 sm:left-8 lg:left-[56px] z-30 text-left max-w-xs sm:max-w-sm lg:max-w-[384px] pointer-events-auto">
+            <div class="flex items-center gap-2.5 sm:gap-3 mb-2 sm:mb-3.5">
+                <p class="text-[11px] sm:text-xs lg:text-[12px] font-semibold uppercase tracking-[0.20em] sm:tracking-[0.25em] {{ $isDarkTheme ? 'text-white/70' : 'text-[#454545]' }}">
                     {{ $slide['label'] }}
                 </p>
                 <span class="hidden sm:block w-16 lg:w-[96px] h-[1px] {{ $isDarkTheme ? 'bg-white/20' : 'bg-black/20' }}"></span>
@@ -415,7 +397,7 @@
 
             <div>
                 <a href="{{ $slide['cta_primary']['url'] }}"
-                   class="inline-flex items-center gap-2 font-semibold text-xs sm:text-sm lg:text-[14px] uppercase tracking-wider px-5 sm:px-7 lg:px-[28px] py-2.5 sm:py-3.5 lg:py-[14px] rounded-full {{ $isDarkTheme ? 'bg-white text-[#1C1C1C] hover:bg-neutral-100' : 'bg-[#1C1C1C] text-white hover:bg-[#333333]' }} transition-all duration-200 active:scale-95 shadow-lg group/btn cursor-pointer">
+                   class="min-h-[44px] inline-flex items-center gap-2 font-semibold text-xs sm:text-sm lg:text-[14px] uppercase tracking-wider px-5 sm:px-7 lg:px-[28px] py-2.5 sm:py-3.5 lg:py-[14px] rounded-full {{ $isDarkTheme ? 'bg-white text-[#111111] hover:bg-[#EEEEEC]' : 'bg-[#171717] text-white hover:bg-[#303030]' }} transition-all duration-200 active:scale-95 shadow-lg group/btn cursor-pointer">
                     <span>{{ $slide['cta_primary']['text'] }}</span>
                     <span class="material-symbols-outlined text-base lg:text-[16px] transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </a>
@@ -493,8 +475,8 @@
 
         <div class="hero-glow-pistachio" aria-hidden="true"></div>
 
-        <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 transition-transform duration-300">
-            <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(3.8rem,15.5vw,15.2rem)] tracking-[-0.02em]' }} leading-[0.88] text-center whitespace-nowrap hero-giant-headline-text select-none">
+        <div class="hero-giant-headline absolute inset-0 flex items-center justify-center z-10 pointer-events-none select-none px-4 max-md:pb-16 transition-transform duration-300">
+            <span class="font-sans font-extrabold uppercase {{ $slide['giant_headline_size'] ?? 'text-[clamp(2.5rem,13.5vw,15.2rem)] tracking-[-0.02em]' }} leading-[0.88] text-center whitespace-nowrap hero-giant-headline-text select-none">
                 PISTACHIO
             </span>
         </div>
@@ -526,22 +508,22 @@
             </div>
         </div>
 
-        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-24 max-md:-mt-6">
+        <div class="hero-product-layer relative z-20 flex flex-col items-center justify-center px-4 transition-transform duration-300 max-md:mb-12 max-md:-mt-4">
             <div class="relative flex items-center justify-center">
                 <img src="{{ asset($slide['product_image']) }}"
                      alt="{{ $slide['product_name'] }}"
                      width="{{ $slide['img_width'] ?? 585 }}"
                      height="{{ $slide['img_height'] ?? 510 }}"
-                     loading="eager"
+                     loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}"
                      decoding="async"
-                     class="w-auto max-h-[210px] sm:max-h-[285px] lg:max-h-[340px] xl:max-h-[370px] object-contain hero-donut-3d select-none">
+                     class="w-auto max-h-[195px] sm:max-h-[285px] lg:max-h-[340px] xl:max-h-[370px] object-contain hero-donut-3d select-none">
                 <div class="hero-cake-shadow-warm" aria-hidden="true"></div>
             </div>
         </div>
 
-        <div class="hero-product-info absolute max-md:bottom-[92px] bottom-10 lg:bottom-14 left-5 sm:left-8 lg:left-14 z-30 text-left max-w-xs sm:max-w-sm pointer-events-auto">
-            <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5">
-                <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-white/75">
+        <div class="hero-product-info absolute max-md:bottom-7 bottom-10 lg:bottom-14 left-5 sm:left-8 lg:left-14 z-30 text-left max-w-xs sm:max-w-sm pointer-events-auto">
+            <div class="flex items-center gap-2.5 sm:gap-3 mb-2 sm:mb-3.5">
+                <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.20em] sm:tracking-[0.25em] text-white/75">
                     {{ $slide['label'] }}
                 </p>
                 <span class="hidden sm:block w-16 lg:w-24 h-px bg-white/25"></span>
@@ -549,7 +531,7 @@
 
             <div>
                 <a href="{{ $slide['cta_primary']['url'] }}"
-                   class="inline-flex items-center gap-2 font-semibold text-xs sm:text-sm uppercase tracking-wider px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-white text-[#1C1C1C] hover:bg-neutral-100 transition-all duration-200 active:scale-95 shadow-lg group/btn cursor-pointer">
+                   class="min-h-[44px] inline-flex items-center gap-2 font-semibold text-xs sm:text-sm uppercase tracking-wider px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-white text-[#111111] hover:bg-[#EEEEEC] transition-all duration-200 active:scale-95 shadow-lg group/btn cursor-pointer">
                     <span>{{ $slide['cta_primary']['text'] }}</span>
                     <span class="material-symbols-outlined text-base transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </a>
@@ -564,12 +546,12 @@
          ----------------------------------------------------------------- -->
     <div class="hero-bistro-canvas relative w-full h-full flex items-center justify-center overflow-hidden select-none">
 
-        <!-- Soft Warm White Studio Spotlight -->
+        <!-- Soft Monochrome White Studio Spotlight -->
         <div class="absolute inset-0 pointer-events-none z-5"
-             style="background: radial-gradient(circle 480px at 50% 48%, rgba(255, 255, 255, 0.95) 0%, rgba(235, 224, 210, 0.25) 48%, transparent 76%);"
+             style="background: radial-gradient(circle 480px at 50% 48%, rgba(255, 255, 255, 0.95) 0%, rgba(224, 224, 222, 0.28) 48%, transparent 76%);"
              aria-hidden="true"></div>
 
-        <!-- Subtle Warm Champagne Sweeping Culinary Arc -->
+        <!-- Subtle Monochrome Sweeping Culinary Arc -->
         <svg class="hero-golden-swoosh absolute inset-0 w-full h-full pointer-events-none z-8 opacity-40 select-none"
              viewBox="0 0 1440 620"
              fill="none"
@@ -580,44 +562,50 @@
                   stroke="url(#bistroGoldArc)" stroke-width="1.2" stroke-linecap="round" />
             <defs>
                 <linearGradient id="bistroGoldArc" x1="0" y1="0.8" x2="1" y2="0.2">
-                    <stop offset="0%" stop-color="#B89364" stop-opacity="0.05" />
-                    <stop offset="30%" stop-color="#A67E4E" stop-opacity="0.55" />
-                    <stop offset="70%" stop-color="#8B683E" stop-opacity="0.6" />
-                    <stop offset="100%" stop-color="#B89364" stop-opacity="0.05" />
+                    <stop offset="0%" stop-color="#929291" stop-opacity="0.06" />
+                    <stop offset="30%" stop-color="#686868" stop-opacity="0.50" />
+                    <stop offset="70%" stop-color="#454545" stop-opacity="0.55" />
+                    <stop offset="100%" stop-color="#929291" stop-opacity="0.06" />
                 </linearGradient>
             </defs>
         </svg>
 
         <!-- Giant Editorial Serif Backdrop: NASI GORENG (z-10) -->
-        <div class="hero-giant-headline absolute inset-x-0 top-[24%] sm:top-[28%] md:top-[44%] -translate-y-1/2 flex flex-col items-center justify-center z-10 pointer-events-none select-none px-4 transition-transform duration-300">
-            <span class="hidden sm:block font-body text-[10px] uppercase tracking-[0.42em] text-[#1A1A1A]/40 mb-2">
+        <div class="hero-giant-headline absolute inset-x-0 top-[20%] sm:top-[28%] md:top-[44%] -translate-y-1/2 flex flex-col items-center justify-center z-10 pointer-events-none select-none px-4 transition-transform duration-300">
+            <span class="hidden sm:block font-body text-[10px] uppercase tracking-[0.42em] text-[#171717]/40 mb-2">
                 SIGNATURE KITCHEN · NUCOMU CAFE
             </span>
-            <span class="font-editorial font-semibold uppercase text-[clamp(3.3rem,12vw,11.2rem)] leading-[0.92] tracking-[-0.02em] text-center whitespace-nowrap text-[#1A1A1A]/[0.06] select-none">
+            <span class="font-editorial font-semibold uppercase text-[clamp(2.2rem,10.5vw,11.2rem)] leading-[0.92] tracking-[-0.02em] text-center whitespace-nowrap text-[#171717]/[0.06] select-none">
                 {{ $slide['giant_headline'] }}
             </span>
         </div>
 
         <!-- 3-Column Balanced Editorial Stage (Display Only) -->
-        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-4 md:gap-4 pt-6 pb-24 md:py-0">
+        <div class="relative z-20 max-w-7xl lg:max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-16 w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-3 md:gap-4 pt-5 pb-10 md:py-0">
 
             <!-- LEFT COLUMN: Culinary Title & Story -->
             <div class="hero-product-info md:col-span-4 z-30 order-2 md:order-1 text-center md:text-left flex flex-col items-center md:items-start justify-center">
-                <div class="flex items-center gap-2.5 mb-3">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#8B6F47]"></span>
-                    <p class="font-body text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7E6340]">
+                <div class="flex items-center gap-2.5 mb-2.5 sm:mb-3">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#171717]"></span>
+                    <p class="font-body text-[11px] font-semibold uppercase tracking-[0.22em] text-[#454545]">
                         {{ $slide['label'] }}
                     </p>
                 </div>
 
-                <h2 class="font-editorial font-semibold text-[#161616] text-[2rem] sm:text-[2.5rem] lg:text-[3.05rem] leading-[1.06] tracking-[-0.015em] mb-3">
+                <h2 class="font-editorial font-semibold text-[#111111] text-[1.9rem] sm:text-[2.5rem] lg:text-[3.05rem] leading-[1.06] tracking-[-0.015em] mb-2.5 sm:mb-3">
                     {{ $slide['title_main'] ?? 'Nasi Goreng' }}<br>
-                    <span class="italic font-medium text-[#7A5B34]">{{ $slide['title_italic'] ?? 'Kampung Nucomu' }}</span>
+                    <span class="italic font-medium text-[#454545]">{{ $slide['title_italic'] ?? 'Kampung Nucomu' }}</span>
                 </h2>
 
-                <p class="font-body text-xs sm:text-[13.5px] text-[#4A4A4A] leading-relaxed max-w-[330px]">
+                <p class="font-body text-xs sm:text-[13.5px] text-[#454545] leading-relaxed max-w-[330px] mb-4">
                     {{ $slide['description'] ?? '' }}
                 </p>
+
+                <a href="{{ $slide['cta_primary']['url'] ?? '#menu' }}"
+                   class="min-h-[44px] inline-flex items-center gap-2 font-semibold text-xs sm:text-sm uppercase tracking-wider px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#171717] text-white hover:bg-[#303030] transition-all duration-200 active:scale-95 shadow-md group/btn cursor-pointer">
+                    <span>{{ $slide['cta_primary']['text'] ?? 'Lihat Menu' }}</span>
+                    <span class="material-symbols-outlined text-base transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true">arrow_forward</span>
+                </a>
             </div>
 
             <!-- CENTER COLUMN: Floating Nasi Goreng Plate + Subtle Steam + Refined Garnishes -->
@@ -640,7 +628,7 @@
                                          aria-hidden="true">
                                         <img src="{{ asset($floater['src']) }}"
                                              alt=""
-                                             loading="eager"
+                                             loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}"
                                              decoding="async"
                                              class="{{ $floater['img_class'] ?? 'w-full h-auto object-contain' }}">
                                     </div>
@@ -652,9 +640,9 @@
                              alt="{{ $slide['product_name'] }}"
                              width="{{ $slide['img_width'] ?? 1024 }}"
                              height="{{ $slide['img_height'] ?? 759 }}"
-                             loading="eager"
+                             loading="{{ ($slideIndex ?? 0) === 0 ? 'eager' : 'lazy' }}"
                              decoding="async"
-                             class="w-auto max-h-[210px] sm:max-h-[285px] lg:max-h-[345px] xl:max-h-[375px] object-contain relative z-20 hero-float-idle drop-shadow-[0_24px_38px_rgba(25,20,15,0.22)]">
+                             class="w-auto max-h-[185px] sm:max-h-[285px] lg:max-h-[345px] xl:max-h-[375px] object-contain relative z-20 hero-float-idle drop-shadow-[0_24px_38px_rgba(17,17,17,0.22)]">
 
                         <div class="hero-bistro-shadow" aria-hidden="true"></div>
                     </div>
@@ -663,14 +651,14 @@
 
             <!-- RIGHT COLUMN: Minimal Fine-Dining Tasting Notes (Desktop) -->
             <div class="hero-product-info hidden md:flex md:col-span-3 z-30 order-3 flex-col items-start justify-center pl-4 lg:pl-6">
-                <h3 class="font-editorial italic font-medium text-2xl lg:text-[1.7rem] text-[#161616] leading-snug">
+                <h3 class="font-editorial italic font-medium text-2xl lg:text-[1.7rem] text-[#111111] leading-snug">
                     {{ $slide['tagline'] ?? 'Wok-Fired to Order' }}
                 </h3>
-                <span class="w-10 h-px bg-[#8B6F47]/55 my-3.5" aria-hidden="true"></span>
+                <span class="w-10 h-px bg-[#686868]/55 my-3.5" aria-hidden="true"></span>
                 <ul class="space-y-2.5 text-left">
                     @foreach(($slide['notes'] ?? []) as $note)
-                        <li class="flex items-center gap-2.5 font-body text-xs lg:text-[13px] text-[#4A4A4A]">
-                            <span class="w-1 h-1 rounded-full bg-[#8B6F47] shrink-0"></span>
+                        <li class="flex items-center gap-2.5 font-body text-xs lg:text-[13px] text-[#454545]">
+                            <span class="w-1 h-1 rounded-full bg-[#303030] shrink-0"></span>
                             <span>{{ $note }}</span>
                         </li>
                     @endforeach

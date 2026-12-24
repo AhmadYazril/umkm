@@ -44,7 +44,7 @@ class User extends Authenticatable
 
     public function isKasir(): bool
     {
-        return in_array($this->role, ['kasir', 'admin'], true);
+        return $this->role === 'kasir';
     }
 
     /**

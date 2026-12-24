@@ -7,25 +7,23 @@ use App\Http\Controllers\KasirController;
 use App\Http\Controllers\NucomuController;
 use App\Models\Order;
 use App\Models\Setting;
-use App\Support\FileUploadHelper;
 use App\Support\TransactionReportPdfGenerator;
 use Carbon\Carbon;
-use Carbon\Constants\UnitValue;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class OrderController extends Controller
 {
-    public const DEFAULT_ZENDO_TEMPLATE = "Halo Nucomu Cafe & Zendo, saya ingin memesan:\n\n"
+    public const DEFAULT_ZENDO_TEMPLATE = "Halo Nucomu Cafe & Kurir Zendo, saya ingin memesan:\n\n"
         ."• No. Pesanan: #{kode_pesanan}\n"
         ."• Nama: {nama}\n"
         ."• WhatsApp: {telepon}\n"
         ."• Alamat Pengantaran: {alamat}\n\n"
         ."Daftar Menu:\n{daftar_pesanan}\n\n"
-        ."• Total Menu: {total}\n"
+        ."• Ongkir (perkiraan, final dikonfirmasi kurir): {ongkir}\n"
+        ."• Total Pembayaran: {total}\n"
         ."• Catatan: {catatan}\n\n"
         .'Mohon konfirmasi pesanan dan proses pengantaran. Terima kasih!';
 
@@ -33,31 +31,29 @@ class OrderController extends Controller
     {
         Order::ensureChannelColumnsExist();
 
-        // Mode Toggles & Settings (Pelacakan GPS Zendo dihapus; Chat WA Zendo tetap tersedia)
+        // Mode Toggles & Settings with Backward-Compatible Fallback
         $dbSettings = Setting::pluck('value', 'key');
-        $legacyMode = $dbSettings['transaction_mode'] ?? null;
+        $legacyMode = $dbSettings['transaction_mode'] ?? 'both';
 
         // Mode 1: Makan di Cafe (Kasir / Pesan di Tempat)
         if (isset($dbSettings['order_mode_dine_in'])) {
             $orderModeDineIn = in_array((string) $dbSettings['order_mode_dine_in'], ['1', 'true', 'yes'], true);
-        } elseif ($legacyMode !== null) {
-            $orderModeDineIn = in_array($legacyMode, ['kasir', 'both'], true);
         } else {
-            $orderModeDineIn = true;
+            $orderModeDineIn = in_array($legacyMode, ['kasir', 'both'], true);
         }
 
-        // Mode 2: Chat ke Zendo (WhatsApp tanpa GPS/tracking)
-        $orderModeZendoTracking = false;
+        // Mode 2: Hanya Chat ke Zendo (WhatsApp)
         if (isset($dbSettings['order_mode_zendo_chat'])) {
             $orderModeZendoChat = in_array((string) $dbSettings['order_mode_zendo_chat'], ['1', 'true', 'yes'], true);
-        } elseif ($legacyMode !== null) {
-            $orderModeZendoChat = in_array($legacyMode, ['zendo', 'both'], true);
+        } elseif (isset($dbSettings['order_mode_zendo'])) {
+            $orderModeZendoChat = in_array((string) $dbSettings['order_mode_zendo'], ['1', 'true', 'yes'], true);
         } else {
-            $orderModeZendoChat = true;
+            $orderModeZendoChat = in_array($legacyMode, ['zendo', 'both'], true);
         }
-        $orderModeZendo = $orderModeZendoTracking;
 
-        // Resolve active tab & disabled methods
+        $orderModeZendo = $orderModeZendoChat;
+
+        // Resolve active tab & disabled methods for Tahap 1
         $activeTab = $request->query('tab', 'riwayat');
         if (! in_array($activeTab, ['riwayat', 'pengaturan'], true)) {
             $activeTab = 'riwayat';
@@ -67,13 +63,14 @@ class OrderController extends Controller
         if (! $orderModeDineIn) {
             $disabledMethods[] = 'Makan di Cafe';
         }
-        if (! $orderModeZendoChat) {
-            $disabledMethods[] = 'Chat ke Zendo';
+        if (! $orderModeZendo) {
+            $disabledMethods[] = 'Zendo';
         }
 
         // Normalize unknown/legacy ?kind parameters to "Semua"
-        $allowedKinds = ['dine_in', 'grab'];
+        $allowedKinds = ['dine_in', 'zendo', 'grab'];
         if ($request->filled('kind') && ! in_array($request->kind, $allowedKinds, true)) {
+            // Legacy kinds treated as "Semua"
             $request->merge(['kind' => null]);
         }
 
@@ -101,13 +98,15 @@ class OrderController extends Controller
         $currentChannel = null;
         if ($request->filled('channel')) {
             $reqCh = strtolower(trim((string) $request->channel));
-            if ($reqCh === Order::CHANNEL_DIRECT) {
-                $currentChannel = Order::CHANNEL_DIRECT;
+            if (in_array($reqCh, [Order::CHANNEL_DIRECT, Order::CHANNEL_ZENDO], true)) {
+                $currentChannel = $reqCh;
             }
         } elseif ($request->filled('kind')) {
             $reqKind = (string) $request->kind;
             if (in_array($reqKind, ['dine_in', Order::CHANNEL_DIRECT], true)) {
                 $currentChannel = Order::CHANNEL_DIRECT;
+            } elseif ($reqKind === Order::CHANNEL_ZENDO) {
+                $currentChannel = Order::CHANNEL_ZENDO;
             }
         }
 
@@ -156,7 +155,6 @@ class OrderController extends Controller
                 $query->whereRaw('1 = 0');
             } else {
                 $query->forChannel(Order::CHANNEL_ZENDO);
-                $this->filterOnlyActiveZendoOrders($query);
             }
         } else {
             $this->applyDefaultRiwayatScope($query, $orderModeDineIn, $orderModeZendo);
@@ -205,12 +203,9 @@ class OrderController extends Controller
 
         $totalOrdersCount = (clone $channelCountQuery)->count();
         $totalChannelDirect = $orderModeDineIn ? (clone $channelCountQuery)->forChannel(Order::CHANNEL_DIRECT)->count() : 0;
-        $totalChannelZendo = 0;
-        if ($orderModeZendo) {
-            $czQuery = (clone $channelCountQuery)->forChannel(Order::CHANNEL_ZENDO);
-            $this->filterOnlyActiveZendoOrders($czQuery);
-            $totalChannelZendo = $czQuery->count();
-        }
+        $totalChannelZendo = $orderModeZendo
+            ? (clone $channelCountQuery)->forChannel(Order::CHANNEL_ZENDO)->count()
+            : 0;
 
         // Hitungan Opsi Layanan (hanya ketika Makan di Cafe aktif)
         $totalServiceAll = $totalChannelDirect;
@@ -226,7 +221,6 @@ class OrderController extends Controller
             }
         } elseif ($currentChannel === Order::CHANNEL_ZENDO) {
             $paymentCountQuery->forChannel(Order::CHANNEL_ZENDO);
-            $this->filterOnlyActiveZendoOrders($paymentCountQuery);
         }
 
         $totalPaymentAll = (clone $paymentCountQuery)->count();
@@ -253,25 +247,18 @@ class OrderController extends Controller
             ->where('payment_status', 'paid')
             ->sum('total') : 0;
 
-        $revenueChannelZendo = 0;
-        if ($orderModeZendo) {
-            $rzQuery = Order::forChannel(Order::CHANNEL_ZENDO)
-                ->where('status', '!=', 'cancelled')
-                ->where('payment_status', 'paid');
-            $this->filterOnlyActiveZendoOrders($rzQuery);
-            $revenueChannelZendo = (int) $rzQuery->sum('total');
-        }
+        $revenueChannelZendo = $orderModeZendo ? (int) Order::forChannel(Order::CHANNEL_ZENDO)
+            ->where('status', '!=', 'cancelled')
+            ->where('payment_status', 'paid')
+            ->sum('total') : 0;
 
         // Granular Kind Counts (jika saluran nonaktif, bernilai 0)
         $totalDineIn = $totalChannelDirect;
 
-        $totalZendoTracking = 0;
+        // Count deprecated GrabFood orders — ditampilkan teks info jika > 0, tidak dihitung di angka ringkasan
+        $deprecatedOrdersCount = Order::forChannel(Order::CHANNEL_GRAB)->count();
 
-        // Count deprecated orders (Zendo + GrabFood) — ditampilkan teks info jika > 0, tidak dihitung di angka ringkasan
-        $deprecatedOrdersCount = Order::forChannel(Order::CHANNEL_GRAB)->count()
-            + Order::forChannel(Order::CHANNEL_ZENDO)->count();
-
-        // Keep for Pengaturan tab compat; always 0 since grab/zendo are deprecated from riwayat
+        // Keep for Pengaturan tab compat; always 0 since grab is deprecated from riwayat
         $totalChannelGrab = 0;
         $revenueChannelGrab = 0;
         $totalZendoChat = 0;
@@ -279,12 +266,26 @@ class OrderController extends Controller
         $orderModeGrabfood = in_array((string) ($dbSettings['order_mode_grabfood'] ?? '1'), ['1', 'true', 'yes'], true);
         $grabfoodUrl = trim((string) ($dbSettings['grabfood_url'] ?? config('nucomu.contact.grabfood_url', '')));
 
+        // Legacy variables kept for view compat (deprecated channels removed from riwayat UI)
+        $totalChannelGrab = 0;
+        $revenueChannelGrab = 0;
+        $totalZendoChat = 0;
+
         // Sub-settings
         $orderDineInCash = ! isset($dbSettings['order_dine_in_cash']) || in_array((string) $dbSettings['order_dine_in_cash'], ['1', 'true', 'yes'], true);
         $orderDineInQris = ! isset($dbSettings['order_dine_in_qris']) || in_array((string) $dbSettings['order_dine_in_qris'], ['1', 'true', 'yes'], true);
         $qrisImage = $dbSettings['qris_image'] ?? null;
-        $zendoWhatsapp = trim((string) ($dbSettings['zendo_whatsapp'] ?? config('nucomu.contact.zendo_whatsapp', '085707300240')));
-        $zendoChatTemplate = trim((string) ($dbSettings['zendo_chat_template'] ?? '')) ?: self::DEFAULT_ZENDO_TEMPLATE;
+
+        $zendoWhatsapp = Setting::get('zendo_whatsapp', config('nucomu.contact.zendo_whatsapp', '085707300240'));
+        $zendoChatTemplate = Setting::get('zendo_chat_template') ?: self::DEFAULT_ZENDO_TEMPLATE;
+
+        $zendoTariff = [
+            'tier_0_3' => (int) ($dbSettings['zendo_tier_0_3'] ?? 10000),
+            'tier_3_4' => (int) ($dbSettings['zendo_tier_3_4'] ?? 12000),
+            'tier_4_5' => (int) ($dbSettings['zendo_tier_4_5'] ?? 15000),
+            'extra_per_km' => (int) ($dbSettings['zendo_extra_per_km'] ?? 2500),
+        ];
+        $zendoPublicUrl = $dbSettings['zendo_public_url'] ?? null;
 
         return view('admin.orders.index', compact(
             'orders',
@@ -317,11 +318,8 @@ class OrderController extends Controller
             'revenueChannelZendo',
             'revenueChannelGrab',
             'totalDineIn',
-            'totalZendoTracking',
-            'totalZendoChat',
             'orderModeDineIn',
             'orderModeZendo',
-            'orderModeZendoTracking',
             'orderModeZendoChat',
             'orderModeGrabfood',
             'grabfoodUrl',
@@ -330,6 +328,8 @@ class OrderController extends Controller
             'qrisImage',
             'zendoWhatsapp',
             'zendoChatTemplate',
+            'zendoTariff',
+            'zendoPublicUrl',
             'activeTab',
             'disabledMethods',
             'deprecatedOrdersCount'
@@ -337,14 +337,14 @@ class OrderController extends Controller
     }
 
     /**
-     * Save transaction channel modes and sub-settings (Dine-In/Takeaway, Chat Zendo WA & GrabFood).
+     * Save transaction channel modes, sub-settings, and normalize mutual locks.
      */
     public function updateSettings(Request $request)
     {
         $request->validate([
-            'qris_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'zendo_whatsapp' => 'nullable|string|max:30',
             'zendo_chat_template' => 'nullable|string|max:2000',
+            'qris_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'grabfood_url' => 'nullable|url|max:500',
         ], [
             'qris_image.image' => 'File QRIS harus berupa gambar.',
@@ -354,14 +354,13 @@ class OrderController extends Controller
         ]);
 
         $dineIn = $request->boolean('order_mode_dine_in');
-        $chatZendo = $request->boolean('order_mode_zendo_chat');
+        $chat = $request->boolean('order_mode_zendo_chat');
         $grabfood = $request->boolean('order_mode_grabfood');
 
-        // Simpan pengaturan saluran transaksi aktif (Pelacakan GPS Zendo selalu nonaktif)
+        // Simpan key utama saluran transaksi
         Setting::set('order_mode_dine_in', $dineIn ? '1' : '0');
-        Setting::set('order_mode_zendo_tracking', '0');
-        Setting::set('order_mode_zendo_chat', $chatZendo ? '1' : '0');
-        Setting::set('order_mode_zendo', $chatZendo ? '1' : '0');
+        Setting::set('order_mode_zendo_chat', $chat ? '1' : '0');
+        Setting::set('order_mode_zendo', $chat ? '1' : '0');
         Setting::set('order_mode_grabfood', $grabfood ? '1' : '0');
 
         // Sub-pengaturan Mode 1: Makan di Cafe
@@ -382,48 +381,54 @@ class OrderController extends Controller
             Setting::set('qris_image', null);
         } elseif ($request->hasFile('qris_image')) {
             $file = $request->file('qris_image');
-            $extension = $file->extension() ?: $file->getClientOriginalExtension();
+            $extension = $file->getClientOriginalExtension();
             $fileName = 'qris_'.time().'_'.Str::random(6).'.'.$extension;
             $uploadDir = public_path('uploads/qris');
             if (app()->runningUnitTests()) {
                 Setting::set('qris_image', 'uploads/qris/'.$fileName);
             } else {
-                FileUploadHelper::ensureDirectoryWritable($uploadDir, 'folder upload QRIS');
+                if (! file_exists($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
                 $file->move($uploadDir, $fileName);
                 Setting::set('qris_image', 'uploads/qris/'.$fileName);
             }
         }
 
-        // Sub-pengaturan Chat ke Zendo (Nomor WA & Template Pesan)
+        // Tulis nilai key lama untuk kompatibilitas penuh (backward-compatibility)
+        $legacyTransactionMode = 'none';
+        if ($dineIn && $chat) {
+            $legacyTransactionMode = 'both';
+        } elseif ($dineIn) {
+            $legacyTransactionMode = 'kasir';
+        } elseif ($chat) {
+            $legacyTransactionMode = 'zendo';
+        }
+        Setting::set('transaction_mode', $legacyTransactionMode);
+        Setting::set('order_mode_zendo', $chat ? '1' : '0');
+        DashboardController::recordTransactionModeHistory($dineIn || $chat);
+
+        // Sinkronisasi nomor WhatsApp Zendo (1 sumber dengan Kontak)
         if ($request->filled('zendo_whatsapp')) {
-            $normalizedZendoWa = ContactController::normalizeAndValidatePhone(
-                $request->input('zendo_whatsapp'),
-                'zendo_whatsapp',
-                'Nomor WhatsApp Zendo'
-            );
-            Setting::set('zendo_whatsapp', $normalizedZendoWa);
+            $cleanPhone = self::normalizeWhatsappNumber((string) $request->input('zendo_whatsapp'));
+            if (strlen($cleanPhone) >= 9) {
+                Setting::set('zendo_whatsapp', $cleanPhone);
+                Setting::set('zendo_courier_1_phone', $cleanPhone);
+            }
         }
 
+        // Template Chat Zendo
         if ($request->has('zendo_chat_template')) {
             $tpl = trim((string) $request->input('zendo_chat_template'));
             Setting::set('zendo_chat_template', $tpl !== '' ? $tpl : self::DEFAULT_ZENDO_TEMPLATE);
         }
-
-        $legacyMode = match (true) {
-            $dineIn && $chatZendo => 'both',
-            $dineIn => 'kasir',
-            $chatZendo => 'zendo',
-            default => 'none',
-        };
-        Setting::set('transaction_mode', $legacyMode);
-        Setting::set('hide_live_tracking', '1');
 
         // Simpan / perbarui link GrabFood
         if ($request->has('grabfood_url')) {
             Setting::set('grabfood_url', trim((string) $request->input('grabfood_url')));
         }
 
-        $allDisabled = ! $dineIn && ! $chatZendo && ! $grabfood;
+        $allDisabled = ! $dineIn && ! $chat && ! $grabfood;
         $successMsg = 'Pengaturan cara transaksi berhasil disimpan.';
 
         if ($allDisabled) {
@@ -505,6 +510,11 @@ class OrderController extends Controller
 
         // Check or restore Kasir/Admin cookie auth
         KasirController::checkOrRestoreKasirAuth($request);
+
+        $kasirGuard = auth()->guard(KasirController::KASIR_GUARD);
+        if ($kasirGuard->check() && $kasirGuard->user()?->role === 'kasir') {
+            return redirect()->route('kasir.index', ['tab' => 'scan', 'code' => $order->code]);
+        }
 
         if (auth()->check()) {
             if (auth()->user()->role === 'kasir') {
@@ -598,12 +608,12 @@ class OrderController extends Controller
                     $startDate = Carbon::parse((string) $request->query('start_date'))->startOfDay();
                     $endDate = Carbon::parse((string) $request->query('end_date'))->endOfDay();
                 } catch (\Throwable $e) {
-                    $startDate = $refDate->copy()->startOfWeek(UnitValue::MONDAY)->startOfDay();
-                    $endDate = $refDate->copy()->endOfWeek(UnitValue::SUNDAY)->endOfDay();
+                    $startDate = $refDate->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
+                    $endDate = $refDate->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
                 }
             } else {
-                $startDate = $refDate->copy()->startOfWeek(UnitValue::MONDAY)->startOfDay();
-                $endDate = $refDate->copy()->endOfWeek(UnitValue::SUNDAY)->endOfDay();
+                $startDate = $refDate->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
+                $endDate = $refDate->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
             }
 
             $periodLabel = 'Mingguan (Per Minggu)';
@@ -630,7 +640,6 @@ class OrderController extends Controller
 
         $activeChannels = Order::getActiveChannels();
 
-        /** @var Builder<Order> $query */
         $query = Order::with(['table', 'items'])
             ->whereBetween('created_at', [$startDate, $endDate])
             ->where('status', '!=', 'cancelled')
@@ -658,7 +667,6 @@ class OrderController extends Controller
             $filterParts[] = 'Jenis: '.match ($kindFilter) {
                 'dine_in', 'direct' => 'Di Tempat (Barcode)',
                 'zendo' => 'Zendo',
-                'zendo_tracking' => 'Antar Zendo',
                 'zendo_chat' => 'Chat Zendo',
                 'grab' => 'GrabFood',
                 default => $kindFilter,
@@ -668,7 +676,6 @@ class OrderController extends Controller
             $query->forChannels($activeChannels);
         }
 
-        /** @var Collection<int, Order> $orders */
         $orders = $query->orderBy('created_at', 'desc')->get();
 
         // Calculate Summary Metrics — HANYA dari pesanan yang sudah lunas dan tidak dibatalkan
@@ -685,8 +692,7 @@ class OrderController extends Controller
             'cash_count' => $orders->filter(fn (Order $o) => strtolower((string) $o->payment_method) !== 'qris')->count(),
             'qris_count' => $orders->filter(fn (Order $o) => strtolower((string) $o->payment_method) === 'qris')->count(),
             'dine_in_count' => $orders->filter(fn (Order $o) => $o->channel === Order::CHANNEL_DIRECT)->count(),
-            'zendo_tracking_count' => $orders->filter(fn (Order $o) => $o->kind === 'zendo_tracking')->count(),
-            'zendo_chat_count' => $orders->filter(fn (Order $o) => in_array($o->kind, ['zendo_chat', 'zendo_kasir'], true))->count(),
+            'zendo_chat_count' => $orders->filter(fn (Order $o) => $o->channel === Order::CHANNEL_ZENDO)->count(),
             'zendo_count' => $orders->filter(fn (Order $o) => $o->channel === Order::CHANNEL_ZENDO)->count(),
             'grab_count' => $orders->filter(fn (Order $o) => $o->channel === Order::CHANNEL_GRAB)->count(),
         ];
@@ -785,13 +791,11 @@ class OrderController extends Controller
                     $subDirect->forChannel(Order::CHANNEL_DIRECT);
                 })->orWhere(function (Builder $subZendo): void {
                     $subZendo->forChannel(Order::CHANNEL_ZENDO);
-                    $this->filterOnlyActiveZendoOrders($subZendo);
                 });
             } elseif ($orderModeDineIn) {
                 $q->forChannel(Order::CHANNEL_DIRECT);
             } elseif ($orderModeZendo) {
                 $q->forChannel(Order::CHANNEL_ZENDO);
-                $this->filterOnlyActiveZendoOrders($q);
             } else {
                 $q->whereRaw('1 = 0');
             }
@@ -799,24 +803,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Only allow active Zendo orders (with live tracking GPS markers or created by kasir).
-     * Legacy Chat Zendo orders without tracking markers are excluded from the riwayat table.
-     */
-    protected function filterOnlyActiveZendoOrders(Builder $query): void
-    {
-        $query->where(function ($q): void {
-            $q->where('notes', 'like', '%Pin:%')
-                ->orWhere('notes', 'like', '%Tahap_Zendo%')
-                ->orWhere('notes', 'like', '%[KASIR ZENDO]%')
-                ->orWhere('notes', 'like', '%Input Kasir%')
-                ->orWhere('notes', 'like', '%kasir%')
-                ->orWhere('form_data', 'like', '%customer_lat%');
-        });
-    }
-
-    /**
-     * Apply kind or channel filter (dine_in/direct, zendo, zendo_tracking, grab) to an Order query builder.
-     * Legacy kinds (zendo_chat, zendo_kasir) are kept for export and backward compat.
+     * Apply kind or channel filter (dine_in/direct, zendo, grab) to an Order query builder.
      */
     protected function applyOrderKindFilter(Builder $query, string $kind): void
     {
@@ -824,28 +811,8 @@ class OrderController extends Controller
             $query->forChannel(Order::CHANNEL_DIRECT);
         } elseif ($kind === Order::CHANNEL_GRAB || $kind === 'grab') {
             $query->forChannel(Order::CHANNEL_GRAB);
-        } elseif ($kind === Order::CHANNEL_ZENDO) {
+        } elseif (in_array($kind, [Order::CHANNEL_ZENDO, 'zendo_chat'], true)) {
             $query->forChannel(Order::CHANNEL_ZENDO);
-        } elseif ($kind === 'zendo_tracking') {
-            $query->forChannel(Order::CHANNEL_ZENDO)
-                ->where(function ($sub2): void {
-                    $sub2->where('notes', 'like', '%Pin:%')
-                        ->orWhere('notes', 'like', '%Tahap_Zendo%')
-                        ->orWhere('form_data', 'like', '%customer_lat%');
-                });
-        } elseif ($kind === 'zendo_chat') {
-            $query->forChannel(Order::CHANNEL_ZENDO)
-                ->where(function ($q): void {
-                    $q->whereNull('notes')
-                        ->orWhere(function ($n): void {
-                            $n->where('notes', 'not like', '%Pin:%')
-                                ->where('notes', 'not like', '%Tahap_Zendo%');
-                        });
-                })
-                ->where(function ($sub3): void {
-                    $sub3->whereNull('form_data')
-                        ->orWhere('form_data', 'not like', '%customer_lat%');
-                });
         }
     }
 

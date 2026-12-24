@@ -113,11 +113,12 @@ class HelpController extends Controller
                 'id' => 'orders',
                 'name' => '8. Transaksi & Kasir',
                 'icon' => 'fa-solid fa-receipt',
-                'summary' => 'Manajemen transaksi kafe: makan di tempat, takeaway, pembayaran kasir, dan tautan GrabFood.',
+                'summary' => 'Manajemen transaksi kafe: makan di tempat (kasir), chat WhatsApp Zendo, dan GrabFood.',
                 'steps' => [
-                    'Atur cara transaksi melalui saklar ON/OFF: Makan di Cafe (Dine-In / Takeaway) dan GrabFood.',
+                    'Atur 3 cara transaksi melalui saklar ON/OFF: Makan di Cafe, Chat ke Zendo (WhatsApp), dan GrabFood.',
+                    'Sesuaikan nomor WhatsApp dan draf template pesan otomatis untuk pesanan lewat Zendo.',
                     'Untuk makan di kafe, aktifkan opsi pembayaran Tunai atau QRIS dan unggah gambar kode QRIS kafe.',
-                    'Gunakan menu Buka Scanner QR untuk memindai slip barcode pesanan pelanggan.',
+                    'Gunakan menu Buka Scanner QR untuk memindai slip barcode pesanan kasir pelanggan.',
                 ],
                 'photo_guide' => 'QRIS Kafe: Format PNG/JPG rasio persegi 1:1 resolusi tajam, maks 2 MB.',
             ],
@@ -128,7 +129,7 @@ class HelpController extends Controller
                 'summary' => 'Pusat pengaturan rute Google Maps, nomor WhatsApp kafe, dan tautan sosial media.',
                 'steps' => [
                     'Isi nomor WhatsApp Cafe Resmi (otomatis dinormalisasi ke format 628xxx).',
-                    'Tautan GrabFood otomatis tersinkronisasi antara halaman Kontak dan Pengaturan Transaksi.',
+                    'Tautan GrabFood dan nomor kurir Zendo otomatis tersinkronisasi di halaman informasi Kontak.',
                     'Masukkan link Google Maps atau kode embed iframe agar peta interaktif tampil di web.',
                     'Jika link Instagram atau TikTok dikosongkan, ikonnya otomatis disembunyikan di website.',
                 ],
@@ -150,8 +151,8 @@ class HelpController extends Controller
                 'a' => 'Untuk mencegah spam atau konten tidak pantas, seluruh ulasan yang dikirim lewat formulir web masuk dengan status belum di-pin. Buka menu Ulasan (/admin/testimonials), baca isi ulasan, dan klik tombol "Pin Ulasan" jika ingin menampilkannya di beranda website.',
             ],
             [
-                'q' => 'Apakah mengubah link GrabFood di menu Kontak akan mempengaruhi modul Transaksi?',
-                'a' => 'Ya, kedua modul tersebut memakai basis data yang sama persis tanpa duplikasi. Mengubah link GrabFood di menu Kontak otomatis memperbarui tombol pemesanan di menu dan halaman utama, begitu pula sebaliknya.',
+                'q' => 'Apakah mengubah link GrabFood atau nomor Zendo di menu Kontak akan mempengaruhi modul Transaksi?',
+                'a' => 'Ya, kedua modul tersebut memakai basis data yang sama persis tanpa duplikasi. Mengubah link GrabFood atau nomor Zendo di menu Kontak otomatis memperbarui tombol pemesanan di menu dan keranjang, begitu pula sebaliknya.',
             ],
             [
                 'q' => 'Apa yang terjadi jika saya menghapus kategori yang masih memiliki menu?',

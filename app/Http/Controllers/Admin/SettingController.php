@@ -15,6 +15,7 @@ use App\Models\Testimonial;
 use App\Support\FileUploadHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -55,8 +56,26 @@ class SettingController extends Controller
             'cafe_tagline' => 'nullable|string|max:200',
             'cafe_logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
             'cafe_favicon' => 'nullable|mimes:ico,png,webp,jpg,jpeg|max:1024',
+            'transaction_mode' => 'nullable|in:kasir,zendo,both',
+            'order_mode_zendo' => 'nullable|in:0,1',
             'hide_dashboard_chart' => 'nullable|in:0,1',
             'show_dashboard_chart' => 'nullable|in:0,1',
+            'zendo_whatsapp' => 'nullable|string|max:30',
+            'zendo_courier_count' => 'nullable|integer|min:1|max:50',
+            'zendo_couriers' => 'nullable|array',
+            'zendo_couriers.*.name' => 'nullable|string|max:100',
+            'zendo_couriers.*.phone' => 'nullable|string|max:30',
+            'zendo_send_mode' => 'nullable|in:auto_direct,wa_redirect',
+            'zendo_wa_api_url' => 'nullable|string|max:255',
+            'zendo_wa_api_token' => 'nullable|string|max:255',
+            'cafe_lat' => 'nullable|numeric',
+            'cafe_lng' => 'nullable|numeric',
+            'zendo_tier_0_3' => 'nullable|integer|min:0',
+            'zendo_tier_3_4' => 'nullable|integer|min:0',
+            'zendo_tier_4_5' => 'nullable|integer|min:0',
+            'zendo_tier_5_6' => 'nullable|integer|min:0',
+            'zendo_tier_6_7' => 'nullable|integer|min:0',
+            'zendo_extra_per_km' => 'nullable|integer|min:0',
             'theme' => 'nullable|string|in:light,dark',
         ], [
             'cafe_logo.uploaded' => 'File logo resmi kafe gagal diunggah ke server.',
@@ -103,6 +122,11 @@ class SettingController extends Controller
             'cafe_badge_tag1', 'cafe_badge_tag2', 'cafe_badge_tag3',
             'services_reservasi_desc', 'services_delivery_desc', 'services_online_desc',
             'google_places_api_key', 'google_place_id',
+            'transaction_mode', 'zendo_whatsapp', 'zendo_send_mode',
+            'zendo_wa_api_url', 'zendo_wa_api_token',
+            'cafe_lat', 'cafe_lng',
+            'zendo_tier_0_3', 'zendo_tier_3_4', 'zendo_tier_4_5',
+            'zendo_tier_5_6', 'zendo_tier_6_7', 'zendo_extra_per_km',
         ];
 
         foreach ($keys as $key) {
@@ -115,6 +139,22 @@ class SettingController extends Controller
             Setting::setSiteTheme((string) $request->input('theme'));
         }
 
+        // Synchronize transaction_mode with order_mode_* keys when updated from General Settings
+        if ($request->has('transaction_mode') || $request->has('order_mode_zendo')) {
+            $txMode = (string) ($request->input('transaction_mode') ?? Setting::get('transaction_mode', 'both'));
+            if ($request->has('order_mode_zendo')) {
+                $zendoOn = in_array((string) $request->input('order_mode_zendo'), ['1', 'true', 'yes'], true);
+                $txMode = $zendoOn ? 'both' : 'kasir';
+                Setting::set('transaction_mode', $txMode);
+            }
+            $dineInOn = in_array($txMode, ['kasir', 'both'], true);
+            $zendoOn = in_array($txMode, ['zendo', 'both'], true);
+            Setting::set('order_mode_dine_in', $dineInOn ? '1' : '0');
+            Setting::set('order_mode_zendo', $zendoOn ? '1' : '0');
+            Setting::set('order_mode_zendo_chat', $zendoOn ? '1' : '0');
+            DashboardController::recordTransactionModeHistory($dineInOn || $zendoOn);
+        }
+
         // Synchronize dashboard financial chart visibility settings (hide_dashboard_chart & show_dashboard_chart)
         if ($request->has('hide_dashboard_chart')) {
             $isHidden = in_array((string) $request->input('hide_dashboard_chart'), ['1', 'true', 'yes'], true);
@@ -124,6 +164,52 @@ class SettingController extends Controller
             $isShown = in_array((string) $request->input('show_dashboard_chart'), ['1', 'true', 'yes'], true);
             Setting::set('show_dashboard_chart', $isShown ? '1' : '0');
             Setting::set('hide_dashboard_chart', $isShown ? '0' : '1');
+        }
+
+        // Save multi-courier Zendo configuration (count + list of couriers & WhatsApp numbers)
+        if ($request->has('zendo_couriers') || $request->has('zendo_courier_count')) {
+            $submittedCouriers = array_values((array) $request->input('zendo_couriers', []));
+            $requestedCount = (int) $request->input('zendo_courier_count', count($submittedCouriers) ?: 1);
+            $courierCount = max(1, min(50, $requestedCount));
+
+            $fallbackPhone = trim((string) $request->input('zendo_whatsapp', config('nucomu.contact.zendo_whatsapp', '6281234567890')));
+            $normalizedCouriers = [];
+
+            for ($i = 0; $i < $courierCount; $i++) {
+                $idx = $i + 1;
+                $raw = $submittedCouriers[$i] ?? [];
+                $name = trim((string) ($raw['name'] ?? '')) ?: "Kurir Zendo {$idx}";
+                $phone = trim((string) ($raw['phone'] ?? ''));
+                if ($phone === '') {
+                    $phone = (string) Setting::get("zendo_courier_{$idx}_phone", $idx === 1 ? $fallbackPhone : '');
+                }
+
+                $existingStatus = (string) Setting::get("zendo_courier_{$idx}_status", 'idle');
+                $status = in_array($raw['status'] ?? '', ['idle', 'delivering', 'almost_done'], true)
+                    ? $raw['status']
+                    : (in_array($existingStatus, ['idle', 'delivering', 'almost_done'], true) ? $existingStatus : 'idle');
+
+                $cleanPhone = $phone !== '' ? $this->normalizeWhatsappNumber($phone) : '';
+
+                Setting::set("zendo_courier_{$idx}_name", $name);
+                Setting::set("zendo_courier_{$idx}_phone", $phone);
+                Setting::set("zendo_courier_{$idx}_status", $status);
+
+                $normalizedCouriers[] = [
+                    'index' => $idx,
+                    'name' => $name,
+                    'phone' => $phone,
+                    'clean_phone' => $cleanPhone,
+                    'status' => $status,
+                ];
+            }
+
+            Setting::set('zendo_courier_count', (string) $courierCount);
+            Setting::set('zendo_couriers', json_encode($normalizedCouriers, JSON_UNESCAPED_UNICODE));
+
+            if (! empty($normalizedCouriers[0]['phone'])) {
+                Setting::set('zendo_whatsapp', $normalizedCouriers[0]['phone']);
+            }
         }
 
         // Keep legacy and current setting keys synchronized
@@ -181,6 +267,80 @@ class SettingController extends Controller
             : 'Grafik keuangan penjualan di Dashboard berhasil ditampilkan kembali dan diaktifkan.';
 
         return back()->with('success', $msg);
+    }
+
+    /**
+     * Test automatic WhatsApp Gateway message delivery to a Zendo courier.
+     */
+    public function testZendoWhatsapp(Request $request)
+    {
+        $phone = trim((string) $request->input('phone', ''));
+        $apiUrl = trim((string) $request->input('api_url', Setting::get('zendo_wa_api_url', 'https://api.fonnte.com/send')));
+        $apiToken = trim((string) $request->input('api_token', Setting::get('zendo_wa_api_token', '')));
+
+        if ($phone === '') {
+            $phone = (string) Setting::get('zendo_whatsapp', config('nucomu.contact.zendo_whatsapp', '6281234567890'));
+        }
+        $cleanPhone = $this->normalizeWhatsappNumber($phone);
+
+        if ($apiToken === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Token API WhatsApp Gateway masih kosong. Silakan isi Token API (misal dari fonnte.com) terlebih dahulu agar sistem dapat mengirim pesan WhatsApp secara otomatis di background tanpa klik manual.',
+            ], 422);
+        }
+
+        try {
+            $testMessage = "✅ *[TES SISTEM NUCOMU CAFE]*\nKoneksi Auto-Send WhatsApp Kurir Zendo berhasil terhubung! Pesanan pelanggan akan langsung masuk ke nomor ini secara otomatis.";
+
+            $response = Http::connectTimeout(4)
+                ->timeout(8)
+                ->withHeaders([
+                    'Authorization' => $apiToken,
+                ])
+                ->asForm()
+                ->post($apiUrl ?: 'https://api.fonnte.com/send', [
+                    'target' => $cleanPhone,
+                    'phone' => $cleanPhone,
+                    'message' => $testMessage,
+                    'countryCode' => '62',
+                ]);
+
+            $json = $response->json();
+            $isOk = $response->successful() && (($json['status'] ?? true) !== false);
+
+            if ($isOk) {
+                return response()->json([
+                    'success' => true,
+                    'message' => "Pesan tes berhasil dikirim otomatis ke nomor WhatsApp Kurir (+{$cleanPhone})!",
+                ]);
+            }
+
+            $reason = $json['reason'] ?? $json['message'] ?? ('HTTP '.$response->status());
+
+            return response()->json([
+                'success' => false,
+                'message' => "Gateway menolak pengiriman: {$reason}. Pastikan Token API aktif dan perangkat WhatsApp sudah terhubung.",
+            ], 422);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghubungi server WhatsApp Gateway: '.$e->getMessage(),
+            ], 500);
+        }
+    }
+
+    protected function normalizeWhatsappNumber(string $phone): string
+    {
+        $digits = preg_replace('/[^0-9]/', '', $phone);
+        if (str_starts_with($digits, '0')) {
+            $digits = '62'.substr($digits, 1);
+        }
+        if ($digits === '') {
+            $digits = '6281234567890';
+        }
+
+        return $digits;
     }
 
     /**
@@ -334,6 +494,7 @@ class SettingController extends Controller
 
     public function destroyTestimonial(Testimonial $testimonial)
     {
+        $testimonial->deleteReviewImageFile();
         $testimonial->delete();
 
         return back()->with('success', 'Testimoni berhasil dihapus.');
@@ -341,8 +502,12 @@ class SettingController extends Controller
 
     public function deleteSampleTestimonials()
     {
-        $count = Testimonial::where('is_sample', true)->count();
-        Testimonial::where('is_sample', true)->delete();
+        $samples = Testimonial::where('is_sample', true)->get();
+        $count = $samples->count();
+        foreach ($samples as $sample) {
+            $sample->deleteReviewImageFile();
+            $sample->delete();
+        }
 
         return back()->with('success', "$count testimoni data contoh berhasil dihapus.");
     }

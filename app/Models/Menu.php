@@ -53,34 +53,34 @@ class Menu extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    /**
-     * @param  Builder<self>  $query
-     * @return Builder<self>
-     */
     public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('is_available', true)
-            ->where(function ($q): void {
+            ->where(function (Builder $q): void {
                 $q->whereNull('stock')->orWhere('stock', '>', 0);
             });
     }
 
-    /**
-     * @param  Builder<self>  $query
-     * @return Builder<self>
-     */
     public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true);
     }
 
-    /**
-     * @param  Builder<self>  $query
-     * @return Builder<self>
-     */
     public function scopeBestSeller(Builder $query): Builder
     {
         return $query->where('is_best_seller', true);
+    }
+
+    /**
+     * Resolve effective available stock for public ordering.
+     */
+    public function effectiveStock(): int
+    {
+        if ($this->stock !== null) {
+            return max(0, (int) $this->stock);
+        }
+
+        return $this->is_available ? 25 : 0;
     }
 
     public function getFormattedPriceAttribute(): string

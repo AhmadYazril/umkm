@@ -20,10 +20,27 @@ return [
         'whatsapp_number' => env('NUCOMU_WHATSAPP_NUMBER', '6285934960910'),
         'whatsapp_display' => '+62 859-3496-0910',
         'zendo_whatsapp' => env('NUCOMU_ZENDO_WHATSAPP', '6285934960910'),
-        'transaction_mode' => 'kasir',
+        'zendo_courier_count' => (int) env('NUCOMU_ZENDO_COURIER_COUNT', 1),
+        'zendo_couriers' => [
+            [
+                'index' => 1,
+                'name' => 'Kurir Zendo 1',
+                'phone' => env('NUCOMU_ZENDO_WHATSAPP', '6285934960910'),
+                'clean_phone' => '6285934960910',
+            ],
+        ],
+        'transaction_mode' => env('NUCOMU_TRANSACTION_MODE', 'both'),
         // Koordinat statis lokasi Nucomu Cafe untuk metadata SEO Schema.org
         'cafe_lat' => env('NUCOMU_CAFE_LAT', -8.0765099),
         'cafe_lng' => env('NUCOMU_CAFE_LNG', 111.918712),
+        'zendo_tariff' => [
+            'tier_0_3' => (int) env('NUCOMU_ZENDO_TIER_0_3', 10000),
+            'tier_3_4' => (int) env('NUCOMU_ZENDO_TIER_3_4', 12000),
+            'tier_4_5' => (int) env('NUCOMU_ZENDO_TIER_4_5', 15000),
+            'tier_5_6' => (int) env('NUCOMU_ZENDO_TIER_5_6', 17000),
+            'tier_6_7' => (int) env('NUCOMU_ZENDO_TIER_6_7', 18000),
+            'extra_per_km' => (int) env('NUCOMU_ZENDO_EXTRA_PER_KM', 2500),
+        ],
         'instagram_url' => env('NUCOMU_INSTAGRAM_URL', 'https://www.instagram.com/nucomu.cafe'),
         'instagram_handle' => '@nucomu.cafe',
         'tiktok_url' => env('NUCOMU_TIKTOK_URL', 'https://www.tiktok.com/@nucomu.cafe'),
@@ -47,7 +64,7 @@ return [
             'description' => 'Ruang ber-AC yang tenang dan sejuk dengan colokan listrik di setiap meja, kursi ergonomis, serta koneksi Wi-Fi berkecepatan tinggi yang ideal untuk WFC dan fokus.',
             'badge' => 'AC & Power Outlets',
             'icon' => 'desk',
-            'image' => 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=1000',
+            'image' => 'images/facilities/indoor-1.png',
         ],
         [
             'id' => 'outdoor',
@@ -56,7 +73,7 @@ return [
             'description' => 'Halaman terbuka bernuansa asri dan santai untuk mengobrol sore hari, menikmati angin semilir, atau berkumpul bersama sahabat tanpa sekat kaku.',
             'badge' => 'Smoking Area & Garden',
             'icon' => 'yard',
-            'image' => 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=1000',
+            'image' => 'images/facilities/outdoor-1.png',
         ],
         [
             'id' => 'musala',
@@ -65,7 +82,7 @@ return [
             'description' => 'Fasilitas ruang ibadah yang senantiasa bersih, wangi, tenang, dan terpisah, lengkap dengan perlengkapan salat yang dirawat secara berkala demi kekhusyukan.',
             'badge' => 'Bersih & Terawat',
             'icon' => 'mosque',
-            'image' => 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=1000',
+            'image' => null,
         ],
         [
             'id' => 'toilet',
@@ -74,7 +91,7 @@ return [
             'description' => 'Kamar mandi modern yang bersih dan higienis dengan sanitasi teratur, pencahayaan hangat, dan cermin rapi demi kenyamanan setiap pengunjung.',
             'badge' => 'Higienis & Privat',
             'icon' => 'wc',
-            'image' => 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=1000',
+            'image' => null,
         ],
     ],
 

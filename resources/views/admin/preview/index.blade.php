@@ -1035,11 +1035,11 @@
                                     <i class="fa-regular fa-circle-question text-[12.5px] shrink-0"></i>
                                     <span>Petunjuk</span>
                                 </button>
-                                <a href="{{ route('admin.banners.index') }}"
+                                <a href="{{ route('admin.banners.create') }}"
                                    class="btn-press min-h-[44px] sm:min-h-[34px] sm:h-[34px] px-3.5 rounded-xl font-semibold text-[13px] transition-all flex items-center gap-2 shadow-xs"
                                    style="background-color: var(--p-btn-primary-bg); color: var(--p-btn-primary-text);">
-                                    <i class="fa-solid fa-sliders text-[12px]"></i>
-                                    <span>Kelola Banner</span>
+                                    <i class="fa-solid fa-plus text-[12px]"></i>
+                                    <span>Tambah Banner Baru</span>
                                 </a>
                             </div>
                         </div>
@@ -1060,11 +1060,11 @@
                                     <i class="fa-regular fa-circle-question text-[12.5px] shrink-0"></i>
                                     <span>Petunjuk</span>
                                 </button>
-                                <a href="{{ route('admin.banners.index') }}"
+                                <a href="{{ route('admin.banners.create') }}"
                                    class="btn-press min-h-[44px] sm:min-h-[34px] sm:h-[34px] px-3.5 rounded-xl font-semibold text-[13px] transition-all flex items-center gap-2 shadow-xs"
                                    style="background-color: var(--p-btn-primary-bg); color: var(--p-btn-primary-text);">
-                                    <i class="fa-solid fa-sliders text-[12px]"></i>
-                                    <span>Kelola Banner</span>
+                                    <i class="fa-solid fa-plus text-[12px]"></i>
+                                    <span>Tambah Banner Baru</span>
                                 </a>
                             </div>
                         </div>
@@ -1084,11 +1084,11 @@
                                     <i class="fa-regular fa-circle-question text-[12.5px] shrink-0"></i>
                                     <span>Petunjuk</span>
                                 </button>
-                                <a href="{{ route('admin.banners.index') }}"
+                                <a href="{{ route('admin.banners.create') }}"
                                    class="btn-press min-h-[44px] sm:min-h-[34px] sm:h-[34px] px-3.5 rounded-xl font-semibold text-[13px] transition-all flex items-center gap-2 shadow-xs"
                                    style="background-color: var(--p-btn-primary-bg); color: var(--p-btn-primary-text);">
-                                    <i class="fa-solid fa-sliders text-[12px]"></i>
-                                    <span>Kelola Banner</span>
+                                    <i class="fa-solid fa-plus text-[12px]"></i>
+                                    <span>Tambah Banner Baru</span>
                                 </a>
                             </div>
                         </div>
@@ -1105,7 +1105,7 @@
                                                 <span>Cara Menambah Banner</span>
                                             </h4>
                                             <ol class="list-decimal list-inside space-y-1 text-[12.5px] pl-0.5 leading-relaxed" style="color: var(--p-text-sub);">
-                                                <li>Pilih banner utama yang ingin ditampilkan di beranda.</li>
+                                                <li>Klik tombol <strong>Tambah Banner Baru</strong> di kanan atas.</li>
                                                 <li>Isi judul promo dan link tujuan promosi.</li>
                                                 <li>Unggah file foto atau video yang sesuai.</li>
                                                 <li>Atur jadwal mulai dan selesai tayang banner.</li>
@@ -1273,7 +1273,7 @@
                         <!-- Foto di Kiri -->
                         <div class="w-full md:w-[200px] md:min-w-[200px] md:max-w-[200px] aspect-video rounded-[12px] overflow-hidden relative shrink-0 border"
                              style="border-color: var(--p-border-card); background-color: var(--p-bg-page);">
-                            <img src="{{ asset('images/nucomu/nucomu_hero.jpg') }}" alt="Banner 2" class="w-full h-full object-cover">
+                            <img src="{{ asset('images/nucomu/hero_flatlay_bg.jpg') }}" alt="Banner 2" class="w-full h-full object-cover">
                             
                             <!-- Badge Status "Segera Berakhir" di Atas Foto -->
                             <div class="absolute top-2 left-2 z-10">

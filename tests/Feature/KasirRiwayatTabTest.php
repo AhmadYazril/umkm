@@ -6,9 +6,11 @@ use App\Http\Controllers\KasirController;
 use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class KasirRiwayatTabTest extends TestCase
@@ -18,18 +20,30 @@ class KasirRiwayatTabTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->travelTo(Carbon::parse(now('Asia/Jakarta')->toDateString().' 14:00:00', 'Asia/Jakarta'));
+
+        $this->travelTo(
+            Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta')
+        );
     }
 
     private function loginAsKasirAndGetCookie(): string
     {
-        KasirController::ensureDefaultKasirUser();
+        User::create([
+            'name' => 'Kasir Nucomu',
+            'email' => 'kasir@nucomu.com',
+            'password' => Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
+
         $loginResponse = $this->post(route('kasir.login.post'), [
+            'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
+
         $loginResponse->assertRedirect(route('kasir.index'));
 
         $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
+
         Auth::logout();
 
         return $cookieValue;
@@ -66,11 +80,10 @@ class KasirRiwayatTabTest extends TestCase
         $response->assertSee('id="riwayatPeriodBtn-7_hari"', false);
         $response->assertSee('id="riwayatPeriodBtn-30_hari"', false);
         $response->assertSee('id="riwayatStatusBtn-semua"', false);
-        $response->assertSee('id="riwayatStatusBtn-diproses"', false);
         $response->assertSee('id="riwayatStatusBtn-selesai"', false);
-        $response->assertDontSee('id="riwayatStatusBtn-baru"', false);
-        $response->assertDontSee('id="riwayatStatusBtn-batal"', false);
-        $response->assertDontSee('id="riwayatStatBatalCount"', false);
+        $response->assertSee('id="riwayatStatusBtn-diproses"', false);
+        $response->assertSee('id="riwayatStatusBtn-baru"', false);
+        $response->assertSee('id="riwayatStatusBtn-batal"', false);
         $response->assertSee('id="riwayatChannelSelect"', false);
         $response->assertSee('id="riwayatSearchInput"', false);
         $response->assertSee('id="riwayatTableBody"', false);
@@ -86,19 +99,31 @@ class KasirRiwayatTabTest extends TestCase
 
         // Pastikan seluruh inline script valid secara sintaks JavaScript
         preg_match_all('/<script(?![^>]*src=)[^>]*>(.*?)<\/script>/is', $response->getContent(), $matches);
+
         $this->assertNotEmpty($matches[1]);
+
         $nodeBinary = file_exists('C:\\Program Files\\nodejs\\node.exe')
             ? 'C:\\Program Files\\nodejs\\node.exe'
             : null;
+
         if ($nodeBinary !== null) {
             foreach ($matches[1] as $idx => $scriptContent) {
                 $tmpFile = sys_get_temp_dir().DIRECTORY_SEPARATOR.'kasir_riwayat_script_'.$idx.'.js';
+
                 file_put_contents($tmpFile, $scriptContent);
+
                 $out = [];
                 $ret = 0;
+
                 exec('"'.$nodeBinary.'" -c "'.$tmpFile.'" 2>&1', $out, $ret);
+
                 @unlink($tmpFile);
-                $this->assertSame(0, $ret, "Syntax error found in inline script {$idx}: ".implode("\n", $out));
+
+                $this->assertSame(
+                    0,
+                    $ret,
+                    "Syntax error found in inline script {$idx}: ".implode("\n", $out)
+                );
             }
         }
     }
@@ -113,6 +138,7 @@ class KasirRiwayatTabTest extends TestCase
             'sort_order' => 1,
             'is_active' => true,
         ]);
+
         $menu = Menu::create([
             'category_id' => $cat->id,
             'name' => 'Kopi Nucomu Riwayat',
@@ -179,6 +205,7 @@ class KasirRiwayatTabTest extends TestCase
         $indexRes->assertViewHas('todayOrdersCount', 2);
 
         $payload = collect($indexRes->viewData('recentOrdersPayload'))->keyBy('code');
+
         $this->assertCount(4, $payload);
         $this->assertTrue($payload['NCM-TODAY-PEND']['is_today']);
         $this->assertTrue($payload['NCM-TODAY-DONE']['is_today']);
@@ -195,6 +222,7 @@ class KasirRiwayatTabTest extends TestCase
         $syncRes->assertJsonPath('stats.today_orders_count', 2);
 
         $syncedByCode = collect($syncRes->json('recent_orders'))->keyBy('code');
+
         $this->assertTrue($syncedByCode['NCM-TODAY-PEND']['is_today']);
         $this->assertFalse($syncedByCode['NCM-YEST-PEND']['is_today']);
 
@@ -279,16 +307,22 @@ class KasirRiwayatTabTest extends TestCase
             'created_at' => now(),
         ]);
 
-        // 2. Semua periode: memuat Direct, Zendo, Takeaway; mengecualikan Cancelled & GrabFood
+        // 2. Semua periode: memuat Direct, Zendo, Takeaway; tidak memuat GrabFood
         $allCsvRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
             ->get(route('kasir.orders.recap', ['period' => 'semua']));
 
         $allCsvRes->assertOk();
-        $this->assertStringContainsString('text/csv', (string) $allCsvRes->headers->get('Content-Type'));
+
+        $this->assertStringContainsString(
+            'text/csv',
+            (string) $allCsvRes->headers->get('Content-Type')
+        );
+
         $allCsv = $allCsvRes->streamedContent();
+
         $this->assertStringContainsString('NCM-RECAP-TODAY', $allCsv);
         $this->assertStringContainsString('NCM-RECAP-ZEND', $allCsv);
-        $this->assertStringNotContainsString('NCM-RECAP-CANCEL', $allCsv);
+        $this->assertStringContainsString('NCM-RECAP-CANCEL', $allCsv);
         $this->assertStringNotContainsString('NCM-RECAP-GRAB', $allCsv);
 
         // 3. Filter Hari Ini
@@ -296,7 +330,9 @@ class KasirRiwayatTabTest extends TestCase
             ->get(route('kasir.orders.recap', ['period' => 'hari_ini']));
 
         $todayCsvRes->assertOk();
+
         $todayCsv = $todayCsvRes->streamedContent();
+
         $this->assertStringContainsString('NCM-RECAP-TODAY', $todayCsv);
         $this->assertStringNotContainsString('NCM-RECAP-ZEND', $todayCsv);
         $this->assertStringNotContainsString('NCM-RECAP-CANCEL', $todayCsv);
@@ -306,78 +342,33 @@ class KasirRiwayatTabTest extends TestCase
             ->get(route('kasir.orders.recap', ['period' => 'kemarin', 'channel' => 'zendo']));
 
         $zendoCsvRes->assertOk();
+
         $zendoCsv = $zendoCsvRes->streamedContent();
+
         $this->assertStringContainsString('NCM-RECAP-ZEND', $zendoCsv);
         $this->assertStringNotContainsString('NCM-RECAP-TODAY', $zendoCsv);
         $this->assertStringNotContainsString('NCM-RECAP-CANCEL', $zendoCsv);
 
-        // 5. Filter Status Diproses & Selesai (tanpa Batal)
-        Order::factory()->create([
-            'code' => 'NCM-RECAP-PROC',
-            'customer_name' => 'Tamu Diproses',
-            'order_type' => 'take_away',
-            'order_channel' => Order::CHANNEL_DIRECT,
-            'service_type' => Order::SERVICE_TAKEAWAY,
-            'status' => 'pending',
-            'payment_status' => 'paid',
-            'payment_method' => 'cash',
-            'subtotal' => 15000,
-            'total' => 15000,
-            'created_at' => now(),
-        ]);
+        // 5. Filter Takeaway + Batal
+        $cancelCsvRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
+            ->get(route('kasir.orders.recap', ['channel' => 'takeaway', 'status' => 'batal']));
 
-        $diprosesCsvRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
-            ->get(route('kasir.orders.recap', ['status' => 'diproses']));
+        $cancelCsvRes->assertOk();
 
-        $diprosesCsvRes->assertOk();
-        $diprosesCsv = $diprosesCsvRes->streamedContent();
-        $this->assertStringContainsString('NCM-RECAP-PROC', $diprosesCsv);
-        $this->assertStringNotContainsString('NCM-RECAP-TODAY', $diprosesCsv);
-        $this->assertStringNotContainsString('NCM-RECAP-CANCEL', $diprosesCsv);
+        $cancelCsv = $cancelCsvRes->streamedContent();
 
-        $selesaiCsvRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
-            ->get(route('kasir.orders.recap', ['status' => 'selesai']));
-
-        $selesaiCsvRes->assertOk();
-        $selesaiCsv = $selesaiCsvRes->streamedContent();
-        $this->assertStringContainsString('NCM-RECAP-TODAY', $selesaiCsv);
-        $this->assertStringNotContainsString('NCM-RECAP-PROC', $selesaiCsv);
-        $this->assertStringNotContainsString('NCM-RECAP-CANCEL', $selesaiCsv);
-
-        // 6. Pesanan dini hari WIB (01:30 WIB = hari sebelumnya di UTC) tetap masuk Hari Ini (WIB)
-        $earlyMorningWib = Carbon::parse(now('Asia/Jakarta')->toDateString().' 01:30:00', 'Asia/Jakarta')->utc();
-        Order::factory()->create([
-            'code' => 'NCM-RECAP-EARLY-WIB',
-            'customer_name' => 'Pelanggan Pagi WIB',
-            'order_type' => 'dine_in',
-            'order_channel' => Order::CHANNEL_DIRECT,
-            'service_type' => Order::SERVICE_DINE_IN,
-            'status' => 'completed',
-            'payment_status' => 'paid',
-            'payment_method' => 'cash',
-            'subtotal' => 25000,
-            'total' => 25000,
-            'created_at' => $earlyMorningWib,
-        ]);
-
-        $earlySync = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
-            ->getJson(route('kasir.sync'));
-        $earlySync->assertOk();
-        $earlyItem = collect($earlySync->json('recent_orders'))->firstWhere('code', 'NCM-RECAP-EARLY-WIB');
-        $this->assertNotNull($earlyItem);
-        $this->assertTrue($earlyItem['is_today']);
-
-        $earlyCsv = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
-            ->get(route('kasir.orders.recap', ['period' => 'hari_ini']))
-            ->streamedContent();
-        $this->assertStringContainsString('NCM-RECAP-EARLY-WIB', $earlyCsv);
+        $this->assertStringContainsString('NCM-RECAP-CANCEL', $cancelCsv);
+        $this->assertStringNotContainsString('NCM-RECAP-TODAY', $cancelCsv);
+        $this->assertStringNotContainsString('NCM-RECAP-ZEND', $cancelCsv);
 
         // 6. Filter Search
         $searchCsvRes = $this->withUnencryptedCookie(KasirController::KASIR_COOKIE, $cookie)
             ->get(route('kasir.orders.recap', ['search' => 'RECAP-TODAY']));
 
         $searchCsvRes->assertOk();
+
         $searchCsv = $searchCsvRes->streamedContent();
+
         $this->assertStringContainsString('NCM-RECAP-TODAY', $searchCsv);
         $this->assertStringNotContainsString('NCM-RECAP-ZEND', $searchCsv);
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banner;
 use App\Models\Order;
 use App\Models\Reservation;
 use App\Models\Setting;
@@ -106,9 +107,9 @@ class NotificationController extends Controller
      */
     public function poll(Request $request)
     {
-        $all = self::gatherAllNotifications();
-        $messages = array_values(array_filter($all, fn ($n) => in_array($n['type'], ['reservation', 'order', 'review'])));
-        $system = array_values(array_filter($all, fn ($n) => $n['type'] === 'banner'));
+        $partitioned = self::partitionNotifications(self::gatherAllNotifications());
+        $messages = $partitioned['messages'];
+        $system = $partitioned['notifications'];
 
         $unreadMessages = count(array_filter($messages, fn ($n) => ! $n['is_read']));
         $unreadSystem = count(array_filter($system, fn ($n) => ! $n['is_read']));
@@ -122,6 +123,32 @@ class NotificationController extends Controller
     }
 
     /**
+     * Partition notifications into "Pesan" (reservations only) and "Notifikasi" (all other today-only items).
+     *
+     * @param  array<int, array<string, mixed>>  $notifications
+     * @return array{
+     *     messages: array<int, array<string, mixed>>,
+     *     notifications: array<int, array<string, mixed>>
+     * }
+     */
+    public static function partitionNotifications(array $notifications): array
+    {
+        $messages = array_values(array_filter(
+            $notifications,
+            fn (array $item): bool => ($item['type'] ?? '') === 'reservation'
+        ));
+        $otherNotifications = array_values(array_filter(
+            $notifications,
+            fn (array $item): bool => ($item['type'] ?? '') !== 'reservation'
+        ));
+
+        return [
+            'messages' => $messages,
+            'notifications' => $otherNotifications,
+        ];
+    }
+
+    /**
      * Gather all active notifications from existing models without modifying old data.
      */
     public static function gatherAllNotifications(): array
@@ -131,6 +158,53 @@ class NotificationController extends Controller
         $now = Carbon::now();
 
         // 1. Expiring / Expired Banners
+        try {
+            $banners = Banner::all();
+            foreach ($banners as $b) {
+                if (! $b->end_time) {
+                    continue;
+                }
+                $endTime = Carbon::parse($b->end_time);
+                $endWib = $endTime->copy()->timezone(Banner::TZ);
+
+                // Expiring within 30 minutes (only alert if banner is currently active)
+                if ($b->is_active && $endTime->isFuture() && $now->diffInMinutes($endTime, false) <= 30) {
+                    $key = 'banner_exp_'.$b->id;
+                    $mins = max(1, (int) $now->diffInMinutes($endTime));
+                    $notifications[] = [
+                        'key' => $key,
+                        'type' => 'banner',
+                        'type_label' => 'Banner Promo',
+                        'title' => "Banner Segera Habis: {$b->title}",
+                        'message' => "Tersisa {$mins} menit sebelum otomatis tidak tayang di beranda website.",
+                        'time' => $endTime,
+                        'time_ago' => "Tersisa {$mins} mnt",
+                        'status_color' => 'amber',
+                        'action_url' => route('admin.banners.index'),
+                        'action_label' => 'Perpanjang Banner',
+                        'is_read' => in_array($key, $readKeys),
+                    ];
+                } elseif ($endTime->isPast() && $endTime->isToday()) {
+                    // Expired today only
+                    $key = 'banner_end_'.$b->id;
+                    $notifications[] = [
+                        'key' => $key,
+                        'type' => 'banner',
+                        'type_label' => 'Banner Kedaluwarsa',
+                        'title' => "Banner Telah Berakhir: {$b->title}",
+                        'message' => "Durasi tayang telah habis pada {$endWib->isoFormat('D MMM, HH:mm')} WIB.",
+                        'time' => $endTime,
+                        'time_ago' => $endTime->diffForHumans(),
+                        'status_color' => 'rose',
+                        'action_url' => route('admin.banners.index'),
+                        'action_label' => 'Lihat Banner',
+                        'is_read' => in_array($key, $readKeys),
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+        }
+
         // 2. Pending Reservations
         try {
             $reservations = Reservation::where('status', 'pending')->latest()->take(20)->get();
@@ -153,21 +227,22 @@ class NotificationController extends Controller
         } catch (\Throwable $e) {
         }
 
-        // 3. New Orders (Pending Status)
+        // 3. New Orders (Pending Status — Today Only)
         try {
             $orders = Order::where('status', '!=', 'cancelled')
                 ->where('status', 'pending')
+                ->whereDate('created_at', today())
                 ->latest()->take(20)->get();
 
             foreach ($orders as $o) {
                 $key = 'order_'.$o->id;
-                $isZendoOrder = in_array($o->kind, ['zendo_tracking', 'zendo_chat', 'zendo_kasir'], true);
+                $isZendoOrder = $o->isZendo();
                 $notifications[] = [
                     'key' => $key,
                     'type' => 'order',
                     'type_label' => 'Pesanan Masuk',
                     'title' => "Pesanan Baru #{$o->code}",
-                    'message' => 'Total Rp '.number_format($o->total, 0, ',', '.')." ({$o->customer_name}) • ".($isZendoOrder ? 'Zendo (Arsip)' : 'Makan di Tempat').'.',
+                    'message' => 'Total Rp '.number_format($o->total, 0, ',', '.')." ({$o->customer_name}) • ".($isZendoOrder ? 'Antar Kurir Zendo' : 'Makan di Tempat').'.',
                     'time' => $o->created_at ?: $now,
                     'time_ago' => $o->created_at ? $o->created_at->diffForHumans() : 'Baru saja',
                     'status_color' => 'blue',
@@ -179,9 +254,11 @@ class NotificationController extends Controller
         } catch (\Throwable $e) {
         }
 
-        // 4. New Reviews / Testimonials awaiting Pin Curation
+        // 4. New Reviews / Testimonials awaiting Pin Curation (Today Only)
         try {
-            $reviews = Testimonial::where('is_pinned', false)->latest()->take(20)->get();
+            $reviews = Testimonial::where('is_pinned', false)
+                ->whereDate('created_at', today())
+                ->latest()->take(20)->get();
             foreach ($reviews as $t) {
                 $key = 'testi_'.$t->id;
                 $ratingStars = str_repeat('★', (int) $t->rating);

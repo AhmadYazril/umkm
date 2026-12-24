@@ -248,17 +248,18 @@ class AuditSecurityHardeningTest extends TestCase
         RateLimiter::clear('kasir-login:127.0.0.1');
         for ($i = 0; $i < 10; $i++) {
             $this->post(route('kasir.login.post'), [
+                'email' => 'kasir@nucomu.com',
                 'password' => 'wrong-kasir-pass',
-            ])->assertSessionHasErrors('password');
+            ])->assertSessionHasErrors('email');
         }
         $throttledKasir = $this->post(route('kasir.login.post'), [
+            'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
-        $throttledKasir->assertSessionHasErrors('password');
-        $this->assertStringContainsString('Terlalu banyak percobaan masuk', session('errors')->first('password'));
+        $throttledKasir->assertSessionHasErrors('email');
+        $this->assertStringContainsString('Terlalu banyak percobaan masuk', session('errors')->first('email'));
 
         Auth::logout();
-        KasirController::ensureDefaultKasirUser();
     }
 
     public function test_svg_uploads_for_logo_and_favicon_are_rejected_and_public_phone_is_masked(): void

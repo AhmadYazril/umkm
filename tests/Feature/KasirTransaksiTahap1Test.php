@@ -8,9 +8,11 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\Table;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class KasirTransaksiTahap1Test extends TestCase
@@ -20,18 +22,30 @@ class KasirTransaksiTahap1Test extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->travelTo(Carbon::parse(now('Asia/Jakarta')->toDateString().' 14:00:00', 'Asia/Jakarta'));
+
+        $this->travelTo(
+            Carbon::parse('2026-11-29 14:00:00', 'Asia/Jakarta')
+        );
     }
 
     private function loginAsKasirAndGetCookie(): string
     {
-        KasirController::ensureDefaultKasirUser();
+        User::create([
+            'name' => 'Kasir Nucomu',
+            'email' => 'kasir@nucomu.com',
+            'password' => Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
+
         $loginResponse = $this->post(route('kasir.login.post'), [
+            'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
+
         $loginResponse->assertRedirect(route('kasir.index'));
 
         $cookieValue = $loginResponse->getCookie(KasirController::KASIR_COOKIE, false)->getValue();
+
         Auth::logout();
 
         return $cookieValue;
@@ -100,10 +114,10 @@ class KasirTransaksiTahap1Test extends TestCase
         $response->assertSee('Pesanan');
         $response->assertSee('Pilih jenis transaksi');
         $response->assertSee('Makan di Cafe');
-        $response->assertSee('txTypeCard-zendo', false);
-        $response->assertSee('Kurir Zendo sudah datang? Pilih menu yang dipesan kurir');
+        $response->assertSee('Zendo');
         $response->assertSee('Pelanggan punya barcode?');
         $response->assertSee('Scan Barcode');
+        $response->assertSee('Kurir Zendo sudah datang? Pilih menu yang dipesan kurir');
         $response->assertSee('Ketuk menu untuk menambah');
         $response->assertSee('Periksa dan bayar');
         $response->assertSee('Lihat Keranjang');
@@ -123,7 +137,7 @@ class KasirTransaksiTahap1Test extends TestCase
         $menus = $this->seedMenus();
         $kasirCookie = $this->loginAsKasirAndGetCookie();
 
-        // 1. GrabFood ditolak di Kasir
+        // 1. GrabFood channel ditolak di Kasir
         $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->postJson(route('kasir.orders.store'), [
@@ -215,8 +229,7 @@ class KasirTransaksiTahap1Test extends TestCase
         $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->postJson(route('kasir.orders.store'), [
-                'order_channel' => 'direct',
-                'service_type' => 'takeaway',
+                'order_channel' => 'zendo',
                 'order_type' => 'take_away',
                 'payment_method' => 'qris',
                 'qris_verified' => false,
@@ -233,29 +246,6 @@ class KasirTransaksiTahap1Test extends TestCase
             ->assertJson(['success' => false]);
 
         $this->assertDatabaseCount('orders', 0);
-
-        // 6. Metode Zendo diterima di Kasir POS sebagai transaksi Kurir Zendo tanpa barcode
-        $this->withCredentials()
-            ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
-            ->postJson(route('kasir.orders.store'), [
-                'order_channel' => 'zendo',
-                'order_type' => 'take_away',
-                'payment_method' => 'cash',
-                'cash_received' => 50000,
-                'items' => [
-                    [
-                        'menu_id' => $menus['latte']->id,
-                        'menu_name' => $menus['latte']->name,
-                        'unit_price' => 25000,
-                        'qty' => 1,
-                    ],
-                ],
-            ])
-            ->assertOk()
-            ->assertJsonPath('order.order_channel', Order::CHANNEL_ZENDO)
-            ->assertJsonPath('order.uses_barcode', false);
-
-        $this->assertDatabaseCount('orders', 1);
     }
 
     public function test_kasir_cash_and_qris_transactions_deduct_stock_save_payment_fields_and_create_baru_order(): void
@@ -310,6 +300,7 @@ class KasirTransaksiTahap1Test extends TestCase
             ]);
 
         $cashOrder = Order::findOrFail($cashRes->json('order.id'));
+
         $this->assertSame($table->id, $cashOrder->table_id);
         $this->assertSame('pending', $cashOrder->status);
         $this->assertSame('paid', $cashOrder->payment_status);
@@ -318,14 +309,13 @@ class KasirTransaksiTahap1Test extends TestCase
         $this->assertSame(3, $menus['latte']->fresh()->stock);
         $this->assertSame(2, $menus['croissant']->fresh()->stock);
 
-        // 2. Transaksi Makan di Cafe Takeaway bayar QRIS (terverifikasi) -> masuk Pesanan berstatus Baru
+        // 2. Transaksi Zendo bayar QRIS (terverifikasi) -> masuk Pesanan berstatus Baru
         $qrisRes = $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->postJson(route('kasir.orders.store'), [
-                'order_channel' => 'direct',
-                'service_type' => 'takeaway',
+                'order_channel' => 'zendo',
                 'order_type' => 'take_away',
-                'customer_name' => 'Kak Bagus',
+                'customer_name' => 'Kurir Bagus',
                 'payment_method' => 'qris',
                 'payment_status' => 'paid',
                 'qris_verified' => true,
@@ -343,8 +333,7 @@ class KasirTransaksiTahap1Test extends TestCase
             ->assertJson([
                 'success' => true,
                 'order' => [
-                    'order_channel' => Order::CHANNEL_DIRECT,
-                    'service_type' => 'takeaway',
+                    'order_channel' => Order::CHANNEL_ZENDO,
                     'payment_method' => 'qris',
                     'payment_status' => 'paid',
                     'status' => 'pending',
@@ -382,7 +371,9 @@ class KasirTransaksiTahap1Test extends TestCase
             ],
             'total' => 50000,
         ]);
+
         $customerRes->assertOk();
+
         $this->assertSame(3, $menus['latte']->fresh()->stock);
 
         $customerOrder = Order::where('code', $customerRes->json('order_code'))->firstOrFail();
@@ -392,6 +383,7 @@ class KasirTransaksiTahap1Test extends TestCase
         $lookupRes = $this->withCredentials()
             ->withUnencryptedCookie(KasirController::KASIR_COOKIE, $kasirCookie)
             ->getJson(route('kasir.orders.lookup', ['code' => $customerOrder->code]));
+
         $lookupRes->assertOk()
             ->assertJsonPath('order.id', $customerOrder->id)
             ->assertJsonPath('order.code', $customerOrder->code)

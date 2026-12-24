@@ -12,6 +12,7 @@ function initDeferredSections() {
 
     initScrollSpy();
     initScrollReveal();
+    initGsapEditorialMotion();
     initOurStory();
     initFacilitiesGallery();
     initBestMenuCarousel();
@@ -22,7 +23,8 @@ function initDeferredSections() {
 
 document.addEventListener('DOMContentLoaded', () => {
     initNucomuIntro();
-    initMobileHomePages();
+    initMobileFourPageNav();
+    initMobileDrawer();
     initHeroSlider();
     initNavbarScroll();
     initKeyboardShortcuts();
@@ -40,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ==========================================================================
    00. NUCOMU OPENING INTRO / PRELOADER ENGINE
    ========================================================================== */
-window.nucomuIntroIsDone = false;
+window.nucomuIntroIsDone = Boolean(window.nucomuIntroIsDone);
 let introTimerOutro = null;
 let introTimerFinish = null;
 let introSafetyTimer = null;
@@ -158,10 +160,10 @@ function initNucomuIntro() {
         return;
     }
 
-    // Preload Montserrat for .intro-text before starting CSS timeline (capped at 220ms)
+    // Preload DM Sans for .intro-text before starting CSS timeline (capped at 220ms)
     const fontWait = ('fonts' in document)
         ? Promise.race([
-            document.fonts.load('700 14px "Montserrat"').catch(() => {}),
+            document.fonts.load('700 14px "DM Sans"').catch(() => {}),
             new Promise((resolve) => setTimeout(resolve, 220))
         ])
         : Promise.resolve();
@@ -229,9 +231,54 @@ const SLIDE_INTERVAL = 7000;
 const HERO_BG_COLORS = [
     '#140E0A',
     '#FFFFFF',
-    '#1A1113',
+    '#171717',
     '#121212'
 ];
+
+/* ==========================================================================
+   0A. GSAP EDITORIAL ENTRANCE & SELECTED SCROLL REVEAL (NON-BLOCKING)
+   ========================================================================== */
+function initGsapEditorialMotion() {
+    if (typeof window.gsap === 'undefined') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const gsap = window.gsap;
+    if (typeof window.ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(window.ScrollTrigger);
+    }
+
+    const activeSlide = document.querySelector('.hero-slide-item.active');
+    if (activeSlide) {
+        const heroTargets = activeSlide.querySelectorAll('.hero-glace-text-anim, .hero-product-info, .hero-text-content');
+        if (heroTargets.length) {
+            gsap.fromTo(
+                heroTargets,
+                { y: 12, opacity: 0.92 },
+                { y: 0, opacity: 1, duration: 0.55, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' }
+            );
+        }
+    }
+
+    if (typeof window.ScrollTrigger !== 'undefined' && window.innerWidth >= 768) {
+        gsap.utils.toArray('#menu .nucomu-best-title, #menu .nucomu-explore-title, #gallery .nucomu-gallery-header, #reviews h2, #layanan h2, #contact h2').forEach((heading) => {
+            gsap.fromTo(
+                heading,
+                { y: 14 },
+                {
+                    y: 0,
+                    duration: 0.6,
+                    ease: 'power2.out',
+                    clearProps: 'transform',
+                    scrollTrigger: {
+                        trigger: heading,
+                        start: 'top 88%',
+                        once: true
+                    }
+                }
+            );
+        });
+    }
+}
 
 let heroCurrentIndex = 0;
 let heroTimerId = null;
@@ -604,7 +651,8 @@ window.orderActiveHeroCoffee = function() {
     }
 
     if (typeof window.addToCart === 'function') {
-        window.addToCart(variant.id, variant.name, variant.price, [], variant.image_url);
+        const added = window.addToCart(variant.id, variant.name, variant.price, [], variant.image_url, variant.stock ?? null);
+        if (added === false) return;
         const labelEl = document.getElementById('hero-variant-order-label');
         const btnEl = document.getElementById('hero-variant-order-btn');
         if (labelEl && btnEl) {
@@ -1036,9 +1084,37 @@ function initNavbarScroll() {
     const navbar = document.getElementById('main-navbar');
     if (!navbar) return;
 
+    const TOP_PIN_Y = 96;
+    const HIDE_SCROLL_THRESHOLD = 36;
+    const SHOW_SCROLL_THRESHOLD = 18;
+
     let lastScrollY = Math.max(0, window.scrollY);
+    let wasInTopZone = lastScrollY <= TOP_PIN_Y;
     let ticking = false;
-    const scrollThreshold = 10;
+    let lastDirection = null;
+    let accumulatedDelta = 0;
+    let suppressAutoHideUntil = 0;
+
+    function isMobileDrawerOpen() {
+        const drawer = document.getElementById('mobile-drawer');
+        return Boolean(drawer && drawer.classList.contains('is-open'));
+    }
+
+    function showNavbar(suppressMs = 0) {
+        navbar.classList.remove('navbar-hidden');
+        navbar.classList.add('navbar-visible');
+        if (suppressMs > 0) {
+            suppressAutoHideUntil = Math.max(suppressAutoHideUntil, Date.now() + suppressMs);
+        }
+    }
+
+    function hideNavbar() {
+        if (isMobileDrawerOpen()) return;
+        navbar.classList.add('navbar-hidden');
+        navbar.classList.remove('navbar-visible');
+    }
+
+    window.showNucomuNavbar = showNavbar;
 
     /**
      * Menentukan tema ('dark' atau 'light') dan apakah hero berada tepat di bawah navbar.
@@ -1124,7 +1200,7 @@ function initNavbarScroll() {
 
         if (heroSection) {
             const heroRect = heroSection.getBoundingClientRect();
-            if (heroRect.top > 0 && heroRect.top <= navHeight + 12 && heroRect.bottom > navHeight) {
+            if (heroRect.height > 0 && heroRect.top > 0 && heroRect.top <= navHeight + 12 && heroRect.bottom > navHeight) {
                 const heroTheme = heroSection.getAttribute('data-navbar-theme');
                 return {
                     theme: heroTheme === 'gold' ? 'gold' : (heroTheme === 'dark' ? 'dark' : 'light'),
@@ -1199,24 +1275,59 @@ function initNavbarScroll() {
 
     function updateNavbar() {
         const currentScrollY = Math.max(0, window.scrollY);
-        const scrollDifference = currentScrollY - lastScrollY;
 
         // 1. Selalu perbarui tema navbar (tetap sinkron meskipun navbar sedang tersembunyi)
         applyNavbarTheme();
 
-        // 2. Perilaku Sembunyi/Muncul saat Scroll (Hide on Scroll Down, Show on Scroll Up)
-        if (currentScrollY < 80) {
-            // Dekat puncak halaman: selalu tampilkan navbar
-            navbar.classList.remove('navbar-hidden');
-            navbar.classList.add('navbar-visible');
-        } else if (scrollDifference > scrollThreshold) {
-            // Scrolling ke BAWAH: sembunyikan navbar dengan transisi translateY
-            navbar.classList.add('navbar-hidden');
-            navbar.classList.remove('navbar-visible');
-        } else if (scrollDifference < -scrollThreshold) {
-            // Scrolling ke ATAS: tampilkan navbar kembali dengan transisi translateY
-            navbar.classList.remove('navbar-hidden');
-            navbar.classList.add('navbar-visible');
+        // 2. Selalu tampilkan navbar di puncak halaman, saat drawer terbuka, atau selama transisi navigasi
+        if (isMobileDrawerOpen() || currentScrollY <= TOP_PIN_Y) {
+            showNavbar();
+            accumulatedDelta = 0;
+            lastDirection = null;
+            wasInTopZone = true;
+            lastScrollY = currentScrollY;
+            return;
+        }
+
+        // Saat baru keluar dari zona paling atas, mulai akumulasi dari batas zona atas
+        // agar scroll awal tidak langsung menyembunyikan navbar seketika.
+        if (wasInTopZone) {
+            wasInTopZone = false;
+            accumulatedDelta = Math.max(0, currentScrollY - TOP_PIN_Y);
+            lastDirection = 'down';
+            lastScrollY = currentScrollY;
+            if (accumulatedDelta < HIDE_SCROLL_THRESHOLD) {
+                return;
+            }
+        }
+
+        if (Date.now() < suppressAutoHideUntil) {
+            showNavbar();
+            accumulatedDelta = 0;
+            lastScrollY = currentScrollY;
+            return;
+        }
+
+        // 3. Deteksi arah dan akumulasi jarak scroll untuk mencegah kedipan dari gerakan kecil
+        const delta = currentScrollY - lastScrollY;
+        if (Math.abs(delta) < 2) {
+            lastScrollY = currentScrollY;
+            return;
+        }
+
+        const direction = delta > 0 ? 'down' : 'up';
+        if (direction !== lastDirection) {
+            accumulatedDelta = 0;
+            lastDirection = direction;
+        }
+        accumulatedDelta += delta;
+
+        if (direction === 'down' && accumulatedDelta >= HIDE_SCROLL_THRESHOLD) {
+            hideNavbar();
+            accumulatedDelta = 0;
+        } else if (direction === 'up' && accumulatedDelta <= -SHOW_SCROLL_THRESHOLD) {
+            showNavbar();
+            accumulatedDelta = 0;
         }
 
         lastScrollY = currentScrollY;
@@ -1232,20 +1343,63 @@ function initNavbarScroll() {
         }
     }, { passive: true });
 
+    let navbarResizeTimer = null;
     window.addEventListener('resize', () => {
-        updateNavbar();
+        if (navbarResizeTimer) clearTimeout(navbarResizeTimer);
+        navbarResizeTimer = setTimeout(() => {
+            lastScrollY = Math.max(0, window.scrollY);
+            accumulatedDelta = 0;
+            if (window.innerWidth >= 768 && isMobileDrawerOpen() && typeof window.closeMobileDrawer === 'function') {
+                window.closeMobileDrawer({ restoreFocus: false });
+            }
+            updateNavbar();
+        }, 100);
     }, { passive: true });
 
+    // Tampilkan navbar saat menerima fokus keyboard
+    navbar.addEventListener('focusin', () => {
+        showNavbar();
+    });
+
+    // Pastikan navbar kembali terlihat saat berpindah halaman / navigasi hash / bfcache restore
+    const resetAndShowOnNavigation = () => {
+        lastScrollY = Math.max(0, window.scrollY);
+        wasInTopZone = lastScrollY <= TOP_PIN_Y;
+        accumulatedDelta = 0;
+        lastDirection = null;
+        if (isMobileDrawerOpen() && typeof window.closeMobileDrawer === 'function') {
+            window.closeMobileDrawer({ restoreFocus: false });
+        }
+        showNavbar(900);
+        applyNavbarTheme();
+    };
+
+    window.addEventListener('pageshow', resetAndShowOnNavigation, { passive: true });
+    window.addEventListener('popstate', resetAndShowOnNavigation, { passive: true });
+    window.addEventListener('hashchange', resetAndShowOnNavigation, { passive: true });
+
+    document.addEventListener('click', (e) => {
+        const navAnchor = e.target.closest('#main-navbar a[href*="#"], #mobile-drawer a[href*="#"]');
+        if (navAnchor) {
+            showNavbar(1500);
+        }
+    });
+
     window.addEventListener('nucomu:intro-done', () => {
-        updateNavbar();
+        lastScrollY = Math.max(0, window.scrollY);
+        showNavbar();
+        applyNavbarTheme();
     }, { passive: true });
 
     window.addEventListener('load', () => {
-        updateNavbar();
+        lastScrollY = Math.max(0, window.scrollY);
+        showNavbar();
+        applyNavbarTheme();
     }, { passive: true });
 
     // Set status awal saat fungsi dijalankan
-    updateNavbar();
+    showNavbar();
+    applyNavbarTheme();
 }
 
 /* ==========================================================================
@@ -1254,7 +1408,7 @@ function initNavbarScroll() {
 function initScrollSpy() {
     const navLinks = document.querySelectorAll('.desktop-nav-link');
     const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
-    const sections = ['home', 'about', 'menu', 'gallery', 'contact', 'layanan'];
+    const sections = ['home', 'about', 'menu', 'gallery', 'reviews', 'layanan', 'contact'];
 
     const sectionElements = sections.map(id => document.getElementById(id)).filter(Boolean);
 
@@ -1265,6 +1419,7 @@ function initScrollSpy() {
     };
 
     const spyObserver = new IntersectionObserver((entries) => {
+        const isMobileTabActive = document.body.classList.contains('mobile-tab-mode') && window.innerWidth < 768;
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const activeId = entry.target.id;
@@ -1276,16 +1431,21 @@ function initScrollSpy() {
                         link.classList.remove('active');
                     }
                 });
-                mobileNavLinks.forEach(link => {
-                    const href = link.getAttribute('href');
-                    if (href === `#${activeId}` || (href && href.endsWith(`#${activeId}`))) {
-                        link.classList.add('bg-[var(--badge-bg)]', 'font-bold', 'text-[var(--text)]');
-                        link.classList.remove('text-[var(--text-muted)]', 'font-semibold');
-                    } else if (href && href.includes('#')) {
-                        link.classList.remove('bg-[var(--badge-bg)]', 'font-bold', 'text-[var(--text)]');
-                        link.classList.add('text-[var(--text-muted)]', 'font-semibold');
-                    }
-                });
+                if (!isMobileTabActive) {
+                    mobileNavLinks.forEach(link => {
+                        const sectionAttr = link.getAttribute('data-drawer-sections') || '';
+                        const matchedIds = sectionAttr.split(',').map(s => s.trim()).filter(Boolean);
+                        const href = link.getAttribute('href') || '';
+                        const isActive = matchedIds.includes(activeId) || href === `#${activeId}` || href.endsWith(`#${activeId}`);
+
+                        link.classList.toggle('is-active', isActive);
+                        if (isActive) {
+                            link.setAttribute('aria-current', 'location');
+                        } else {
+                            link.removeAttribute('aria-current');
+                        }
+                    });
+                }
             }
         });
     }, observerOptions);
@@ -1294,164 +1454,556 @@ function initScrollSpy() {
 }
 
 /* ==========================================================================
-   3. MOBILE DRAWER NAVIGATION
+   3. MOBILE DRAWER NAVIGATION (Accessible, Lightweight, Reduced-Motion Aware)
    ========================================================================== */
+let mobileDrawerLastFocused = null;
+
+function isAnyOtherModalScrollLocked() {
+    const cartPanel = document.getElementById('cart-drawer-panel');
+    const resModal = document.getElementById('reservation-modal');
+    const svcModal = document.getElementById('service-detail-modal');
+    const layananSheet = document.getElementById('layanan-mobile-sheet');
+    const lightbox = document.getElementById('lightbox-modal');
+    const isCartOpen = cartPanel && !cartPanel.classList.contains('translate-x-full');
+    const isResOpen = resModal && !resModal.classList.contains('hidden') && !resModal.classList.contains('pointer-events-none');
+    const isSvcOpen = svcModal && !svcModal.classList.contains('hidden') && !svcModal.classList.contains('pointer-events-none');
+    const isSheetOpen = layananSheet && layananSheet.classList.contains('is-sheet-open');
+    const isLightboxOpen = lightbox && !lightbox.classList.contains('pointer-events-none');
+    return Boolean(isCartOpen || isResOpen || isSvcOpen || isSheetOpen || isLightboxOpen);
+}
+
+window.openMobileDrawer = function() {
+    const drawer = document.getElementById('mobile-drawer');
+    const panel = document.getElementById('mobile-drawer-panel');
+    const hamburger = document.getElementById('mobile-hamburger-btn');
+    const closeBtn = document.getElementById('mobile-drawer-close-btn');
+    if (!drawer || !panel || drawer.classList.contains('is-open')) return;
+
+    mobileDrawerLastFocused = document.activeElement;
+    if (typeof window.showNucomuNavbar === 'function') {
+        window.showNucomuNavbar();
+    }
+
+    drawer.inert = false;
+    drawer.removeAttribute('inert');
+    drawer.setAttribute('aria-hidden', 'false');
+    drawer.classList.add('is-open');
+    panel.classList.remove('translate-x-full');
+    document.body.classList.add('overflow-hidden');
+
+    if (hamburger) {
+        hamburger.setAttribute('aria-expanded', 'true');
+        hamburger.setAttribute('aria-label', 'Tutup menu navigasi');
+    }
+
+    const focusCloseBtn = () => {
+        if (drawer.classList.contains('is-open') && closeBtn && typeof closeBtn.focus === 'function') {
+            closeBtn.focus({ preventScroll: true });
+        }
+    };
+    window.requestAnimationFrame(() => {
+        focusCloseBtn();
+        if (document.activeElement !== closeBtn) {
+            setTimeout(focusCloseBtn, 40);
+        }
+    });
+};
+
+window.closeMobileDrawer = function(options = {}) {
+    const { restoreFocus = true } = options;
+    const drawer = document.getElementById('mobile-drawer');
+    const panel = document.getElementById('mobile-drawer-panel');
+    const hamburger = document.getElementById('mobile-hamburger-btn');
+    if (!drawer || !panel) return;
+
+    const wasOpen = drawer.classList.contains('is-open');
+    drawer.classList.remove('is-open');
+    panel.classList.add('translate-x-full');
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.inert = true;
+
+    if (!isAnyOtherModalScrollLocked()) {
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    if (hamburger) {
+        hamburger.setAttribute('aria-expanded', 'false');
+        hamburger.setAttribute('aria-label', 'Buka menu navigasi');
+    }
+
+    if (wasOpen && restoreFocus) {
+        const targetToFocus = (hamburger && hamburger.offsetParent !== null) ? hamburger : mobileDrawerLastFocused;
+        if (targetToFocus && typeof targetToFocus.focus === 'function') {
+            targetToFocus.focus({ preventScroll: true });
+        }
+        mobileDrawerLastFocused = null;
+    }
+};
+
 window.toggleMobileDrawer = function() {
+    const drawer = document.getElementById('mobile-drawer');
+    if (!drawer) return;
+    if (drawer.classList.contains('is-open')) {
+        window.closeMobileDrawer({ restoreFocus: true });
+    } else {
+        window.openMobileDrawer();
+    }
+};
+
+function initMobileDrawer() {
     const drawer = document.getElementById('mobile-drawer');
     const panel = document.getElementById('mobile-drawer-panel');
     if (!drawer || !panel) return;
 
-    const isOpen = !drawer.classList.contains('pointer-events-none');
+    // Tutup drawer otomatis saat link navigasi dipilih, arahkan ke tab mobile (homepage) atau scroll halus
+    drawer.addEventListener('click', (e) => {
+        const link = e.target.closest('a.mobile-nav-link');
+        if (!link) return;
 
-    if (isOpen) {
-        // Close
-        drawer.classList.add('opacity-0', 'pointer-events-none');
-        drawer.classList.remove('opacity-100');
-        panel.classList.add('translate-x-full');
-        document.body.classList.remove('overflow-hidden');
-    } else {
-        // Open
-        drawer.classList.remove('opacity-0', 'pointer-events-none');
-        drawer.classList.add('opacity-100');
-        panel.classList.remove('translate-x-full');
-        document.body.classList.add('overflow-hidden');
-    }
-};
+        const isMobileTabHome = document.body.classList.contains('mobile-tab-mode') && window.innerWidth < 768;
+        const tabTarget = link.getAttribute('data-mobile-tab-target');
 
-/* ==========================================================================
-   3B. MOBILE PER-PAGE SWITCHER & GLASS BOTTOM LAY-UP BAR (< 768px)
-   Mengelompokkan beranda mobile menjadi 4 halaman:
-     1. home-about      -> Home + About & Fasilitas
-     2. menu            -> Menu (Sendiri)
-     3. gallery-reviews -> Galeri 3D + Ulasan Pelanggan
-     4. layanan-contact -> Layanan & Reservasi + Lokasi & Kontak
-   ========================================================================== */
-const MOBILE_SECTION_TO_PAGE = {
-    'home': 'home-about',
-    'about': 'home-about',
-    'our-story-section': 'home-about',
-    'facilities': 'home-about',
-    'menu': 'menu',
-    'gallery': 'gallery-reviews',
-    'reviews': 'gallery-reviews',
-    'layanan': 'layanan-contact',
-    'contact': 'layanan-contact'
-};
-
-window.switchMobileHomePage = function(pageKey, targetSectionId = null, shouldScroll = true) {
-    const pages = document.querySelectorAll('.mobile-home-page');
-    if (!pages.length) return;
-
-    const validPages = ['home-about', 'menu', 'gallery-reviews', 'layanan-contact'];
-    const resolvedPage = validPages.includes(pageKey) ? pageKey : 'home-about';
-
-    document.body.setAttribute('data-mobile-home-page', resolvedPage);
-
-    const isMobileViewport = window.innerWidth < 768;
-    const isExplicitSectionJump = Boolean(targetSectionId && targetSectionId !== 'home');
-
-    pages.forEach(pageEl => {
-        const isMatch = pageEl.getAttribute('data-mobile-page') === resolvedPage;
-        pageEl.classList.toggle('is-active-mobile-page', isMatch);
-
-        if (isMatch && isMobileViewport && (resolvedPage !== 'home-about' || isExplicitSectionJump)) {
-            // Pastikan elemen animasi reveal di halaman mobile yang baru dibuka langsung tampil saat pindah tab / lompat section
-            pageEl.querySelectorAll('.reveal-on-scroll, .reveal-from-left, .reveal-from-right, .reveal-fade-up').forEach(el => {
-                el.classList.add('is-visible');
-            });
-            const layananSec = pageEl.querySelector('#layanan');
-            if (layananSec) layananSec.classList.add('layanan-in-view');
-            const storySec = pageEl.querySelector('#our-story-section, #about');
-            if (storySec && (!targetSectionId || targetSectionId === 'about' || targetSectionId === 'our-story-section')) {
-                storySec.classList.add('story-in-view');
+        if (isMobileTabHome && tabTarget && typeof window.switchMobilePage === 'function') {
+            e.preventDefault();
+            if (typeof window.showNucomuNavbar === 'function') {
+                window.showNucomuNavbar(1500);
             }
-            const facSec = pageEl.querySelector('#facilities-gallery-section');
-            if (facSec && (!targetSectionId || targetSectionId === 'facilities')) {
-                facSec.classList.add('facility-in-view');
+            window.closeMobileDrawer({ restoreFocus: false });
+            window.switchMobilePage(tabTarget, {
+                pushHistory: true,
+                restoreScroll: true,
+                scrollToTopIfSame: true
+            });
+            return;
+        }
+
+        const href = link.getAttribute('href') || '';
+        const hashIdx = href.indexOf('#');
+        const targetId = hashIdx !== -1 ? href.slice(hashIdx + 1).trim() : '';
+
+        if (typeof window.showNucomuNavbar === 'function') {
+            window.showNucomuNavbar(1500);
+        }
+        window.closeMobileDrawer({ restoreFocus: false });
+
+        if (targetId) {
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+                e.preventDefault();
+                const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.requestAnimationFrame(() => {
+                    targetEl.scrollIntoView({
+                        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                        block: 'start'
+                    });
+                    if (history.replaceState) {
+                        history.replaceState(null, '', `#${targetId}`);
+                    }
+                });
             }
         }
     });
 
-    // Update tombol aktif pada Glass Lay-Up Bar bawah
-    document.querySelectorAll('#mobile-glass-layup-nav [data-mobile-page-btn]').forEach(btn => {
-        const isBtnActive = btn.getAttribute('data-mobile-page-btn') === resolvedPage;
+    // Focus trap keyboard (Tab / Shift+Tab) saat drawer terbuka
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab' || !drawer.classList.contains('is-open')) return;
+
+        const focusable = Array.from(panel.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(el => el.offsetParent !== null);
+
+        if (!focusable.length) return;
+        const firstEl = focusable[0];
+        const lastEl = focusable[focusable.length - 1];
+
+        if (e.shiftKey && (document.activeElement === firstEl || !panel.contains(document.activeElement))) {
+            e.preventDefault();
+            lastEl.focus();
+        } else if (!e.shiftKey && (document.activeElement === lastEl || !panel.contains(document.activeElement))) {
+            e.preventDefault();
+            firstEl.focus();
+        }
+    });
+}
+
+/* ==========================================================================
+   3B. MOBILE 5-TAB ARCHITECTURE & ADAPTIVE FLOATING BOTTOM NAV (< 768px)
+   Pages:
+     1. home    -> Hero + About + Fasilitas
+     2. menu    -> Kategori, Produk, Varian, Add to Cart
+     3. galeri  -> Galeri Foto + Ulasan + Form Ulasan
+     4. layanan -> Reservasi, Zendo Delivery, GrabFood + Footer
+     5. info    -> Lokasi, Jam Operasional, Alamat, Kontak + Footer
+   ========================================================================== */
+const MOBILE_PAGE_KEYS = ['home', 'menu', 'galeri', 'layanan', 'info'];
+const MOBILE_SECTION_TO_PAGE = {
+    home: 'home',
+    about: 'home',
+    'our-story-section': 'home',
+    facilities: 'home',
+    'facilities-interactive-gallery': 'home',
+    menu: 'menu',
+    galeri: 'galeri',
+    gallery: 'galeri',
+    reviews: 'galeri',
+    layanan: 'layanan',
+    info: 'info',
+    contact: 'info'
+};
+
+let mobileFourPageInitialized = false;
+let activeMobilePageKey = null;
+let isSwitchingMobilePage = false;
+const mobilePageScrollMemory = { home: 0, menu: 0, galeri: 0, layanan: 0, info: 0 };
+
+let sculptedPillAnim = null;
+let lastSculptedPillX = null;
+
+function syncBottomNavIndicator(immediate = false) {
+    const bottomNav = document.getElementById('mobile-bottom-nav');
+    const indicator = document.getElementById('mobile-bottom-nav-indicator');
+    const inner = bottomNav ? bottomNav.querySelector('.mobile-bottom-nav-inner') : null;
+    const activeItem = bottomNav ? bottomNav.querySelector('.mobile-bottom-nav-item.is-active') : null;
+    if (!bottomNav || !indicator || !inner || !activeItem) return;
+
+    const iconWrap = activeItem.querySelector('.mobile-bottom-nav-icon-wrap') || activeItem;
+    const innerRect = inner.getBoundingClientRect();
+    const wrapRect = iconWrap.getBoundingClientRect();
+    if (innerRect.width <= 0 || wrapRect.width <= 0) return;
+
+    const pillW = indicator.offsetWidth || 44;
+    const pillH = indicator.offsetHeight || 28;
+    const targetX = (wrapRect.left - innerRect.left) + (wrapRect.width / 2) - (pillW / 2);
+    const targetTop = Math.max(2, (wrapRect.top - innerRect.top) + (wrapRect.height / 2) - (pillH / 2));
+    indicator.style.top = `${targetTop.toFixed(1)}px`;
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasReady = bottomNav.classList.contains('has-indicator-ready');
+
+    let currentX = lastSculptedPillX;
+    if (currentX === null || sculptedPillAnim) {
+        try {
+            const matrix = new DOMMatrix(getComputedStyle(indicator).transform);
+            if (!Number.isNaN(matrix.m41)) currentX = matrix.m41;
+        } catch (e) {}
+    }
+
+    if (sculptedPillAnim) {
+        sculptedPillAnim.cancel();
+        sculptedPillAnim = null;
+    }
+
+    if (immediate || prefersReducedMotion || !hasReady || currentX === null || Math.abs(targetX - currentX) < 1) {
+        indicator.style.transform = `translate3d(${targetX.toFixed(2)}px, 0, 0) scale(1, 1)`;
+        indicator.style.borderRadius = '14px';
+        lastSculptedPillX = targetX;
+        bottomNav.classList.add('has-indicator-ready');
+        return;
+    }
+
+    const deltaX = targetX - currentX;
+    const colSteps = Math.max(1, Math.min(4, Math.abs(deltaX) / Math.max(1, activeItem.getBoundingClientRect().width)));
+    const stretchX = 1 + Math.min(0.42, 0.11 * colSteps);
+    const squashY = 1 - Math.min(0.14, 0.04 * colSteps);
+    const midX = currentX + deltaX * 0.56;
+    const duration = Math.round(Math.min(340, 220 + colSteps * 30));
+
+    indicator.style.transform = `translate3d(${targetX.toFixed(2)}px, 0, 0) scale(1, 1)`;
+    indicator.style.borderRadius = '14px';
+
+    if (typeof indicator.animate === 'function') {
+        const anim = indicator.animate([
+            {
+                transform: `translate3d(${currentX.toFixed(2)}px, 0, 0) scale(1, 1)`,
+                borderRadius: '14px',
+                offset: 0
+            },
+            {
+                transform: `translate3d(${midX.toFixed(2)}px, 0, 0) scale(${stretchX.toFixed(3)}, ${squashY.toFixed(3)})`,
+                borderRadius: '18px',
+                offset: 0.45
+            },
+            {
+                transform: `translate3d(${targetX.toFixed(2)}px, 0, 0) scale(0.955, 1.045)`,
+                borderRadius: '14px',
+                offset: 0.80
+            },
+            {
+                transform: `translate3d(${targetX.toFixed(2)}px, 0, 0) scale(1, 1)`,
+                borderRadius: '14px',
+                offset: 1
+            }
+        ], {
+            duration,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'none'
+        });
+
+        sculptedPillAnim = anim;
+        anim.onfinish = () => {
+            if (sculptedPillAnim === anim) {
+                sculptedPillAnim = null;
+            }
+        };
+        anim.oncancel = () => {
+            if (sculptedPillAnim === anim) {
+                sculptedPillAnim = null;
+            }
+        };
+    } else {
+        indicator.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+    }
+
+    lastSculptedPillX = targetX;
+    bottomNav.classList.add('has-indicator-ready');
+}
+
+function resolveMobilePageFromLocation() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const queryTab = (params.get('tab') || '').toLowerCase().trim();
+        if (MOBILE_PAGE_KEYS.includes(queryTab)) {
+            return { page: queryTab, sectionId: null };
+        }
+    } catch (e) {}
+
+    const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase().trim();
+    if (rawHash && MOBILE_SECTION_TO_PAGE[rawHash]) {
+        return {
+            page: MOBILE_SECTION_TO_PAGE[rawHash],
+            sectionId: MOBILE_PAGE_KEYS.includes(rawHash) ? null : rawHash
+        };
+    }
+
+    return { page: 'home', sectionId: null };
+}
+
+function revealVisibleMobilePageElements(pageEl) {
+    if (!pageEl) return;
+
+    pageEl.querySelectorAll('.reveal, .reveal-on-scroll, .reveal-from-left, .reveal-from-right, .reveal-fade-up').forEach((el) => {
+        el.classList.add('is-visible');
+    });
+
+    const storySec = pageEl.querySelector('#our-story-section, #about');
+    if (storySec && pageEl.getAttribute('data-mobile-page') === 'home') {
+        storySec.classList.add('story-in-view');
+    }
+
+    const facSec = pageEl.querySelector('#facilities-interactive-gallery');
+    if (facSec && pageEl.getAttribute('data-mobile-page') === 'home') {
+        facSec.classList.add('facility-in-view');
+    }
+
+    const layananSec = pageEl.querySelector('#layanan');
+    if (layananSec) {
+        layananSec.classList.add('layanan-in-view');
+        layananSec.querySelectorAll('[data-nu-ed-band]').forEach((band) => {
+            band.classList.add('is-ed-visible');
+        });
+    }
+}
+
+function buildMobilePageUrl(pageKey, sectionId = null) {
+    const url = new URL(window.location.href);
+    if (pageKey === 'home') {
+        url.searchParams.delete('tab');
+    } else {
+        url.searchParams.set('tab', pageKey);
+    }
+    url.hash = sectionId ? `#${sectionId}` : '';
+    return url.pathname + url.search + url.hash;
+}
+
+window.switchMobilePage = function(pageKey, options = {}) {
+    if (!document.body.classList.contains('mobile-tab-mode')) return;
+
+    const {
+        targetSectionId = null,
+        pushHistory = false,
+        replaceHistory = false,
+        restoreScroll = true,
+        scrollToTopIfSame = false
+    } = options;
+
+    const resolvedPage = MOBILE_PAGE_KEYS.includes(pageKey) ? pageKey : 'home';
+    const isMobile = window.innerWidth < 768;
+    const isSamePage = activeMobilePageKey === resolvedPage;
+
+    if (isMobile && isSamePage && scrollToTopIfSame && !targetSectionId) {
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        mobilePageScrollMemory[resolvedPage] = 0;
+        if (typeof window.showNucomuNavbar === 'function') {
+            window.showNucomuNavbar(900);
+        }
+        return;
+    }
+
+    // Simpan posisi scroll halaman sebelumnya sebelum beralih
+    isSwitchingMobilePage = true;
+    if (isMobile && activeMobilePageKey && activeMobilePageKey !== resolvedPage) {
+        mobileScrollSave(activeMobilePageKey);
+    }
+
+    activeMobilePageKey = resolvedPage;
+    document.documentElement.setAttribute('data-mobile-page', resolvedPage);
+    document.body.setAttribute('data-mobile-home-page', resolvedPage);
+
+    let activePageEl = null;
+    document.querySelectorAll('.mobile-home-page').forEach((pageEl) => {
+        const pKey = pageEl.getAttribute('data-mobile-page');
+        const isMatch = pKey === resolvedPage;
+        pageEl.classList.toggle('is-active-mobile-page', isMatch);
+        if (isMatch) {
+            activePageEl = pageEl;
+        }
+    });
+
+    // Sinkronkan tombol Bottom Navigation
+    document.querySelectorAll('#mobile-bottom-nav [data-mobile-tab]').forEach((btn) => {
+        const isBtnActive = btn.getAttribute('data-mobile-tab') === resolvedPage;
         btn.classList.toggle('is-active', isBtnActive);
         if (isBtnActive) {
             btn.setAttribute('aria-current', 'page');
         } else {
             btn.removeAttribute('aria-current');
         }
-        const labelSpan = btn.querySelector('span:last-child');
-        if (labelSpan) {
-            labelSpan.classList.toggle('font-bold', isBtnActive);
-            labelSpan.classList.toggle('font-semibold', !isBtnActive);
+    });
+    // Sinkronkan link aktif di Mobile Drawer (Layanan & Kontak berbagi drawer destination "info")
+    const drawerTargetKey = resolvedPage === 'layanan' ? 'info' : resolvedPage;
+    document.querySelectorAll('#mobile-drawer a[data-mobile-tab-target]').forEach((link) => {
+        const isLinkActive = link.getAttribute('data-mobile-tab-target') === drawerTargetKey;
+        link.classList.toggle('is-active', isLinkActive);
+        if (isLinkActive) {
+            link.setAttribute('aria-current', 'location');
+        } else {
+            link.removeAttribute('aria-current');
         }
     });
 
-    // Rekalkulasi komponen dinamis sesuai halaman yang dibuka
-    if (resolvedPage === 'menu' && typeof window.distributeMenuCards === 'function') {
-        setTimeout(() => {
-            const activeCat = window.activeRecommendationCategory || 'all';
-            window.distributeMenuCards('recommendations-cards-pool', 'recommendations-columns-container', activeCat);
-        }, 20);
-    } else if (resolvedPage === 'gallery-reviews') {
-        setTimeout(() => {
-            if (typeof window.refreshNucomu3DGallery === 'function') {
-                window.refreshNucomu3DGallery();
+    if (isMobile && activePageEl) {
+        revealVisibleMobilePageElements(activePageEl);
+
+        if (resolvedPage === 'menu') {
+            const recContainer = document.getElementById('recommendations-columns-container');
+            if (recContainer && typeof window.distributeMenuCards === 'function' && (!recContainer.children.length || recContainer.dataset.renderedCols !== String(window.getMenuBreakpointColumns?.() || ''))) {
+                window.distributeMenuCards('recommendations-cards-pool', 'recommendations-columns-container', window.activeRecommendationCategory || 'all');
             }
-            window.dispatchEvent(new Event('resize'));
-        }, 30);
-    } else if (resolvedPage === 'layanan-contact') {
-        const footerNavList = document.getElementById('footer-nav-list');
-        if (footerNavList) {
-            footerNavList.classList.add('footer-nav-visible');
-        }
-        setTimeout(() => {
-            window.dispatchEvent(new Event('resize'));
-        }, 30);
-    }
-
-    // Pastikan navbar atas terlihat dan temanya sesuai dengan halaman baru
-    const navbar = document.getElementById('main-navbar');
-    if (navbar) {
-        navbar.classList.remove('navbar-hidden');
-        navbar.classList.add('navbar-visible');
-    }
-
-    if (shouldScroll && window.innerWidth < 768) {
-        if (targetSectionId && targetSectionId !== 'home' && targetSectionId !== 'menu' && targetSectionId !== 'gallery' && targetSectionId !== 'layanan') {
-            setTimeout(() => {
-                const targetEl = document.getElementById(targetSectionId);
-                if (targetEl) {
-                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                } else {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (resolvedPage === 'galeri') {
+            window.requestAnimationFrame(() => {
+                if (typeof window.updateStageCardsPositions === 'function') {
+                    window.updateStageCardsPositions();
                 }
-                if (typeof window.updateNavbarTheme === 'function') window.updateNavbarTheme();
-            }, 40);
-        } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            setTimeout(() => {
-                if (typeof window.updateNavbarTheme === 'function') window.updateNavbarTheme();
-            }, 60);
+                if (typeof window.updateReviewReadMoreButtons === 'function') {
+                    window.updateReviewReadMoreButtons();
+                }
+            });
+        } else if (resolvedPage === 'info') {
+            window.requestAnimationFrame(() => {
+                if (typeof window.renderNucomuContactTab === 'function') {
+                    window.renderNucomuContactTab();
+                }
+            });
         }
-    } else if (typeof window.updateNavbarTheme === 'function') {
-        setTimeout(() => window.updateNavbarTheme(), 40);
+    }
+
+    // Perbarui URL History jika diperlukan
+    if (pushHistory || replaceHistory) {
+        const nextUrl = buildMobilePageUrl(resolvedPage, targetSectionId);
+        const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+        const stateObj = { mobilePage: resolvedPage, targetSectionId };
+        if (pushHistory && nextUrl !== currentUrl) {
+            history.pushState(stateObj, '', nextUrl);
+        } else if (replaceHistory) {
+            history.replaceState(stateObj, '', nextUrl);
+        }
+    }
+
+    // Pulihkan posisi scroll halaman tujuan (atau lompat ke section target) secara instan agar tidak membawa animasi scroll halaman lain
+    if (isMobile) {
+        if (activePageEl) {
+            void activePageEl.offsetHeight;
+        }
+        if (targetSectionId) {
+            const targetEl = document.getElementById(targetSectionId);
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+        } else if (restoreScroll) {
+            const targetY = mobilePageScrollMemory[resolvedPage] || 0;
+            window.scrollTo({ top: targetY, behavior: 'instant' });
+            window.requestAnimationFrame(() => {
+                if (Math.abs(window.scrollY - targetY) > 2) {
+                    window.scrollTo({ top: targetY, behavior: 'instant' });
+                }
+            });
+        }
+
+        window.requestAnimationFrame(() => {
+            isSwitchingMobilePage = false;
+            if (typeof window.showNucomuNavbar === 'function') {
+                window.showNucomuNavbar(900);
+            }
+            if (typeof window.updateNavbarTheme === 'function') {
+                window.updateNavbarTheme();
+            }
+            syncBottomNavIndicator(false);
+        });
+    } else {
+        isSwitchingMobilePage = false;
     }
 };
 
-function initMobileHomePages() {
-    const layupNav = document.getElementById('mobile-glass-layup-nav');
-    if (!layupNav) return;
+function mobileScrollSave(pageKey) {
+    if (!pageKey || !MOBILE_PAGE_KEYS.includes(pageKey)) return;
+    mobilePageScrollMemory[pageKey] = Math.max(0, window.scrollY || 0);
+}
 
-    // Set halaman awal berdasarkan URL hash jika ada
-    const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
-    const initialPage = MOBILE_SECTION_TO_PAGE[rawHash] || 'home-about';
-    window.switchMobileHomePage(initialPage, rawHash || null, Boolean(rawHash));
+function initMobileFourPageNav() {
+    if (mobileFourPageInitialized) return;
+    mobileFourPageInitialized = true;
 
-    // Tangkap klik link anchor (#home, #about, #menu, #gallery, #layanan, #contact) di layar mobile
+    const isTabMode = document.body.classList.contains('mobile-tab-mode');
+    if (!isTabMode) return;
+
+    if ('scrollRestoration' in history && window.innerWidth < 768) {
+        history.scrollRestoration = 'manual';
+    }
+
+    const initial = resolveMobilePageFromLocation();
+    window.switchMobilePage(initial.page, {
+        targetSectionId: initial.sectionId,
+        pushHistory: false,
+        replaceHistory: true,
+        restoreScroll: window.innerWidth < 768
+    });
+
+    // 1. Klik item Bottom Navigation (4 halaman utama)
+    const bottomNav = document.getElementById('mobile-bottom-nav');
+    if (bottomNav) {
+        bottomNav.addEventListener('click', (e) => {
+            const itemBtn = e.target.closest('a[data-mobile-tab]');
+            if (!itemBtn) return;
+            if (!document.body.classList.contains('mobile-tab-mode') || window.innerWidth >= 768) return;
+
+            e.preventDefault();
+            const targetTab = itemBtn.getAttribute('data-mobile-tab');
+            window.switchMobilePage(targetTab, {
+                pushHistory: true,
+                restoreScroll: true,
+                scrollToTopIfSame: true
+            });
+        });
+    }
+
+    // 2. Tangkap link internal (#about, #menu, #gallery, #reviews, #layanan, #contact) di mobile
     document.addEventListener('click', (e) => {
-        if (window.innerWidth >= 768) return;
+        if (!document.body.classList.contains('mobile-tab-mode') || window.innerWidth >= 768) return;
+        if (e.target.closest('#mobile-bottom-nav') || e.target.closest('#mobile-drawer')) return;
+
         const link = e.target.closest('a[href*="#"]');
         if (!link) return;
 
@@ -1459,57 +2011,138 @@ function initMobileHomePages() {
         const hashIdx = href.indexOf('#');
         if (hashIdx === -1) return;
 
+        // Abaikan link ke route berbeda
+        if (href.startsWith('http')) {
+            try {
+                const parsed = new URL(href);
+                if (parsed.origin !== window.location.origin || parsed.pathname !== window.location.pathname) {
+                    return;
+                }
+            } catch (err) {
+                return;
+            }
+        } else if (hashIdx > 0 && href.slice(0, hashIdx) !== window.location.pathname) {
+            return;
+        }
+
         const targetId = href.slice(hashIdx + 1).trim();
-        const mappedPage = MOBILE_SECTION_TO_PAGE[targetId];
+        const mappedPage = MOBILE_SECTION_TO_PAGE[targetId.toLowerCase()];
         if (!mappedPage) return;
 
         e.preventDefault();
-        window.switchMobileHomePage(mappedPage, targetId, true);
+        window.switchMobilePage(mappedPage, {
+            targetSectionId: MOBILE_PAGE_KEYS.includes(targetId.toLowerCase()) ? null : targetId,
+            pushHistory: true,
+            restoreScroll: true
+        });
     });
 
-    // Saat ukuran layar berubah dari mobile ke desktop (atau sebaliknya), segarkan tata letak
-    let wasMobileViewport = window.innerWidth < 768;
+    // 3. Simpan scroll posisi halaman aktif saat scroll pasif
+    let scrollSaveTimer = null;
+    window.addEventListener('scroll', () => {
+        if (window.innerWidth >= 768 || !activeMobilePageKey || isSwitchingMobilePage) return;
+        if (scrollSaveTimer) return;
+        scrollSaveTimer = window.requestAnimationFrame(() => {
+            if (!isSwitchingMobilePage) {
+                mobileScrollSave(activeMobilePageKey);
+            }
+            scrollSaveTimer = null;
+        });
+    }, { passive: true });
+
+    // 4. Browser Back / Forward
+    window.addEventListener('popstate', (e) => {
+        if (!document.body.classList.contains('mobile-tab-mode') || window.innerWidth >= 768) return;
+        const nextFromState = e.state && MOBILE_PAGE_KEYS.includes(e.state.mobilePage)
+            ? { page: e.state.mobilePage, sectionId: e.state.targetSectionId || null }
+            : resolveMobilePageFromLocation();
+
+        window.switchMobilePage(nextFromState.page, {
+            targetSectionId: nextFromState.sectionId,
+            pushHistory: false,
+            restoreScroll: true
+        });
+    });
+
+    // Inisialisasi posisi indikator saat pertama dimuat
+    syncBottomNavIndicator(true);
     window.addEventListener('resize', () => {
-        const isNowMobile = window.innerWidth < 768;
-        if (wasMobileViewport !== isNowMobile) {
+        syncBottomNavIndicator(true);
+    }, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => syncBottomNavIndicator(true)).catch(() => {});
+    }
+
+    // 5. Sinkronisasi saat viewport melintasi batas 768px (Mobile <-> Desktop)
+    let wasMobileViewport = window.innerWidth < 768;
+    let viewportSyncTimer = null;
+    window.addEventListener('resize', () => {
+        if (viewportSyncTimer) clearTimeout(viewportSyncTimer);
+        viewportSyncTimer = setTimeout(() => {
+            const isNowMobile = window.innerWidth < 768;
+            if (wasMobileViewport === isNowMobile) return;
             wasMobileViewport = isNowMobile;
+
             if (!isNowMobile) {
+                if ('scrollRestoration' in history) {
+                    history.scrollRestoration = 'auto';
+                }
                 if (typeof window.distributeMenuCards === 'function') {
                     window.distributeMenuCards('recommendations-cards-pool', 'recommendations-columns-container', window.activeRecommendationCategory || 'all');
                 }
-                if (typeof window.refreshNucomu3DGallery === 'function') {
-                    window.refreshNucomu3DGallery();
+                if (typeof window.updateReviewReadMoreButtons === 'function') {
+                    window.updateReviewReadMoreButtons();
                 }
+                if (typeof window.renderNucomuContactTab === 'function') {
+                    window.renderNucomuContactTab();
+                }
+            } else {
+                if ('scrollRestoration' in history) {
+                    history.scrollRestoration = 'manual';
+                }
+                const current = resolveMobilePageFromLocation();
+                window.switchMobilePage(activeMobilePageKey || current.page, {
+                    pushHistory: false,
+                    restoreScroll: true
+                });
             }
-        }
-    });
+            syncBottomNavIndicator(true);
+        }, 120);
+    }, { passive: true });
 }
 
 /* ==========================================================================
    4. SCROLL REVEAL OBSERVER
    ========================================================================== */
 function initScrollReveal() {
-    const reveals = document.querySelectorAll('.reveal-on-scroll, .reveal-from-left, .reveal-from-right, .reveal-fade-up');
+    const reveals = document.querySelectorAll('.reveal, .reveal-on-scroll, .reveal-from-left, .reveal-from-right, .reveal-fade-up');
     if (!reveals.length) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
         reveals.forEach(el => el.classList.add('is-visible'));
         return;
     }
 
     const revealObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-            if (entry.isIntersecting && (entry.intersectionRatio >= 0.14 || entry.intersectionRect.height >= 64)) {
+            if (entry.isIntersecting && (entry.intersectionRatio >= 0.08 || entry.intersectionRect.height >= 40)) {
                 entry.target.classList.add('is-visible');
                 revealObserver.unobserve(entry.target);
             }
         });
     }, {
         threshold: [0, 0.08, 0.14, 0.25],
-        rootMargin: '0px 0px -12% 0px'
+        rootMargin: '0px 0px -8% 0px'
     });
 
-    reveals.forEach(el => revealObserver.observe(el));
+    reveals.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+            el.classList.add('is-visible');
+        } else {
+            revealObserver.observe(el);
+        }
+    });
 }
 
 /**
@@ -1880,7 +2513,7 @@ function initFacilitiesGallery() {
     const photoStack = document.getElementById('facility-photo-stack');
     const categoryStacks = galleryEl.querySelectorAll('[data-facility-category-stack]');
 
-    // Floating Cards A (Top-Right) & B (Bottom-Left)
+    // Floating Cards A (Desktop Top-Right) & B (Desktop Bottom-Left)
     const cardA = document.getElementById('facility-card-a');
     const cardABadge = document.getElementById('facility-card-a-badge');
     const cardASubtitle = document.getElementById('facility-card-a-subtitle');
@@ -1890,6 +2523,110 @@ function initFacilitiesGallery() {
     const cardBMeta = document.getElementById('facility-card-b-meta');
     const cardBCounter = document.getElementById('facility-card-b-counter');
     const cardBDots = document.getElementById('facility-card-b-dots');
+
+    // Mobile Photo-First Controls & Dynamic Non-Photo Editorial Card
+    const mobileTablist = galleryEl.querySelector('.facility-tablist-pill');
+    const mobilePhotoControls = document.getElementById('facility-mobile-photo-controls');
+    const mobilePhotoCaption = document.getElementById('facility-mobile-photo-caption');
+    const mobilePhotoMeta = document.getElementById('facility-mobile-photo-meta');
+    const mobilePhotoCounter = document.getElementById('facility-mobile-photo-counter');
+    const mobilePhotoDots = document.getElementById('facility-mobile-photo-dots');
+    const mobilePhotoArrows = document.getElementById('facility-mobile-photo-arrows');
+    const mobilePhotoPrevBtn = document.getElementById('facility-photo-prev');
+    const mobilePhotoNextBtn = document.getElementById('facility-photo-next');
+    const mobileMushollaCard = document.getElementById('facility-musholla-info-card');
+    const mobileNonPhotoIcon = document.getElementById('facility-nonphoto-icon');
+    const mobileNonPhotoTag = document.getElementById('facility-nonphoto-tag');
+    const mobileNonPhotoTitle = document.getElementById('facility-musholla-card-title');
+    const mobileNonPhotoBody = document.getElementById('facility-nonphoto-body');
+    const featuresWrap = document.getElementById('facility-features-wrap');
+
+    function getNonPhotoCardIconSvg(iconKind) {
+        if (iconKind === 'parking') {
+            return '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>';
+        }
+        if (iconKind === 'restroom') {
+            return '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12h10l-1 8H8l-1-8Z"/><path d="M9 12V7a3 3 0 0 1 6 0v5"/><path d="M5 12h14"/></svg>';
+        }
+        return '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2.8 2.6-5.5 5-5.5 8.5V20h11v-8.5c0-3.5-2.7-5.9-5.5-8.5Z"/><path d="M3.5 20h17"/><path d="M12 14v6"/></svg>';
+    }
+
+    function updateNonPhotoCard(categoryKey, catData) {
+        if (!mobileMushollaCard || !catData) return;
+        const keyLower = String(categoryKey || '').toLowerCase();
+        const defaultIcon = keyLower.includes('parkir')
+            ? 'parking'
+            : ((keyLower.includes('kamar') || keyLower.includes('toilet')) ? 'restroom' : 'musholla');
+        if (mobileNonPhotoIcon) {
+            mobileNonPhotoIcon.innerHTML = getNonPhotoCardIconSvg(catData.info_card_icon || defaultIcon);
+        }
+        if (mobileNonPhotoTag) {
+            mobileNonPhotoTag.textContent = catData.info_card_tag || 'Informasi Fasilitas';
+        }
+        if (mobileNonPhotoTitle) {
+            mobileNonPhotoTitle.textContent = catData.info_card_title || catData.title || 'Fasilitas Nucomu';
+        }
+        if (mobileNonPhotoBody) {
+            mobileNonPhotoBody.textContent = catData.info_card_body || catData.description || '';
+        }
+    }
+
+    function scrollActiveTabIntoView(activeBtn) {
+        if (!mobileTablist || !activeBtn || window.innerWidth >= 768) return;
+        const listRect = mobileTablist.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        if (listRect.width <= 0 || btnRect.width <= 0) return;
+
+        const targetScrollLeft = mobileTablist.scrollLeft + (btnRect.left - listRect.left) - ((listRect.width - btnRect.width) / 2);
+        const maxScrollLeft = Math.max(0, mobileTablist.scrollWidth - mobileTablist.clientWidth);
+        const clampedLeft = Math.max(0, Math.min(targetScrollLeft, maxScrollLeft));
+
+        mobileTablist.scrollTo({
+            left: clampedLeft,
+            behavior: prefersReducedMotion ? 'auto' : 'smooth'
+        });
+    }
+
+    function isCategoryAuthenticPhoto(categoryKey, catData) {
+        if (!catData) return false;
+        if (typeof catData.has_authentic_photo === 'boolean') {
+            return catData.has_authentic_photo;
+        }
+        const keyLower = String(categoryKey || '').toLowerCase();
+        const isPrayerRoom = keyLower.includes('mushol') || keyLower.includes('musala');
+        const photos = Array.isArray(catData.photos) ? catData.photos : [];
+        if (!isPrayerRoom) return photos.length > 0;
+        return photos.some((p) => {
+            const raw = String((p && (p.image || p.src)) || '').toLowerCase();
+            return raw && !raw.endsWith('nucomu_story_1.png') && !raw.endsWith('nucomu_story_2.png') && !raw.endsWith('latte_grabfood.jpg');
+        });
+    }
+
+    function getFacilityFeatureIconSvg(featureText) {
+        const t = String(featureText || '').toLowerCase();
+        if (t.includes('wi-fi') || t.includes('wifi') || t.includes('internet')) {
+            return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
+        }
+        if (t.includes('stopkontak') || t.includes('colokan') || t.includes('listrik')) {
+            return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+        }
+        if (t.includes('ac') || t.includes('suhu') || t.includes('sirkulasi') || t.includes('sejuk') || t.includes('pendingin')) {
+            return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>';
+        }
+        if (t.includes('cahaya') || t.includes('lampu') || t.includes('hangat') || t.includes('silau')) {
+            return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        }
+        if (t.includes('smoking') || t.includes('hijau') || t.includes('teduh') || t.includes('atmosfer') || t.includes('taman')) {
+            return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>';
+        }
+        if (t.includes('wudhu')) {
+            return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
+        }
+        if (t.includes('mukena') || t.includes('sajadah') || t.includes('ibadah') || t.includes('salat')) {
+            return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3c-2.5 2.5-5 4.8-5 8v9h10v-9c0-3.2-2.5-5.5-5-8Z"/><path d="M4 20h16"/></svg>';
+        }
+        return '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4.5 12.75l6 6 9-13.5"/></svg>';
+    }
 
     const initialKeys = Object.keys(data);
     let currentCategory = initialKeys.length > 0 ? initialKeys[0] : 'indoor';
@@ -1913,13 +2650,26 @@ function initFacilitiesGallery() {
 
     // 1. Crossfade slide assignment logic for 2-slot asymmetric floating photo frames
     function updatePhotoSlots(categoryKey, activeIndex) {
-        const stack = galleryEl.querySelector(`[data-facility-category-stack="${categoryKey}"]`);
-        if (!stack) return;
-
         const catData = data[categoryKey];
-        if (!catData || !catData.photos) return;
-        const total = catData.photos.length;
-        if (total === 0) return;
+        if (!catData) return;
+
+        const photos = Array.isArray(catData.photos) ? catData.photos : [];
+        const total = photos.length;
+        const hasAuthentic = isCategoryAuthenticPhoto(categoryKey, catData);
+
+        // Always update photo-stack vs non-photo editorial card visibility even when photos[] is empty (e.g., Parkiran, Kamar Mandi)
+        if (photoStack) {
+            photoStack.classList.toggle('max-md:hidden', !hasAuthentic);
+        }
+        if (mobileMushollaCard) {
+            mobileMushollaCard.classList.toggle('hidden', hasAuthentic);
+        }
+        if (mobilePhotoControls) {
+            mobilePhotoControls.classList.toggle('hidden', !hasAuthentic);
+        }
+
+        const stack = galleryEl.querySelector(`[data-facility-category-stack="${categoryKey}"]`);
+        if (!stack || total === 0) return;
 
         const subIndex = total > 1 ? (activeIndex + 1) % total : 0;
 
@@ -1969,10 +2719,14 @@ function initFacilitiesGallery() {
             }
         }
 
-        // C. Update Floating Card B (Caption & Penghitung/Dots)
-        const activePhoto = catData.photos[activeIndex];
-        if (activePhoto && cardBCaption) {
-            cardBCaption.textContent = activePhoto.caption || '';
+        // C. Update Desktop Floating Card B & Mobile Photo Controls
+        const activePhoto = photos[activeIndex];
+        const captionText = activePhoto ? (activePhoto.caption || '') : '';
+        if (cardBCaption) {
+            cardBCaption.textContent = captionText;
+        }
+        if (mobilePhotoCaption) {
+            mobilePhotoCaption.textContent = captionText;
         }
 
         if (cardBMeta) {
@@ -1994,6 +2748,30 @@ function initFacilitiesGallery() {
                         }`;
                         cardBDots.appendChild(dot);
                     }
+                }
+            }
+        }
+
+        if (mobilePhotoMeta) {
+            mobilePhotoMeta.classList.toggle('hidden', total <= 1);
+        }
+        if (mobilePhotoArrows) {
+            mobilePhotoArrows.classList.toggle('hidden', total <= 1);
+        }
+        if (total > 1) {
+            if (mobilePhotoCounter) {
+                mobilePhotoCounter.textContent = `${activeIndex + 1} / ${total}`;
+            }
+            if (mobilePhotoDots) {
+                mobilePhotoDots.innerHTML = '';
+                for (let i = 0; i < total; i++) {
+                    const dot = document.createElement('span');
+                    dot.className = `facility-counter-dot transition-all duration-300 ${
+                        i === activeIndex
+                            ? 'w-4 h-1.5 bg-[var(--fac-ink)] rounded-full'
+                            : 'w-1.5 h-1.5 bg-[var(--fac-soft-gray)] rounded-full'
+                    }`;
+                    mobilePhotoDots.appendChild(dot);
                 }
             }
         }
@@ -2031,48 +2809,82 @@ function initFacilitiesGallery() {
         currentCategory = targetCategory;
         currentPhotoIndex = 0;
 
-        // A. Update Tabs Styling & ARIA
+        // A. Update Tabs Styling & ARIA (preserve responsive classes, toggle .is-active cleanly)
+        let activeTabBtn = null;
         tabButtons.forEach(btn => {
             const isTarget = btn.getAttribute('data-facility-category-trigger') === targetCategory;
             btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+            btn.classList.toggle('is-active', isTarget);
             if (isTarget) {
-                btn.className = 'facility-category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)]';
-            } else {
-                btn.className = 'facility-category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 bg-transparent text-[var(--text-muted)] hover:text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)]';
+                activeTabBtn = btn;
             }
         });
+        scrollActiveTabIntoView(activeTabBtn);
+
+        const targetData = data[targetCategory];
+        const hasAuthenticTarget = isCategoryAuthenticPhoto(targetCategory, targetData);
+
+        if (mobileMushollaCard && !hasAuthenticTarget) {
+            if (!prefersReducedMotion) {
+                mobileMushollaCard.classList.remove('opacity-100', 'translate-y-0');
+                mobileMushollaCard.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    updateNonPhotoCard(targetCategory, targetData);
+                    mobileMushollaCard.classList.remove('opacity-0', 'translate-y-2');
+                    mobileMushollaCard.classList.add('opacity-100', 'translate-y-0');
+                }, 130);
+            } else {
+                updateNonPhotoCard(targetCategory, targetData);
+            }
+        } else {
+            updateNonPhotoCard(targetCategory, targetData);
+        }
 
         // B. Update Information Pane with subtle crossfade
         if (infoPane) {
-            infoPane.classList.remove('opacity-100', 'translate-y-0');
-            infoPane.classList.add('opacity-0', 'translate-y-2');
-
-            setTimeout(() => {
+            const applyInfoContent = () => {
                 const catData = data[targetCategory];
+                const featList = Array.isArray(catData.features) ? catData.features : [];
                 if (infoLabel) infoLabel.textContent = catData.badge;
                 if (infoTitle) infoTitle.textContent = catData.title;
                 if (infoDesc) infoDesc.textContent = catData.description;
 
+                if (featuresWrap) {
+                    featuresWrap.classList.toggle('hidden', featList.length === 0);
+                }
+
                 if (infoFeatures) {
                     infoFeatures.innerHTML = '';
-                    catData.features.forEach(feat => {
+                    featList.forEach(feat => {
                         const li = document.createElement('li');
                         li.className = 'flex items-center gap-3';
-                        li.innerHTML = `
-                            <span class="w-5 h-5 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--text)] shrink-0" aria-hidden="true">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
-                                </svg>
-                            </span>
-                            <span>${feat}</span>
-                        `;
+
+                        const iconWrap = document.createElement('span');
+                        iconWrap.className = 'w-7 h-7 md:w-5 md:h-5 rounded-full bg-[var(--fac-ivory)] md:bg-[var(--surface-strong)] border border-[var(--fac-soft-gray)] md:border-[var(--border)] flex items-center justify-center text-[var(--fac-ink)] md:text-[var(--text)] shrink-0';
+                        iconWrap.setAttribute('aria-hidden', 'true');
+                        iconWrap.innerHTML = getFacilityFeatureIconSvg(feat);
+
+                        const textSpan = document.createElement('span');
+                        textSpan.className = 'leading-snug';
+                        textSpan.textContent = feat;
+
+                        li.appendChild(iconWrap);
+                        li.appendChild(textSpan);
                         infoFeatures.appendChild(li);
                     });
                 }
 
                 infoPane.classList.remove('opacity-0', 'translate-y-2');
                 infoPane.classList.add('opacity-100', 'translate-y-0');
-            }, 180);
+            };
+
+            if (prefersReducedMotion) {
+                applyInfoContent();
+            } else {
+                infoPane.classList.remove('opacity-100', 'translate-y-0');
+                infoPane.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(applyInfoContent, 140);
+            }
         }
 
         // C. Update Floating Card A (Kanan Atas) with smooth fade
@@ -2152,11 +2964,12 @@ function initFacilitiesGallery() {
         });
     });
 
-    // 6. Wire Category Arrow Buttons (Berpindah Kategori Sesuai Daftar Slide Admin)
+    // 6. Wire Category Arrow Buttons (Berpindah Kategori Desktop Sesuai Daftar Slide Admin)
+    const getDesktopCategoryKeys = () => Object.keys(data).filter((k) => !(data[k] && data[k].desktop_hidden));
     if (arrowPrev) {
         arrowPrev.addEventListener('click', (e) => {
             e.preventDefault();
-            const catKeys = Object.keys(data);
+            const catKeys = getDesktopCategoryKeys();
             if (catKeys.length === 0) return;
             const currIdx = catKeys.indexOf(currentCategory);
             const prevIdx = (currIdx - 1 + catKeys.length) % catKeys.length;
@@ -2167,7 +2980,7 @@ function initFacilitiesGallery() {
     if (arrowNext) {
         arrowNext.addEventListener('click', (e) => {
             e.preventDefault();
-            const catKeys = Object.keys(data);
+            const catKeys = getDesktopCategoryKeys();
             if (catKeys.length === 0) return;
             const currIdx = catKeys.indexOf(currentCategory);
             const nextIdx = (currIdx + 1) % catKeys.length;
@@ -2175,8 +2988,32 @@ function initFacilitiesGallery() {
         });
     }
 
-    // 7. Wire Photo Card Click Delegation (Hanya Frame SUB yang memicu pergantian ke foto berikutnya)
+    // 6B. Mobile Photo-Only Prev/Next Buttons (NEVER change category, strictly cycle photos)
+    if (mobilePhotoPrevBtn) {
+        mobilePhotoPrevBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            selectPhoto(currentPhotoIndex - 1, true);
+        });
+    }
+
+    if (mobilePhotoNextBtn) {
+        mobilePhotoNextBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            selectPhoto(currentPhotoIndex + 1, true);
+        });
+    }
+
+    // 7. Wire Photo Card Click Delegation & Keyboard Support
     if (photoStack) {
+        photoStack.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                selectPhoto(currentPhotoIndex - 1, true);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                selectPhoto(currentPhotoIndex + 1, true);
+            }
+        });
         photoStack.addEventListener('click', (e) => {
             const subFrame = e.target.closest('.facility-frame-sub');
             if (subFrame) {
@@ -2252,8 +3089,10 @@ function initFacilitiesGallery() {
         }
     });
 
-    // 9. Inisialisasi awal kategori Indoor
-    updatePhotoSlots('indoor', 0);
+    // 9. Inisialisasi awal kategori aktif pertama
+    if (initialKeys.length > 0) {
+        updatePhotoSlots(initialKeys[0], 0);
+    }
     startAutoplay();
 
     // 10. Expose API
@@ -2355,9 +3194,11 @@ function updateBestCarousel() {
         dotsContainer.innerHTML = '';
         visibleCards.forEach((_, idx) => {
             const dot = document.createElement('button');
-            dot.className = `h-2 rounded-full transition-all duration-300 ${
+            dot.type = 'button';
+            dot.className = 'min-w-[28px] min-h-[44px] inline-flex items-center justify-center px-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--field-focus)] rounded-full';
+            dot.innerHTML = `<span class="block h-2 rounded-full transition-all duration-300 ${
                 idx === bestCurrentIndex ? 'w-8 bg-[var(--accent-solid)]' : 'w-2 bg-[var(--border-strong)] hover:bg-[var(--text-muted)]'
-            }`;
+            }"></span>`;
             dot.setAttribute('aria-label', `Slide ${idx + 1}`);
             dot.onclick = () => window.goToBestSlide(idx);
             dotsContainer.appendChild(dot);
@@ -2470,13 +3311,13 @@ window.switchBestMenuItem = function(index) {
         const priceSpan = pill.querySelector('.pill-price');
         
         if (idx === index) {
-            pill.className = 'best-menu-pill active bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-[var(--shadow)] flex items-center justify-between p-2 sm:p-2.5 pl-2.5 sm:pl-4 rounded-2xl lg:rounded-l-full transition-all duration-300 cursor-pointer group';
-            if (titleSpan) titleSpan.className = 'pill-title text-[10px] sm:text-xs font-bold uppercase tracking-wider block leading-tight truncate text-[var(--accent-solid-text)]';
-            if (priceSpan) priceSpan.className = 'pill-price text-[11px] sm:text-sm font-bold block mt-0.5 tabular-nums text-[var(--accent-solid-text)] opacity-85';
+            pill.className = 'best-menu-pill active min-h-[52px] bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-[var(--shadow)] flex items-center justify-between p-2.5 sm:p-2.5 pl-3 sm:pl-4 rounded-2xl lg:rounded-l-full transition-all duration-300 cursor-pointer group';
+            if (titleSpan) titleSpan.className = 'pill-title text-xs font-bold uppercase tracking-wider block leading-tight truncate text-[var(--accent-solid-text)]';
+            if (priceSpan) priceSpan.className = 'pill-price text-xs sm:text-sm font-bold block mt-0.5 tabular-nums text-[var(--accent-solid-text)] opacity-85';
         } else {
-            pill.className = 'best-menu-pill bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow)] hover:bg-[var(--surface-strong)] hover:border-[var(--border-strong)] hover:-translate-x-1 border border-[var(--border)] flex items-center justify-between p-2 sm:p-2.5 pl-2.5 sm:pl-4 rounded-2xl lg:rounded-l-full transition-all duration-300 cursor-pointer group';
-            if (titleSpan) titleSpan.className = 'pill-title text-[10px] sm:text-xs font-bold uppercase tracking-wider block leading-tight truncate text-[var(--text)]';
-            if (priceSpan) priceSpan.className = 'pill-price text-[11px] sm:text-sm font-medium block mt-0.5 tabular-nums text-[var(--text-muted)]';
+            pill.className = 'best-menu-pill min-h-[52px] bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow)] hover:bg-[var(--surface-strong)] hover:border-[var(--border-strong)] lg:hover:-translate-x-1 border border-[var(--border)] flex items-center justify-between p-2.5 sm:p-2.5 pl-3 sm:pl-4 rounded-2xl lg:rounded-l-full transition-all duration-300 cursor-pointer group';
+            if (titleSpan) titleSpan.className = 'pill-title text-xs font-bold uppercase tracking-wider block leading-tight truncate text-[var(--text)]';
+            if (priceSpan) priceSpan.className = 'pill-price text-xs sm:text-sm font-medium block mt-0.5 tabular-nums text-[var(--text-muted)]';
         }
     });
 
@@ -2527,7 +3368,11 @@ window.orderCurrentBestMenuItem = function() {
         return;
     }
 
-    window.addToCart(itemId, name, numericPrice, [], imgSrc);
+    const bestStock = (activeItem && typeof activeItem.stock === 'number') ? activeItem.stock : null;
+    const added = window.addToCart(itemId, name, numericPrice, [], imgSrc, bestStock);
+    if (added === false) {
+        return;
+    }
 
     if (orderBtn) {
         orderBtn.classList.add('is-added');
@@ -2801,9 +3646,9 @@ window.openMenuPhotoPreview = function(avatarBtnEl) {
     const src = imgEl?.getAttribute('data-full-src') || imgEl?.currentSrc || imgEl?.getAttribute('src');
     if (!src) return;
 
-    const cardEl = avatarBtnEl.closest('.menu-card');
+    const cardEl = avatarBtnEl.closest('.menu-card, .nucomu-mobile-menu-card');
     const title = cardEl?.dataset?.name || imgEl?.getAttribute('alt') || '';
-    const priceText = cardEl?.querySelector('.menu-card-price-row')?.textContent?.replace(/\s+/g, ' ').trim() || '';
+    const priceText = cardEl?.querySelector('.menu-card-price-row, .nucomu-mobile-menu-price')?.textContent?.replace(/\s+/g, ' ').trim() || '';
 
     const keyboardTriggered = Boolean(captureKeyboardReturnFocus(avatarBtnEl));
     window.openImageLightbox(src, title, priceText);
@@ -2948,6 +3793,20 @@ window.selectLayananCategoryChip = function(category) {
             desc.classList.remove('opacity-100');
         }
     });
+
+    const activeSheetChipClasses = 'layanan-sheet-chip min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-colors bg-[#191919] text-[#FAFAF9] dark:bg-[var(--accent-solid)] dark:text-[var(--accent-solid-text)] cursor-pointer';
+    const inactiveSheetChipClasses = 'layanan-sheet-chip min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-colors bg-transparent border border-[#E0E0DE] dark:border-[var(--border)] text-[#686868] dark:text-[var(--text-muted)] cursor-pointer';
+
+    document.querySelectorAll('.layanan-sheet-chip[data-layanan-cat]').forEach((btn) => {
+        const isMatch = (btn.dataset.layananCat || '').toLowerCase() === targetSlug;
+        btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        btn.className = isMatch ? activeSheetChipClasses : inactiveSheetChipClasses;
+    });
+
+    document.querySelectorAll('.layanan-sheet-cat-panel[data-layanan-sheet-desc]').forEach((panel) => {
+        const isMatch = (panel.dataset.layananSheetDesc || '').toLowerCase() === targetSlug;
+        panel.classList.toggle('hidden', !isMatch);
+    });
 };
 
 window.toggleLayananPackagePreview = window.selectLayananCategoryChip;
@@ -2966,7 +3825,86 @@ window.toggleLayananCategory = function() {
 /* ==========================================================================
    DETAIL PANEL TOGGLE & NOTCH POSITIONING
    ========================================================================== */
+let lastLayananSheetTrigger = null;
+let layananSheetCloseTimer = null;
+
+window.openLayananMobileSheet = function() {
+    const sheet = document.getElementById('layanan-mobile-sheet');
+    const toggleBtn = document.getElementById('btn-toggle-layanan-detail');
+    if (!sheet) return;
+
+    if (sheet.parentElement !== document.body) {
+        document.body.appendChild(sheet);
+    }
+
+    if (layananSheetCloseTimer) {
+        clearTimeout(layananSheetCloseTimer);
+        layananSheetCloseTimer = null;
+    }
+
+    lastLayananSheetTrigger = toggleBtn || document.activeElement;
+    sheet.classList.remove('hidden', 'pointer-events-none');
+    sheet.setAttribute('aria-hidden', 'false');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('overflow-hidden');
+
+    if (currentLayananCategory) {
+        window.selectLayananCategoryChip(currentLayananCategory);
+    }
+
+    requestAnimationFrame(() => {
+        sheet.classList.add('is-sheet-open');
+        const closeBtn = document.getElementById('btn-layanan-sheet-close');
+        if (closeBtn && typeof closeBtn.focus === 'function') {
+            closeBtn.focus({ preventScroll: true });
+        }
+    });
+};
+
+window.closeLayananMobileSheet = function(options = {}) {
+    const { restoreFocus = true } = options;
+    const sheet = document.getElementById('layanan-mobile-sheet');
+    const toggleBtn = document.getElementById('btn-toggle-layanan-detail');
+    if (!sheet || sheet.classList.contains('hidden')) return;
+
+    sheet.classList.remove('is-sheet-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+
+    if (!isAnyOtherModalScrollLocked()) {
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    layananSheetCloseTimer = setTimeout(() => {
+        if (!sheet.classList.contains('is-sheet-open')) {
+            sheet.classList.add('hidden', 'pointer-events-none');
+        }
+        if (restoreFocus && lastLayananSheetTrigger && typeof lastLayananSheetTrigger.focus === 'function') {
+            try {
+                lastLayananSheetTrigger.focus({ preventScroll: true });
+            } catch (_) {}
+            lastLayananSheetTrigger = null;
+        }
+    }, reducedMotion ? 10 : 280);
+};
+
+window.openReservationFromMobileSheet = function() {
+    window.closeLayananMobileSheet({ restoreFocus: false });
+    window.location.href = '/reservasi';
+};
+
 window.toggleLayananDetailPanel = function() {
+    if (window.innerWidth < 768 && document.getElementById('layanan-mobile-sheet')) {
+        const sheet = document.getElementById('layanan-mobile-sheet');
+        if (sheet.classList.contains('is-sheet-open')) {
+            window.closeLayananMobileSheet();
+        } else {
+            window.openLayananMobileSheet();
+        }
+        return;
+    }
+
     const panelWrapper = document.getElementById('layanan-detail-panel');
     const toggleBtn = document.getElementById('btn-toggle-layanan-detail');
     const toggleText = document.getElementById('btn-toggle-layanan-text');
@@ -3007,12 +3945,20 @@ window.toggleLayananDetailPanel = function() {
 };
 
 window.openLayananDetailPanel = function() {
+    if (window.innerWidth < 768 && document.getElementById('layanan-mobile-sheet')) {
+        window.openLayananMobileSheet();
+        return;
+    }
     const panelWrapper = document.getElementById('layanan-detail-panel');
     if (!panelWrapper || panelWrapper.classList.contains('is-open')) return;
     window.toggleLayananDetailPanel();
 };
 
 window.closeLayananDetailPanel = function() {
+    if (document.getElementById('layanan-mobile-sheet')?.classList.contains('is-sheet-open')) {
+        window.closeLayananMobileSheet();
+    }
+
     const panelWrapper = document.getElementById('layanan-detail-panel');
     const toggleBtn = document.getElementById('btn-toggle-layanan-detail');
     const toggleText = document.getElementById('btn-toggle-layanan-text');
@@ -3030,7 +3976,7 @@ window.closeLayananDetailPanel = function() {
         toggleBtn.classList.remove('is-active', 'bg-[var(--accent-solid)]', 'text-[var(--accent-solid-text)]', 'border-[var(--accent-solid)]');
         toggleBtn.classList.add('bg-[var(--badge-bg)]', 'text-[var(--text)]', 'border-[var(--border)]');
         if (typeof toggleBtn.focus === 'function') {
-            toggleBtn.focus();
+            toggleBtn.focus({ preventScroll: true });
         }
     }
     if (toggleText) toggleText.textContent = 'Lihat Detail';
@@ -3059,12 +4005,16 @@ window.updateLayananNotchPosition = function() {
     notch.style.left = `${Math.round(notchX)}px`;
 };
 
+let layananNotchResizeTimer = null;
 window.addEventListener('resize', () => {
-    const panel = document.getElementById('layanan-detail-panel');
-    if (panel && panel.classList.contains('is-open')) {
-        window.updateLayananNotchPosition();
-    }
-});
+    if (layananNotchResizeTimer) clearTimeout(layananNotchResizeTimer);
+    layananNotchResizeTimer = setTimeout(() => {
+        const panel = document.getElementById('layanan-detail-panel');
+        if (panel && panel.classList.contains('is-open')) {
+            window.updateLayananNotchPosition();
+        }
+    }, 100);
+}, { passive: true });
 
 window.openReservationWithCurrentCategory = function() {
     const triggerBtn = document.getElementById('btn-layanan-open-reservation') || document.getElementById('btn-open-reservasi-layanan') || document.activeElement;
@@ -3086,42 +4036,30 @@ window.pickLayananPackageAndOpenModal = function(pkgCode, pkgName, priceShort, p
 const DEFAULT_LAYANAN_PHOTOS = {
     indoor: [
         {
-            src: '/images/nucomu/nucomu_story_4.png',
-            alt: 'Area Meja Indoor & Sudut Nucomu Cafe',
+            src: '/images/facilities/indoor-1.png',
+            alt: 'Area Indoor Nucomu Cafe — Meja dan kursi kayu dengan dinding poster minimalis',
             title: 'Area Indoor',
-            subtitle: 'Bebas pilih area Indoor AC sejuk'
+            subtitle: 'Area Indoor Utama — Meja & Kursi Kayu'
         },
         {
-            src: '/images/nucomu/nucomu_story_2.png',
-            alt: 'Indoor Lounge & Meja Kerja Nucomu Cafe',
+            src: '/images/facilities/indoor-2.png',
+            alt: 'Sudut Sofa Indoor Nucomu Cafe — Sofa empuk, meja kayu, dan jendela',
             title: 'Area Indoor',
-            subtitle: 'Bebas pilih area Indoor AC sejuk'
-        },
-        {
-            src: '/images/nucomu/nucomu_story_1.png',
-            alt: 'Espresso Bar & Counter Seduh Nucomu Cafe',
-            title: 'Area Indoor',
-            subtitle: 'Bebas pilih area Indoor AC sejuk'
+            subtitle: 'Sudut Sofa Indoor — Area Santai & Nyaman'
         }
     ],
     outdoor: [
         {
-            src: '/images/nucomu/nucomu_outdoor_2.png',
-            alt: 'Outdoor Garden Terrace Nucomu Cafe',
+            src: '/images/facilities/outdoor-1.png',
+            alt: 'Area Outdoor Nucomu Cafe — Halaman terbuka berpaving dengan meja dan tanaman hijau',
             title: 'Area Outdoor',
-            subtitle: 'Bebas pilih area Outdoor Garden asri'
+            subtitle: 'Area Outdoor Terbuka — Halaman & Tanaman Hijau'
         },
         {
-            src: '/images/nucomu/nucomu_outdoor_3.png',
-            alt: 'Outdoor Reserved Table Nucomu Cafe',
+            src: '/images/facilities/outdoor-2.png',
+            alt: 'Area Semi-Outdoor Nucomu Cafe — Teras beratap dengan meja kayu dan meja bar',
             title: 'Area Outdoor',
-            subtitle: 'Bebas pilih area Outdoor Garden asri'
-        },
-        {
-            src: '/images/nucomu/Beranda Kafe Nucomu yang Hangat.png',
-            alt: 'Teras Depan Kafe Nucomu',
-            title: 'Area Outdoor',
-            subtitle: 'Bebas pilih area Outdoor Garden asri'
+            subtitle: 'Area Semi-Outdoor — Teras Beratap & Bar Tinggi'
         }
     ]
 };
@@ -3193,6 +4131,11 @@ window.toggleLayananPhotoArea = function() {
 };
 
 function initLayananSection() {
+    const mobileSheet = document.getElementById('layanan-mobile-sheet');
+    if (mobileSheet && mobileSheet.parentElement !== document.body) {
+        document.body.appendChild(mobileSheet);
+    }
+
     const section = document.getElementById('layanan');
     if (!section) return;
 
@@ -3239,7 +4182,7 @@ function setupReservationFocusTrap(modal) {
 
     // Focus close button or first input shortly after modal opens
     setTimeout(() => {
-        const firstInput = document.getElementById('res-name');
+        const firstInput = document.getElementById('res-name') || modal.querySelector('#reservation-form input:not([type="hidden"])');
         if (firstInput && typeof firstInput.focus === 'function') {
             firstInput.focus();
         } else {
@@ -3419,7 +4362,7 @@ window.openReservationModal = function(preferredService = '', triggerEl = null) 
     }
 
     // Set minimum date to today
-    const dateInput = document.getElementById('res-date');
+    const dateInput = document.getElementById('res-date') || modal.querySelector('#reservation-form input[type="date"]');
     if (dateInput) {
         const today = new Date().toISOString().split('T')[0];
         dateInput.min = today;
@@ -3510,7 +4453,7 @@ window.closeReservationModal = function() {
 
         if (lastReservationTriggerElement && typeof lastReservationTriggerElement.focus === 'function') {
             try {
-                lastReservationTriggerElement.focus();
+                lastReservationTriggerElement.focus({ preventScroll: true });
             } catch (err) {}
             lastReservationTriggerElement = null;
         }
@@ -3604,12 +4547,7 @@ window.handleReservationSubmit = function(e) {
 
     if (errors.length > 0) {
         if (errorContainer) {
-            errorContainer.textContent = '';
-            errors.forEach(err => {
-                const div = document.createElement('div');
-                div.textContent = '• ' + String(err);
-                errorContainer.appendChild(div);
-            });
+            errorContainer.innerHTML = errors.map(err => `<div>• ${err}</div>`).join('');
             errorContainer.classList.remove('hidden');
         } else {
             alert(errors.join("\n"));
@@ -3662,12 +4600,7 @@ window.handleReservationSubmit = function(e) {
                 }
             }
             if (errorContainer) {
-                errorContainer.textContent = '';
-                serverErrors.forEach(err => {
-                    const div = document.createElement('div');
-                    div.textContent = '• ' + String(err);
-                    errorContainer.appendChild(div);
-                });
+                errorContainer.innerHTML = serverErrors.map(err => `<div>• ${err}</div>`).join('');
                 errorContainer.classList.remove('hidden');
                 errorContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } else {
@@ -3728,12 +4661,35 @@ function initKeyboardShortcuts() {
                 return;
             }
 
-            // 2. Bila modal reservasi sedang terbuka, Escape hanya menutup modal dulu, bukan panel detail
+            // 2. Bila lightbox ulasan/galeri atau drawer keranjang sedang terbuka, tutup lapis teratas terlebih dulu
+            const reviewImgBox = document.getElementById('reviewImageLightbox');
+            if (reviewImgBox && !reviewImgBox.classList.contains('hidden') && !reviewImgBox.classList.contains('pointer-events-none')) {
+                if (typeof window.closeReviewImageLightbox === 'function') window.closeReviewImageLightbox();
+                return;
+            }
+            const galleryModal = document.getElementById('galleryDetailModal');
+            if (galleryModal && !galleryModal.classList.contains('hidden') && !galleryModal.classList.contains('pointer-events-none')) {
+                if (typeof window.closeGalleryDetailModal === 'function') window.closeGalleryDetailModal();
+                return;
+            }
+            const cartDrawerPanel = document.getElementById('cart-drawer-panel');
+            if (cartDrawerPanel && !cartDrawerPanel.classList.contains('translate-x-full')) {
+                if (typeof window.closeCartModal === 'function') window.closeCartModal();
+                return;
+            }
+
+            // 3. Bila modal reservasi sedang terbuka, Escape hanya menutup modal dulu, bukan panel detail
             const resModal = document.getElementById('reservation-modal');
             const isResModalOpen = resModal && !resModal.classList.contains('hidden') && (resModal.classList.contains('modal-open') || resModal.classList.contains('opacity-100')) && !resModal.classList.contains('pointer-events-none');
             
             if (isResModalOpen) {
                 window.closeReservationModal();
+                return;
+            }
+
+            const layananSheet = document.getElementById('layanan-mobile-sheet');
+            if (layananSheet && layananSheet.classList.contains('is-sheet-open') && typeof window.closeLayananMobileSheet === 'function') {
+                window.closeLayananMobileSheet();
                 return;
             }
 
@@ -3743,8 +4699,9 @@ function initKeyboardShortcuts() {
                 window.closeLayananDetailPanel();
             }
             const drawer = document.getElementById('mobile-drawer');
-            if (drawer && !drawer.classList.contains('pointer-events-none')) {
-                window.toggleMobileDrawer();
+            if (drawer && drawer.classList.contains('is-open') && typeof window.closeMobileDrawer === 'function') {
+                window.closeMobileDrawer({ restoreFocus: true });
+                return;
             }
         } else if (e.key === 'ArrowRight') {
             const lightbox = document.getElementById('lightbox-modal');

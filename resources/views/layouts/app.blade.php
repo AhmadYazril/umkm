@@ -3,12 +3,17 @@
     $layoutBrandName = $layoutBrand['name'] ?? config('nucomu.brand.name', 'Nucomu Cafe');
     $activeTheme = ($siteTheme ?? \App\Models\Setting::getSiteTheme()) === 'dark' ? 'dark' : 'light';
     $isDarkTheme = $activeTheme === 'dark';
+    $isHomeRoute = request()->routeIs('home') || request()->is('/');
+    $hasMobileBottomNav = $isHomeRoute || request()->routeIs('menu', 'menu.*', 'gallery', 'services', 'contact', 'facilities', 'reservation', 'events');
+    $initialMobileTab = in_array(request()->query('tab'), ['home', 'menu', 'galeri', 'layanan', 'info'], true)
+        ? request()->query('tab')
+        : 'home';
 @endphp
 <!DOCTYPE html>
-<html lang="id" data-theme="{{ $activeTheme }}" class="scroll-smooth {{ $isDarkTheme ? 'dark' : '' }}">
+<html lang="id" data-theme="{{ $activeTheme }}" @if($isHomeRoute) data-mobile-page="{{ $initialMobileTab }}" @endif class="scroll-smooth {{ $isDarkTheme ? 'dark' : '' }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ $isDarkTheme ? '#0C0C0C' : '#F9F9F9' }}">
     <meta name="color-scheme" content="{{ $activeTheme }}">
@@ -40,8 +45,8 @@
     @endif
     @stack('seo_schema')
 
-    <!-- Anti-flicker Early State Resolver for Nucomu Opening Intro (Main Page Only) -->
-    @if(request()->routeIs('home') || request()->is('/'))
+    <!-- Anti-flicker Early State Resolver for Nucomu Opening Intro & Mobile Page (Main Page Only) -->
+    @if($isHomeRoute)
     <script>
         (function() {
             try {
@@ -53,6 +58,28 @@
             } catch (e) {
                 document.documentElement.classList.add('nucomu-intro-seen');
             }
+
+            try {
+                var sectionToPage = {
+                    home: 'home',
+                    about: 'home',
+                    'our-story-section': 'home',
+                    facilities: 'home',
+                    'facilities-interactive-gallery': 'home',
+                    menu: 'menu',
+                    galeri: 'galeri',
+                    gallery: 'galeri',
+                    reviews: 'galeri',
+                    layanan: 'layanan',
+                    info: 'info',
+                    contact: 'info'
+                };
+                var params = new URLSearchParams(window.location.search);
+                var queryTab = (params.get('tab') || '').toLowerCase();
+                var rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+                var resolved = sectionToPage[queryTab] || sectionToPage[rawHash] || 'home';
+                document.documentElement.setAttribute('data-mobile-page', resolved);
+            } catch (e) {}
         })();
     </script>
     <style>
@@ -92,6 +119,10 @@
 
     <!-- Material Symbols Outlined -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <!-- Leaflet Map CSS & JS -->
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}" />
+    <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 
     <!-- Tailwind CSS CDN with Nucomu Palette Configuration -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -140,7 +171,7 @@
     <!-- Page-specific styles -->
     @stack('styles')
 </head>
-<body class="bg-[var(--bg-page)] text-[var(--text)] font-body antialiased selection:bg-[var(--accent-solid)] selection:text-[var(--accent-solid-text)]">
+<body class="bg-[var(--bg-page)] text-[var(--text)] font-body antialiased selection:bg-[var(--accent-solid)] selection:text-[var(--accent-solid-text)] {{ $isHomeRoute ? 'mobile-tab-mode' : '' }} {{ $hasMobileBottomNav ? 'has-mobile-bottom-nav' : '' }}" @if($isHomeRoute) data-mobile-home-page="{{ $initialMobileTab }}" @endif>
 
     <!-- Opening Intro / Preloader (Main Page Only) -->
     @if(request()->routeIs('home') || request()->is('/'))
@@ -155,8 +186,13 @@
         @yield('content')
     </main>
 
-    <!-- Global Footer -->
-    @include('components.footer')
+    <!-- Global Footer (Homepage merender footer di container Info; standalone /layanan tidak menampilkan footer) -->
+    @if(! $isHomeRoute && ! request()->routeIs('services'))
+        @include('components.footer')
+    @endif
+
+    <!-- Persistent Mobile Bottom Navigation (4 Pages: Home, Menu, Galeri, Info) -->
+    @include('components.mobile-bottom-nav')
 
     <!-- Global Interactive Modals & Cart Drawer -->
     @include('home.modals.lightbox-modal')
@@ -183,6 +219,10 @@
         };
     </script>
     <script src="{{ asset('js/file-upload-validator.js') }}" defer></script>
+    @if(request()->routeIs('home') || request()->is('/'))
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    @endif
     <script src="{{ asset('js/nucomu.js') }}?v={{ filemtime(public_path('js/nucomu.js')) }}" defer></script>
 
     <!-- Page-specific scripts -->

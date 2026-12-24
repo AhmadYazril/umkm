@@ -149,24 +149,24 @@
        PALET & SECTION HEADER EDITORIAL (LIGHT BASIS + DARK OVERRIDE)
        ====================================================================== */
     #gallery {
-        --nucomu-text: #2B1D16;
-        --nucomu-accent: #54392B;
-        --nucomu-subtitle: #5B5048;
+        --nucomu-text: #171717;
+        --nucomu-accent: #454545;
+        --nucomu-subtitle: #686868;
         --nucomu-btn-secondary-bg: #FFFFFF;
-        --nucomu-btn-secondary-border: #D8CBB8;
-        --nucomu-btn-secondary-hover: #F7F1E8;
-        --nucomu-btn-hover-shadow: 0 4px 12px rgba(43, 29, 22, 0.10);
+        --nucomu-btn-secondary-border: #D0D0CE;
+        --nucomu-btn-secondary-hover: #F5F5F3;
+        --nucomu-btn-hover-shadow: 0 4px 12px rgba(17, 17, 17, 0.10);
         --nucomu-card-border: 3px solid #FFFFFF;
         --nucomu-card-border-hover: #FFFFFF;
         --nucomu-card-bg: #FFFFFF;
         --nucomu-card-shadow:
-            0 2px 8px rgba(43, 29, 22, 0.08),
-            0 12px 26px -4px rgba(43, 29, 22, 0.18),
-            0 24px 48px -10px rgba(43, 29, 22, 0.20);
+            0 2px 8px rgba(17, 17, 17, 0.08),
+            0 12px 26px -4px rgba(17, 17, 17, 0.16),
+            0 24px 48px -10px rgba(17, 17, 17, 0.18);
         --nucomu-card-shadow-hover:
-            0 4px 12px rgba(43, 29, 22, 0.12),
-            0 18px 34px -4px rgba(43, 29, 22, 0.24),
-            0 30px 58px -10px rgba(43, 29, 22, 0.28);
+            0 4px 12px rgba(17, 17, 17, 0.12),
+            0 18px 34px -4px rgba(17, 17, 17, 0.22),
+            0 30px 58px -10px rgba(17, 17, 17, 0.26);
         --nucomu-feather-start: #FFFFFF;
         --nucomu-feather-mid: rgba(255, 255, 255, 0.55);
     }
@@ -360,6 +360,307 @@
     }
 
     /* ======================================================================
+       MOBILE EDITORIAL PHOTO GALLERY (< 768px ONLY)
+       Desktop 3D stage & header (>= 768px) remain completely untouched.
+       ====================================================================== */
+    #gallery .nucomu-mobile-gallery-carousel {
+        display: none;
+    }
+
+    #gallery .nucomu-mobile-gallery-track {
+        position: relative;
+        display: flex;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline-start: 1rem;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        touch-action: pan-x pan-y;
+        gap: 0.75rem;
+        padding: 0 1.5rem 0.25rem 1rem;
+        margin-inline: -1rem;
+        scrollbar-width: none;
+    }
+
+    #gallery .nucomu-mobile-gallery-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    #gallery .nucomu-mobile-gallery-slide {
+        flex: 0 0 auto;
+        width: clamp(13.5rem, 64vw, 16rem);
+        scroll-snap-align: start;
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    #gallery .nucomu-mobile-gallery-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        border-radius: 0.875rem;
+        overflow: hidden;
+        background-color: var(--surface-muted, #F5F5F3);
+        border: 1px solid rgba(17, 17, 17, 0.08);
+        transition:
+            transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 280ms ease;
+    }
+
+    #gallery .nucomu-mobile-gallery-slide:not(.is-current) .nucomu-mobile-gallery-frame {
+        opacity: 0.88;
+        transform: scale(0.985);
+    }
+
+    #gallery .nucomu-mobile-gallery-slide.is-current .nucomu-mobile-gallery-frame {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    [data-theme="dark"] #gallery .nucomu-mobile-gallery-frame,
+    .dark #gallery .nucomu-mobile-gallery-frame {
+        background-color: #161616;
+        border-color: rgba(255, 255, 255, 0.10);
+    }
+
+    #gallery .nucomu-mobile-gallery-slide:active .nucomu-mobile-gallery-frame {
+        transform: scale(0.985);
+    }
+
+    #gallery .nucomu-mobile-gallery-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+    }
+
+    #gallery .nucomu-mobile-gallery-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        padding-top: 0.5625rem;
+        padding-inline: 0.125rem;
+    }
+
+    #gallery .nucomu-mobile-gallery-num {
+        font-size: 0.625rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums;
+        color: var(--nucomu-subtitle);
+        flex-shrink: 0;
+    }
+
+    #gallery .nucomu-mobile-gallery-caption {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1.38;
+        color: var(--nucomu-text);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    #gallery .nucomu-mobile-gallery-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+        padding-inline: 0.125rem;
+    }
+
+    #gallery .nucomu-mobile-gallery-dots {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    #gallery .nucomu-mobile-gallery-dot {
+        width: 0.3125rem;
+        height: 0.3125rem;
+        padding: 0;
+        border: 0;
+        border-radius: 9999px;
+        background-color: #D0D0CE;
+        cursor: pointer;
+        transition: width 220ms ease, background-color 220ms ease;
+    }
+
+    [data-theme="dark"] #gallery .nucomu-mobile-gallery-dot,
+    .dark #gallery .nucomu-mobile-gallery-dot {
+        background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    #gallery .nucomu-mobile-gallery-dot.is-active {
+        width: 1.125rem;
+        background-color: var(--nucomu-text);
+    }
+
+    #gallery .nucomu-mobile-gallery-counter {
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums;
+        color: var(--nucomu-subtitle);
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 767px) {
+        #gallery {
+            padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+            padding-bottom: 2rem;
+        }
+
+        #gallery .nucomu-gallery-header {
+            align-items: flex-start;
+            text-align: left;
+            margin-bottom: 1.25rem;
+        }
+
+        #gallery .nucomu-gallery-header-left {
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        #gallery .nucomu-gallery-eyebrow {
+            font-size: 0.625rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            padding-left: 0;
+            color: #8A8A86;
+            margin-bottom: 0.5rem;
+        }
+
+        #gallery .nucomu-gallery-header-title {
+            font-size: clamp(1.875rem, 7.8vw, 2.25rem);
+            font-weight: 600;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        #gallery .nucomu-gallery-header-title-accent {
+            font-style: normal;
+            font-weight: 600;
+            color: inherit;
+        }
+
+        #gallery .nucomu-gallery-header-subtitle {
+            font-size: 0.84375rem;
+            line-height: 1.55;
+            text-align: left;
+            max-width: 34ch;
+            margin: 0.5rem 0 0 0;
+            color: #686868;
+        }
+
+        #gallery .nucomu-gallery-header-right {
+            display: none !important;
+        }
+
+        #gallery .nucomu-mobile-gallery-carousel {
+            display: block;
+        }
+
+        #gallery #circularGalleryStage {
+            display: none !important;
+        }
+
+        #galleryDetailModal .nucomu-gallery-modal-cat-wrap {
+            display: none !important;
+        }
+
+        /* Mobile Scroll Reveal Choreography (runs once when first entering viewport) */
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-eyebrow,
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-header-title,
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-header-subtitle,
+        #gallery.is-mobile-reveal-ready .nucomu-mobile-gallery-slide,
+        #gallery.is-mobile-reveal-ready .nucomu-mobile-gallery-footer {
+            opacity: 0;
+        }
+
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-header-subtitle {
+            transform: translate3d(0, 8px, 0);
+        }
+
+        #gallery.is-mobile-reveal-ready .nucomu-mobile-gallery-slide {
+            transform: translate3d(0, 14px, 0);
+        }
+
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-eyebrow,
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-header-title {
+            transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-header-subtitle {
+            transition:
+                opacity 520ms cubic-bezier(0.22, 1, 0.36, 1) 90ms,
+                transform 520ms cubic-bezier(0.22, 1, 0.36, 1) 90ms;
+        }
+
+        #gallery.is-mobile-reveal-ready .nucomu-mobile-gallery-slide {
+            transition:
+                opacity 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(140ms + min(var(--mobile-slide-idx, 0), 3) * 75ms),
+                transform 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(140ms + min(var(--mobile-slide-idx, 0), 3) * 75ms);
+        }
+
+        #gallery.is-mobile-reveal-ready .nucomu-mobile-gallery-footer {
+            transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1) 260ms;
+        }
+
+        #gallery.is-mobile-reveal-ready.nucomu-mobile-gallery-in-view .nucomu-gallery-eyebrow,
+        #gallery.is-mobile-reveal-ready.nucomu-mobile-gallery-in-view .nucomu-gallery-header-title,
+        #gallery.is-mobile-reveal-ready.nucomu-mobile-gallery-in-view .nucomu-gallery-header-subtitle,
+        #gallery.is-mobile-reveal-ready.nucomu-mobile-gallery-in-view .nucomu-mobile-gallery-slide,
+        #gallery.is-mobile-reveal-ready.nucomu-mobile-gallery-in-view .nucomu-mobile-gallery-footer {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @media (min-width: 768px) {
+        #gallery .nucomu-mobile-gallery-carousel {
+            display: none !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-eyebrow,
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-header-title,
+        #gallery.is-mobile-reveal-ready .nucomu-gallery-header-subtitle,
+        #gallery.is-mobile-reveal-ready .nucomu-mobile-gallery-slide,
+        #gallery.is-mobile-reveal-ready .nucomu-mobile-gallery-footer {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+        }
+
+        #gallery .nucomu-mobile-gallery-track {
+            scroll-behavior: auto;
+        }
+
+        #gallery .nucomu-mobile-gallery-frame,
+        #gallery .nucomu-mobile-gallery-dot,
+        #gallery .nucomu-mobile-gallery-slide:not(.is-current) .nucomu-mobile-gallery-frame,
+        #gallery .nucomu-mobile-gallery-slide.is-current .nucomu-mobile-gallery-frame,
+        #gallery .nucomu-mobile-gallery-slide:active .nucomu-mobile-gallery-frame {
+            transition: none;
+            transform: none;
+            opacity: 1;
+        }
+    }
+
+    /* ======================================================================
        CIRCULAR 3D GALLERY STAGE (FRAMELESS STAGE ON WHITE BACKGROUND)
        Tanpa kotak/border/shadow pembungkus; clipping horizontal dijaga tetap rapi
        ====================================================================== */
@@ -457,21 +758,21 @@
 <section id="gallery"
          class="{{ request()->routeIs('gallery') ? 'pt-24 sm:pt-28 lg:pt-32' : 'pt-10 sm:pt-12 lg:pt-14' }} pb-12 sm:pb-14 lg:pb-16 relative z-10 bg-[#FFFFFF] dark:bg-[var(--bg-section-alt)] text-[var(--text)] border-b border-[var(--border-soft)] overflow-hidden select-none">
 
-    <div class="w-full max-w-[115rem] mx-auto px-3 sm:px-4 lg:px-5 relative z-10">
+    <div class="w-full max-w-[115rem] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         <!-- Section Header (Split 1 Baris Desktop: Kiri Eyebrow, Judul Cormorant Garamond & Subjudul | Kanan Aksi - Serasi dengan Ulasan) -->
         <div class="nucomu-gallery-header">
             <div class="nucomu-gallery-header-left">
                 <span class="nucomu-gallery-eyebrow font-body">GALERI NUCOMU</span>
                 <h2 class="nucomu-gallery-header-title">
-                    Sudut &amp; Momen di <span class="nucomu-gallery-header-title-accent">Nucomu</span>
+                    Sudut &amp; Momen <span class="block md:inline">di <span class="nucomu-gallery-header-title-accent">Nucomu</span></span>
                 </h2>
                 <p class="nucomu-gallery-header-subtitle font-body">
                     Potret sudut arsitektur monokrom, detail seduhan kopi artisanal, dan kehangatan ruang kami di Tulungagung.
                 </p>
             </div>
 
-            <div class="nucomu-gallery-header-right">
+            <div class="nucomu-gallery-header-right hidden md:flex">
                 <div class="nucomu-gallery-header-actions font-body">
                     @if(request()->routeIs('gallery'))
                         <a href="{{ route('home') }}#gallery"
@@ -500,11 +801,59 @@
         </div>
 
         @if($totalPhotos > 0)
+        <!-- MOBILE EDITORIAL PHOTO CAROUSEL (< 768px — Minimalist monochrome swipe + peek) -->
+        <div id="mobileGalleryCarousel"
+             class="nucomu-mobile-gallery-carousel md:hidden"
+             role="region"
+             aria-roledescription="carousel"
+             aria-label="Galeri Foto Nucomu Mobile">
+            <div id="mobileGalleryTrack" class="nucomu-mobile-gallery-track">
+                @foreach($galleryArray as $mIdx => $mItem)
+                    <button type="button"
+                            data-mobile-gallery-slide="{{ $mIdx }}"
+                            style="--mobile-slide-idx: {{ $mIdx }};"
+                            onclick="openGalleryModalFromIndex({{ $mIdx }})"
+                            aria-label="Lihat foto {{ $mIdx + 1 }} dari {{ $totalPhotos }}: {{ $mItem['caption'] }}"
+                            class="nucomu-mobile-gallery-slide {{ $mIdx === 0 ? 'is-current' : '' }} focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--field-focus)] rounded-xl">
+                        <div class="nucomu-mobile-gallery-frame">
+                            <img src="{{ $mItem['src'] }}"
+                                 alt="{{ $mItem['alt'] }}"
+                                 loading="{{ $mIdx < 2 ? 'eager' : 'lazy' }}"
+                                 draggable="false"
+                                 onerror="window.handleGalleryImgError(this, '{{ $mItem['local_path'] }}', {{ $mItem['id'] }}, @js($mItem['caption']), @js($mItem['category']))">
+                        </div>
+                        <div class="nucomu-mobile-gallery-meta font-body">
+                            <span class="nucomu-mobile-gallery-num">{{ str_pad((string) ($mIdx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="nucomu-mobile-gallery-caption">{{ $mItem['caption'] }}</span>
+                        </div>
+                    </button>
+                @endforeach
+            </div>
+
+            @if($totalPhotos > 1)
+                <div class="nucomu-mobile-gallery-footer font-body">
+                    <div class="nucomu-mobile-gallery-dots" role="tablist" aria-label="Pilih foto galeri">
+                        @foreach($galleryArray as $dotIdx => $dotItem)
+                            <button type="button"
+                                    class="nucomu-mobile-gallery-dot {{ $dotIdx === 0 ? 'is-active' : '' }}"
+                                    data-mobile-gallery-dot="{{ $dotIdx }}"
+                                    onclick="scrollMobileGalleryToIndex({{ $dotIdx }})"
+                                    aria-label="Foto {{ $dotIdx + 1 }} dari {{ $totalPhotos }}"
+                                    aria-current="{{ $dotIdx === 0 ? 'true' : 'false' }}"></button>
+                        @endforeach
+                    </div>
+                    <span id="mobileGalleryCounter" class="nucomu-mobile-gallery-counter">
+                        01 / {{ str_pad((string) $totalPhotos, 2, '0', STR_PAD_LEFT) }}
+                    </span>
+                </div>
+            @endif
+        </div>
+
         <!-- ==============================================================
-             CIRCULAR 3D GALLERY STAGE (LENGKUNG DINDING SILINDER)
+             CIRCULAR 3D GALLERY STAGE (DESKTOP >= 768px)
              ============================================================== -->
         <div id="circularGalleryStage"
-             class="relative w-full mt-0 mb-1 sm:mb-2"
+             class="hidden md:block relative w-full mt-0 mb-1 sm:mb-2"
              style="height: clamp(21.25rem, 48vh, 29.75rem);">
 
             <!-- Soft Edge Fade Gradients -->
@@ -552,24 +901,29 @@
      LIGHTBOX / DETAIL MODAL UNTUK GALERI FOTO 3D
      ========================================================================= -->
 <div id="galleryDetailModal"
-     class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="galleryModalTitle"
+     class="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300"
      onclick="closeGalleryDetailModal()">
     <div id="galleryDetailModalContent"
-         class="bg-[#181818] w-full max-w-2xl rounded-[28px] border border-white/20 shadow-2xl relative transform scale-95 transition-transform duration-300 max-h-[92vh] flex flex-col overflow-hidden font-body text-white"
+         class="bg-[#171717] w-full max-w-2xl rounded-[14px] sm:rounded-[20px] border border-white/20 shadow-2xl relative transform scale-95 transition-transform duration-300 max-h-[92vh] flex flex-col overflow-hidden font-body text-white"
          onclick="event.stopPropagation()">
 
         <!-- Modal Header -->
-        <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3 bg-[#1F1F1F]">
+        <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3 bg-[#202020]">
             <div class="flex items-center gap-2.5">
-                <span id="galleryModalCategory" class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-mono uppercase tracking-wider text-white"></span>
-                <span class="text-white/40 font-mono text-xs">|</span>
+                <span class="nucomu-gallery-modal-cat-wrap inline-flex items-center gap-2.5">
+                    <span id="galleryModalCategory" class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-mono uppercase tracking-wider text-white"></span>
+                    <span class="text-white/40 font-mono text-xs">|</span>
+                </span>
                 <span id="galleryModalCounter" class="font-mono text-xs text-white/70"></span>
             </div>
 
             <button type="button"
                     onclick="closeGalleryDetailModal()"
                     aria-label="Tutup pratinjau"
-                    class="w-8 h-8 rounded-full bg-white/10 hover:bg-white hover:text-black text-white flex items-center justify-center transition-colors cursor-pointer">
+                    class="w-11 h-11 rounded-full bg-white/10 hover:bg-white hover:text-black text-white flex items-center justify-center transition-colors cursor-pointer">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>
@@ -583,14 +937,14 @@
 
             <button type="button"
                     onclick="galleryModalStep(-1)"
-                    class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-white hover:text-black text-white border border-white/20 flex items-center justify-center transition-all cursor-pointer"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/65 hover:bg-white hover:text-black text-white border border-white/20 flex items-center justify-center transition-all cursor-pointer"
                     aria-label="Foto Sebelumnya">
                 <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
 
             <button type="button"
                     onclick="galleryModalStep(1)"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-white hover:text-black text-white border border-white/20 flex items-center justify-center transition-all cursor-pointer"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/65 hover:bg-white hover:text-black text-white border border-white/20 flex items-center justify-center transition-all cursor-pointer"
                     aria-label="Foto Selanjutnya">
                 <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
@@ -598,8 +952,8 @@
 
         <!-- Modal Footer: Title & Full Description -->
         <div class="p-4 sm:p-5 border-t border-white/10 bg-[#1A1A1A] text-left">
-            <h4 id="galleryModalTitle" class="text-base sm:text-lg font-bold font-editorial text-white"></h4>
-            <p id="galleryModalDesc" class="text-xs text-neutral-300 mt-1 font-body leading-relaxed"></p>
+            <h4 id="galleryModalTitle" class="text-xl sm:text-2xl font-semibold leading-tight font-editorial text-white"></h4>
+            <p id="galleryModalDesc" class="text-xs sm:text-[13.5px] text-neutral-300 mt-1.5 font-body leading-relaxed"></p>
         </div>
     </div>
 </div>
@@ -669,6 +1023,124 @@ window.handleGalleryImgError = function(imgEl, fileName, cardNum, caption, categ
     let galleryModalIndex = 0;
     const modalEl = document.getElementById('galleryDetailModal');
     const modalContent = document.getElementById('galleryDetailModalContent');
+    if (modalEl && modalEl.parentElement !== document.body) {
+        document.body.appendChild(modalEl);
+    }
+
+    // Mobile Horizontal Carousel Indicator & Snap Sync
+    const mobileGalleryTrack = document.getElementById('mobileGalleryTrack');
+    const mobileGallerySlides = mobileGalleryTrack
+        ? Array.from(mobileGalleryTrack.querySelectorAll('[data-mobile-gallery-slide]'))
+        : [];
+    const mobileGalleryDots = Array.from(document.querySelectorAll('[data-mobile-gallery-dot]'));
+    const mobileGalleryCounter = document.getElementById('mobileGalleryCounter');
+    const totalMobileSlides = mobileGallerySlides.length;
+
+    function updateMobileGalleryIndicator(activeIndex) {
+        if (totalMobileSlides === 0) return;
+        const safeIdx = Math.max(0, Math.min(totalMobileSlides - 1, activeIndex));
+        mobileGallerySlides.forEach((slide, idx) => {
+            slide.classList.toggle('is-current', idx === safeIdx);
+        });
+        mobileGalleryDots.forEach((dot) => {
+            const dotIdx = parseInt(dot.getAttribute('data-mobile-gallery-dot') || '-1', 10);
+            const isActive = dotIdx === safeIdx;
+            dot.classList.toggle('is-active', isActive);
+            dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+        });
+        if (mobileGalleryCounter) {
+            const padIdx = String(safeIdx + 1).padStart(2, '0');
+            const padTotal = String(totalMobileSlides).padStart(2, '0');
+            mobileGalleryCounter.textContent = padIdx + ' / ' + padTotal;
+        }
+    }
+
+    // Mobile-Only Scroll Reveal (triggers once on first viewport entry)
+    const galleryRootEl = document.getElementById('gallery');
+    const prefersReducedMotionEarly = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (galleryRootEl && window.innerWidth < 768 && !prefersReducedMotionEarly) {
+        let hasRevealedMobileGallery = false;
+        const revealMobileGalleryOnce = () => {
+            if (hasRevealedMobileGallery) return;
+            hasRevealedMobileGallery = true;
+            requestAnimationFrame(() => {
+                galleryRootEl.classList.add('nucomu-mobile-gallery-in-view');
+            });
+        };
+
+        galleryRootEl.classList.add('is-mobile-reveal-ready');
+
+        if ('IntersectionObserver' in window) {
+            const mobileGalleryRevealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting && (entry.intersectionRatio >= 0.12 || entry.intersectionRect.height >= 48)) {
+                        revealMobileGalleryOnce();
+                        mobileGalleryRevealObserver.disconnect();
+                    }
+                });
+            }, {
+                threshold: [0, 0.12, 0.25],
+                rootMargin: '0px 0px -6% 0px',
+            });
+            mobileGalleryRevealObserver.observe(galleryRootEl);
+
+            const mobileGaleriPage = galleryRootEl.closest('.mobile-home-page[data-mobile-page="galeri"]');
+            if (mobileGaleriPage && 'MutationObserver' in window) {
+                const tabMutationObserver = new MutationObserver(() => {
+                    if (mobileGaleriPage.classList.contains('is-active-mobile-page')) {
+                        const rect = galleryRootEl.getBoundingClientRect();
+                        if (rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
+                            revealMobileGalleryOnce();
+                            mobileGalleryRevealObserver.disconnect();
+                            tabMutationObserver.disconnect();
+                        }
+                    }
+                });
+                tabMutationObserver.observe(mobileGaleriPage, { attributes: true, attributeFilter: ['class'] });
+            }
+        } else {
+            revealMobileGalleryOnce();
+        }
+    }
+
+    window.scrollMobileGalleryToIndex = function(index) {
+        if (!mobileGalleryTrack || totalMobileSlides === 0) return;
+        const safeIdx = Math.max(0, Math.min(totalMobileSlides - 1, index));
+        const targetSlide = mobileGallerySlides[safeIdx];
+        if (!targetSlide) return;
+
+        const padStart = parseFloat(getComputedStyle(mobileGalleryTrack).paddingLeft || '12') || 12;
+        const targetLeft = Math.max(0, targetSlide.offsetLeft - padStart);
+        mobileGalleryTrack.scrollTo({
+            left: targetLeft,
+            behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
+        updateMobileGalleryIndicator(safeIdx);
+    };
+
+    if (mobileGalleryTrack && totalMobileSlides > 1) {
+        let mobileScrollRaf = null;
+        mobileGalleryTrack.addEventListener('scroll', () => {
+            if (mobileScrollRaf) return;
+            mobileScrollRaf = requestAnimationFrame(() => {
+                mobileScrollRaf = null;
+                const padStart = parseFloat(getComputedStyle(mobileGalleryTrack).paddingLeft || '12') || 12;
+                const currentLeft = mobileGalleryTrack.scrollLeft + padStart;
+                let closestIdx = 0;
+                let closestDist = Infinity;
+
+                mobileGallerySlides.forEach((slide, idx) => {
+                    const dist = Math.abs(slide.offsetLeft - currentLeft);
+                    if (dist < closestDist) {
+                        closestDist = dist;
+                        closestIdx = idx;
+                    }
+                });
+
+                updateMobileGalleryIndicator(closestIdx);
+            });
+        }, { passive: true });
+    }
     const modalImg = document.getElementById('galleryModalImg');
     const modalCategory = document.getElementById('galleryModalCategory');
     const modalCounter = document.getElementById('galleryModalCounter');
@@ -757,10 +1229,14 @@ window.handleGalleryImgError = function(imgEl, fileName, cardNum, caption, categ
             renderFrame();
         }
     }
-    window.addEventListener('resize', recalculateLayout);
+    let galleryResizeTimer = null;
+    window.addEventListener('resize', () => {
+        if (galleryResizeTimer) clearTimeout(galleryResizeTimer);
+        galleryResizeTimer = setTimeout(recalculateLayout, 120);
+    }, { passive: true });
     window.refreshNucomu3DGallery = function() {
         recalculateLayout();
-        if (typeof startGalleryLoop === 'function') {
+        if (typeof startGalleryLoop === 'function' && window.innerWidth >= 768) {
             isGalleryInViewport = true;
             startGalleryLoop();
         }
@@ -926,7 +1402,7 @@ window.handleGalleryImgError = function(imgEl, fileName, cardNum, caption, categ
     }
 
     function render() {
-        if (!isGalleryInViewport || document.hidden) {
+        if (!isGalleryInViewport || document.hidden || window.innerWidth < 768) {
             rafId = null;
             return;
         }
@@ -946,6 +1422,7 @@ window.handleGalleryImgError = function(imgEl, fileName, cardNum, caption, categ
     }
 
     function startGalleryLoop() {
+        if (window.innerWidth < 768) return;
         if (!rafId && isGalleryInViewport && !document.hidden) {
             rafId = requestAnimationFrame(render);
         }

@@ -579,6 +579,13 @@ class ReservationAdminTest extends TestCase
         $indoor->update(['max_guests' => 12]);
         $outdoor->update(['max_guests' => null]);
 
+        // 0. Public form exposes max_guests metadata and over-capacity disable behavior
+        $homeWithLimit = $this->get(route('home'));
+        $homeWithLimit->assertStatus(200);
+        $homeWithLimit->assertSee('data-max-guests="12"', false);
+        $homeWithLimit->assertSee('Maksimal 12 orang');
+        $homeWithLimit->assertSee('radio.disabled = isOverCapacity', false);
+
         // 1. Over capacity with unlimited alternative available -> suggests alternative
         $overResp = $this->postJson(route('reservation.store'), [
             'name' => 'Raka Pratama',

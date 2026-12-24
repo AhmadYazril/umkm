@@ -27,7 +27,7 @@
         --map-backplate: #D6D6D8;
         --map-border-base: rgba(24, 24, 27, 0.14);
         --map-cursor-glow: rgba(24, 24, 27, 0.42);
-        --map-cursor-accent: rgba(16, 185, 129, 0.28);
+        --map-cursor-accent: rgba(24, 24, 27, 0.16);
         --map-badge-bg: rgba(255, 255, 255, 0.97);
         --map-badge-border: rgba(24, 24, 27, 0.1);
         --map-badge-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.18), 0 4px 12px -4px rgba(0, 0, 0, 0.08);
@@ -45,7 +45,7 @@
         --map-backplate: #1F1F23;
         --map-border-base: rgba(255, 255, 255, 0.16);
         --map-cursor-glow: rgba(255, 255, 255, 0.55);
-        --map-cursor-accent: rgba(52, 211, 153, 0.35);
+        --map-cursor-accent: rgba(255, 255, 255, 0.22);
         --map-badge-bg: rgba(24, 24, 27, 0.94);
         --map-badge-border: rgba(255, 255, 255, 0.14);
         --map-badge-shadow: 0 18px 36px -8px rgba(0, 0, 0, 0.72);
@@ -117,6 +117,36 @@
             display: none;
         }
     }
+    @media (max-width: 767px) {
+        .nu-map-frame-wrap {
+            margin-top: 0.75rem !important;
+            margin-bottom: 0 !important;
+        }
+        .nu-map-border-shell {
+            background-color: #E5E4E0 !important;
+            padding: 1px !important;
+            border-radius: 12px !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+        .nu-map-card-inner {
+            padding: 0 !important;
+            border-radius: 11px !important;
+            background-color: #F6F5F1 !important;
+        }
+        .nu-map-viewport-box {
+            height: auto !important;
+            aspect-ratio: 16 / 10;
+            min-height: 190px;
+            max-height: 224px;
+            border-radius: 11px !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+        #contact-google-map-iframe {
+            border-radius: 11px !important;
+        }
+    }
 </style>
 @endonce
 
@@ -124,17 +154,17 @@
      id="contact-map-container">
 
     <div class="relative nu-map-stage-3d">
-        <!-- Ambient Glow -->
-        <div class="absolute -inset-6 sm:-inset-8 rounded-[3rem] pointer-events-none -z-10"
+        <!-- Ambient Glow (Desktop Only) -->
+        <div class="hidden md:block absolute -inset-6 sm:-inset-8 rounded-[3rem] pointer-events-none -z-10"
              style="background: var(--glow); filter: blur(30px);"
              aria-hidden="true"></div>
 
-        <!-- Larger Tilted Layered Backplate Frame -->
-        <div class="nu-map-backplate absolute -inset-2 sm:-inset-3 {{ $backplateRadius }} pointer-events-none z-0"
+        <!-- Larger Tilted Layered Backplate Frame (Desktop Only) -->
+        <div class="nu-map-backplate hidden md:block absolute -inset-2 sm:-inset-3 {{ $backplateRadius }} pointer-events-none z-0"
              aria-hidden="true"></div>
 
-        <!-- Top-Left Brand Corner Badge -->
-        <div class="nu-map-corner-badge absolute -top-6 -left-3 sm:-top-7 sm:-left-4 z-20 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border backdrop-blur-md flex flex-col items-center justify-center gap-1 pointer-events-none select-none"
+        <!-- Top-Left Brand Corner Badge (Desktop Only) -->
+        <div class="nu-map-corner-badge hidden md:flex absolute -top-6 -left-3 sm:-top-7 sm:-left-4 z-20 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border backdrop-blur-md flex-col items-center justify-center gap-1 pointer-events-none select-none"
              aria-hidden="true">
             <img src="{{ asset('images/nucomu/nucomu_logo_icon.png') }}"
                  alt=""
@@ -144,15 +174,15 @@
             </span>
         </div>
 
-        <!-- Cursor-Reactive Border Shell (Thicker Frame) -->
+        <!-- Cursor-Reactive Border Shell (Desktop Thick Frame | Mobile Quiet 1px Hairline) -->
         <div class="nu-map-border-shell relative z-10 w-full {{ $shellRadius }} p-[4px] overflow-hidden shadow-[var(--shadow)]">
             <!-- Cursor-Following Spotlight Sheen Along Border -->
-            <div class="nu-map-cursor-sheen absolute inset-0 pointer-events-none z-0" aria-hidden="true"></div>
+            <div class="nu-map-cursor-sheen hidden md:block absolute inset-0 pointer-events-none z-0" aria-hidden="true"></div>
 
             <div id="contact-google-map-card"
-                 class="relative z-10 block w-full {{ $cardRadius }} p-3.5 sm:p-4 lg:p-5 bg-[var(--surface-solid)]">
+                 class="nu-map-card-inner relative z-10 block w-full {{ $cardRadius }} p-3.5 sm:p-4 lg:p-5 bg-[var(--surface-solid)]">
 
-                <div class="relative w-full h-[290px] sm:h-auto sm:aspect-[16/10] {{ $viewportRadius }} overflow-hidden bg-[var(--media-bg)] border border-[var(--border-soft)] shadow-inner">
+                <div class="nu-map-viewport-box relative w-full h-[290px] sm:h-auto sm:aspect-[16/10] {{ $viewportRadius }} overflow-hidden bg-[var(--media-bg)] border border-[var(--border-soft)] shadow-inner">
                     <!-- Loading Placeholder Behind Iframe -->
                     <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[var(--text-muted)] pointer-events-none z-0" aria-hidden="true">
                         <svg class="w-6 h-6 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -176,11 +206,11 @@
             </div>
         </div>
 
-        <!-- Bottom-Right Circular Pin Shortcut Badge -->
+        <!-- Bottom-Right Circular Pin Shortcut Badge (Desktop Only) -->
         <a href="{{ $mapsDirectUrl }}"
            target="_blank"
            rel="noopener noreferrer"
-           class="nu-map-pin-badge absolute -bottom-4 -right-3 sm:-bottom-5 sm:-right-4 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] border-[3px] border-[var(--surface-solid)] shadow-xl flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--field-focus)]"
+           class="nu-map-pin-badge hidden md:flex absolute -bottom-4 -right-3 sm:-bottom-5 sm:-right-4 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] border-[3px] border-[var(--surface-solid)] shadow-xl items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--field-focus)]"
            title="Buka Nucomu Cafe di Google Maps"
            aria-label="Buka lokasi Nucomu Cafe di Google Maps">
             <svg class="w-5 h-5 sm:w-6 sm:h-6 relative" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -190,20 +220,22 @@
         </a>
     </div>
 
-    <!-- Bottom Address & Directions Quick Bar -->
-    <div class="mt-6 px-2 sm:px-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs sm:text-[0.8125rem] text-[var(--text-muted)] font-body">
-        <div class="flex items-center gap-1.5">
+    <!-- Bottom CTA & Desktop Address Bar -->
+    <div class="mt-4 md:mt-6 px-0 md:px-3 flex flex-wrap sm:flex-nowrap items-center justify-start md:justify-between gap-2 text-xs sm:text-[0.8125rem] text-[var(--text-muted)] font-body">
+        <div class="hidden md:flex items-center gap-1.5">
             <svg class="w-4 h-4 text-[var(--text)] shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
             </svg>
             <span class="font-medium text-[var(--text)]">{{ $address }}</span>
         </div>
         <a href="{{ $mapsDirectUrl }}"
+           id="btn-mobile-maps-cta"
            target="_blank"
            rel="noopener noreferrer"
-           class="inline-flex items-center gap-1 text-xs sm:text-[0.8125rem] font-semibold text-[var(--text)] hover:opacity-75 transition-opacity group/petunjuk shrink-0">
-            <span class="group-hover/petunjuk:underline">Petunjuk Arah</span>
-            <svg class="w-3.5 h-3.5 group-hover/petunjuk:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+           class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 md:p-0 rounded-full md:rounded-none bg-[#191919] md:bg-transparent text-[#FAFAF9] md:text-[var(--text)] text-[12.5px] md:text-xs sm:text-[0.8125rem] font-medium md:font-semibold hover:bg-[#30302D] md:hover:bg-transparent md:hover:opacity-75 transition-all duration-250 active:scale-[0.98] group/petunjuk shrink-0">
+            <span class="md:hidden">Buka di Google Maps</span>
+            <span class="hidden md:inline group-hover/petunjuk:underline">Petunjuk Arah</span>
+            <svg class="w-3.5 h-3.5 group-hover/petunjuk:translate-x-1 transition-transform duration-250" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
             </svg>
         </a>

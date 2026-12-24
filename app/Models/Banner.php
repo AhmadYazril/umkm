@@ -390,6 +390,8 @@ class Banner extends Model
                 'price' => $price,
                 'price_formatted' => 'Rp '.number_format($price, 0, ',', '.'),
                 'image_url' => asset($variant['image']),
+                'stock' => isset($found['stock']) && is_numeric($found['stock']) ? max(0, (int) $found['stock']) : null,
+                'is_available' => isset($found['is_available']) ? (bool) $found['is_available'] : true,
             ]);
         }, $rawVariants);
     }
@@ -458,7 +460,7 @@ class Banner extends Model
                 'product_name' => 'Iced Matcha Latte',
                 'img_width' => 667,
                 'img_height' => 857,
-                'bg_color' => '#092211',
+                'bg_color' => '#111111',
                 'theme' => 'dark',
                 'is_enabled' => $statusMap['iced-matcha'] ?? true,
                 'floaters' => [],
@@ -532,7 +534,7 @@ class Banner extends Model
                 'type' => 'product',
                 'label' => '04 / ARTISANAL PASTRY',
                 'giant_headline' => 'SWEET MOMENT',
-                'giant_headline_size' => 'text-[clamp(51.2px,11vw,156.8px)] tracking-tight',
+                'giant_headline_size' => 'text-[clamp(2.35rem,9.5vw,156.8px)] tracking-tight',
                 'giant_headline_class' => 'hero-giant-headline-text',
                 'subtext' => null,
                 'cta_primary' => [
@@ -554,7 +556,7 @@ class Banner extends Model
                 'type' => 'product',
                 'label' => '05 / ARTISANAL PASTRY',
                 'giant_headline' => 'PISTACHIO',
-                'giant_headline_size' => 'text-[clamp(3.8rem,15.5vw,15.2rem)] tracking-[-0.02em]',
+                'giant_headline_size' => 'text-[clamp(2.5rem,13.5vw,15.2rem)] tracking-[-0.02em]',
                 'giant_headline_class' => 'hero-giant-headline-text',
                 'subtext' => null,
                 'cta_primary' => [

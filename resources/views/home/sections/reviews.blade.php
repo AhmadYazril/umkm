@@ -41,31 +41,31 @@
             'N' => '#252525',
         ]
         : [
-            'D' => '#C2185B', // Dya slma (magenta/crimson)
-            'K' => '#7B1FA2', // Karina Wulan Cahyani (purple)
-            'T' => '#00897B', // Tani Kopi (teal)
-            'R' => '#1E88E5', // Rizky Pratama (blue)
-            'M' => '#43A047', // Muhammad Kaisi
-            'A' => '#E53935',
-            'F' => '#3949AB',
-            'B' => '#FB8C00',
-            'N' => '#00ACC1',
+            'D' => '#171717',
+            'K' => '#303030',
+            'T' => '#454545',
+            'R' => '#202020',
+            'M' => '#686868',
+            'A' => '#303030',
+            'F' => '#171717',
+            'B' => '#454545',
+            'N' => '#202020',
         ];
-    $defaultAvatarBg = $isDarkReviewsTheme ? '#1C1C1C' : '#54392B';
+    $defaultAvatarBg = $isDarkReviewsTheme ? '#202020' : '#303030';
 @endphp
 
 <style>
     /* ======================================================================
-       PALET WARNA SECTION REVIEWS (LIGHT BASIS & DARK OVERRIDE)
+       PALET WARNA SECTION REVIEWS (STRICT MONOCHROME: LIGHT BASIS & DARK OVERRIDE)
        ====================================================================== */
     :root {
-        --nucomu-review-star-color: #E0A030;
-        --nucomu-review-star-inactive: #D4D4D4;
+        --nucomu-review-star-color: #171717;
+        --nucomu-review-star-inactive: #D0D0CE;
     }
 
     [data-theme="dark"],
     .dark {
-        --nucomu-review-star-color: #F5F2EE;
+        --nucomu-review-star-color: #FFFFFF;
         --nucomu-review-star-inactive: rgba(255, 255, 255, 0.25);
     }
 
@@ -73,24 +73,24 @@
         --nucomu-bg-page: #FFFFFF;
         --nucomu-bg-container: #FFFFFF;
         --nucomu-fade-edge: #FFFFFF;
-        --nucomu-bg-container-fade: rgba(255, 255, 255, 0.75);
+        --nucomu-bg-container-fade: rgba(255, 255, 255, 0.78);
         --nucomu-bg-container-transparent: rgba(255, 255, 255, 0);
-        --nucomu-border: rgba(43, 29, 22, 0.06);
-        --nucomu-container-shadow: 0 2px 10px rgba(43, 29, 22, 0.03);
-        --nucomu-text: #2B1D16;
-        --nucomu-accent: #54392B;
+        --nucomu-border: rgba(17, 17, 17, 0.08);
+        --nucomu-container-shadow: 0 2px 10px rgba(17, 17, 17, 0.03);
+        --nucomu-text: #171717;
+        --nucomu-accent: #454545;
         --nucomu-star: var(--nucomu-review-star-color);
         --nucomu-card-bg: #FFFFFF;
-        --nucomu-card-border: #EEE8DE;
-        --nucomu-card-shadow: 0 3px 10px rgba(43, 29, 22, 0.08), 0 12px 28px -4px rgba(43, 29, 22, 0.16), 0 20px 38px -8px rgba(43, 29, 22, 0.14);
-        --nucomu-card-shadow-active: 0 2px 8px rgba(43, 29, 22, 0.08), 0 14px 30px -4px rgba(43, 29, 22, 0.22), 0 26px 50px -10px rgba(43, 29, 22, 0.22);
-        --nucomu-card-shadow-hover: 0 6px 14px rgba(43, 29, 22, 0.10), 0 20px 38px -4px rgba(43, 29, 22, 0.26), 0 32px 60px -10px rgba(43, 29, 22, 0.25);
+        --nucomu-card-border: #E0E0DE;
+        --nucomu-card-shadow: 0 3px 10px rgba(17, 17, 17, 0.07), 0 12px 28px -4px rgba(17, 17, 17, 0.14), 0 20px 38px -8px rgba(17, 17, 17, 0.12);
+        --nucomu-card-shadow-active: 0 2px 8px rgba(17, 17, 17, 0.08), 0 14px 30px -4px rgba(17, 17, 17, 0.18), 0 26px 50px -10px rgba(17, 17, 17, 0.18);
+        --nucomu-card-shadow-hover: 0 6px 14px rgba(17, 17, 17, 0.10), 0 20px 38px -4px rgba(17, 17, 17, 0.22), 0 32px 60px -10px rgba(17, 17, 17, 0.22);
         --nucomu-btn-secondary-bg: #FFFFFF;
-        --nucomu-btn-secondary-border: #D8CBB8;
-        --nucomu-btn-secondary-hover: #F7F1E8;
-        --nucomu-btn-primary-bg: #2B1D16;
-        --nucomu-btn-primary-text: #F5EFE6;
-        --nucomu-btn-primary-hover: #3A2A21;
+        --nucomu-btn-secondary-border: #D0D0CE;
+        --nucomu-btn-secondary-hover: #F5F5F3;
+        --nucomu-btn-primary-bg: #171717;
+        --nucomu-btn-primary-text: #FFFFFF;
+        --nucomu-btn-primary-hover: #303030;
 
         background-color: var(--nucomu-bg-page);
         color: var(--nucomu-text);
@@ -504,8 +504,8 @@
     }
 
     #reviews .nucomu-reviews-nav-arrow {
-        width: 2.25rem;
-        height: 2.25rem;
+        width: 2.75rem;
+        height: 2.75rem;
         border-radius: 9999px;
         display: inline-flex;
         align-items: center;
@@ -540,8 +540,8 @@
     }
 
     #reviews .nucomu-reviews-dot {
-        width: 20px;
-        height: 24px;
+        width: 22px;
+        height: 36px;
         padding: 0;
         border: 0;
         border-radius: 9999px;
@@ -633,6 +633,282 @@
             transform: none;
         }
     }
+
+    /* ======================================================================
+       MOBILE DUAL-ROW OPPOSITE MARQUEE (< 768px ONLY, STRICT MONOCHROME)
+       Desktop stage (>= 768px) remains completely untouched.
+       ====================================================================== */
+    #reviews .nucomu-reviews-mobile-marquee {
+        display: none;
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 1px solid var(--nucomu-border);
+        background-color: var(--nucomu-bg-container);
+        box-shadow: var(--nucomu-container-shadow);
+        padding: 0.625rem 0;
+    }
+
+    #reviews .nucomu-mobile-marquee-fade-left,
+    #reviews .nucomu-mobile-marquee-fade-right {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1rem;
+        z-index: 20;
+        pointer-events: none;
+    }
+
+    #reviews .nucomu-mobile-marquee-fade-left {
+        left: 0;
+        background: linear-gradient(
+            to right,
+            var(--nucomu-fade-edge) 0%,
+            var(--nucomu-bg-container-fade) 45%,
+            var(--nucomu-bg-container-transparent) 100%
+        );
+    }
+
+    #reviews .nucomu-mobile-marquee-fade-right {
+        right: 0;
+        background: linear-gradient(
+            to left,
+            var(--nucomu-fade-edge) 0%,
+            var(--nucomu-bg-container-fade) 45%,
+            var(--nucomu-bg-container-transparent) 100%
+        );
+    }
+
+    #reviews .nucomu-marquee-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    #reviews .nucomu-marquee-viewport {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    #reviews .nucomu-marquee-track {
+        display: flex;
+        align-items: stretch;
+        width: max-content;
+        will-change: transform;
+    }
+
+    #reviews .nucomu-marquee-track--left {
+        animation: nucomuMarqueeLeft 64s linear infinite;
+    }
+
+    #reviews .nucomu-marquee-track--right {
+        animation: nucomuMarqueeRight 70s linear infinite;
+    }
+
+    #reviews .nucomu-reviews-mobile-marquee.is-paused .nucomu-marquee-track {
+        animation-play-state: paused !important;
+    }
+
+    #reviews .nucomu-marquee-group {
+        display: flex;
+        align-items: stretch;
+        flex-shrink: 0;
+        gap: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    #reviews .nucomu-mobile-marquee-card {
+        width: clamp(18rem, 84vw, 21.5rem);
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-radius: 0.75rem;
+        padding: 0.625rem 0.875rem;
+        background-color: #FFFFFF;
+        border: 1px solid #E6E6E6;
+        box-shadow: 0 2px 8px -4px rgba(36, 36, 36, 0.08);
+        color: #242424;
+        text-align: left;
+    }
+
+    [data-theme="dark"] #reviews .nucomu-mobile-marquee-card,
+    .dark #reviews .nucomu-mobile-marquee-card {
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    @keyframes nucomuMarqueeLeft {
+        0% {
+            transform: translate3d(0, 0, 0);
+        }
+        100% {
+            transform: translate3d(-50%, 0, 0);
+        }
+    }
+
+    @keyframes nucomuMarqueeRight {
+        0% {
+            transform: translate3d(-50%, 0, 0);
+        }
+        100% {
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @media (hover: hover) {
+        #reviews .nucomu-marquee-viewport:hover .nucomu-marquee-track {
+            animation-play-state: paused;
+        }
+    }
+
+    #reviews .nucomu-marquee-viewport:has(:focus-visible) .nucomu-marquee-track {
+        animation-play-state: paused;
+    }
+
+    @media (max-width: 767px) {
+        #reviews {
+            --nucomu-bg-page: #FAFAF9;
+            --nucomu-fade-edge: #FAFAF9;
+            --nucomu-bg-container: #FAFAF9;
+            --nucomu-bg-container-fade: rgba(250, 250, 249, 0.85);
+            --nucomu-bg-container-transparent: rgba(250, 250, 249, 0);
+            padding-top: 2rem;
+            border-top: 1px solid #E5E4E0;
+        }
+
+        [data-theme="dark"] #reviews,
+        .dark #reviews {
+            --nucomu-bg-page: var(--bg-page);
+            --nucomu-fade-edge: #111111;
+            --nucomu-bg-container: var(--bg-section-alt);
+            --nucomu-bg-container-fade: rgba(17, 17, 17, 0.85);
+            --nucomu-bg-container-transparent: rgba(17, 17, 17, 0);
+            border-top-color: var(--border-soft);
+        }
+
+        #reviews .nucomu-reviews-header {
+            align-items: flex-start;
+            text-align: left;
+            margin-bottom: 1.125rem;
+        }
+
+        #reviews .nucomu-reviews-header-left {
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        #reviews .nucomu-reviews-eyebrow {
+            font-size: 0.625rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            padding-left: 0;
+            color: #8A8A86;
+            margin-bottom: 0.5rem;
+        }
+
+        #reviews .nucomu-reviews-header-title {
+            font-size: clamp(1.875rem, 7.8vw, 2.25rem);
+            font-weight: 600;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        #reviews .nucomu-reviews-header-title-accent {
+            font-style: normal;
+            font-weight: 600;
+            color: inherit;
+        }
+
+        #reviews .nucomu-reviews-header-right {
+            align-items: flex-start;
+            text-align: left;
+            margin-top: 0.875rem;
+            gap: 0.5rem;
+        }
+
+        #reviews .nucomu-reviews-header-actions {
+            justify-content: flex-start;
+            gap: 0.5rem;
+        }
+
+        #reviews .nucomu-reviews-btn-secondary,
+        #reviews .nucomu-reviews-btn-primary {
+            min-height: 2.75rem;
+            padding: 0.5625rem 0.9375rem;
+            font-size: 0.78125rem;
+            gap: 0.375rem;
+        }
+
+        #reviews .nucomu-reviews-header-actions svg {
+            width: 0.875rem;
+            height: 0.875rem;
+        }
+
+        #reviews .nucomu-reviews-mobile-marquee {
+            border: 0;
+            border-top: 1px solid #E6E6E6;
+            border-bottom: 1px solid #E6E6E6;
+            background-color: #FFFFFF;
+            box-shadow: none;
+            border-radius: 0;
+            margin-inline: -1rem;
+            width: calc(100% + 2rem);
+            padding: 0.875rem 0;
+            overflow: hidden;
+        }
+
+        [data-theme="dark"] #reviews .nucomu-reviews-mobile-marquee,
+        .dark #reviews .nucomu-reviews-mobile-marquee {
+            background-color: #111111;
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: none;
+        }
+
+        #reviews #homeReviewStageWrapper {
+            display: none !important;
+        }
+
+        #reviews .nucomu-reviews-mobile-marquee {
+            display: block;
+        }
+
+        #reviews .nucomu-review-photo-attachments,
+        #singleReviewModal #singleReviewPhotosWrap,
+        #allReviewsModal .nucomu-review-photo-attachments {
+            display: none !important;
+        }
+    }
+
+    @media (min-width: 768px) {
+        #reviews .nucomu-reviews-mobile-marquee {
+            display: none !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #reviews .nucomu-marquee-track {
+            animation: none !important;
+            transform: none !important;
+            width: auto;
+        }
+
+        #reviews .nucomu-marquee-group--clone {
+            display: none !important;
+        }
+
+        #reviews .nucomu-marquee-viewport {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x proximity;
+            padding-left: 0.75rem;
+        }
+
+        #reviews .nucomu-mobile-marquee-card {
+            scroll-snap-align: start;
+        }
+    }
 </style>
 
 <section id="reviews"
@@ -642,7 +918,7 @@
     <!-- =========================================================================
          SECTION HEADER (SPLIT 1 BARIS DESKTOP) & STAGE CONTAINER
          ========================================================================= -->
-    <div class="w-full max-w-[115rem] mx-auto px-3 sm:px-4 lg:px-5 relative z-10">
+    <div class="w-full max-w-[115rem] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         <!-- Section Header (Kiri: Eyebrow & Judul 1 Baris Desktop | Kanan: Aksi) -->
         <div class="nucomu-reviews-header">
@@ -682,10 +958,155 @@
         </div>
 
         @if(session('review_success'))
-            <div class="max-w-3xl mx-auto mb-6 p-4 rounded-2xl nu-glass-card text-[var(--text)] text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xs font-body">
+            <div class="max-w-3xl mx-auto mb-6 p-4 rounded-2xl nu-glass-card text-[var(--text)] text-xs sm:text-sm flex items-center justify-between gap-3 shadow-sm font-body">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-circle-check text-[var(--text)] text-base" aria-hidden="true"></i>
                     <span>{{ session('review_success') }}</span>
+                </div>
+            </div>
+        @endif
+
+        @if(count($reviewsArray) > 0)
+            @php
+                $indexedMobileReviews = collect($reviewsArray)
+                    ->map(fn (array $review, int $origIndex): array => [
+                        'origIndex' => $origIndex,
+                        'review' => $review,
+                    ])
+                    ->values();
+
+                $marqueeRow1 = $indexedMobileReviews
+                    ->filter(fn (array $item, int $pos): bool => $pos % 2 === 0)
+                    ->values();
+
+                $marqueeRow2 = $indexedMobileReviews
+                    ->filter(fn (array $item, int $pos): bool => $pos % 2 === 1)
+                    ->values();
+
+                $marqueeRows = collect([
+                    ['items' => $marqueeRow1, 'direction' => 'left'],
+                ]);
+
+                if ($marqueeRow2->isNotEmpty()) {
+                    $marqueeRows->push(['items' => $marqueeRow2, 'direction' => 'right']);
+                }
+            @endphp
+
+            <div class="mb-2.5 flex items-center justify-between gap-2 md:hidden font-body">
+                <span class="text-[11px] font-medium text-[#686868] dark:text-[var(--text-muted)]">
+                    {{ count($reviewsArray) }} Ulasan Google Maps
+                </span>
+                <button type="button"
+                        id="homeReviewMarqueeToggle"
+                        onclick="window.toggleMobileReviewMarquee()"
+                        aria-pressed="false"
+                        aria-controls="homeReviewMobileMarquee"
+                        class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF] dark:bg-[var(--surface-solid)] border border-[#D0D0CE] dark:border-[var(--border)] text-[#191919] dark:text-[var(--text)] text-[11.5px] font-semibold cursor-pointer transition-colors">
+                    <span class="material-symbols-outlined text-[15px]" id="homeReviewMarqueeToggleIcon" aria-hidden="true">pause</span>
+                    <span id="homeReviewMarqueeToggleLabel">Jeda Ulasan</span>
+                </button>
+            </div>
+
+            <div id="homeReviewMobileMarquee"
+                 role="region"
+                 aria-label="Ulasan pelanggan Nucomu Cafe"
+                 class="nucomu-reviews-mobile-marquee md:hidden select-none">
+                <div class="nucomu-mobile-marquee-fade-left" aria-hidden="true"></div>
+                <div class="nucomu-mobile-marquee-fade-right" aria-hidden="true"></div>
+
+                <div class="nucomu-marquee-rows">
+                    @foreach($marqueeRows as $rowConfig)
+                        @php
+                            $rowItems = $rowConfig['items'];
+                            $rowDir = $rowConfig['direction'];
+                            $repeatInsideGroup = $rowItems->count() === 1 ? 2 : 1;
+                        @endphp
+                        <div class="nucomu-marquee-viewport">
+                            <div class="nucomu-marquee-track nucomu-marquee-track--{{ $rowDir }}">
+                                @foreach([false, true] as $isCloneGroup)
+                                    <div class="nucomu-marquee-group {{ $isCloneGroup ? 'nucomu-marquee-group--clone' : '' }}"
+                                         @if($isCloneGroup) aria-hidden="true" inert @endif>
+                                        @for($rep = 0; $rep < $repeatInsideGroup; $rep++)
+                                            @php
+                                                $isDuplicatePass = $isCloneGroup || $rep > 0;
+                                            @endphp
+                                            @foreach($rowItems as $entry)
+                                                @php
+                                                    $origIdx = $entry['origIndex'];
+                                                    $mCard = $entry['review'];
+                                                    $mName = trim((string) ($mCard['name'] ?? 'Pengunjung Nucomu'));
+                                                    $mInitial = strtoupper(substr($mName, 0, 1)) ?: 'P';
+                                                    $mAvatarBg = $avatarPalette[$mInitial] ?? $defaultAvatarBg;
+                                                    $mIsLetterAvatar = in_array($mName, ['Dya slma', 'Karina Wulan Cahyani'], true)
+                                                        || empty($mCard['avatar_url'])
+                                                        || str_contains($mCard['avatar_url'] ?? '', 'placeholder')
+                                                        || str_contains($mCard['avatar_url'] ?? '', 'unsplash');
+                                                    $mCommentText = trim((string) ($mCard['content'] ?? ''));
+                                                    $mRatingCount = max(1, min(5, (int) ($mCard['rating'] ?? 5)));
+                                                @endphp
+                                                <article class="nucomu-mobile-marquee-card"
+                                                         data-mobile-review-index="{{ $origIdx }}"
+                                                         @if($isDuplicatePass && ! $isCloneGroup) aria-hidden="true" @endif>
+                                                    <div>
+                                                        <div class="flex items-center gap-2.5 mb-2">
+                                                            @if($mIsLetterAvatar)
+                                                                <div class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-white border border-white/15 font-bold text-[11px] shadow-sm select-none"
+                                                                     style="background-color: {{ $mAvatarBg }};">
+                                                                    {{ $mInitial }}
+                                                                </div>
+                                                            @else
+                                                                <img src="{{ $mCard['avatar_url'] }}"
+                                                                     alt="{{ $isDuplicatePass ? '' : $mName }}"
+                                                                     referrerpolicy="no-referrer"
+                                                                     loading="lazy"
+                                                                     class="w-7 h-7 rounded-full object-cover shrink-0 border border-[var(--border)] bg-[var(--media-bg)] shadow-sm select-none"
+                                                                     onerror="this.outerHTML='<div class=\'w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-white border border-white/15 font-bold text-[11px] shadow-sm select-none\' style=\'background-color: {{ $mAvatarBg }};\'>{{ $mInitial }}</div>'">
+                                                            @endif
+
+                                                            <div class="min-w-0 flex-1">
+                                                                <h4 class="text-[13.5px] font-semibold text-[var(--text)] leading-tight font-body truncate">
+                                                                    {{ $mName }}
+                                                                </h4>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="flex items-center gap-1.5 mb-2">
+                                                            <div class="nucomu-review-stars flex items-center gap-0.5 text-xs"
+                                                                 @if(! $isDuplicatePass) aria-label="Rating {{ $mRatingCount }} dari 5 bintang" @endif>
+                                                                @for($s = 0; $s < $mRatingCount; $s++)
+                                                                    <i class="fa-solid fa-star text-[10px]" aria-hidden="true"></i>
+                                                                @endfor
+                                                            </div>
+                                                            <span class="text-[11px] text-[var(--text-muted)] font-body truncate">
+                                                                {{ $mCard['time_ago'] ?? 'Baru-baru ini' }}
+                                                            </span>
+                                                        </div>
+
+                                                        <p class="text-[13px] text-[var(--text-secondary)] leading-[1.45] line-clamp-2 font-body whitespace-pre-line mb-0.5">{{ $mCommentText }}</p>
+
+                                                        @if(mb_strlen($mCommentText) > 65)
+                                                            @if($isDuplicatePass)
+                                                                <span class="nucomu-review-readmore inline-flex items-center min-h-[44px] text-[12px] font-semibold font-body py-1">
+                                                                    Baca selengkapnya
+                                                                </span>
+                                                            @else
+                                                                <button type="button"
+                                                                        onclick="openSingleReviewModal({{ $origIdx }}, this)"
+                                                                        aria-label="Baca selengkapnya ulasan dari {{ $mName }}"
+                                                                        class="nucomu-review-readmore inline-flex items-center min-h-[44px] text-[12px] font-semibold font-body py-1 cursor-pointer">
+                                                                    Baca selengkapnya
+                                                                </button>
+                                                            @endif
+                                                        @endif
+                                                    </div>
+                                                </article>
+                                            @endforeach
+                                        @endfor
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         @endif
@@ -694,7 +1115,7 @@
              role="region"
              aria-roledescription="carousel"
              aria-label="Ulasan pelanggan Nucomu Cafe"
-             class="nucomu-reviews-stage relative rounded-[1.25rem] sm:rounded-[1.625rem] overflow-hidden select-none">
+             class="nucomu-reviews-stage hidden md:block relative rounded-[1.25rem] sm:rounded-[1.625rem] overflow-hidden select-none">
 
             <!-- Soft Edge Fades di tepi dalam kontainer agar kartu samping menyatu halus -->
             <div class="nucomu-reviews-fade-left pointer-events-none hidden md:block absolute inset-y-0 left-0 w-8 lg:w-10 xl:w-14 z-40" aria-hidden="true"></div>
@@ -714,8 +1135,9 @@
                         $initial = strtoupper(substr($nameClean, 0, 1));
                         $avatarBg = $avatarPalette[$initial] ?? $defaultAvatarBg;
 
-                        // Specific checks: Dya slma (idx 0) and Karina (idx 2) use colored letter circle, Febry has photo
-                        $isLetterAvatar = in_array($idx, [0, 2]) || empty($rev['avatar_url']) || str_contains($rev['avatar_url'] ?? '', 'placeholder') || str_contains($rev['avatar_url'] ?? '', 'unsplash');
+                        // Specific checks: Dya slma and Karina Wulan Cahyani use colored letter circle, Febry has photo
+                        $reviewerNameKey = trim((string) ($rev['name'] ?? ''));
+                        $isLetterAvatar = in_array($reviewerNameKey, ['Dya slma', 'Karina Wulan Cahyani'], true) || empty($rev['avatar_url']) || str_contains($rev['avatar_url'] ?? '', 'placeholder') || str_contains($rev['avatar_url'] ?? '', 'unsplash');
                     @endphp
 
                     <!-- 1 Stage Card Article (Tampilan Google Reviews Card Bersih) -->
@@ -728,7 +1150,7 @@
                         <!-- 1. Reviewer Header (Avatar + Name + Subtitle) -->
                         <div class="flex items-center gap-2.5 mb-2">
                             @if($isLetterAvatar)
-                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0 flex items-center justify-center text-white border border-white/15 font-bold text-sm shadow-xs select-none"
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0 flex items-center justify-center text-white border border-white/15 font-bold text-sm shadow-sm select-none"
                                      style="background-color: {{ $avatarBg }};">
                                     {{ $initial }}
                                 </div>
@@ -737,8 +1159,8 @@
                                      alt="{{ $rev['name'] }}"
                                      referrerpolicy="no-referrer"
                                      loading="lazy"
-                                     class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shrink-0 border border-[var(--border)] bg-[var(--media-bg)] shadow-xs select-none"
-                                     onerror="this.outerHTML='<div class=\'w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0 flex items-center justify-center text-white border border-white/15 font-bold text-sm shadow-xs select-none\' style=\'background-color: {{ $avatarBg }};\'>{{ $initial }}</div>'">
+                                     class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shrink-0 border border-[var(--border)] bg-[var(--media-bg)] shadow-sm select-none"
+                                     onerror="this.outerHTML='<div class=\'w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0 flex items-center justify-center text-white border border-white/15 font-bold text-sm shadow-sm select-none\' style=\'background-color: {{ $avatarBg }};\'>{{ $initial }}</div>'">
                             @endif
 
                             <div class="min-w-0 flex-1">
@@ -778,7 +1200,7 @@
                         <!-- 4. Attached Photo Grid (2x2 Grid for 4 photos, 1x2 for 2 photos) -->
                         @php $reviewFallbackImg = asset('images/nucomu/latte_grabfood.jpg'); @endphp
                         @if(count($cardImages) >= 4)
-                            <div class="grid grid-cols-2 grid-rows-2 gap-[3px] h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
+                            <div class="nucomu-review-photo-attachments grid grid-cols-2 grid-rows-2 gap-[3px] h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
                                 @foreach(array_slice($cardImages, 0, 4) as $imgIdx => $imgUrl)
                                     <div class="relative group cursor-pointer overflow-hidden w-full h-full bg-[var(--surface-muted)]"
                                          onclick="event.stopPropagation(); openReviewImagePreview('{{ $imgUrl }}', '{{ addslashes($rev['name']) }}')"
@@ -789,9 +1211,9 @@
                                              loading="lazy"
                                              onerror="this.onerror=null;this.src='{{ $reviewFallbackImg }}';"
                                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                        {{-- Video duration badges on Dya slma (idx 0) first two videos --}}
-                                        @if($idx === 0 && in_array($imgIdx, [0, 1]))
-                                            <span class="absolute bottom-1.5 right-1.5 bg-black/65 text-white text-[9.5px] px-1.5 py-0.5 rounded font-mono font-medium backdrop-blur-xs flex items-center gap-1 shadow-xs pointer-events-none">
+                                        {{-- Video duration badges on Dya slma first two videos --}}
+                                        @if($reviewerNameKey === 'Dya slma' && in_array($imgIdx, [0, 1]))
+                                            <span class="absolute bottom-1.5 right-1.5 bg-black/65 text-white text-[9.5px] px-1.5 py-0.5 rounded font-body font-medium backdrop-blur-[2px] flex items-center gap-1 shadow-sm pointer-events-none">
                                                 0:02
                                             </span>
                                         @endif
@@ -802,7 +1224,7 @@
                                 @endforeach
                             </div>
                         @elseif(count($cardImages) === 2)
-                            <div class="grid grid-cols-2 gap-[3px] h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
+                            <div class="nucomu-review-photo-attachments grid grid-cols-2 gap-[3px] h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
                                 @foreach($cardImages as $imgUrl)
                                     <div class="relative group cursor-pointer overflow-hidden w-full h-full bg-[var(--surface-muted)]"
                                          onclick="event.stopPropagation(); openReviewImagePreview('{{ $imgUrl }}', '{{ addslashes($rev['name']) }}')"
@@ -820,7 +1242,7 @@
                                 @endforeach
                             </div>
                         @elseif(count($cardImages) === 3)
-                            <div class="grid grid-cols-2 gap-[3px] h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
+                            <div class="nucomu-review-photo-attachments grid grid-cols-2 gap-[3px] h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5">
                                 <div class="relative group cursor-pointer overflow-hidden w-full h-full bg-[var(--surface-muted)]"
                                      onclick="event.stopPropagation(); openReviewImagePreview('{{ $cardImages[0] }}', '{{ addslashes($rev['name']) }}')">
                                     <img src="{{ $cardImages[0] }}"
@@ -845,7 +1267,7 @@
                                 </div>
                             </div>
                         @elseif(count($cardImages) === 1)
-                            <div class="h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5 relative group cursor-pointer"
+                            <div class="nucomu-review-photo-attachments h-[8.5rem] sm:h-[8.875rem] rounded-lg sm:rounded-xl overflow-hidden bg-[var(--media-bg)] border border-[var(--border)] mb-2.5 relative group cursor-pointer"
                                  onclick="event.stopPropagation(); openReviewImagePreview('{{ $cardImages[0] }}', '{{ addslashes($rev['name']) }}')">
                                 <img src="{{ $cardImages[0] }}"
                                      alt="Foto ulasan {{ $rev['name'] }}"
@@ -915,10 +1337,10 @@
 
 <!-- MODAL DETAIL 1 ULASAN LENGKAP BESERTA FOTONYA -->
 <div id="singleReviewModal"
-     class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300"
+     class="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300"
      onclick="closeSingleReviewModal()">
     <div id="singleReviewModalContent"
-         class="bg-[var(--surface-solid)] text-[var(--text)] w-full max-w-lg rounded-[28px] border border-[var(--border)] shadow-[var(--shadow)] relative transform scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col overflow-hidden font-body"
+         class="bg-[var(--surface-solid)] text-[var(--text)] w-full max-w-lg rounded-[14px] sm:rounded-[20px] border border-[var(--border)] shadow-[var(--shadow)] relative transform scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col overflow-hidden font-body"
          onclick="event.stopPropagation()">
 
         <!-- Modal Header: Reviewer Info -->
@@ -929,12 +1351,12 @@
                          src=""
                          alt="Avatar Pengunjung"
                          referrerpolicy="no-referrer"
-                         class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-[var(--border)] bg-[var(--media-bg)] shadow-xs">
+                         class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-[var(--border)] bg-[var(--media-bg)] shadow-sm">
                     <div id="singleReviewAvatarFallback"
-                         class="hidden w-12 h-12 sm:w-14 sm:h-14 rounded-full items-center justify-center text-white border border-white/15 font-bold text-lg shadow-xs select-none"></div>
+                         class="hidden w-12 h-12 sm:w-14 sm:h-14 rounded-full items-center justify-center text-white border border-white/15 font-bold text-lg shadow-sm select-none"></div>
                 </div>
                 <div class="min-w-0">
-                    <h3 id="singleReviewName" class="text-base sm:text-lg font-bold text-[var(--text)] truncate"></h3>
+                    <h3 id="singleReviewName" class="font-editorial text-xl sm:text-2xl font-semibold text-[var(--text)] truncate"></h3>
                     <span id="singleReviewHandle" class="text-xs text-[var(--text-muted)] block truncate"></span>
                 </div>
             </div>
@@ -942,7 +1364,7 @@
             <button type="button"
                     onclick="closeSingleReviewModal()"
                     aria-label="Tutup ulasan lengkap"
-                    class="w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--accent-solid)] hover:text-[var(--accent-solid-text)] flex items-center justify-center text-[var(--text)] transition-colors shadow-2xs shrink-0 cursor-pointer">
+                    class="w-11 h-11 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--accent-solid)] hover:text-[var(--accent-solid-text)] flex items-center justify-center text-[var(--text)] transition-colors shadow-sm shrink-0 cursor-pointer">
                 <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
             </button>
         </div>
@@ -959,7 +1381,7 @@
             </div>
 
             <!-- Full Review Content -->
-            <div class="nu-glass-card rounded-2xl p-4 sm:p-5 shadow-2xs">
+            <div class="rounded-[14px] bg-[var(--bg-subtle)] border border-[var(--border)] p-4 sm:p-5">
                 <p id="singleReviewText" class="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed whitespace-pre-line"></p>
             </div>
 
@@ -997,20 +1419,20 @@
      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300"
      onclick="closeAllReviewsModal()">
     <div id="allReviewsModalContent"
-         class="bg-[var(--surface-solid)] text-[var(--text)] w-full max-w-5xl rounded-[28px] border border-[var(--border)] shadow-[var(--shadow)] relative transform scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col overflow-hidden font-body"
+         class="bg-[var(--surface-solid)] text-[var(--text)] w-full max-w-5xl rounded-[14px] sm:rounded-[20px] border border-[var(--border)] shadow-[var(--shadow)] relative transform scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col overflow-hidden font-body"
          onclick="event.stopPropagation()">
 
         <!-- Modal Header -->
         <div class="p-5 sm:p-6 border-b border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-4 bg-[var(--surface-strong-solid)] shrink-0">
             <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-2xl bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--nucomu-review-star-color)] text-lg shrink-0">
+                <div class="w-11 h-11 rounded-[10px] bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--nucomu-review-star-color)] text-lg shrink-0">
                     <i class="fa-solid fa-star"></i>
                 </div>
                 <div>
-                    <h3 class="text-base sm:text-xl font-bold text-[var(--text)]">Semua Ulasan Pengunjung Nucomu Cafe</h3>
+                    <h3 class="font-editorial text-xl sm:text-2xl font-semibold text-[var(--text)]">Semua Ulasan Pengunjung Nucomu Cafe</h3>
                     <div class="flex items-center gap-2 text-xs text-[var(--text-muted)] mt-0.5">
                         <span class="font-bold text-[var(--text)]">★ 4.9 / 5.0</span>
-                        <span>•</span>
+                        <span>&bull;</span>
                         <span>Menampilkan {{ $allReviewsCollection->count() }} Ulasan Pilihan &amp; Terbaru</span>
                     </div>
                 </div>
@@ -1019,14 +1441,14 @@
             <div class="flex items-center gap-2">
                 <button type="button"
                         onclick="closeAllReviewsModal(); openHomeReviewModal();"
-                        class="text-xs font-bold text-[var(--accent-solid-text)] bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-xs transition-all cursor-pointer">
+                        class="min-h-[44px] text-xs font-bold text-[var(--accent-solid-text)] bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
                     <i class="fa-solid fa-plus-circle"></i>
                     <span>Tulis Ulasan</span>
                 </button>
                 <button type="button"
                         onclick="closeAllReviewsModal()"
                         aria-label="Tutup semua ulasan"
-                        class="w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--accent-solid)] hover:text-[var(--accent-solid-text)] flex items-center justify-center text-[var(--text)] transition-colors shadow-2xs cursor-pointer">
+                        class="w-11 h-11 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--accent-solid)] hover:text-[var(--accent-solid-text)] flex items-center justify-center text-[var(--text)] transition-colors shadow-sm cursor-pointer">
                     <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
                 </button>
             </div>
@@ -1039,13 +1461,13 @@
                 <button type="button"
                         id="filterReviewsAllBtn"
                         onclick="filterModalReviews('all')"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--accent-solid)] text-[var(--accent-solid-text)] transition-all shadow-2xs cursor-pointer">
+                        class="min-h-[44px] px-4 py-2 rounded-full text-xs font-bold bg-[var(--accent-solid)] text-[var(--accent-solid-text)] transition-all shadow-sm cursor-pointer">
                     Semua ({{ $allReviewsCollection->count() }})
                 </button>
                 <button type="button"
                         id="filterReviewsPhotoBtn"
                         onclick="filterModalReviews('with-photo')"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--surface)] hover:bg-[var(--badge-bg)] text-[var(--text-muted)] border border-[var(--border)] transition-all cursor-pointer">
+                        class="min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold bg-[var(--surface)] hover:bg-[var(--badge-bg)] text-[var(--text-muted)] border border-[var(--border)] transition-all cursor-pointer">
                     <i class="fa-solid fa-camera mr-1 text-[var(--text)]"></i> Dengan Foto
                 </button>
             </div>
@@ -1063,19 +1485,19 @@
                         $mInitial = strtoupper(substr(trim($mRev['name'] ?? 'P'), 0, 1));
                         $mAvatarBg = $avatarPalette[$mInitial] ?? $defaultAvatarBg;
                     @endphp
-                    <div class="modal-review-item nu-glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-colors shadow-2xs"
+                    <div class="modal-review-item rounded-[14px] bg-[var(--bg-subtle)] border border-[var(--border)] p-4 sm:p-5 flex flex-col justify-between transition-colors"
                          data-has-photo="{{ $hasPhotos ? '1' : '0' }}">
                         <div>
                             <div class="flex items-center justify-between gap-3 mb-3">
                                 <div class="flex items-center gap-2.5">
-                                    @if(!empty($mRev['avatar_url']) && !in_array($mIdx, [0, 2]))
+                                    @if(!empty($mRev['avatar_url']) && !in_array(trim((string) ($mRev['name'] ?? '')), ['Dya slma', 'Karina Wulan Cahyani'], true))
                                         <img src="{{ $mRev['avatar_url'] }}"
                                              alt="{{ $mRev['name'] }}"
                                              referrerpolicy="no-referrer"
                                              loading="lazy"
                                              class="w-10 h-10 rounded-full object-cover border border-[var(--border)] bg-[var(--media-bg)]">
                                     @else
-                                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-white border border-white/15 font-bold text-sm shadow-xs"
+                                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-white border border-white/15 font-bold text-sm shadow-sm"
                                              style="background-color: {{ $mAvatarBg }};">
                                             {{ $mInitial }}
                                         </div>
@@ -1091,11 +1513,11 @@
                                     @endfor
                                 </div>
                             </div>
-                            <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-line mb-3">
+                            <p class="text-[13.5px] sm:text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-line mb-3">
                                 "{{ $mRev['content'] }}"
                             </p>
                             @if($hasPhotos)
-                                <div class="flex gap-2 overflow-x-auto pb-1 mb-2">
+                                <div class="nucomu-review-photo-attachments flex gap-2 overflow-x-auto pb-1 mb-2">
                                     @foreach($mImages as $img)
                                         <img src="{{ $img }}"
                                              alt="Foto ulasan {{ $mRev['name'] }}"
@@ -1129,18 +1551,18 @@
      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300"
      onclick="closeHomeReviewModal()">
     <div id="homeModalContent"
-         class="bg-[var(--surface-solid)] text-[var(--text)] w-full max-w-lg rounded-[28px] border border-[var(--border)] shadow-[var(--shadow)] relative transform scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col overflow-hidden font-body"
+         class="bg-[var(--surface-solid)] text-[var(--text)] w-full max-w-lg rounded-[14px] sm:rounded-[20px] border border-[var(--border)] shadow-[var(--shadow)] relative transform scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col overflow-hidden font-body"
          onclick="event.stopPropagation()">
 
         <div class="p-5 sm:p-6 border-b border-[var(--border-soft)] flex items-center justify-between bg-[var(--surface-strong-solid)]">
             <div>
-                <h3 class="text-base sm:text-lg font-bold text-[var(--text)]">Bagikan Pengalaman Anda</h3>
+                <h3 class="font-editorial text-xl sm:text-2xl font-semibold text-[var(--text)]">Bagikan Pengalaman Anda</h3>
                 <p class="text-xs text-[var(--text-muted)]">Ulasan Anda sangat berarti bagi pengembangan Nucomu Cafe</p>
             </div>
             <button type="button"
                     onclick="closeHomeReviewModal()"
                     aria-label="Tutup formulir ulasan"
-                    class="w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--accent-solid)] hover:text-[var(--accent-solid-text)] flex items-center justify-center text-[var(--text)] transition-colors shadow-2xs cursor-pointer">
+                    class="w-11 h-11 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--accent-solid)] hover:text-[var(--accent-solid-text)] flex items-center justify-center text-[var(--text)] transition-colors shadow-sm cursor-pointer">
                 <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
             </button>
         </div>
@@ -1151,19 +1573,44 @@
               class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
             @csrf
 
+            @php
+                $homeReviewHasErrors = $errors->hasAny(['name', 'content', 'comment', 'rating', 'handle', 'order_tag', 'review_image']);
+                $homeReviewLimits = \App\Support\FileUploadHelper::getEffectiveLimit(5 * 1024 * 1024, 'foto ulasan');
+            @endphp
+
+            @if($homeReviewHasErrors || session('error'))
+                <div class="p-3.5 bg-[var(--error-bg)] border border-[var(--error-border)] text-[var(--error-text)] rounded-xl text-xs space-y-1">
+                    <div class="font-bold flex items-center gap-1.5 text-[var(--error-text)]">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>{{ session('error') ? 'Terjadi kesalahan unggah:' : 'Mohon periksa isian formulir:' }}</span>
+                    </div>
+                    @if(session('error'))
+                        <p class="leading-relaxed">{{ session('error') }}</p>
+                    @endif
+                    @if($homeReviewHasErrors)
+                        <ul class="list-disc list-inside space-y-0.5 pl-2 text-[11px]">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            @endif
+
             <!-- Rating Stars Selection -->
             <div>
                 <label class="block text-xs font-semibold text-[var(--text)] mb-1.5">Beri Bintang Kepuasan</label>
-                <div class="flex items-center gap-2" id="homeStarRating">
+                <div class="flex items-center gap-1" id="homeStarRating">
                     @for($s = 1; $s <= 5; $s++)
                         <button type="button"
                                 onclick="setHomeRating({{ $s }})"
-                                class="text-2xl text-[var(--nucomu-review-star-color)] hover:scale-125 transition-transform cursor-pointer">
+                                aria-label="Beri {{ $s }} bintang"
+                                class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-2xl text-[var(--nucomu-review-star-color)] hover:scale-110 transition-transform cursor-pointer">
                             <i class="fa-solid fa-star"></i>
                         </button>
                     @endfor
                 </div>
-                <input type="hidden" name="rating" id="homeRatingInput" value="5">
+                <input type="hidden" name="rating" id="homeRatingInput" value="{{ (int) old('rating', 5) }}">
             </div>
 
             <!-- Name -->
@@ -1172,9 +1619,10 @@
                 <input type="text"
                        name="name"
                        id="homeReviewerName"
+                       value="{{ old('name') }}"
                        required
                        placeholder="Contoh: Budi Santoso"
-                       class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-hidden">
+                       class="w-full min-h-[44px] bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-[10px] px-3.5 py-2.5 text-base sm:text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none">
             </div>
 
             <!-- Handle / Role -->
@@ -1183,8 +1631,9 @@
                 <input type="text"
                        name="handle"
                        id="homeReviewerHandle"
+                       value="{{ old('handle') }}"
                        placeholder="Contoh: Pecinta Kopi Manual Brew · Tulungagung"
-                       class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-hidden">
+                       class="w-full min-h-[44px] bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-[10px] px-3.5 py-2.5 text-base sm:text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none">
             </div>
 
             <!-- Order Tag -->
@@ -1193,28 +1642,32 @@
                 <input type="text"
                        name="order_tag"
                        id="homeReviewOrderTag"
+                       value="{{ old('order_tag') }}"
                        placeholder="Contoh: Kopi Susu Nucomu + Basque Cheesecake"
-                       class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-hidden">
+                       class="w-full min-h-[44px] bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-[10px] px-3.5 py-2.5 text-base sm:text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none">
             </div>
 
             <!-- Comment -->
             <div>
                 <label for="homeReviewComment" class="block text-xs font-semibold text-[var(--text)] mb-1">Cerita / Komentar Anda *</label>
-                <textarea name="comment"
+                <textarea name="content"
                           id="homeReviewComment"
                           rows="4"
                           required
                           placeholder="Ceritakan rasa kopi, kenyamanan suasana, atau keramahan barista kami..."
-                          class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-hidden"></textarea>
+                          class="w-full bg-[var(--field-bg)] border border-[var(--field-border)] focus:border-[var(--field-focus)] focus:ring-1 focus:ring-[var(--field-ring)] rounded-[10px] px-3.5 py-2.5 text-base sm:text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none">{{ old('content', old('comment')) }}</textarea>
             </div>
 
             <!-- Optional Image Upload -->
             <div>
-                <label class="block text-xs font-semibold text-[var(--text)] mb-1">Foto Momen di Nucomu (Opsional, Maks 2MB)</label>
+                <label class="block text-xs font-semibold text-[var(--text)] mb-1">Foto Momen di Nucomu (Opsional, Maks {{ $homeReviewLimits['formatted'] ?? '5 MB' }})</label>
                 <div class="relative border-2 border-dashed border-[var(--field-border)] hover:border-[var(--field-focus)] rounded-2xl p-4 text-center cursor-pointer transition-colors bg-[var(--field-bg)]">
                     <input type="file"
                            name="review_image"
-                           accept="image/*"
+                           accept=".jpg,.jpeg,.png,.webp,image/*"
+                           data-max-bytes="{{ $homeReviewLimits['effective_bytes'] ?? $homeReviewLimits['limit_bytes'] ?? 5242880 }}"
+                           data-allowed-ext="jpg,jpeg,png,webp"
+                           data-feedback-target="#homeReviewImageFeedback"
                            onchange="previewHomeReviewUpload(this)"
                            class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
                     <div class="space-y-1">
@@ -1222,6 +1675,7 @@
                         <p class="text-xs text-[var(--text-muted)] font-medium" id="homeReviewImageLabel">Pilih foto dari perangkat Anda</p>
                     </div>
                 </div>
+                <div id="homeReviewImageFeedback" class="mt-1.5 text-left"></div>
                 <div id="homeReviewUploadPreviewWrap" class="mt-2 hidden">
                     <img id="homeReviewUploadPreviewImg" src="" alt="Pratinjau Foto" class="h-20 rounded-xl object-cover border border-[var(--border)]">
                 </div>
@@ -1230,11 +1684,11 @@
             <div class="pt-3 border-t border-[var(--border-soft)] flex items-center justify-end gap-2">
                 <button type="button"
                         onclick="closeHomeReviewModal()"
-                        class="px-4 py-2 rounded-full border border-[var(--btn-outline)] text-xs font-semibold text-[var(--text)] hover:bg-[var(--btn-outline-hover-bg)] transition-colors cursor-pointer">
+                        class="min-h-[44px] px-4 py-2 rounded-full border border-[var(--btn-outline)] text-xs font-semibold text-[var(--text)] hover:bg-[var(--btn-outline-hover-bg)] transition-colors cursor-pointer">
                     Batal
                 </button>
                 <button type="submit"
-                        class="px-5 py-2 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] text-xs font-bold transition-all shadow-xs cursor-pointer">
+                        class="min-h-[44px] px-5 py-2 rounded-full bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] text-xs font-bold transition-all shadow-sm cursor-pointer">
                     Kirim Ulasan
                 </button>
             </div>
@@ -1250,7 +1704,7 @@
         <button type="button"
                 onclick="closeReviewImagePreview()"
                 aria-label="Tutup pratinjau foto ulasan"
-                class="absolute -top-12 right-0 w-9 h-9 rounded-full bg-white/20 hover:bg-white text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer">
+                class="absolute -top-12 right-0 w-11 h-11 rounded-full bg-white/20 hover:bg-white text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer">
             <i class="fa-solid fa-xmark text-base" aria-hidden="true"></i>
         </button>
         <img id="reviewLightboxImg" src="" alt="Pratinjau Foto Ulasan" class="max-h-[80vh] w-auto rounded-2xl object-contain border border-white/20 shadow-2xl">
@@ -1461,7 +1915,7 @@
         const initialChar = reviewerName.charAt(0).toUpperCase() || 'P';
         const avatarBg = homeReviewAvatarPalette[initialChar] || @json($defaultAvatarBg);
         const rawAvatarUrl = rev.avatar_url || '';
-        const useLetterAvatar = [0, 2].includes(safeIdx) || !rawAvatarUrl || rawAvatarUrl.includes('placeholder') || rawAvatarUrl.includes('unsplash');
+        const useLetterAvatar = ['Dya slma', 'Karina Wulan Cahyani'].includes(reviewerName) || !rawAvatarUrl || rawAvatarUrl.includes('placeholder') || rawAvatarUrl.includes('unsplash');
 
         if (avatarEl && avatarFallbackEl) {
             avatarFallbackEl.innerText = initialChar;
@@ -1610,11 +2064,11 @@
 
         if (allBtn && photoBtn) {
             if (mode === 'with-photo') {
-                photoBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--accent-solid)] text-[var(--accent-solid-text)] transition-all shadow-2xs cursor-pointer';
-                allBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--surface)] hover:bg-[var(--badge-bg)] text-[var(--text-muted)] border border-[var(--border)] transition-all cursor-pointer';
+                photoBtn.className = 'min-h-[44px] px-4 py-2 rounded-full text-xs font-bold bg-[var(--accent-solid)] text-[var(--accent-solid-text)] transition-all shadow-sm cursor-pointer';
+                allBtn.className = 'min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold bg-[var(--surface)] hover:bg-[var(--badge-bg)] text-[var(--text-muted)] border border-[var(--border)] transition-all cursor-pointer';
             } else {
-                allBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--accent-solid)] text-[var(--accent-solid-text)] transition-all shadow-2xs cursor-pointer';
-                photoBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--surface)] hover:bg-[var(--badge-bg)] text-[var(--text-muted)] border border-[var(--border)] transition-all cursor-pointer';
+                allBtn.className = 'min-h-[44px] px-4 py-2 rounded-full text-xs font-bold bg-[var(--accent-solid)] text-[var(--accent-solid-text)] transition-all shadow-sm cursor-pointer';
+                photoBtn.className = 'min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold bg-[var(--surface)] hover:bg-[var(--badge-bg)] text-[var(--text-muted)] border border-[var(--border)] transition-all cursor-pointer';
             }
         }
     }
@@ -1622,13 +2076,14 @@
     function openHomeReviewModal() {
         const modal = document.getElementById('homeReviewModal');
         const modalContent = document.getElementById('homeModalContent');
+        const ratingInput = document.getElementById('homeRatingInput');
         if (modal && modalContent) {
             pauseHomeReview();
             document.body.style.overflow = 'hidden';
             modal.classList.remove('opacity-0', 'pointer-events-none');
             modalContent.classList.remove('scale-95');
             modalContent.classList.add('scale-100');
-            setHomeRating(5);
+            setHomeRating(parseInt(ratingInput?.value || '5', 10) || 5);
         }
     }
 
@@ -1683,6 +2138,15 @@
 
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
+            const imgLb = document.getElementById('reviewImageLightbox');
+            const singleM = document.getElementById('singleReviewModal');
+            const allM = document.getElementById('allReviewsModal');
+            const homeM = document.getElementById('homeReviewModal');
+            const hadOpenReviewModal = [imgLb, singleM, allM, homeM].some(
+                (el) => el && !el.classList.contains('pointer-events-none') && !el.classList.contains('hidden')
+            );
+            if (!hadOpenReviewModal) return;
+
             closeReviewImagePreview();
             closeSingleReviewModal();
             closeAllReviewsModal();
@@ -1695,6 +2159,14 @@
     // Inisialisasi Panggung Ulasan & Deteksi Teks Terpotong
     let reviewReadMoreResizeTimer = null;
     function initNucomuHomeReviews() {
+        // Portal modals directly to document.body so fixed positioning is never trapped by mobile page transforms
+        ['singleReviewModal', 'allReviewsModal', 'homeReviewModal', 'reviewImageLightbox'].forEach((modalId) => {
+            const modalEl = document.getElementById(modalId);
+            if (modalEl && modalEl.parentElement !== document.body) {
+                document.body.appendChild(modalEl);
+            }
+        });
+
         updateStageCardsPositions();
         updateReviewReadMoreButtons();
         startHomeReviewLoop();
@@ -1702,12 +2174,32 @@
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(updateReviewReadMoreButtons);
         }
+
+        @if(session('open_review_modal') || $errors->hasAny(['name', 'content', 'comment', 'rating', 'handle', 'order_tag', 'review_image']) || session('error'))
+            openHomeReviewModal();
+        @endif
     }
 
     window.addEventListener('resize', () => {
         if (reviewReadMoreResizeTimer) clearTimeout(reviewReadMoreResizeTimer);
         reviewReadMoreResizeTimer = setTimeout(updateReviewReadMoreButtons, 120);
     });
+
+    window.toggleMobileReviewMarquee = function () {
+        const marqueeEl = document.getElementById('homeReviewMobileMarquee');
+        const toggleBtn = document.getElementById('homeReviewMarqueeToggle');
+        const iconEl = document.getElementById('homeReviewMarqueeToggleIcon');
+        const labelEl = document.getElementById('homeReviewMarqueeToggleLabel');
+        if (!marqueeEl || !toggleBtn) return;
+
+        const isPaused = marqueeEl.classList.toggle('is-paused');
+        toggleBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+        if (iconEl) iconEl.textContent = isPaused ? 'play_arrow' : 'pause';
+        if (labelEl) labelEl.textContent = isPaused ? 'Putar Ulasan' : 'Jeda Ulasan';
+    };
+
+    window.updateReviewReadMoreButtons = updateReviewReadMoreButtons;
+    window.updateStageCardsPositions = updateStageCardsPositions;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initNucomuHomeReviews);

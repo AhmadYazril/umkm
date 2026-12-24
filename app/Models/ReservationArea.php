@@ -27,9 +27,6 @@ class ReservationArea extends Model
 
     /**
      * Scope to fetch active areas in ascending display order.
-     *
-     * @param  Builder<self>  $query
-     * @return Builder<self>
      */
     public function scopeActive(Builder $query): Builder
     {

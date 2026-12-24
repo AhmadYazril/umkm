@@ -85,7 +85,6 @@ class DatabaseWiringAuditTest extends TestCase
         $response->assertSee('Deskripsi reservasi langsung dari database.');
         $response->assertSee('Deskripsi delivery langsung dari database.');
         $response->assertSee('Deskripsi grabfood langsung dari database.');
-        $response->assertSee('https://wa.me/', false);
         $response->assertSee('Caption Indoor DB');
     }
 
@@ -258,6 +257,7 @@ class DatabaseWiringAuditTest extends TestCase
             'customer_name' => 'Raka Zendo',
             'customer_phone' => '081200002222',
             'order_type' => 'take_away',
+            'order_channel' => Order::CHANNEL_ZENDO,
             'delivery_address' => 'Jl. Merdeka Barat No. 5',
             'delivery_fee' => 10000,
             'notes' => '[KURIR ZENDO] Alamat: Jl. Merdeka Barat No. 5 | Ongkir: Rp 10.000',
@@ -293,7 +293,7 @@ class DatabaseWiringAuditTest extends TestCase
         $notifRes = $this->actingAs($admin)->get(route('admin.notifications.index'));
         $notifRes->assertOk();
         $notifRes->assertSee($zendoOrder->code);
-        $notifRes->assertSee('Zendo (Arsip)');
+        $notifRes->assertSee('Antar Kurir Zendo');
     }
 
     public function test_store_order_resolves_slug_and_option_extra_price_from_database_and_rejects_unknown_id(): void

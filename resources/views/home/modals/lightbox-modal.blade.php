@@ -7,7 +7,7 @@
     <div class="absolute top-5 right-5 z-20 flex items-center space-x-4" onclick="event.stopPropagation()">
         <span id="lightbox-counter" class="text-xs uppercase tracking-widest text-neutral-300 font-semibold">1 / 5</span>
         <button onclick="closeLightbox()" 
-                class="w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center hover:bg-white hover:text-neutral-900 transition-colors"
+                class="w-11 h-11 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center hover:bg-white hover:text-neutral-900 transition-colors cursor-pointer"
                 aria-label="Tutup Lightbox">
             <span class="material-symbols-outlined text-xl">close</span>
         </button>
@@ -32,10 +32,10 @@
         <img id="lightbox-image" 
              src="" 
              alt="Nucomu Cafe Gallery Preview" 
-             class="max-w-full max-h-[78vh] object-contain rounded-xl shadow-2xl border border-white/10 transition-opacity duration-200">
+             class="max-w-full max-h-[78vh] object-contain rounded-[14px] shadow-2xl border border-white/10 transition-opacity duration-200">
         <p id="lightbox-title" class="sr-only"></p>
         <div id="lightbox-caption" class="hidden mt-4 text-center px-4">
-            <h3 id="lightbox-caption-title" class="font-editorial text-xl sm:text-2xl font-bold text-white tracking-tight"></h3>
+            <h3 id="lightbox-caption-title" class="font-editorial text-xl sm:text-2xl font-semibold text-white tracking-tight"></h3>
             <p id="lightbox-caption-meta" class="font-body text-xs sm:text-sm text-neutral-300 mt-1"></p>
         </div>
     </div>

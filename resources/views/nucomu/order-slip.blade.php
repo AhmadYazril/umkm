@@ -13,7 +13,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/nucomu.css') }}?v={{ filemtime(public_path('css/nucomu.css')) }}">
     {{-- QR Code & Offline 1D Code 128 Barcode Libraries --}}
@@ -33,9 +33,9 @@
                         cyanAccent: 'var(--text-secondary)',
                     },
                     fontFamily: {
-                        sans: ['"Montserrat"', 'sans-serif'],
-                        editorial: ['"Playfair Display"', 'Georgia', 'serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                        editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        mono: ['"DM Sans"', 'sans-serif'],
                     }
                 }
             }
@@ -66,10 +66,10 @@
 
         {{-- SUCCESS BADGE --}}
         <div class="text-center space-y-2 no-print">
-            <div class="w-14 h-14 rounded-full bg-emerald-500/15 border-2 border-emerald-500 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/10">
-                <i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400 text-xl"></i>
+            <div class="w-14 h-14 rounded-full bg-[var(--badge-bg)] border-2 border-[var(--accent-solid)] flex items-center justify-center mx-auto shadow-sm">
+                <i class="fa-solid fa-check text-[var(--text)] text-xl"></i>
             </div>
-            <h1 class="text-xl font-black text-[var(--text)]">Pesanan Dibuat!</h1>
+            <h1 class="font-editorial text-2xl font-bold text-[var(--text)]">Pesanan Dibuat!</h1>
             <p class="text-[var(--text-muted)] text-xs sm:text-sm">Tunjukkan QR code di bawah ini ke kasir atau scan via Google Lens di HP.</p>
         </div>
 
@@ -107,18 +107,18 @@
             {{-- SWITCHABLE QR CODE & 1D LINEAR BARCODE SECTION --}}
             <div class="px-6 py-6 flex flex-col items-center border-b border-[var(--border-soft)] bg-[var(--badge-bg)]">
                 {{-- Switcher Tab: QR Code vs Barcode Bergaris (Code 128) --}}
-                <div class="grid grid-cols-2 gap-1.5 bg-[var(--surface-solid)] border border-[var(--border)] p-1 rounded-2xl w-full max-w-[300px] mb-4 no-print">
+                <div class="grid grid-cols-2 gap-1.5 bg-[var(--surface-solid)] border border-[var(--border)] p-1 rounded-[12px] w-full max-w-[300px] mb-4 no-print">
                     <button type="button"
                             id="slipModeBtn-qr"
                             onclick="switchSlipCodeMode('qr')"
-                            class="py-2 px-3 rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs">
+                            class="min-h-[44px] py-2 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-sm">
                         <i class="fa-solid fa-qrcode text-xs"></i>
                         <span>QR Code</span>
                     </button>
                     <button type="button"
                             id="slipModeBtn-barcode"
                             onclick="switchSlipCodeMode('barcode')"
-                            class="py-2 px-3 rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text)]">
+                            class="min-h-[44px] py-2 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text)]">
                         <i class="fa-solid fa-barcode text-xs"></i>
                         <span>Barcode Garis</span>
                     </button>
@@ -140,17 +140,17 @@
                     {{-- Host IP & Direct URL Info for User & Kasir --}}
                     <div class="mt-4 w-full bg-[var(--surface-solid)] border border-[var(--border)] rounded-2xl p-3 text-center space-y-1.5 no-print">
                         <div class="flex items-center justify-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-                            <i class="fa-solid fa-wifi text-emerald-600 dark:text-emerald-400 text-[10px]"></i>
+                            <i class="fa-solid fa-wifi text-[var(--text)] text-[10px]"></i>
                             <span class="font-semibold text-[var(--text)]">Target Akses IP:</span>
                             <span class="font-mono text-[var(--text)] font-bold" id="currentScanHost">{{ $host }}{{ $portSuffix }}</span>
                         </div>
 
                         <div class="flex items-center justify-center gap-2 pt-1">
-                            <button type="button" onclick="copyScanUrl()" class="px-3 py-1 bg-[var(--badge-bg)] hover:bg-[var(--btn-outline-hover-bg)] text-[var(--text)] border border-[var(--border)] rounded-lg text-[10px] font-bold transition-all flex items-center gap-1.5">
+                            <button type="button" onclick="copyScanUrl()" class="min-h-[40px] px-3 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--btn-outline-hover-bg)] text-[var(--text)] border border-[var(--border)] rounded-lg text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer">
                                 <i class="fa-regular fa-copy"></i>
                                 <span id="copyBtnText">Salin Tautan</span>
                             </button>
-                            <button type="button" onclick="toggleIpModal()" class="px-3 py-1 bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] rounded-lg text-[10px] font-bold transition-all flex items-center gap-1.5">
+                            <button type="button" onclick="toggleIpModal()" class="min-h-[40px] px-3 py-1.5 bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] rounded-lg text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer">
                                 <i class="fa-solid fa-gear"></i>
                                 <span>Ganti Host IP</span>
                             </button>
@@ -166,7 +166,7 @@
 
                 {{-- MODE 2: 1D LINEAR BARCODE (CODE 128B — ENCODES CLEAN ORDER CODE) --}}
                 <div id="slipBarcodeModeWrap" class="hidden w-full flex flex-col items-center">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-700 dark:text-emerald-300 font-semibold mb-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] text-[11px] text-[var(--text)] font-semibold mb-3">
                         <i class="fa-solid fa-barcode"></i> Code 128 &bull; Siap Scan Alat Scanner Kasir
                     </div>
 
@@ -205,6 +205,29 @@
                 </div>
             </div>
 
+            {{-- DELIVERY ADDRESS & NOTES --}}
+            @if(!empty($deliveryAddress))
+                <div class="px-6 py-3.5 border-b border-[var(--border-soft)] bg-[var(--badge-bg)] space-y-1">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] text-[var(--text)] font-bold uppercase tracking-widest">
+                            <i class="fa-solid fa-location-dot mr-1"></i> Alamat Pengiriman (Kurir Zendo)
+                        </p>
+                        @if(!empty($distanceKm))
+                            <span class="text-[10px] font-mono font-bold text-[var(--text)] bg-[var(--surface-solid)] border border-[var(--border)] px-2 py-0.5 rounded-full">
+                                {{ number_format((float) $distanceKm, 1, ',', '.') }} km dari Kafe
+                            </span>
+                        @endif
+                    </div>
+                    <p class="text-xs text-[var(--text)]">{{ $deliveryAddress }}</p>
+                    @if(!empty($customerLat) && !empty($customerLng))
+                        <a href="https://www.google.com/maps?q={{ $customerLat }},{{ $customerLng }}" target="_blank"
+                           class="inline-flex items-center gap-1 text-[11px] text-[var(--text)] hover:underline font-semibold pt-0.5">
+                            <i class="fa-solid fa-map-pin"></i> Buka Titik Peta Pengiriman ↗
+                        </a>
+                    @endif
+                </div>
+            @endif
+
             @if(!empty($cleanNotes ?? $order->notes))
                 <div class="px-6 py-3 border-b border-[var(--border-soft)] bg-[var(--badge-bg)]">
                     <p class="text-[10px] text-[var(--text-muted)] uppercase tracking-widest mb-1">Catatan</p>
@@ -212,13 +235,29 @@
                 </div>
             @endif
 
-            {{-- TOTAL BREAKDOWN --}}
+            {{-- TOTAL & ONGKIR BREAKDOWN --}}
             <div class="px-6 py-5 bg-[var(--surface-strong-solid)] space-y-2">
+                @if(!empty($isZendoOrder) && !empty($deliveryFee) && $deliveryFee > 0)
+                    <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                        <span>Subtotal Menu</span>
+                        <span class="font-mono font-semibold text-[var(--text)]">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-[var(--text-secondary)] pb-2 border-b border-[var(--border-soft)]">
+                        <span>
+                            @if($order->kind === 'zendo_chat' || empty($distanceKm))
+                                Ongkir (perkiraan, final dikonfirmasi kurir)
+                            @else
+                                Ongkir Kurir Zendo ({{ number_format((float) $distanceKm, 1, ',', '.') }} km)
+                            @endif
+                        </span>
+                        <span class="font-mono font-bold text-[var(--text)]">Rp {{ number_format($deliveryFee, 0, ',', '.') }}</span>
+                    </div>
+                @endif
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-xs text-[var(--text-muted)]">Total Pembayaran</p>
                         <p class="text-[10px] text-[var(--text-faint)]">
-                            *Bayar di kasir sesuai metode yang dipilih
+                            {{ !empty($isZendoOrder) ? '*Terkirim otomatis ke kontak Kurir Zendo' : '*Bayar tunai di kasir' }}
                         </p>
                     </div>
                     <span class="font-mono font-black text-2xl text-[var(--text)] print-gold">
@@ -238,14 +277,25 @@
             </div>
         </div>
 
+        {{-- ZENDO WHATSAPP BUTTON (IF ZENDO ENABLED OR ZENDO ORDER) --}}
+        @if(!empty($zendoWhatsappUrl) && (!empty($isZendoOrder) || ($transactionMode ?? 'both') !== 'kasir'))
+            <div class="no-print">
+                <a href="{{ $zendoWhatsappUrl }}" target="_blank"
+                   class="min-h-[48px] w-full py-3.5 rounded-2xl bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>{{ !empty($isZendoOrder) ? 'Hubungi Kontak Kurir Zendo (+' . ($zendoWaClean ?? '') . ')' : 'Pesan Delivery via Kurir Zendo' }}</span>
+                </a>
+            </div>
+        @endif
+
         {{-- ACTION BUTTONS --}}
         <div class="flex flex-col sm:flex-row gap-3 no-print">
             <button onclick="window.print()"
-                class="flex-1 py-3.5 rounded-2xl bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
+                class="min-h-[48px] flex-1 py-3.5 rounded-2xl bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-text)] font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer">
                 <i class="fa-solid fa-print"></i> Cetak / Screenshot
             </button>
             <a href="{{ route('nucomu.order') }}"
-               class="flex-1 py-3.5 rounded-2xl glass-card border border-[var(--border)] text-[var(--text-muted)] font-bold text-sm hover:text-[var(--text)] transition-all flex items-center justify-center gap-2">
+               class="min-h-[48px] flex-1 py-3.5 rounded-2xl glass-card border border-[var(--border)] text-[var(--text-muted)] font-bold text-sm hover:text-[var(--text)] transition-all flex items-center justify-center gap-2">
                 <i class="fa-solid fa-arrow-left"></i> Kembali ke Menu
             </a>
         </div>
@@ -254,16 +304,18 @@
         <div class="glass-card rounded-2xl p-4 border border-[var(--border)] no-print">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-[var(--badge-bg)] flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-clock text-[var(--text)] text-sm"></i>
+                    <div class="w-8 h-8 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                        <i class="{{ !empty($isZendoOrder) ? 'fa-solid fa-check-double text-[var(--text)]' : 'fa-solid fa-clock text-[var(--text)]' }} text-sm"></i>
                     </div>
                     <div>
                         <p class="text-xs font-bold text-[var(--text)]">
                             Status:
-                            <span class="text-[var(--text)]">Menunggu Kasir</span>
+                            <span class="text-[var(--text)]">
+                                {{ !empty($isZendoOrder) ? 'Terkirim Otomatis ke Kontak Zendo' : 'Menunggu Kasir' }}
+                            </span>
                         </p>
                         <p class="text-[10px] text-[var(--text-muted)]">
-                            Tunjukkan slip ini ke kasir untuk membayar.
+                            {{ !empty($isZendoOrder) ? 'Pesanan & titik alamat Anda telah dikirim ke kontak Kurir Zendo.' : 'Tunjukkan slip ini ke kasir untuk membayar.' }}
                         </p>
                     </div>
                 </div>
@@ -330,13 +382,13 @@
 
             if (qrBtn) {
                 qrBtn.className = normalized === 'qr'
-                    ? 'py-2 px-3 rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs'
-                    : 'py-2 px-3 rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text)]';
+                    ? 'min-h-[44px] py-2 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-sm'
+                    : 'min-h-[44px] py-2 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text)]';
             }
             if (barBtn) {
                 barBtn.className = normalized === 'barcode'
-                    ? 'py-2 px-3 rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs'
-                    : 'py-2 px-3 rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text)]';
+                    ? 'min-h-[44px] py-2 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-sm'
+                    : 'min-h-[44px] py-2 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text)]';
             }
 
             if (normalized === 'barcode' && window.NucomuBarcode) {

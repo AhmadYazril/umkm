@@ -72,7 +72,8 @@
         <div id="all-menu-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 transition-opacity duration-300">
             @foreach(array_slice($allMenu, 0, 8) as $item)
                 <div class="catalog-card-item nu-glass-card rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 group"
-                     data-category="{{ $item['category'] }}">
+                     data-category="{{ $item['category'] }}"
+                     @if(isset($item['stock'])) data-stock="{{ (int) $item['stock'] }}" @endif>
                     <div>
                         <!-- Photo Focus -->
                         <div class="relative overflow-hidden aspect-[4/3] rounded-lg mb-3.5 bg-[var(--media-bg)] img-editorial border border-[var(--border-soft)]">
@@ -96,13 +97,17 @@
                     <div class="pt-3 border-t border-[var(--border-soft)] flex items-center justify-between mt-3">
                         <span class="font-editorial text-base sm:text-lg font-bold text-[var(--text)] tabular-nums">{{ $item['price_formatted'] }}</span>
                         @if($isAnyOrderModeActive)
-                            <button type="button" 
-                                    onclick="addToCart('{{ $item['id'] }}', '{{ addslashes($item['name']) }}', {{ $item['price'] }}, null, '{{ $item['image'] }}')" 
-                                    class="w-8 h-8 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] hover:bg-[var(--accent-solid-hover)] active:scale-95 flex items-center justify-center text-xs transition-all cursor-pointer shadow-xs"
-                                    aria-label="Tambah {{ $item['name'] }} ke Keranjang"
-                                    title="Tambah ke Keranjang">
-                                <span class="material-symbols-outlined text-sm">add</span>
-                            </button>
+                            @if($item['is_available'] ?? true)
+                                <button type="button" 
+                                        onclick="addToCart('{{ $item['id'] }}', '{{ addslashes($item['name']) }}', {{ $item['price'] }}, null, '{{ $item['image'] }}', {{ isset($item['stock']) ? (int) $item['stock'] : 'null' }})" 
+                                        class="w-11 h-11 md:w-8 md:h-8 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-text)] hover:bg-[var(--accent-solid-hover)] active:scale-95 flex items-center justify-center text-xs transition-all cursor-pointer shadow-sm"
+                                        aria-label="Tambah {{ $item['name'] }} ke Keranjang"
+                                        title="Tambah ke Keranjang">
+                                    <span class="material-symbols-outlined text-sm">add</span>
+                                </button>
+                            @else
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Habis</span>
+                            @endif
                         @endif
                     </div>
                 </div>

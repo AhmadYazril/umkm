@@ -172,10 +172,6 @@
                         <p>{{ $brand['about_tagline'] }}</p>
                     @endif
                     <span>{{ $aboutMediaType === 'image' ? 'Foto Cafe' : $slot3Badge }}</span>
-                    <img src="{{ $slot1Url }}" alt="{{ $slot1Alt }}" />
-                    <img src="{{ $slot2Url }}" alt="{{ $slot2Alt }}" />
-                    <img src="{{ $slot4Url }}" alt="{{ $slot4Alt }}" />
-                    <img src="{{ $slot5Url }}" alt="{{ $slot5Alt }}" />
                 </div>
 
                 {{-- 1. TOP HEADER: EYEBROW + "SELAMAT DATANG DI CERITA KAMI" --}}
@@ -196,8 +192,8 @@
                 @php
                     $fanCardConfigs = [
                         1 => [
-                            'slotClass' => 'z-10 w-[4.875rem] sm:w-[9.5rem] md:w-[11.25rem] lg:w-[13rem] xl:w-[14rem]',
-                            'cardClass' => 'rounded-[1rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
+                            'slotClass' => 'z-10 w-[3.75rem] sm:w-[9.5rem] md:w-[11.25rem] lg:w-[13rem] xl:w-[14rem]',
+                            'cardClass' => 'rounded-[0.875rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
                             'fanDelay' => '0.22s',
                             'fanRot' => '-3.5deg',
                             'fanY' => '4px',
@@ -207,19 +203,19 @@
                             'imgObjectClass' => '',
                         ],
                         2 => [
-                            'slotClass' => 'z-20 -ml-5 sm:-ml-7 lg:-ml-9 w-[5.25rem] sm:w-[9.75rem] md:w-[11.5rem] lg:w-[13.25rem] xl:w-[14.25rem]',
-                            'cardClass' => 'rounded-[1rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
+                            'slotClass' => 'z-20 -ml-4 sm:-ml-7 lg:-ml-9 w-[4.125rem] sm:w-[9.75rem] md:w-[11.5rem] lg:w-[13.25rem] xl:w-[14.25rem]',
+                            'cardClass' => 'rounded-[0.875rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
                             'fanDelay' => '0.38s',
                             'fanRot' => '2deg',
-                            'fanY' => '16px',
+                            'fanY' => '14px',
                             'fallbackImg' => asset('images/nucomu/latte_grabfood.jpg'),
                             'defaultAlt' => 'Kopi Pilihan ' . $aboutBrandName,
                             'defaultLabel' => 'Kopi Pilihan',
                             'imgObjectClass' => 'object-center',
                         ],
                         3 => [
-                            'slotClass' => 'z-30 -ml-5 sm:-ml-7 lg:-ml-9 w-[6.75rem] sm:w-[11.25rem] md:w-[13.25rem] lg:w-[15rem] xl:w-[16rem]',
-                            'cardClass' => 'rounded-[1.125rem] sm:rounded-[1.5rem] border-[3.5px] sm:border-[5px] bg-neutral-950',
+                            'slotClass' => 'z-30 -ml-4 sm:-ml-7 lg:-ml-9 w-[5.5rem] sm:w-[11.25rem] md:w-[13.25rem] lg:w-[15rem] xl:w-[16rem]',
+                            'cardClass' => 'rounded-[1rem] sm:rounded-[1.5rem] border-[3px] sm:border-[5px] bg-neutral-950',
                             'fanDelay' => '0.54s',
                             'fanRot' => '-1.5deg',
                             'fanY' => '-8px',
@@ -229,8 +225,8 @@
                             'imgObjectClass' => '',
                         ],
                         4 => [
-                            'slotClass' => 'z-20 -ml-5 sm:-ml-7 lg:-ml-9 w-[5.25rem] sm:w-[9.75rem] md:w-[11.5rem] lg:w-[13.25rem] xl:w-[14.25rem]',
-                            'cardClass' => 'rounded-[1rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
+                            'slotClass' => 'z-20 -ml-4 sm:-ml-7 lg:-ml-9 w-[4.125rem] sm:w-[9.75rem] md:w-[11.5rem] lg:w-[13.25rem] xl:w-[14.25rem]',
+                            'cardClass' => 'rounded-[0.875rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
                             'fanDelay' => '0.70s',
                             'fanRot' => '4deg',
                             'fanY' => '8px',
@@ -240,11 +236,11 @@
                             'imgObjectClass' => '',
                         ],
                         5 => [
-                            'slotClass' => 'z-10 -ml-5 sm:-ml-7 lg:-ml-9 w-[4.875rem] sm:w-[9.5rem] md:w-[11.25rem] lg:w-[13rem] xl:w-[14rem]',
-                            'cardClass' => 'rounded-[1rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
+                            'slotClass' => 'z-10 -ml-4 sm:-ml-7 lg:-ml-9 w-[3.75rem] sm:w-[9.5rem] md:w-[11.25rem] lg:w-[13rem] xl:w-[14rem]',
+                            'cardClass' => 'rounded-[0.875rem] sm:rounded-[1.375rem] border-[3px] sm:border-[4px] bg-neutral-900',
                             'fanDelay' => '0.86s',
                             'fanRot' => '-2.5deg',
-                            'fanY' => '16px',
+                            'fanY' => '14px',
                             'fallbackImg' => asset('images/reviews/febry-1.jpg'),
                             'defaultAlt' => 'Dessert Artisanal ' . $aboutBrandName,
                             'defaultLabel' => 'Dessert Artisanal',
@@ -328,7 +324,7 @@
                                             type="button"
                                             aria-label="Jeda Video {{ $slotBadge }}"
                                             title="Putar / Jeda Video"
-                                            class="absolute bottom-2 right-2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-[#191919] shadow-md flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                                            class="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 z-20 w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-white/95 hover:bg-white text-[#171717] shadow-md flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                                         <svg @if($isCenterCard) id="about-icon-pause" @endif data-icon-pause class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                             <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
                                         </svg>
@@ -354,7 +350,8 @@
                     </p>
 
                     {{-- Centered Supporting Narrative (Font Body DM Sans Normal) --}}
-                    <div class="story-anim-right story-delay-text-2 max-w-[48rem] mx-auto mt-4 sm:mt-5 space-y-3 font-body">
+                    @if(!empty($aboutP2) || !empty($brand['cafe_story_p3']))
+                    <div id="about-story-extended" class="story-anim-right story-delay-text-2 hidden sm:block max-w-[48rem] mx-auto mt-4 sm:mt-5 space-y-3 font-body">
                         @if(!empty($aboutP2))
                             <p class="font-body text-xs sm:text-sm lg:text-[0.9375rem] leading-relaxed font-normal"
                                style="color: var(--color-about-label);">
@@ -370,6 +367,19 @@
                         @endif
                     </div>
 
+                    <div class="sm:hidden mt-4 flex justify-center">
+                        <button type="button"
+                                id="about-read-more-btn"
+                                aria-expanded="false"
+                                aria-controls="about-story-extended"
+                                onclick="const ext=document.getElementById('about-story-extended'); if(!ext) return; const isHidden=ext.classList.contains('hidden'); ext.classList.toggle('hidden', !isHidden); this.setAttribute('aria-expanded', isHidden ? 'true' : 'false'); this.querySelector('span:first-child').textContent = isHidden ? 'Sembunyikan Cerita' : 'Baca Cerita Lengkap'; const ico=this.querySelector('span:last-child'); if(ico) ico.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';"
+                                class="min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-solid)] text-xs font-semibold uppercase tracking-wider text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer">
+                            <span>Baca Cerita Lengkap</span>
+                            <span class="material-symbols-outlined text-base transition-transform duration-200" aria-hidden="true">expand_more</span>
+                        </button>
+                    </div>
+                    @endif
+
                 </div>
 
             </div>
@@ -377,17 +387,30 @@
         </div>
     </div>
 
-    <!-- SUBSECTION 2B: FASILITAS CAFE (MODERN ELEGANT MONOCHROME — FLOATING GALLERY) -->
-    <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-20 sm:pb-28 lg:pb-32">
-        <div id="facilities" class="relative overflow-hidden pt-14 sm:pt-18 lg:pt-22">
+    <!-- SUBSECTION 2B: FASILITAS CAFE (MODERN ELEGANT MONOCHROME — FLOATING GALLERY & MOBILE EDITORIAL) -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-16 sm:pb-28 lg:pb-32">
+        <div id="facilities" class="relative overflow-hidden pt-10 md:pt-16 lg:pt-22">
 
             {{-- Faded Watermark Background Text --}}
-            <div class="absolute top-1/2 -translate-y-1/2 right-0 pointer-events-none select-none z-0" aria-hidden="true">
+            <div class="hidden sm:block absolute top-1/2 -translate-y-1/2 right-0 pointer-events-none select-none z-0" aria-hidden="true">
                 <span style="font-family: var(--font-sans); font-size: clamp(5.625rem, 16vw, 16.25rem); font-weight: 800; line-height: 1; letter-spacing: -0.01em; color: var(--color-about-watermark); opacity: var(--color-about-watermark-opacity); white-space: nowrap; display: block;">NUCOMU</span>
             </div>
-            
-            <!-- 1. Introduction Header (Vertikal & Rata Tengah) -->
-            <div class="mb-8 sm:mb-12 pb-6 sm:pb-8 border-b border-[var(--color-about-divider)] reveal-fade-up">
+
+            <!-- 1A. Mobile Editorial Opening (< 768px): Unified Left-Aligned Typography Lead -->
+            <div class="md:hidden mb-4 pb-3 border-b border-[var(--fac-soft-gray)] reveal-fade-up text-left">
+                <span class="font-body block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A8A86] dark:text-[var(--fac-medium-gray)] mb-2">
+                    Fasilitas Nucomu
+                </span>
+                <h2 class="font-editorial text-[clamp(1.875rem,7.8vw,2.25rem)] font-semibold tracking-[-0.02em] leading-[1.05] text-[var(--fac-ink)]">
+                    Setiap Sudut, Punya Cerita.
+                </h2>
+                <p class="font-body text-[13.5px] leading-[1.55] font-normal text-[#686868] dark:text-[var(--fac-charcoal)] mt-2 max-w-[34ch]">
+                    Pilihan ruang dan fasilitas untuk bekerja, santai, hingga singgah dengan nyaman.
+                </p>
+            </div>
+
+            <!-- 1B. Desktop & Tablet Introduction Header (>= 768px — Preserved) -->
+            <div class="hidden md:block mb-8 sm:mb-12 pb-6 sm:pb-8 border-b border-[var(--color-about-divider)] reveal-fade-up">
                 <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
                     <span class="text-[0.6875rem] font-semibold uppercase tracking-[0.22em] font-body block mb-3 pl-[0.22em]" style="color: var(--color-about-meta);">
                         OUR SPACE / FASILITAS NUCOMU
@@ -401,7 +424,7 @@
                 </div>
             </div>
 
-            <!-- 2. Interactive Floating Gallery (Carousel Fasilitas Dinamis) -->
+            <!-- 2. Interactive Floating Gallery (Desktop) & Editorial Photo-First Tabs (Mobile) -->
             @include('home.sections.facilities.gallery')
 
         </div>

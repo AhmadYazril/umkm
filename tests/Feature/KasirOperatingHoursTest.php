@@ -6,9 +6,11 @@ use App\Http\Controllers\KasirController;
 use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class KasirOperatingHoursTest extends TestCase
@@ -17,8 +19,14 @@ class KasirOperatingHoursTest extends TestCase
 
     private function loginAsKasirAndGetCookie(): string
     {
-        KasirController::ensureDefaultKasirUser();
+        User::create([
+            'name' => 'Kasir Nucomu',
+            'email' => 'kasir@nucomu.com',
+            'password' => Hash::make('password123'),
+            'role' => 'kasir',
+        ]);
         $loginResponse = $this->post(route('kasir.login.post'), [
+            'email' => 'kasir@nucomu.com',
             'password' => 'password123',
         ]);
         $loginResponse->assertRedirect(route('kasir.index'));

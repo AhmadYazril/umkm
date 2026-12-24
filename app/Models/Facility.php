@@ -75,13 +75,7 @@ class Facility extends Model
                     ],
                 ];
             } else {
-                $rawPhotos = [
-                    [
-                        'image' => 'images/nucomu/nucomu_story_2.png',
-                        'caption' => $this->title ?? 'Nucomu Space',
-                        'alt' => ($this->title ?? 'Nucomu Space').' — Nucomu Cafe',
-                    ],
-                ];
+                return [];
             }
         }
 

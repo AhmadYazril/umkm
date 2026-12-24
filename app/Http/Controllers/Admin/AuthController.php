@@ -101,6 +101,8 @@ class AuthController extends Controller
             $user = Auth::user();
             if ($user->role === 'kasir') {
                 RateLimiter::clear($throttleKey);
+                Auth::guard('web')->logout();
+                Auth::guard(KasirController::KASIR_GUARD)->login($user, false);
                 $request->session()->regenerate();
                 $request->session()->put('kasir_authenticated', true);
                 KasirController::queueAuthCookie($user);
@@ -132,9 +134,13 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        Auth::guard('web')->logout();
+
+        if (! Auth::guard(KasirController::KASIR_GUARD)->check() && $request->session()->get('kasir_authenticated') !== true) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
         Cookie::queue(Cookie::forget(self::ADMIN_COOKIE));
 
         return redirect()->route('admin.login');

@@ -175,6 +175,18 @@ class PublicPagesTest extends TestCase
         $response->assertSee('nextHeroSlide()', false);
         $response->assertDontSee('hero-jam-stream', false);
         $response->assertDontSee('hero-jam-drop', false);
+
+        $html = $response->getContent();
+        $heroStart = strpos($html, '<section id="home"');
+        $heroEnd = $heroStart !== false ? strpos($html, '</section>', $heroStart) : false;
+        $this->assertNotFalse($heroStart);
+        $this->assertNotFalse($heroEnd);
+
+        $heroSectionHtml = substr($html, $heroStart, $heroEnd - $heroStart);
+        $this->assertStringNotContainsString('fa-instagram', $heroSectionHtml);
+        $this->assertStringNotContainsString('fa-tiktok', $heroSectionHtml);
+        $this->assertStringNotContainsString('aria-label="Instagram Nucomu Cafe"', $heroSectionHtml);
+        $this->assertStringNotContainsString('aria-label="TikTok Nucomu Cafe"', $heroSectionHtml);
     }
 
     public function test_home_page_renders_minimalist_menu_navigation_and_checkout_modal(): void
@@ -289,5 +301,131 @@ class PublicPagesTest extends TestCase
         $response->assertSee('id="drawer-submit-btn"', false);
         $response->assertSee('Konfirmasi Pesanan');
         $response->assertSee("el.classList.toggle('flex', show);", false);
+    }
+
+    public function test_public_company_profile_exposes_menu_stock_and_blocks_exceeding_stock(): void
+    {
+        $category = Category::create(['name' => 'Coffee', 'slug' => 'coffee', 'is_active' => true]);
+        $menu = Menu::create([
+            'category_id' => $category->id,
+            'name' => 'Limited Espresso',
+            'slug' => 'limited-espresso',
+            'price' => 25000,
+            'stock' => 1,
+            'is_available' => true,
+        ]);
+
+        // 1. Homepage, /menu, and /pesan expose data-stock="1" and client stock guard helpers
+        $home = $this->get(route('home'));
+        $home->assertOk();
+        $home->assertSee('data-stock="1"', false);
+        $home->assertSee('window.nucomuMenuStockMap', false);
+        $home->assertSee('getMenuMaxStock', false);
+
+        $allMenu = $this->get(route('menu.all'));
+        $allMenu->assertOk();
+        $allMenu->assertSee('data-stock="1"', false);
+
+        $orderJson = $this->getJson(route('nucomu.order'));
+        $orderJson->assertOk();
+        $this->assertSame(1, $orderJson->json('menus.0.stock'));
+
+        // 2. Submitting qty = 2 when stock = 1 is rejected with 422
+        $exceedSingle = $this->postJson(route('nucomu.order.store'), [
+            'customer_name' => 'Budi',
+            'customer_phone' => '081234567890',
+            'process_method' => 'kasir',
+            'dine_type' => 'take_away',
+            'items' => [
+                [
+                    'menu_id' => $menu->id,
+                    'menu_name' => $menu->name,
+                    'unit_price' => 25000,
+                    'qty' => 2,
+                    'line_total' => 50000,
+                ],
+            ],
+            'total' => 50000,
+        ]);
+        $exceedSingle->assertStatus(422)
+            ->assertJson(['success' => false]);
+        $this->assertSame(1, $menu->fresh()->stock);
+
+        // 3. Submitting two variant rows of the same menu totaling qty = 2 when stock = 1 is also rejected
+        $exceedSplit = $this->postJson(route('nucomu.order.store'), [
+            'customer_name' => 'Budi',
+            'customer_phone' => '081234567890',
+            'process_method' => 'kasir',
+            'dine_type' => 'take_away',
+            'items' => [
+                [
+                    'menu_id' => $menu->id,
+                    'menu_name' => $menu->name,
+                    'unit_price' => 25000,
+                    'qty' => 1,
+                    'options' => ['Iced'],
+                    'line_total' => 25000,
+                ],
+                [
+                    'menu_id' => $menu->id,
+                    'menu_name' => $menu->name,
+                    'unit_price' => 25000,
+                    'qty' => 1,
+                    'options' => ['Hot'],
+                    'line_total' => 25000,
+                ],
+            ],
+            'total' => 50000,
+        ]);
+        $exceedSplit->assertStatus(422)
+            ->assertJson(['success' => false]);
+        $this->assertSame(1, $menu->fresh()->stock);
+
+        // 4. CartController::add blocks adding more than stock = 1
+        $this->post(route('cart.add', $menu->slug), ['qty' => 1])
+            ->assertSessionHas('success');
+        $this->post(route('cart.add', $menu->slug), ['qty' => 1])
+            ->assertSessionHas('error');
+
+        // 5. Submitting valid qty = 1 succeeds and deducts stock to 0, then subsequent order is rejected
+        $validOrder = $this->postJson(route('nucomu.order.store'), [
+            'customer_name' => 'Budi',
+            'customer_phone' => '081234567890',
+            'process_method' => 'kasir',
+            'dine_type' => 'take_away',
+            'items' => [
+                [
+                    'menu_id' => $menu->id,
+                    'menu_name' => $menu->name,
+                    'unit_price' => 25000,
+                    'qty' => 1,
+                    'line_total' => 25000,
+                ],
+            ],
+            'total' => 25000,
+        ]);
+        $validOrder->assertOk()->assertJson(['success' => true]);
+
+        $menu->refresh();
+        $this->assertSame(0, $menu->stock);
+        $this->assertFalse($menu->is_available);
+
+        $afterOut = $this->postJson(route('nucomu.order.store'), [
+            'customer_name' => 'Sari',
+            'customer_phone' => '081234567891',
+            'process_method' => 'kasir',
+            'dine_type' => 'take_away',
+            'items' => [
+                [
+                    'menu_id' => $menu->id,
+                    'menu_name' => $menu->name,
+                    'unit_price' => 25000,
+                    'qty' => 1,
+                    'line_total' => 25000,
+                ],
+            ],
+            'total' => 25000,
+        ]);
+        $afterOut->assertStatus(422)->assertJson(['success' => false]);
     }
 }

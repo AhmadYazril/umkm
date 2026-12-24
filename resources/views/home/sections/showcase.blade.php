@@ -12,7 +12,7 @@
         <div class="showcase-ambient-grid"></div>
 
         <!-- Vertical Milestone Timeline Dots (Right Edge) -->
-        <div class="hidden sm:flex flex-col items-center space-y-3 absolute right-6 top-1/2 -translate-y-1/2 z-40 bg-white/70 backdrop-blur-md px-2 py-3 rounded-full border border-neutral-200/80 shadow-xs">
+        <div class="hidden sm:flex flex-col items-center space-y-3 absolute right-6 top-1/2 -translate-y-1/2 z-40 bg-white/70 backdrop-blur-md px-2 py-3 rounded-full border border-neutral-200/80 shadow-sm">
             <span class="showcase-timeline-dot w-2.5 h-2.5 rounded-full bg-neutral-900 transition-all duration-300"></span>
             <span class="showcase-timeline-dot w-1.5 h-1.5 rounded-full bg-neutral-300 transition-all duration-300"></span>
             <span class="showcase-timeline-dot w-1.5 h-1.5 rounded-full bg-neutral-300 transition-all duration-300"></span>
@@ -21,7 +21,7 @@
 
         <!-- Top Header Kicker (Monochrome Clean) -->
         <div class="relative z-30 text-center max-w-xl mx-auto px-4 mb-4 sm:mb-6">
-            <div class="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-neutral-900/5 border border-neutral-900/15 text-neutral-800 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest mb-2 shadow-2xs">
+            <div class="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-neutral-900/5 border border-neutral-900/15 text-neutral-800 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest mb-2 shadow-sm">
                 <span class="w-1.5 h-1.5 rounded-full bg-neutral-900"></span>
                 <span>SIGNATURE SHOWCASE &bull; RACIKAN KHAS</span>
                 <span class="w-1.5 h-1.5 rounded-full bg-neutral-900"></span>
@@ -425,10 +425,10 @@
                             3
                         </div>
                         <span class="tracker-label text-xs sm:text-sm font-medium text-neutral-400 block transition-all">
-                            Siap Disajikan
+                            Siap / Diantar
                         </span>
                         <span class="text-[10px] text-neutral-400 mt-0.5 hidden sm:block">
-                            Dine-in meja / siap diambil
+                            Dine-in meja / kurir meluncur
                         </span>
                     </div>
 

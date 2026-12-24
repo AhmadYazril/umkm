@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Admin\NotificationController;
+use App\Models\Banner;
 use App\Models\Order;
 use App\Models\Reservation;
 use App\Models\Setting;
@@ -96,7 +97,17 @@ class Modul10AdminTest extends TestCase
     {
         $admin = $this->getAdminUser();
 
-        // 1. Pending reservation
+        // 1. Expiring banner (expires in 15 minutes)
+        Banner::create([
+            'title' => 'Promo Kopi Sore Diskon 20%',
+            'media_path' => 'promo_sore.jpg',
+            'media_type' => 'image',
+            'start_time' => Carbon::now()->subHour(),
+            'end_time' => Carbon::now()->addMinutes(15),
+            'is_active' => true,
+        ]);
+
+        // 2. Pending reservation
         Reservation::create([
             'name' => 'Fulan Pengunjung',
             'phone' => '081234567890',
@@ -131,6 +142,7 @@ class Modul10AdminTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.notifications.index'));
         $response->assertStatus(200);
         $response->assertSee('Pusat Notifikasi Kafe');
+        $response->assertSee('Promo Kopi Sore Diskon 20%');
         $response->assertSee('Fulan Pengunjung');
         $response->assertSee('NCM-TEST-1001');
         $response->assertSee('Bambang Pengulas');
@@ -226,5 +238,133 @@ class Modul10AdminTest extends TestCase
         $response->assertDontSee('btnGlobalMessagePopup');
         $response->assertDontSee('adminMessagePopupDropdown');
         $response->assertDontSee('adminMessageBackdrop');
+    }
+
+    public function test_pesan_only_contains_reservations_and_notifikasi_only_contains_today_non_reservations(): void
+    {
+        $admin = $this->getAdminUser();
+
+        // Today items
+        Reservation::create([
+            'name' => 'Rani Reservasi Hari Ini',
+            'phone' => '081234567001',
+            'date' => now()->toDateString(),
+            'time' => '18:00',
+            'guests' => 4,
+            'status' => 'pending',
+        ]);
+
+        Order::create([
+            'code' => 'NCM-TODAY-101',
+            'customer_name' => 'Andi Hari Ini',
+            'customer_phone' => '081234567002',
+            'order_type' => 'dine_in',
+            'subtotal' => 25000,
+            'total' => 25000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'pending',
+        ]);
+
+        Testimonial::create([
+            'name' => 'Sari Pengulas Hari Ini',
+            'content' => 'Kopi susu enak banget.',
+            'rating' => 5,
+            'is_pinned' => false,
+            'is_active' => true,
+        ]);
+
+        Banner::create([
+            'title' => 'Promo Hari Ini Berakhir',
+            'subtitle' => 'Test',
+            'media_type' => 'image',
+            'media_path' => 'banner_today.jpg',
+            'start_time' => now()->subHours(2),
+            'end_time' => now()->subMinutes(5),
+            'is_active' => false,
+        ]);
+
+        // Yesterday items (orders, reviews, expired banners MUST NOT appear in Notifikasi)
+        $oldOrder = Order::create([
+            'code' => 'NCM-OLD-999',
+            'customer_name' => 'Pemesan Kemarin',
+            'customer_phone' => '081234567003',
+            'order_type' => 'dine_in',
+            'subtotal' => 20000,
+            'total' => 20000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'status' => 'pending',
+        ]);
+        $oldOrder->created_at = now()->subDay();
+        $oldOrder->save();
+
+        $oldReview = Testimonial::create([
+            'name' => 'Pengulas Kemarin',
+            'content' => 'Ulasan hari kemarin.',
+            'rating' => 4,
+            'is_pinned' => false,
+            'is_active' => true,
+        ]);
+        $oldReview->created_at = now()->subDay();
+        $oldReview->save();
+
+        Banner::create([
+            'title' => 'Promo Kemarin Expired',
+            'subtitle' => 'Old',
+            'media_type' => 'image',
+            'media_path' => 'banner_old.jpg',
+            'start_time' => now()->subDays(2),
+            'end_time' => now()->subDay(),
+            'is_active' => false,
+        ]);
+
+        // 1. Poll endpoint: 1 reservation in unread_messages ("Pesan"), 3 today items in unread_system ("Notifikasi")
+        $poll = $this->actingAs($admin)->get(route('admin.notifications.poll'));
+        $poll->assertOk();
+        $poll->assertJson([
+            'unread_messages' => 1,
+            'unread_system' => 3,
+            'unread_total' => 4,
+        ]);
+
+        // 2. Notification center only displays today's orders/reviews/banners and pending reservation
+        $center = $this->actingAs($admin)->get(route('admin.notifications.index'));
+        $center->assertOk();
+        $center->assertSee('Rani Reservasi Hari Ini');
+        $center->assertSee('NCM-TODAY-101');
+        $center->assertSee('Sari Pengulas Hari Ini');
+        $center->assertSee('Promo Hari Ini Berakhir');
+        $center->assertDontSee('NCM-OLD-999');
+        $center->assertDontSee('Pengulas Kemarin');
+        $center->assertDontSee('Promo Kemarin Expired');
+
+        // 3. Header popup panels: Pesan has only reservation; Notifikasi has order, review, and banner
+        $dash = $this->actingAs($admin)->get(route('admin.dashboard'));
+        $dash->assertOk();
+        $html = $dash->getContent();
+
+        $pesanStart = strpos($html, 'id="panelNotifPesan"');
+        $notifStart = strpos($html, 'id="panelNotifSistem"');
+        $footerStart = strpos($html, 'Buka Pusat Notifikasi Lengkap');
+        $this->assertNotFalse($pesanStart);
+        $this->assertNotFalse($notifStart);
+        $this->assertNotFalse($footerStart);
+
+        $pesanHtml = substr($html, $pesanStart, $notifStart - $pesanStart);
+        $notifHtml = substr($html, $notifStart, $footerStart - $notifStart);
+
+        $this->assertStringContainsString('Rani Reservasi Hari Ini', $pesanHtml);
+        $this->assertStringNotContainsString('NCM-TODAY-101', $pesanHtml);
+        $this->assertStringNotContainsString('Sari Pengulas Hari Ini', $pesanHtml);
+        $this->assertStringNotContainsString('Promo Hari Ini Berakhir', $pesanHtml);
+
+        $this->assertStringContainsString('NCM-TODAY-101', $notifHtml);
+        $this->assertStringContainsString('Sari Pengulas Hari Ini', $notifHtml);
+        $this->assertStringContainsString('Promo Hari Ini Berakhir', $notifHtml);
+        $this->assertStringNotContainsString('Rani Reservasi Hari Ini', $notifHtml);
+        $this->assertStringNotContainsString('NCM-OLD-999', $notifHtml);
+        $this->assertStringNotContainsString('Pengulas Kemarin', $notifHtml);
+        $this->assertStringNotContainsString('Promo Kemarin Expired', $notifHtml);
     }
 }
