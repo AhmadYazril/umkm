@@ -10,11 +10,44 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class BannerAdminTest extends TestCase
 {
     use RefreshDatabase;
+
+    /**
+     * Snapshot pre-existing banner files so tests never leave dummy uploads on disk.
+     *
+     * @var array<string, bool>
+     */
+    private array $preExistingBannerUploads = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->preExistingBannerUploads = [];
+        foreach (File::glob(public_path('uploads/banners/*')) ?: [] as $file) {
+            $real = realpath($file);
+            if ($real !== false) {
+                $this->preExistingBannerUploads[$real] = true;
+            }
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (File::glob(public_path('uploads/banners/*')) ?: [] as $file) {
+            $real = realpath($file);
+            if ($real !== false && ! isset($this->preExistingBannerUploads[$real]) && is_file($real)) {
+                @unlink($real);
+            }
+        }
+
+        parent::tearDown();
+    }
 
     private function getAdminUser(): User
     {

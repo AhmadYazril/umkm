@@ -11,11 +11,44 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class OrderTahap8aTest extends TestCase
 {
     use RefreshDatabase;
+
+    /**
+     * Snapshot pre-existing QRIS files so tests clean up dummy uploads.
+     *
+     * @var array<string, bool>
+     */
+    private array $preExistingQrisUploads = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->preExistingQrisUploads = [];
+        foreach (File::glob(public_path('uploads/qris/*')) ?: [] as $file) {
+            $real = realpath($file);
+            if ($real !== false) {
+                $this->preExistingQrisUploads[$real] = true;
+            }
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (File::glob(public_path('uploads/qris/*')) ?: [] as $file) {
+            $real = realpath($file);
+            if ($real !== false && ! isset($this->preExistingQrisUploads[$real]) && is_file($real)) {
+                @unlink($real);
+            }
+        }
+
+        parent::tearDown();
+    }
 
     private function getAdminUser(): User
     {

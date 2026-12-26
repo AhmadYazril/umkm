@@ -12,12 +12,49 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class Modul10AdminTest extends TestCase
 {
     use RefreshDatabase;
+
+    /**
+     * Snapshot pre-existing avatar/branding files so tests clean up dummy uploads.
+     *
+     * @var array<string, bool>
+     */
+    private array $preExistingUploadFiles = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->preExistingUploadFiles = [];
+        foreach (['uploads/avatars/*', 'uploads/branding/*'] as $pattern) {
+            foreach (File::glob(public_path($pattern)) ?: [] as $file) {
+                $real = realpath($file);
+                if ($real !== false) {
+                    $this->preExistingUploadFiles[$real] = true;
+                }
+            }
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (['uploads/avatars/*', 'uploads/branding/*'] as $pattern) {
+            foreach (File::glob(public_path($pattern)) ?: [] as $file) {
+                $real = realpath($file);
+                if ($real !== false && ! isset($this->preExistingUploadFiles[$real]) && is_file($real)) {
+                    @unlink($real);
+                }
+            }
+        }
+
+        parent::tearDown();
+    }
 
     private function getAdminUser(): User
     {
