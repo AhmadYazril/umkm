@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\HelpController as AdminHelpController;
 use App\Http\Controllers\Admin\MenuController as AdminMenuController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Admin\OpeningController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
@@ -29,7 +30,10 @@ use Illuminate\Support\Facades\Route;
 // ─────────────────────────────────────────────
 //  PUBLIC ROUTES — NUCOMU CAFE (MATCHING NYOBA)
 // ─────────────────────────────────────────────
-Route::get('/', [NucomuController::class, 'index'])->name('home');
+Route::get('/', [NucomuController::class, 'aboutPage'])->name('about');
+Route::get('/about', [NucomuController::class, 'aboutPage'])->name('about.page');
+Route::get('/home', [NucomuController::class, 'index'])->name('home');
+Route::get('/beranda', fn () => redirect()->route('home', status: 301))->name('home.legacy');
 Route::get('/api/about-media', [AboutController::class, 'getPublicMedia'])->name('api.about-media');
 Route::get('/api/site-settings/theme', [SiteThemeController::class, 'show'])->name('api.site-settings.theme');
 Route::get('/menu', [NucomuController::class, 'allMenu'])->name('menu.all');
@@ -54,9 +58,12 @@ Route::get('/lacak-pesanan', [OrderController::class, 'track'])->name('order.tra
 
 // Halaman Statis
 Route::get('/galeri', [PageController::class, 'gallery'])->name('gallery');
+Route::get('/gallery', [PageController::class, 'gallery'])->name('gallery.alias');
 Route::get('/fasilitas', [PageController::class, 'facilities'])->name('facilities');
+Route::get('/facilities', fn () => redirect()->route('facilities', status: 301));
 Route::get('/reservasi', [PageController::class, 'reservation'])->name('reservation');
 Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact.alias');
 Route::get('/event', [PageController::class, 'events'])->name('events');
 Route::get('/layanan', [PageController::class, 'services'])->name('services');
 
@@ -128,9 +135,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/preview-desain', [BannerController::class, 'previewDesign'])->name('preview.design');
         Route::get('/preview-judul', [BannerController::class, 'previewDesign'])->name('preview.judul');
 
+        // 1B. Pembukaan (Animasi Pembukaan / Opening Stage)
+        Route::get('/pembukaan', [OpeningController::class, 'index'])->name('opening.index');
+        Route::post('/pembukaan', [OpeningController::class, 'update'])->name('opening.update');
+        Route::post('/pembukaan/media-chunk', [OpeningController::class, 'uploadChunk'])->name('opening.media.chunk');
+        Route::post('/pembukaan/reset', [OpeningController::class, 'reset'])->name('opening.reset');
+
         // 2. About / Tentang Cafe
         Route::get('/about', [AboutController::class, 'index'])->name('about.index');
         Route::post('/about', [AboutController::class, 'update'])->name('about.update');
+        Route::post('/about/media-chunk', [AboutController::class, 'uploadChunk'])->name('about.media.chunk');
+        Route::post('/about/cinematic/reset', [AboutController::class, 'resetCinematicVideo'])->name('about.cinematic.reset');
         Route::match(['put', 'post'], '/about/media/{slot}', [AboutController::class, 'updateSlot'])->name('about.media.update');
         Route::post('/about/media/{slot}/reset', [AboutController::class, 'resetSlot'])->name('about.media.reset');
 

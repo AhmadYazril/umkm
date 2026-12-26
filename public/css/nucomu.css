@@ -137,6 +137,46 @@
     --navbar-scrolled-cart-border: rgba(0, 0, 0, 0.15);
     --navbar-scrolled-badge-bg: #FFFFFF;
     --navbar-scrolled-badge-text: #111111;
+
+    /* About Cinematic Stage & NOC Navbar / Drawer (Shadowless Transparent Video Stage) */
+    --about-stage-bg: #141210;
+    --about-border: rgba(255, 255, 255, 0.08);
+    --about-scrim: none;
+    --about-feather: none;
+    --about-eyebrow-color: rgba(245, 240, 234, 0.90);
+    --about-title-color: #FAF7F2;
+    --about-headline-color: #FAF7F2;
+    --about-p1-color: #F5EFE8;
+    --about-p2-color: #F0EAE2;
+    --about-p3-color: #E2DBD2;
+    --about-cta-color: #FAF7F2;
+    --about-cta-hover-color: #FFFFFF;
+
+    --noc-nav-bg: transparent;
+    --noc-nav-border: rgba(255, 255, 255, 0.12);
+    --noc-nav-logo-filter: brightness(0) invert(1);
+    --noc-nav-icon-color: rgba(255, 255, 255, 0.94);
+    --noc-nav-icon-hover: #FFFFFF;
+    --noc-nav-cart-bg: rgba(255, 255, 255, 0.14);
+    --noc-nav-cart-text: #FFFFFF;
+    --noc-nav-cart-border: rgba(255, 255, 255, 0.28);
+    --noc-nav-cart-hover-bg: rgba(255, 255, 255, 0.24);
+    --noc-nav-badge-bg: #FFFFFF;
+    --noc-nav-badge-text: #141210;
+    --noc-drawer-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(246, 245, 242, 0.94) 100%);
+    --noc-drawer-fallback-bg: rgba(250, 249, 247, 0.98);
+    --noc-drawer-border: rgba(0, 0, 0, 0.09);
+    --noc-drawer-shadow: -18px 0 48px rgba(0, 0, 0, 0.14);
+    --noc-drawer-text: #191919;
+    --noc-drawer-close: rgba(25, 25, 25, 0.72);
+    --noc-drawer-close-hover: #000000;
+    --noc-drawer-close-hover-bg: rgba(0, 0, 0, 0.06);
+    --noc-drawer-link-color: rgba(25, 25, 25, 0.84);
+    --noc-drawer-link-hover-color: #000000;
+    --noc-drawer-link-hover-bg: rgba(0, 0, 0, 0.05);
+    --noc-drawer-hairline: rgba(0, 0, 0, 0.14);
+    --noc-drawer-muted: rgba(25, 25, 25, 0.56);
+    --noc-drawer-focus: rgba(25, 25, 25, 0.72);
 }
 
 /* ==========================================================================
@@ -248,7 +288,7 @@
     --navbar-hero-badge-bg: #111111;
     --navbar-hero-badge-text: #F5F5F5;
 
-    /* Condition 2: Melewati hero / Section terang (.navbar--scrolled) */
+    /* Dark Theme Condition 2: Melewati hero / Section terang (.navbar--scrolled) */
     --navbar-scrolled-bg: var(--navbar-section-bg, #FFFFFF);
     --navbar-scrolled-blur: 0px;
     --navbar-scrolled-border: rgba(0, 0, 0, 0.08);
@@ -263,6 +303,46 @@
     --navbar-scrolled-cart-border: rgba(17, 17, 17, 0.20);
     --navbar-scrolled-badge-bg: #FFFFFF;
     --navbar-scrolled-badge-text: #111111;
+
+    /* About Cinematic Stage & NOC Navbar / Drawer (Dark Theme — Shadowless Transparent) */
+    --about-stage-bg: #0C0C0C;
+    --about-border: rgba(255, 255, 255, 0.10);
+    --about-scrim: none;
+    --about-feather: none;
+    --about-eyebrow-color: rgba(222, 214, 204, 0.90);
+    --about-title-color: #FAF7F2;
+    --about-headline-color: #FAF7F2;
+    --about-p1-color: #F5EFE8;
+    --about-p2-color: #F0EAE2;
+    --about-p3-color: #DDD5CB;
+    --about-cta-color: #FAF7F2;
+    --about-cta-hover-color: #FFFFFF;
+
+    --noc-nav-bg: transparent;
+    --noc-nav-border: rgba(255, 255, 255, 0.10);
+    --noc-nav-logo-filter: brightness(0) invert(1);
+    --noc-nav-icon-color: rgba(255, 255, 255, 0.94);
+    --noc-nav-icon-hover: #FFFFFF;
+    --noc-nav-cart-bg: rgba(255, 255, 255, 0.14);
+    --noc-nav-cart-text: #FFFFFF;
+    --noc-nav-cart-border: rgba(255, 255, 255, 0.26);
+    --noc-nav-cart-hover-bg: rgba(255, 255, 255, 0.24);
+    --noc-nav-badge-bg: #FFFFFF;
+    --noc-nav-badge-text: #141210;
+    --noc-drawer-bg: linear-gradient(180deg, rgba(36, 33, 30, 0.80) 0%, rgba(16, 15, 14, 0.88) 100%);
+    --noc-drawer-fallback-bg: rgba(20, 18, 16, 0.96);
+    --noc-drawer-border: rgba(255, 255, 255, 0.14);
+    --noc-drawer-shadow: -18px 0 48px rgba(0, 0, 0, 0.42);
+    --noc-drawer-text: #FAF8F5;
+    --noc-drawer-close: rgba(255, 255, 255, 0.75);
+    --noc-drawer-close-hover: #FFFFFF;
+    --noc-drawer-close-hover-bg: rgba(255, 255, 255, 0.10);
+    --noc-drawer-link-color: rgba(255, 255, 255, 0.88);
+    --noc-drawer-link-hover-color: #FFFFFF;
+    --noc-drawer-link-hover-bg: rgba(255, 255, 255, 0.06);
+    --noc-drawer-hairline: rgba(255, 255, 255, 0.45);
+    --noc-drawer-muted: rgba(255, 255, 255, 0.55);
+    --noc-drawer-focus: rgba(255, 255, 255, 0.85);
 }
 
 @media (prefers-contrast: more) {
@@ -473,10 +553,9 @@ p {
 }
 
 /* ==========================================================================
-   Navbar Adaptive Frosted Glass & Section-Based State Transitions
-   - Base / Default & Condition 2 (.navbar--scrolled): Clean solid light bar matching underlying section
-   - Condition 1 (.navbar--over-hero): Clean solid dark bar over dark hero/section
-   - Visibility (.navbar-visible / .navbar-hidden): Hide on scroll down, show on scroll up
+   Navbar Adaptive Section-Based State Transitions
+   - Halaman Utama (/beranda) & umum: Navbar klasik (solid/section-adaptive + flush-hero)
+   - Halaman About (/, .navbar--noc): Gaya NOC Coffee (frosted glass blur transparan + logo tengah)
    ========================================================================== */
 #main-navbar {
     position: fixed;
@@ -527,7 +606,7 @@ p {
     color: var(--navbar-scrolled-text-hover);
 }
 
-/* Base Cart Button Defaults */
+/* Base Cart Button Defaults (Classic) */
 #main-navbar .nav-cart-btn {
     background-color: var(--navbar-scrolled-cart-bg);
     color: var(--navbar-scrolled-cart-text);
@@ -562,20 +641,20 @@ p {
 }
 
 #main-navbar.navbar--over-hero .desktop-nav-link {
-    color: var(--navbar-hero-text); /* rgba(255, 255, 255, 0.72) */
+    color: var(--navbar-hero-text);
 }
 
 #main-navbar.navbar--over-hero .desktop-nav-link:hover {
-    color: var(--navbar-hero-text-hover); /* #FFFFFF */
+    color: var(--navbar-hero-text-hover);
 }
 
 #main-navbar.navbar--over-hero .desktop-nav-link.active {
-    color: var(--navbar-hero-text-active); /* #FFFFFF */
+    color: var(--navbar-hero-text-active);
     font-weight: 700;
 }
 
 #main-navbar.navbar--over-hero .nav-link::after {
-    background-color: var(--navbar-hero-underline); /* #FFFFFF */
+    background-color: var(--navbar-hero-underline);
 }
 
 #main-navbar.navbar--over-hero .mobile-hamburger-btn,
@@ -679,26 +758,26 @@ p {
 #main-navbar.navbar--scrolled .desktop-nav-link,
 #main-navbar.navbar-scrolled .desktop-nav-link,
 #main-navbar.navbar--past-hero .desktop-nav-link {
-    color: var(--navbar-scrolled-text); /* #4A4A4A */
+    color: var(--navbar-scrolled-text);
 }
 
 #main-navbar.navbar--scrolled .desktop-nav-link:hover,
 #main-navbar.navbar-scrolled .desktop-nav-link:hover,
 #main-navbar.navbar--past-hero .desktop-nav-link:hover {
-    color: var(--navbar-scrolled-text-hover); /* #111111 */
+    color: var(--navbar-scrolled-text-hover);
 }
 
 #main-navbar.navbar--scrolled .desktop-nav-link.active,
 #main-navbar.navbar-scrolled .desktop-nav-link.active,
 #main-navbar.navbar--past-hero .desktop-nav-link.active {
-    color: var(--navbar-scrolled-text-active); /* #111111 */
+    color: var(--navbar-scrolled-text-active);
     font-weight: 700;
 }
 
 #main-navbar.navbar--scrolled .nav-link::after,
 #main-navbar.navbar-scrolled .nav-link::after,
 #main-navbar.navbar--past-hero .nav-link::after {
-    background-color: var(--navbar-scrolled-underline); /* #111111 */
+    background-color: var(--navbar-scrolled-underline);
 }
 
 #main-navbar.navbar--scrolled .mobile-hamburger-btn,
@@ -745,9 +824,7 @@ p {
 }
 
 /* ==========================================================================
-   Kondisi Top-Hero (.navbar--flush-hero): Hero/banner tepat di bawah navbar
-   - Menyesuaikan warna latar navbar dengan --hero-bg-color slide/banner aktif
-   - Saat di-scroll melewati hero, kembali ke frosted glass tembus pandang
+   Kondisi Top-Hero (.navbar--flush-hero): Hero/banner tepat di bawah navbar Beranda
    ========================================================================== */
 #main-navbar.navbar--flush-hero.navbar--over-hero,
 #main-navbar.navbar--flush-hero.navbar--scrolled,
@@ -771,6 +848,211 @@ p {
 #main-navbar.navbar--flush-hero.navbar-scrolled,
 #main-navbar.navbar--flush-hero.navbar--past-hero {
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+#main-navbar.navbar--flush-hero.navbar--scrolled #navbar-brand-logo,
+#main-navbar.navbar--flush-hero.navbar-scrolled #navbar-brand-logo,
+#main-navbar.navbar--flush-hero.navbar--past-hero #navbar-brand-logo,
+#main-navbar.navbar--flush-hero.navbar--scrolled a[aria-label="Nucomu Cafe"] img,
+#main-navbar.navbar--flush-hero.navbar-scrolled a[aria-label="Nucomu Cafe"] img,
+#main-navbar.navbar--flush-hero.navbar--past-hero a[aria-label="Nucomu Cafe"] img {
+    filter: none;
+}
+
+#main-navbar.navbar--flush-hero.navbar--scrolled .desktop-nav-link,
+#main-navbar.navbar--flush-hero.navbar-scrolled .desktop-nav-link,
+#main-navbar.navbar--flush-hero.navbar--past-hero .desktop-nav-link {
+    color: #4A4A4A;
+}
+
+#main-navbar.navbar--flush-hero.navbar--scrolled .desktop-nav-link:hover,
+#main-navbar.navbar--flush-hero.navbar-scrolled .desktop-nav-link:hover,
+#main-navbar.navbar--flush-hero.navbar--past-hero .desktop-nav-link:hover,
+#main-navbar.navbar--flush-hero.navbar--scrolled .desktop-nav-link.active,
+#main-navbar.navbar--flush-hero.navbar-scrolled .desktop-nav-link.active,
+#main-navbar.navbar--flush-hero.navbar--past-hero .desktop-nav-link.active {
+    color: #111111;
+}
+
+#main-navbar.navbar--flush-hero.navbar--scrolled .nav-link::after,
+#main-navbar.navbar--flush-hero.navbar-scrolled .nav-link::after,
+#main-navbar.navbar--flush-hero.navbar--past-hero .nav-link::after {
+    background-color: #111111;
+}
+
+#main-navbar.navbar--flush-hero.navbar--scrolled .mobile-hamburger-btn,
+#main-navbar.navbar--flush-hero.navbar--scrolled .mobile-hamburger-btn:hover,
+#main-navbar.navbar--flush-hero.navbar--scrolled button[aria-label="Buka Menu Navigasi"],
+#main-navbar.navbar--flush-hero.navbar--scrolled button[aria-label="Buka Menu Navigasi"]:hover {
+    color: #111111;
+}
+
+#main-navbar.navbar--flush-hero.navbar--scrolled .nav-cart-btn {
+    background-color: #111111;
+    color: #FFFFFF;
+    border-color: rgba(0, 0, 0, 0.15);
+}
+
+#main-navbar.navbar--flush-hero.navbar--scrolled .nav-cart-btn:hover {
+    background-color: #222222;
+    color: #FFFFFF;
+}
+
+#main-navbar.navbar--flush-hero.navbar--scrolled .nav-cart-btn #nav-cart-badge,
+#main-navbar.navbar--flush-hero.navbar--scrolled .nav-cart-btn #mobile-nav-cart-badge {
+    background-color: #FFFFFF;
+    color: #111111;
+}
+
+/* ==========================================================================
+   NOC COFFEE STYLE NAVBAR KHUSUS HALAMAN ABOUT (#main-navbar.navbar--noc)
+   ========================================================================== */
+#main-navbar.navbar--noc,
+#main-navbar.navbar--noc.navbar--over-hero,
+#main-navbar.navbar--noc.navbar--over-hero.navbar--over-about,
+#main-navbar.navbar--noc.navbar--scrolled,
+#main-navbar.navbar--noc.navbar--scrolled.navbar--over-about {
+    background-color: transparent;
+    backdrop-filter: blur(22px) saturate(135%);
+    -webkit-backdrop-filter: blur(22px) saturate(135%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: none;
+}
+
+#main-navbar.navbar--noc #navbar-brand-logo,
+#main-navbar.navbar--noc a[aria-label="Nucomu Cafe"] img {
+    filter: var(--noc-nav-logo-filter);
+}
+
+#main-navbar.navbar--noc .mobile-hamburger-btn,
+#main-navbar.navbar--noc button[aria-label="Buka Menu Navigasi"] {
+    color: var(--noc-nav-icon-color);
+}
+
+#main-navbar.navbar--noc .mobile-hamburger-btn:hover,
+#main-navbar.navbar--noc button[aria-label="Buka Menu Navigasi"]:hover {
+    color: var(--noc-nav-icon-hover);
+}
+
+#main-navbar.navbar--noc .nav-cart-btn {
+    background-color: var(--noc-nav-cart-bg);
+    color: var(--noc-nav-cart-text);
+    border: 1px solid var(--noc-nav-cart-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+#main-navbar.navbar--noc .nav-cart-btn:hover {
+    background-color: var(--noc-nav-cart-hover-bg);
+    color: var(--noc-nav-cart-text);
+}
+
+#main-navbar.navbar--noc .nav-cart-btn #nav-cart-badge {
+    background-color: var(--noc-nav-badge-bg);
+    color: var(--noc-nav-badge-text);
+}
+
+/* ==========================================================================
+   NOC Coffee Inspired Smoked Translucent Slide-Out Navigation Drawer
+   ========================================================================== */
+.noc-drawer-panel {
+    background: var(--noc-drawer-bg);
+    backdrop-filter: blur(32px) saturate(125%);
+    -webkit-backdrop-filter: blur(32px) saturate(125%);
+    border-left: 1px solid var(--noc-drawer-border);
+    box-shadow: var(--noc-drawer-shadow);
+    color: var(--noc-drawer-text);
+    transition-duration: 340ms;
+}
+
+@supports not (backdrop-filter: blur(2px)) {
+    .noc-drawer-panel {
+        background: var(--noc-drawer-fallback-bg);
+    }
+}
+
+.noc-drawer-close {
+    color: var(--noc-drawer-close);
+}
+
+.noc-drawer-close:hover {
+    color: var(--noc-drawer-close-hover);
+    background-color: var(--noc-drawer-close-hover-bg);
+}
+
+.noc-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    padding: 11px 6px;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: var(--noc-drawer-link-color);
+    border-radius: 10px;
+    transition: color 0.2s ease, transform 0.22s ease, background-color 0.2s ease;
+}
+
+.noc-drawer-link:hover {
+    color: var(--noc-drawer-link-hover-color);
+    transform: translateX(4px);
+    background-color: var(--noc-drawer-link-hover-bg);
+}
+
+.noc-drawer-link.active,
+.noc-drawer-link.is-active {
+    color: var(--noc-drawer-link-hover-color);
+    font-weight: 600;
+}
+
+.noc-drawer-icon {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    opacity: 0.92;
+}
+
+.noc-drawer-hairline {
+    border-top: 1px solid var(--noc-drawer-hairline);
+}
+
+.noc-drawer-sublink {
+    display: flex;
+    align-items: center;
+    padding: 13px 4px;
+    font-family: var(--font-sans);
+    font-size: 15.5px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--noc-drawer-link-color);
+    transition: color 0.2s ease, padding-left 0.2s ease;
+}
+
+.noc-drawer-sublink:hover,
+.noc-drawer-sublink.active {
+    color: var(--noc-drawer-link-hover-color);
+    padding-left: 8px;
+}
+
+.noc-drawer-social-wrap {
+    color: var(--noc-drawer-link-color);
+}
+
+.noc-drawer-social-link:hover {
+    color: var(--noc-drawer-link-hover-color);
+}
+
+.noc-drawer-muted {
+    color: var(--noc-drawer-muted);
+}
+
+#mobile-drawer a:focus-visible,
+#mobile-drawer button:focus-visible {
+    outline: 2px solid var(--noc-drawer-focus);
+    outline-offset: 2px;
+    border-radius: 6px;
 }
 
 /* Saat slide/poster hero aktif bertema TERANG (sampled top bar cerah), pakai teks & logo gelap */
@@ -1012,8 +1294,11 @@ p {
 }
 
 /* Scroll offset for fixed/sticky navbar */
+#about {
+    scroll-margin-top: 0;
+}
 #home,
-#about,
+#facilities,
 #menu,
 #gallery,
 #layanan,
@@ -1022,7 +1307,7 @@ p {
 }
 @media (min-width: 640px) {
     #home,
-    #about,
+    #facilities,
     #menu,
     #gallery,
     #layanan,
@@ -1032,7 +1317,7 @@ p {
 }
 @media (min-width: 1024px) {
     #home,
-    #about,
+    #facilities,
     #menu,
     #gallery,
     #layanan,
@@ -2183,17 +2468,136 @@ p {
 #our-story-section .story-delay-2,
 .story-delay-2 { transition-delay: 0.14s; }  /* 2. Headline */
 #our-story-section .story-delay-3,
-.story-delay-3 { transition-delay: 0.28s; }  /* 3. Deskripsi Paragraf 1 */
+.story-delay-3 { transition-delay: 0.22s; }  /* 3. Deskripsi Paragraf 1 */
 #our-story-section .story-delay-4,
-.story-delay-4 { transition-delay: 0.36s; }  /* 4. Garis Pemisah */
+.story-delay-4 { transition-delay: 0.30s; }  /* 4. Deskripsi Paragraf 2 */
 #our-story-section .story-delay-5,
-.story-delay-5 { transition-delay: 0.44s; }  /* 5. Deskripsi Paragraf 2 */
+.story-delay-5 { transition-delay: 0.38s; }  /* 5. Paragraf 3 / Aksi */
 #our-story-section .story-delay-6,
-.story-delay-6 { transition-delay: 0.54s; }  /* 6. Tagline */
+.story-delay-6 { transition-delay: 0.46s; }  /* 6. Tagline */
 #our-story-section .story-delay-text-1,
-.story-delay-text-1 { transition-delay: 1.28s; } /* Teks Manifesto setelah 5 foto & video muncul */
+.story-delay-text-1 { transition-delay: 0.24s; }
 #our-story-section .story-delay-text-2,
-.story-delay-text-2 { transition-delay: 1.48s; } /* Paragraf penjelas setelah manifesto */
+.story-delay-text-2 { transition-delay: 0.34s; }
+
+/* ==========================================================================
+   ABOUT CINEMATIC STORYTELLING STAGE (100VH FULL SCREEN — INSPIRED BY NOC COFFEE)
+   ========================================================================== */
+.about-cinema-section {
+    background-color: var(--about-stage-bg);
+    border-color: var(--about-border);
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: 0;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.about-cinema-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.about-cinema-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--about-stage-bg);
+}
+
+.about-mobile-scrim {
+    display: none;
+}
+
+.about-cinema-poster,
+.about-cinema-video {
+    transition: opacity 0.65s ease;
+}
+
+.about-cinema-scrim,
+.about-cinema-feather {
+    display: none;
+    background: none;
+    box-shadow: none;
+}
+
+.about-cinema-content {
+    margin-top: 0;
+}
+
+/* Scrollable Narrative Viewport on Far Right (Minimalist NOC-style Vertical Mist Fade) */
+.about-story-scroller {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    outline: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, rgba(0, 0, 0, 0.42) 86%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 62%, rgba(0, 0, 0, 0.42) 86%, transparent 100%);
+}
+
+.about-story-scroller.is-scrolled {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 12%, #000 26%, #000 68%, rgba(0, 0, 0, 0.42) 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 12%, #000 26%, #000 68%, rgba(0, 0, 0, 0.42) 88%, transparent 100%);
+}
+
+.about-story-scroller.is-scrolled.is-at-end,
+.about-story-scroller.is-at-end:not(.is-scrolled) {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 14%, #000 30%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 14%, #000 30%, #000 100%);
+}
+
+.about-story-scroller:not(.is-scrolled).is-at-end {
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.about-story-scroller::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.about-word {
+    display: inline-block;
+    opacity: var(--word-opacity, 1);
+    filter: blur(var(--word-blur, 0px));
+    transition: opacity 0.14s linear, filter 0.14s linear;
+}
+
+.about-enter-cta-wrap {
+    opacity: var(--cta-opacity, 1);
+    filter: blur(var(--cta-blur, 0px));
+    transform: translate3d(0, var(--cta-y, 0px), 0);
+    transition: opacity 0.28s ease, filter 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, filter, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about-story-beat,
+    .about-story-beat[data-story-beat],
+    .about-word,
+    .about-enter-cta-wrap {
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+        transition: none !important;
+        pointer-events: auto !important;
+    }
+    .about-story-scroller,
+    .about-story-scroller.is-scrolled,
+    .about-story-scroller.is-at-end {
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+    }
+}
 
 @media (max-width: 639px) {
     #our-story-section .story-anim-photo,
@@ -2857,7 +3261,7 @@ p {
 }
 
 /* ==========================================================================
-   NUCOMU OPENING INTRO / PRELOADER (MODERN ELEGANT MONOCHROME)
+   NUCOMU OPENING EXPERIENCE (NOC COFFEE INSPIRED LIQUID PORTAL & MOTION)
    ========================================================================== */
 html.nucomu-intro-seen #nucomu-intro-overlay {
     display: none !important;
@@ -2868,12 +3272,18 @@ html.nucomu-intro-active body {
     overflow: hidden !important;
 }
 
-/* Pause background animations behind the opaque intro curtain so GPU/CPU stay dedicated to 60fps intro playback */
-html.nucomu-intro-active main *,
-html.nucomu-intro-active main *::before,
-html.nucomu-intro-active main *::after,
-html.nucomu-intro-active #main-navbar {
+/* Pause decorative main animations behind intro curtain, resuming immediately as outro leaves */
+html.nucomu-intro-active:not(.nucomu-intro-leaving) main *,
+html.nucomu-intro-active:not(.nucomu-intro-leaving) main *::before,
+html.nucomu-intro-active:not(.nucomu-intro-leaving) main *::after,
+html.nucomu-intro-active:not(.nucomu-intro-leaving) #main-navbar {
     animation-play-state: paused !important;
+}
+
+/* Prevent accidental scroll or touch momentum bleeding into About while Opening is active */
+html.nucomu-intro-active #about-story-scroller,
+html.nucomu-intro-active #about-enter-home-btn {
+    pointer-events: none !important;
 }
 
 .nucomu-intro-overlay {
@@ -2886,41 +3296,157 @@ html.nucomu-intro-active #main-navbar {
     align-items: center;
     justify-content: center;
     contain: layout style paint;
-    will-change: transform;
-    transform: translate3d(0, 0, 0);
+    touch-action: none;
+    overscroll-behavior: none;
+    will-change: opacity, transform;
+    transform: translate3d(0, 0, 0) scale(1);
     backface-visibility: hidden;
-    transition: transform 0.75s cubic-bezier(0.76, 0, 0.24, 1);
+    transition: opacity 0.68s cubic-bezier(0.37, 0, 0.63, 1),
+                transform 0.72s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-.nucomu-intro-content {
+/* Subtle frosted top continuity header matching #main-navbar.navbar--noc */
+.nucomu-intro-topbar {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    background-color: transparent;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+    transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.6s ease;
+}
+
+html.nucomu-intro-play .nucomu-intro-topbar {
+    opacity: 1;
     transform: translate3d(0, 0, 0);
-    will-change: transform, opacity;
-    transition: opacity 0.35s ease,
-                transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Outro: Tirai terangkat ke atas (pure GPU translate3d) selama 0.75s */
+html.nucomu-intro-portal-open .nucomu-intro-topbar {
+    border-bottom-color: rgba(255, 255, 255, 0.10);
+}
+
+.nucomu-intro-topbar-label {
+    color: var(--text-muted);
+    transition: color 1.2s ease 0s;
+}
+
+html.nucomu-intro-portal-open .nucomu-intro-topbar-label {
+    color: rgba(250, 247, 242, 0.86);
+}
+
+/* Layer 1: Always-Active Fullscreen Video Stage + Soft Slow Feathered Mist Curtain */
+.nucomu-intro-portal {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.nucomu-intro-video {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    will-change: transform, opacity;
+    transition: opacity 0.6s ease,
+                transform 3.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+html.nucomu-intro-portal-open .nucomu-intro-video {
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.nucomu-intro-poster {
+    transition: opacity 0.4s ease;
+}
+
+.nucomu-intro-portal-scrim {
+    background:
+        radial-gradient(circle at 50% 46%, rgba(20, 16, 13, 0.30) 0%, rgba(20, 16, 13, 0.22) 55%, rgba(16, 14, 12, 0.42) 100%),
+        linear-gradient(180deg, rgba(16, 14, 12, 0.24) 0%, rgba(16, 14, 12, 0.08) 45%, rgba(16, 14, 12, 0.44) 100%);
+}
+
+/* Soft Feathered Radial Mist (Lightweight layer size so mobile GPU stays 60fps) */
+.nucomu-intro-mist {
+    position: absolute;
+    inset: -35vmax;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 50% 48%,
+        rgba(249, 249, 249, 0) 0%,
+        rgba(249, 249, 249, 0.20) 18%,
+        rgba(249, 249, 249, 0.86) 36%,
+        var(--intro-bg) 56%,
+        var(--intro-bg) 100%
+    );
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.52);
+    will-change: transform, opacity;
+    transition: transform 2.2s cubic-bezier(0.28, 0.05, 0.22, 1),
+                opacity 1.75s cubic-bezier(0.37, 0, 0.63, 1) 0.2s;
+}
+
+[data-theme="dark"] .nucomu-intro-mist,
+.dark .nucomu-intro-mist {
+    background: radial-gradient(
+        circle at 50% 48%,
+        rgba(12, 12, 12, 0) 0%,
+        rgba(12, 12, 12, 0.22) 18%,
+        rgba(12, 12, 12, 0.88) 36%,
+        var(--intro-bg) 56%,
+        var(--intro-bg) 100%
+    );
+}
+
+html.nucomu-intro-portal-open .nucomu-intro-mist {
+    transform: translate3d(0, 0, 0) scale(1.65);
+    opacity: 0;
+}
+
+/* Base Monochrome Curtain (Covers video at t=0, then slowly melts into soft radial mist reveal) */
+.nucomu-intro-curtain {
+    background-color: var(--intro-bg);
+    opacity: 1;
+    will-change: opacity;
+    transition: opacity 1.65s cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+html.nucomu-intro-portal-open .nucomu-intro-curtain {
+    opacity: 0;
+}
+
+/* Layer 2: Center Emblem & Wordmark */
+.nucomu-intro-content {
+    transform: translate3d(0, 0, 0) scale(1);
+    will-change: transform, opacity;
+    transition: opacity 0.85s cubic-bezier(0.37, 0, 0.63, 1),
+                transform 0.95s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* Outro Dissolve into About: Center logo glides toward center NOC navbar & curtain crossfades out */
 .nucomu-intro-overlay.is-leaving {
-    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.015);
     pointer-events: none;
 }
 
-.nucomu-intro-overlay.is-leaving .nucomu-intro-content,
-.nucomu-intro-overlay.is-leaving .nucomu-intro-skip {
+.nucomu-intro-overlay.is-leaving .nucomu-intro-content {
     opacity: 0;
-    transform: translate3d(0, -16px, 0);
+    transform: translate3d(0, -30px, 0) scale(0.94);
 }
 
-/* Skip / Quick Outro: Fade out cepat 0.32s */
+.nucomu-intro-overlay.is-leaving .nucomu-intro-cue,
+.nucomu-intro-overlay.is-leaving .nucomu-intro-topbar {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+}
+
+/* Skip / Quick Outro: Smooth fast dissolve 0.36s */
 .nucomu-intro-overlay.is-fading {
     opacity: 0;
     pointer-events: none;
     will-change: opacity;
-    transition: opacity 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.36s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .nucomu-intro-svg {
-    width: min(70vw, 280px);
+    width: min(56vw, 224px);
     height: auto;
     overflow: visible;
     transform: translateZ(0);
@@ -2929,11 +3455,11 @@ html.nucomu-intro-active #main-navbar {
 
 @media (min-width: 640px) {
     .nucomu-intro-svg {
-        width: min(60vw, 20rem);
+        width: min(46vw, 17.5rem);
     }
 }
 
-/* Ring Tipis Luar (1.5px, drawn 0 to 1.15s) */
+/* Ring Tipis Luar (0.00s - 0.68s draw + gentle breath expansion when portal opens) */
 .intro-ring {
     fill: none;
     stroke: var(--intro-ring);
@@ -2941,56 +3467,170 @@ html.nucomu-intro-active #main-navbar {
     stroke-dasharray: 1004;
     stroke-dashoffset: 1004;
     transform-origin: 109px 118px;
-    transform: rotate(-90deg);
+    transform: rotate(-90deg) scale(1);
     opacity: 0;
+    transition: stroke 1.0s ease 0s, transform 1.8s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.6s ease;
 }
 
 html.nucomu-intro-play .intro-ring {
-    animation: intro-draw-ring 1.15s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+    animation: intro-draw-ring 0.68s cubic-bezier(0.33, 1, 0.68, 1) forwards;
 }
 
-/* Goresan Logo Mark (drawn 0.45s to 1.85s, stroke-linecap: round) */
+html.nucomu-intro-portal-open .intro-ring {
+    stroke: rgba(250, 247, 242, 0.42);
+    transform: rotate(-45deg) scale(1.22);
+}
+
+/* Goresan Logo Mark n + u Kongruen (0.08s - 0.78s sequential draw; shifts smoothly to warm ivory on portal open) */
 .intro-mark {
     fill: none;
     stroke: var(--intro-mark);
-    stroke-width: 12;
+    stroke-width: 14;
     stroke-dasharray: 1004;
     stroke-dashoffset: 1004;
-    stroke-linecap: round;
+    stroke-linecap: butt;
     stroke-linejoin: round;
     opacity: 0;
+    transition: stroke 1.0s ease 0s, filter 1.0s ease 0s;
 }
 
-html.nucomu-intro-play .intro-mark {
-    animation: intro-draw-mark 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.45s forwards;
+html.nucomu-intro-play .intro-mark[data-part="n"] {
+    animation: intro-draw-mark 0.40s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards;
 }
 
-/* Titik Dot (drop 1.70s to 2.45s, transform-box fill-box, origin center) */
+html.nucomu-intro-play .intro-mark[data-part="u"] {
+    animation: intro-draw-mark 0.40s cubic-bezier(0.65, 0, 0.35, 1) 0.34s forwards;
+}
+
+html.nucomu-intro-play .intro-mark:not([data-part]) {
+    animation: intro-draw-mark 0.65s cubic-bezier(0.65, 0, 0.35, 1) 0.10s forwards;
+}
+
+html.nucomu-intro-portal-open .intro-mark {
+    stroke: #FAF7F2;
+    filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.32));
+}
+
+/* Titik Dot Kanan Tengah (0.60s - 0.94s drop trigger right above u stem) */
 .intro-dot {
     fill: var(--intro-dot);
     opacity: 0;
     transform-box: fill-box;
     transform-origin: center;
     will-change: transform, opacity;
+    transition: fill 1.0s ease 0s, filter 1.0s ease 0s;
 }
 
 html.nucomu-intro-play .intro-dot {
-    animation: intro-drop-dot 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.7s forwards;
+    animation: intro-drop-dot 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.60s forwards;
 }
 
-/* Teks NUCOMU CAFE (muncul dengan fade + glide up 12px tersinkron di 2.05s) */
+html.nucomu-intro-portal-open .intro-dot {
+    fill: #FAF7F2;
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.32));
+}
+
+/* Teks NUCOMU CAFE & subtitle */
 .intro-text {
+    color: var(--text);
     opacity: 0;
     transform: translate3d(0, 12px, 0);
-    will-change: opacity, transform;
+    will-change: opacity, transform, color;
+    transition: color 1.0s ease 0s, text-shadow 1.0s ease 0s;
 }
 
 html.nucomu-intro-play .intro-text {
-    animation: intro-text-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 2.05s forwards;
+    animation: intro-text-fade-up 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.66s forwards;
+}
+
+html.nucomu-intro-portal-open .intro-text {
+    color: #FAF7F2;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.38);
+}
+
+.intro-subtext {
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity 0.8s ease 0.14s, transform 0.9s cubic-bezier(0.25, 0.1, 0.25, 1) 0.14s, color 1.0s ease 0s;
+}
+
+html.nucomu-intro-portal-open .intro-subtext {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    color: rgba(250, 247, 242, 0.88);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
 }
 
 .intro-text.is-visible {
-    animation: intro-text-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: intro-text-fade-up 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* NOC-inspired Traveling Vertical Hairline Cue */
+.nucomu-intro-cue {
+    cursor: pointer;
+    pointer-events: none;
+    touch-action: manipulation;
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    transition: opacity 0.85s ease 0.22s, transform 0.95s cubic-bezier(0.25, 0.1, 0.25, 1) 0.22s;
+}
+
+html.nucomu-intro-portal-open .nucomu-intro-cue {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+}
+
+.nucomu-intro-cue:hover .nucomu-intro-cue-label {
+    color: #FFFFFF;
+}
+
+.nucomu-intro-cue-label {
+    color: rgba(250, 247, 242, 0.92);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+
+.nucomu-intro-cue-track {
+    position: relative;
+    width: 1px;
+    height: 44px;
+    background-color: rgba(255, 255, 255, 0.32);
+    overflow: hidden;
+    display: block;
+}
+
+@media (min-width: 640px) {
+    .nucomu-intro-cue-track {
+        height: 60px;
+    }
+}
+
+.nucomu-intro-cue-segment {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 22px;
+    background-color: #FFFFFF;
+    animation: introCueTravel 2.0s cubic-bezier(0.5, 0, 0.7, 1) infinite;
+}
+
+@keyframes introCueTravel {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, -24px, 0);
+    }
+    20% {
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(0, 62px, 0);
+    }
 }
 
 /* Keyframes */
@@ -3027,11 +3667,11 @@ html.nucomu-intro-play .intro-text {
 @keyframes intro-drop-dot {
     0% {
         opacity: 0;
-        transform: translate3d(0, -34px, 0) scale(0.6);
+        transform: translate3d(0, -24px, 0) scale(0.65);
     }
     55% {
         opacity: 1;
-        transform: translate3d(0, 3px, 0) scale(1.06);
+        transform: translate3d(0, 2px, 0) scale(1.06);
     }
     80% {
         opacity: 1;
@@ -3054,34 +3694,49 @@ html.nucomu-intro-play .intro-text {
     }
 }
 
-/* Tombol Lewati di Pojok Kanan Bawah */
-.nucomu-intro-skip {
-    cursor: pointer;
-    font-family: var(--font-sans), sans-serif;
-    letter-spacing: 0.12em;
-    will-change: opacity, transform;
-    transition: opacity 0.32s ease,
-                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                color 0.2s ease,
-                border-color 0.2s ease;
-}
-
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
+    .nucomu-intro-curtain,
+    .nucomu-intro-mist {
+        opacity: 0 !important;
+        transition: none !important;
+        display: none !important;
+    }
+    .nucomu-intro-video {
+        transform: none !important;
+        transition: none !important;
+    }
     .intro-ring,
     .intro-mark {
         opacity: 1 !important;
         stroke-dashoffset: 0 !important;
+        stroke: #FAF7F2 !important;
         animation: none !important;
+        transition: none !important;
+        transform: none !important;
     }
     .intro-dot {
         opacity: 1 !important;
+        fill: #FAF7F2 !important;
         transform: none !important;
         animation: none !important;
     }
-    .intro-text {
+    .intro-text,
+    .intro-subtext {
         opacity: 1 !important;
+        color: #FAF7F2 !important;
         transform: none !important;
+        animation: none !important;
+        transition: none !important;
+    }
+    .nucomu-intro-cue {
+        opacity: 1 !important;
+        transform: translate(-50%, 0) !important;
+        transition: none !important;
+    }
+    .nucomu-intro-cue-segment {
+        opacity: 1 !important;
+        transform: translate3d(0, 18px, 0) !important;
         animation: none !important;
     }
     .nucomu-intro-overlay {
@@ -3490,6 +4145,64 @@ html.nucomu-intro-play .intro-text {
     }
     .hero-matcha-leaf {
         will-change: auto;
+    }
+}
+
+/* ==========================================================================
+   MOBILE & PORTRAIT FULLSCREEN VIDEO + NOC-STYLE BOTTOM READABILITY POLISH
+   Keeps full-viewport video animation unified with Desktop across Mobile & Tablet
+   ========================================================================== */
+@media (max-width: 767px) {
+    .nucomu-intro-topbar {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .nucomu-intro-mist {
+        transition: transform 1.45s cubic-bezier(0.25, 0.1, 0.25, 1),
+                    opacity 1.15s cubic-bezier(0.37, 0, 0.63, 1) 0.08s;
+    }
+
+    .nucomu-intro-curtain {
+        transition: opacity 1.15s cubic-bezier(0.37, 0, 0.63, 1);
+    }
+
+    .nucomu-intro-video {
+        transition: opacity 0.4s ease,
+                    transform 1.85s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    .nucomu-intro-overlay {
+        transition: opacity 0.48s cubic-bezier(0.37, 0, 0.63, 1),
+                    transform 0.52s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    .intro-subtext {
+        transition-delay: 0.08s;
+    }
+
+    .nucomu-intro-cue {
+        transition-delay: 0.14s;
+    }
+
+    .about-mobile-scrim {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(
+            180deg,
+            rgba(16, 14, 12, 0.14) 0%,
+            rgba(16, 14, 12, 0) 24%,
+            rgba(16, 14, 12, 0.06) 44%,
+            rgba(16, 14, 12, 0.44) 72%,
+            rgba(14, 12, 10, 0.68) 100%
+        );
+    }
+
+    #about #our-story-section {
+        padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
     }
 }
 

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -14,7 +15,13 @@ class PublicPagesTest extends TestCase
 
     public function test_home_page_returns_successful_response(): void
     {
-        $response = $this->get('/');
+        $aboutResponse = $this->get('/');
+        $aboutResponse->assertStatus(200);
+        $aboutResponse->assertSee('NUCOMU');
+        $aboutResponse->assertSee('id="about"', false);
+        $aboutResponse->assertDontSee('id="home"', false);
+
+        $response = $this->get(route('home'));
         $response->assertStatus(200);
         $response->assertSee('NUCOMU');
         $response->assertSee('Buka Arsip Galeri');
@@ -66,62 +73,58 @@ class PublicPagesTest extends TestCase
 
     public function test_home_page_renders_our_story_about_section(): void
     {
-        $response = $this->get('/');
+        $aboutResponse = $this->get('/');
 
+        $aboutResponse->assertStatus(200);
+        $aboutResponse->assertSee('OUR STORY / TENTANG KAMI');
+        $aboutResponse->assertSee('Selamat Datang');
+        $aboutResponse->assertSee('di Cerita Kami');
+        $aboutResponse->assertSee('Berawal dari Rasa,');
+        $aboutResponse->assertSee('Kembali karena Rindu.');
+        $aboutResponse->assertSee('Nucomu Cafe menghadirkan ruang yang tenang dan nyaman di Tulungagung untuk menikmati kopi, dessert, makanan, serta waktu bersama orang-orang terdekat.');
+        $aboutResponse->assertSee('Dengan paduan estetika monokrom hangat dan material alami, setiap sudut dirancang agar Anda dapat beristirahat sejenak dari kesibukan harian dan menikmati obrolan yang mengalir perlahan.');
+        $aboutResponse->assertDontSee('Jelajahi Pilihan Menu');
+        $aboutResponse->assertSee('id="nucomu-intro-overlay"', false);
+        $aboutResponse->assertSee('about-cinema-frame', false);
+        $aboutResponse->assertSee('about-mobile-scrim', false);
+        $aboutResponse->assertSee('id="about-cinematic-video"', false);
+        $aboutResponse->assertSee('videos/nucomu_cafe_about_bg.mp4', false);
+        $aboutResponse->assertSee('id="about-video-fallback"', false);
+        $aboutResponse->assertSee('images/nucomu/nucomu_about_poster.jpg', false);
+        $aboutResponse->assertSee('id="about-headline"', false);
+        $aboutResponse->assertSee('id="about-story-scroller"', false);
+        $aboutResponse->assertSee('id="about-enter-home-wrap"', false);
+        $aboutResponse->assertSee('data-story-cta', false);
+        $aboutResponse->assertSee('id="about-enter-home-btn"', false);
+        $aboutResponse->assertSee('data-navbar-theme="light"', false);
+        $aboutResponse->assertDontSee('about-cinema-scrim', false);
+        $aboutResponse->assertDontSee('about-cinema-feather', false);
+        $aboutResponse->assertDontSee('id="about-photo-fan"', false);
+        $aboutResponse->assertDontSee('Tulungagung · Indonesia', false);
+        $aboutResponse->assertDontSee('underline-offset-[6px]', false);
+        $aboutResponse->assertDontSee('--about-cta-underline', false);
+        $aboutResponse->assertDontSee('--about-meta-line-color', false);
+        $aboutResponse->assertDontSee('id="home"', false);
+        $aboutResponse->assertDontSee('id="menu"', false);
+
+        $response = $this->get(route('home'));
         $response->assertStatus(200);
-        $response->assertSee('OUR STORY / TENTANG KAMI');
-        $response->assertSee('Berawal dari Rasa,');
-        $response->assertSee('Kembali karena Rindu.');
-        $response->assertSee('Nucomu Cafe menghadirkan ruang yang tenang dan nyaman di Tulungagung untuk menikmati kopi, dessert, makanan, serta waktu bersama orang-orang terdekat.');
-        $response->assertSee('Dengan paduan estetika monokrom hangat dan material alami, setiap sudut dirancang agar Anda dapat beristirahat sejenak dari kesibukan harian dan menikmati obrolan yang mengalir perlahan.');
-        $response->assertDontSee('Jelajahi Pilihan Menu');
-        $response->assertSee('id="menu"', false);
-        $response->assertDontSee('id="story-quote-wrapper"', false);
-        $response->assertDontSee('id="story-typewriter-text"', false);
-        $response->assertDontSee('id="story-typewriter-cursor"', false);
-        $response->assertDontSee('id="about-headline-cursor"', false);
-        $response->assertDontSee('id="about-typing-cursor-1"', false);
-        $response->assertDontSee('id="about-typing-cursor-2"', false);
-        $response->assertSee('--color-about-bg: #FFFFFF', false);
-        $response->assertSee('--color-about-backplate: #E4E4E4', false);
-        $response->assertSee('--color-about-badge-dot: #242424', false);
-        $response->assertSee('--color-about-fan-border: #FFFFFF', false);
-        $response->assertSee('--color-about-bg: #0A0A0A', false);
-        $response->assertSee('--color-about-backplate: #1A1A1A', false);
-        $response->assertSee('--color-about-badge-dot: #FFFFFF', false);
-        $response->assertSee('--color-about-fan-border: #262626', false);
-        $response->assertSee('id="our-story-band"', false);
-        $response->assertSee('id="about-photo-fan"', false);
-        $response->assertSee('about-fan-slot story-anim-fan', false);
-        $response->assertSee('about-fan-card', false);
-        $response->assertDontSee('id="about-story-glass-card"', false);
+        $response->assertDontSee('id="nucomu-intro-overlay"', false);
+        $response->assertDontSee('id="about"', false);
+        $response->assertSee('OUR SPACE / FASILITAS NUCOMU');
+        $response->assertSee('Setiap Sudut, Punya Cerita.');
+        $response->assertSee('INDOOR');
+        $response->assertSee('OUTDOOR');
+        $response->assertSee('MUSHOLLA');
         $response->assertSeeInOrder([
-            'Selamat Datang di Cerita Kami',
-            'id="about-photo-fan"',
-            '--fan-delay: 0.22s;',
-            '--fan-delay: 0.38s;',
-            '--fan-delay: 0.54s;',
-            '--fan-delay: 0.70s;',
-            '--fan-delay: 0.86s;',
-            'story-delay-text-1',
-            'id="about-headline"',
-            'story-delay-text-2',
+            'id="home"',
+            'id="facilities"',
+            'Setiap Sudut, Punya Cerita.',
+            'id="menu"',
+            'id="gallery"',
+            'id="layanan"',
+            'id="contact"',
         ], false);
-        $response->assertDontSee('id="about-pillars-grid"', false);
-        $response->assertSee('nucomu_story_2.png');
-        $response->assertSee('febry-1.jpg');
-        $response->assertSee('latte_grabfood.jpg');
-        $response->assertDontSee('#EADBC8');
-        $response->assertDontSee('#D5C0A8');
-        $response->assertDontSee('#E06D24');
-        $response->assertDontSee('#7A6B60');
-        $response->assertDontSee('Ruang ramah di Tulungagung di mana aroma kopi yang baru diseduh menyapa hangat, dan setiap cangkir disajikan dengan ketulusan tangan.');
-        $response->assertSee('nucomu_story_1.png');
-        $response->assertSee('nucomu_logo_icon.png');
-        $response->assertDontSee('id="about-video-badge"', false);
-        $response->assertDontSee('Room Tour View');
-        $response->assertDontSee('sm:-rotate-[2.6deg]', false);
-        $response->assertDontSee('story-anim-badge-coffee absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 lg:bottom-2.5 lg:right-2.5 z-20 w-[54px] h-[54px] sm:w-[60px] sm:h-[60px] lg:w-[66px] lg:h-[66px] bg-white hover:bg-neutral-200 active:scale-90 transition-all', false);
     }
 
     public function test_old_tentang_kami_route_no_longer_exists(): void
@@ -132,7 +135,7 @@ class PublicPagesTest extends TestCase
 
     public function test_home_hero_sits_below_navbar_with_matching_initial_theme(): void
     {
-        $response = $this->get('/');
+        $response = $this->get(route('home'));
 
         $response->assertStatus(200);
         $response->assertSee('id="hero-navbar-offset"', false);
@@ -191,7 +194,7 @@ class PublicPagesTest extends TestCase
 
     public function test_home_page_renders_minimalist_menu_navigation_and_checkout_modal(): void
     {
-        $response = $this->get('/');
+        $response = $this->get(route('home'));
 
         $response->assertStatus(200);
         $response->assertSeeInOrder(['Explore Our Menu', 'Cara Pemesanan']);
@@ -255,7 +258,11 @@ class PublicPagesTest extends TestCase
 
     public function test_public_pages_apply_desktop_scale_and_keep_hero_banner_at_100_percent(): void
     {
-        $homeResponse = $this->get('/');
+        $aboutResponse = $this->get('/');
+        $aboutResponse->assertStatus(200);
+        $aboutResponse->assertSee('@media (min-width:1024px){html{font-size:80%;}}', false);
+
+        $homeResponse = $this->get(route('home'));
         $homeResponse->assertStatus(200);
         $homeResponse->assertSee('@media (min-width:1024px){html{font-size:80%;}}', false);
         $homeResponse->assertSee('nucomu.css?v=', false);
@@ -293,7 +300,7 @@ class PublicPagesTest extends TestCase
 
     public function test_cart_drawer_checkout_maintains_flex_scroll_layout_and_submit_button(): void
     {
-        $response = $this->get('/');
+        $response = $this->get(route('home'));
 
         $response->assertStatus(200);
         $response->assertSee('id="cart-view-checkout" class="hidden flex-col flex-1 min-h-0 overflow-hidden"', false);
@@ -301,5 +308,74 @@ class PublicPagesTest extends TestCase
         $response->assertSee('id="drawer-submit-btn"', false);
         $response->assertSee('Konfirmasi Pesanan');
         $response->assertSee("el.classList.toggle('flex', show);", false);
+    }
+
+    public function test_navbar_renders_noc_centered_logo_and_frosted_slide_out_drawer(): void
+    {
+        Setting::set('cafe_instagram', 'https://www.instagram.com/nucomu.cafe');
+        Setting::set('cafe_tiktok', 'https://www.tiktok.com/@nucomu.cafe');
+
+        $response = $this->get(route('about'));
+
+        $response->assertStatus(200);
+        $response->assertSee('id="main-navbar"', false);
+        $response->assertSee('navbar--noc', false);
+        $response->assertSee('grid grid-cols-3 items-center', false);
+        $response->assertSee('id="navbar-brand-logo"', false);
+        $response->assertSee('id="noc-drawer-trigger"', false);
+        $response->assertSee('id="mobile-drawer"', false);
+        $response->assertSee('noc-drawer-panel', false);
+        $response->assertSee('noc-drawer-link', false);
+        $response->assertSee('About');
+        $response->assertSee('Home');
+        $response->assertSee('Fasilitas');
+        $response->assertSee('Menu');
+        $response->assertSee('Katalog Menu');
+        $response->assertSee('Gallery');
+        $response->assertSee('Layanan');
+        $response->assertSee('Contact Us');
+        $response->assertSee('Follow Us');
+        $response->assertSee('Reservasi Tempat');
+    }
+
+    public function test_home_navbar_restores_classic_horizontal_layout_and_shares_unified_noc_mobile_drawer(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertStatus(200);
+        $response->assertSee('id="main-navbar"', false);
+        $response->assertDontSee('navbar--noc', false);
+        $response->assertSee('id="mobile-drawer"', false);
+        $response->assertSee('noc-drawer-panel', false);
+        $response->assertSee('handleNocDrawerNav', false);
+        $response->assertDontSee('About Nucomu');
+        $response->assertDontSee('Page 1');
+        $response->assertSee('id="nav-cart-btn"', false);
+        $response->assertSeeInOrder([
+            'Home',
+            'About',
+            'Fasilitas',
+            'Menu',
+            'Gallery',
+            'Layanan',
+            'Contact',
+        ]);
+        $response->assertSee('Home &amp; Fasilitas', false);
+    }
+
+    public function test_route_url_identities_and_legacy_redirects_resolve_cleanly(): void
+    {
+        $this->assertSame(url('/home'), route('home'));
+        $this->assertSame(url('/about'), route('about.page'));
+
+        $this->get('/about')->assertStatus(200)->assertSee('id="about"', false);
+        $this->get('/home')->assertStatus(200)->assertSee('id="home"', false);
+        $this->get('/beranda')->assertStatus(301)->assertRedirect(route('home'));
+        $this->get('/fasilitas')->assertStatus(200);
+        $this->get('/facilities')->assertStatus(301)->assertRedirect(route('facilities'));
+        $this->get('/menu')->assertStatus(200);
+        $this->get('/gallery')->assertStatus(200)->assertSee('Kembali ke Beranda')->assertDontSee('Buka Arsip Galeri');
+        $this->get('/layanan')->assertStatus(200);
+        $this->get('/contact')->assertStatus(200);
     }
 }

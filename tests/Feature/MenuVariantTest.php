@@ -246,7 +246,7 @@ class MenuVariantTest extends TestCase
             ],
         ])->assertSessionHasNoErrors();
 
-        $homeResponse = $this->get('/');
+        $homeResponse = $this->get(route('home'));
         $homeResponse->assertOk();
         $homeResponse->assertSee('Single Origin Gayo');
         $homeResponse->assertSee('Bottle 250ml');

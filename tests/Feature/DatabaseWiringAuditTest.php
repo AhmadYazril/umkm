@@ -68,11 +68,15 @@ class DatabaseWiringAuditTest extends TestCase
             ]
         );
 
+        $aboutResponse = $this->get(route('about'));
+        $aboutResponse->assertOk();
+        $aboutResponse->assertSee('id="about-cinematic-video"', false);
+        $aboutResponse->assertSee('id="about-video-fallback"', false);
+        $aboutResponse->assertSee('Nucomu Heritage');
+
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        $response->assertSee('id="about-room-tour-image"', false);
-        $response->assertSee('images/nucomu/nucomu_story_2.png', false);
         $response->assertSee('Nucomu Heritage');
         $response->assertSee('Jl. Uji Database No. 88, Tulungagung');
         $response->assertSee('Sebelah Taman Kota Uji');

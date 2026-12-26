@@ -20,8 +20,12 @@ function initDeferredSections() {
     initMenuVideoLazyLoading();
 }
 
+let nucomuInitialHomeHash = '';
+
 document.addEventListener('DOMContentLoaded', () => {
+    nucomuInitialHomeHash = (window.location.hash || '').replace(/^#/, '').trim();
     initNucomuIntro();
+    initAboutStageExperience();
     initMobileHomePages();
     initHeroSlider();
     initNavbarScroll();
@@ -41,21 +45,72 @@ document.addEventListener('DOMContentLoaded', () => {
    00. NUCOMU OPENING INTRO / PRELOADER ENGINE
    ========================================================================== */
 window.nucomuIntroIsDone = false;
-let introTimerOutro = null;
+window.__nucomuIntroUnlockedAt = 0;
+let introTimerPortal = null;
+let introTimerVideoFallback = null;
 let introTimerFinish = null;
-let introSafetyTimer = null;
 let introRafId = null;
 let introIsFinished = false;
+let introIsLeaving = false;
+let introInteractiveAt = 0;
+let detachOpeningListeners = null;
 
-window.skipNucomuIntro = function() {
-    if (introIsFinished) return;
-    window.nucomuIntroIsDone = true;
+function cleanupOpeningListeners() {
+    if (introTimerVideoFallback) {
+        clearTimeout(introTimerVideoFallback);
+        introTimerVideoFallback = null;
+    }
+    if (typeof detachOpeningListeners === 'function') {
+        detachOpeningListeners();
+        detachOpeningListeners = null;
+    }
+}
+
+function warmUpAboutVideo() {
+    const aboutVid = document.getElementById('about-cinematic-video');
+    if (!aboutVid) return;
+
+    const aboutSource = aboutVid.querySelector('source');
+    if (aboutSource && !aboutSource.getAttribute('src')) {
+        const isMobile = window.innerWidth < 768;
+        const deferredSrc = (isMobile ? aboutVid.getAttribute('data-mobile-src') : aboutVid.getAttribute('data-desktop-src'))
+            || aboutSource.getAttribute('data-deferred-src');
+        if (deferredSrc) {
+            aboutSource.setAttribute('src', deferredSrc);
+            aboutVid.preload = 'auto';
+            aboutVid.load();
+        }
+    } else if (aboutVid.preload !== 'auto') {
+        aboutVid.preload = 'auto';
+    }
+
+    if (aboutVid.paused) {
+        const ap = aboutVid.play();
+        if (ap && typeof ap.catch === 'function') ap.catch(() => {});
+    }
+}
+
+function syncAboutIdentityUrl() {
+    if (!document.getElementById('about') || document.getElementById('home')) return;
+    const currentPath = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+    const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+    if (currentPath === '/' && (!rawHash || rawHash === 'about' || rawHash === 'our-story-section') && window.history && typeof window.history.replaceState === 'function') {
+        try {
+            window.history.replaceState(null, '', '/about');
+        } catch (e) {}
+    }
+}
+
+window.enterNucomuAboutFromOpening = function() {
+    if (introIsFinished || introIsLeaving) return;
+    introIsLeaving = true;
+    cleanupOpeningListeners();
 
     if (introRafId) {
         cancelAnimationFrame(introRafId);
         introRafId = null;
     }
-    if (introTimerOutro) clearTimeout(introTimerOutro);
+    if (introTimerPortal) clearTimeout(introTimerPortal);
     if (introTimerFinish) clearTimeout(introTimerFinish);
 
     const overlay = document.getElementById('nucomu-intro-overlay');
@@ -63,6 +118,52 @@ window.skipNucomuIntro = function() {
         finishNucomuIntro();
         return;
     }
+
+    document.documentElement.classList.add('nucomu-intro-leaving');
+    warmUpAboutVideo();
+    syncAboutIdentityUrl();
+
+    let done = false;
+    const completeOutro = () => {
+        if (done) return;
+        done = true;
+        overlay.removeEventListener('transitionend', onOutroEnd);
+        finishNucomuIntro();
+    };
+    const onOutroEnd = (e) => {
+        if (e.target === overlay && e.propertyName === 'opacity') {
+            completeOutro();
+        }
+    };
+
+    const outroMs = window.innerWidth < 768 ? 500 : 720;
+    overlay.addEventListener('transitionend', onOutroEnd);
+    overlay.classList.add('is-leaving');
+    introTimerFinish = setTimeout(completeOutro, outroMs);
+};
+
+window.skipNucomuIntro = function() {
+    if (introIsFinished || introIsLeaving) return;
+    introIsLeaving = true;
+    window.nucomuIntroIsDone = true;
+    cleanupOpeningListeners();
+
+    if (introRafId) {
+        cancelAnimationFrame(introRafId);
+        introRafId = null;
+    }
+    if (introTimerPortal) clearTimeout(introTimerPortal);
+    if (introTimerFinish) clearTimeout(introTimerFinish);
+
+    const overlay = document.getElementById('nucomu-intro-overlay');
+    if (!overlay) {
+        finishNucomuIntro();
+        return;
+    }
+
+    document.documentElement.classList.add('nucomu-intro-leaving');
+    warmUpAboutVideo();
+    syncAboutIdentityUrl();
 
     let done = false;
     const completeSkip = () => {
@@ -79,21 +180,56 @@ window.skipNucomuIntro = function() {
 
     overlay.addEventListener('transitionend', onSkipEnd);
     overlay.classList.add('is-fading');
-    introTimerFinish = setTimeout(completeSkip, 360);
+    introTimerFinish = setTimeout(completeSkip, 380);
+};
+
+window.unlockAboutStage = function(options = {}) {
+    const opts = options || {};
+    const root = document.documentElement;
+    if (root.classList.contains('about-stage-locked')) {
+        root.classList.remove('about-stage-locked');
+        root.style.overflow = '';
+        root.style.height = '';
+        if (document.body) {
+            document.body.style.overflow = '';
+            document.body.style.height = '';
+        }
+        window.dispatchEvent(new CustomEvent('nucomu:about-unlocked'));
+    }
+
+    if (opts.targetId) {
+        const targetEl = document.getElementById(opts.targetId);
+        if (targetEl) {
+            requestAnimationFrame(() => {
+                targetEl.scrollIntoView({ behavior: opts.instant ? 'auto' : 'smooth', block: 'start' });
+                setTimeout(() => {
+                    if (typeof window.updateNavbarTheme === 'function') {
+                        window.updateNavbarTheme();
+                    }
+                }, 120);
+            });
+        }
+    }
 };
 
 function finishNucomuIntro() {
     if (introIsFinished) return;
     introIsFinished = true;
     window.nucomuIntroIsDone = true;
+    window.__nucomuIntroUnlockedAt = performance.now();
+    cleanupOpeningListeners();
 
     if (introRafId) {
         cancelAnimationFrame(introRafId);
         introRafId = null;
     }
-    if (introTimerOutro) clearTimeout(introTimerOutro);
+    if (introTimerPortal) clearTimeout(introTimerPortal);
     if (introTimerFinish) clearTimeout(introTimerFinish);
-    if (introSafetyTimer) clearTimeout(introSafetyTimer);
+
+    const introVideo = document.getElementById('nucomu-intro-video');
+    if (introVideo && !introVideo.paused) {
+        try { introVideo.pause(); } catch (e) {}
+    }
 
     try {
         sessionStorage.setItem('nucomu_intro_seen', '1');
@@ -107,16 +243,108 @@ function finishNucomuIntro() {
         overlay.remove();
     }
 
-    document.documentElement.classList.remove('nucomu-intro-active', 'nucomu-intro-play');
+    document.documentElement.classList.remove('nucomu-intro-active', 'nucomu-intro-play', 'nucomu-intro-portal-open', 'nucomu-intro-leaving');
     document.documentElement.classList.add('nucomu-intro-seen');
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
+    warmUpAboutVideo();
+
+    // Restore hash anchor target after overflow unlock (if user opened a direct section URL like /#menu or /#home)
+    const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+    const hasNonAboutHash = Boolean(rawHash && rawHash !== 'about' && rawHash !== 'our-story-section');
+    if (hasNonAboutHash) {
+        window.unlockAboutStage({
+            targetId: window.innerWidth >= 768 ? rawHash : null,
+            instant: true
+        });
+    } else {
+        syncAboutIdentityUrl();
+        if (!document.documentElement.classList.contains('about-stage-locked')) {
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+        }
+    }
 
     // Dispatch immediately and also via microtask/event queue so late listeners catch it
     window.dispatchEvent(new CustomEvent('nucomu:intro-done'));
     setTimeout(() => {
         window.dispatchEvent(new CustomEvent('nucomu:intro-done'));
     }, 0);
+}
+
+function attachOpeningExitListeners() {
+    if (detachOpeningListeners) return;
+
+    let touchY = null;
+    let touchStartedReady = false;
+    const isGestureReady = () => performance.now() >= introInteractiveAt;
+    window.__nucomuOpeningTouchReady = isGestureReady;
+
+    const onWheel = (e) => {
+        if (!document.documentElement.classList.contains('nucomu-intro-active')) return;
+        e.preventDefault();
+        if (introIsLeaving || !isGestureReady()) return;
+        if (Math.abs(e.deltaY) >= 8) {
+            window.enterNucomuAboutFromOpening();
+        }
+    };
+
+    const onTouchStart = (e) => {
+        if (!document.documentElement.classList.contains('nucomu-intro-active')) return;
+        touchStartedReady = !introIsLeaving && isGestureReady();
+        if (touchStartedReady && e.touches && e.touches.length === 1) {
+            touchY = e.touches[0].clientY;
+        } else {
+            touchY = null;
+        }
+        if (document.documentElement.classList.contains('nucomu-intro-portal-open')) {
+            warmUpAboutVideo();
+        }
+    };
+
+    const onTouchMove = (e) => {
+        if (!document.documentElement.classList.contains('nucomu-intro-active')) return;
+        e.preventDefault();
+        if (introIsLeaving || !touchStartedReady || !isGestureReady() || touchY === null || !e.touches || e.touches.length !== 1) return;
+        const dy = touchY - e.touches[0].clientY;
+        if (Math.abs(dy) >= 40) {
+            touchY = null;
+            touchStartedReady = false;
+            window.enterNucomuAboutFromOpening();
+        }
+    };
+
+    const onTouchEnd = () => {
+        touchY = null;
+        touchStartedReady = false;
+    };
+
+    const onKeyDown = (e) => {
+        if (!document.documentElement.classList.contains('nucomu-intro-active')) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            window.skipNucomuIntro();
+            return;
+        }
+        if (!isGestureReady()) return;
+        if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
+            e.preventDefault();
+            window.enterNucomuAboutFromOpening();
+        }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+
+    detachOpeningListeners = () => {
+        window.removeEventListener('wheel', onWheel);
+        window.removeEventListener('touchstart', onTouchStart);
+        window.removeEventListener('touchmove', onTouchMove);
+        window.removeEventListener('touchend', onTouchEnd);
+        window.removeEventListener('keydown', onKeyDown);
+        delete window.__nucomuOpeningTouchReady;
+    };
 }
 
 function initNucomuIntro() {
@@ -139,75 +367,150 @@ function initNucomuIntro() {
         return;
     }
 
-    // Hard safety timeout: 5.5 seconds maximum
-    introSafetyTimer = setTimeout(() => {
-        if (!introIsFinished) {
-            finishNucomuIntro();
-        }
-    }, 5500);
-
+    const introVideo = document.getElementById('nucomu-intro-video');
+    const introPoster = document.getElementById('nucomu-intro-poster');
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobileViewport = window.innerWidth < 768;
+
+    let videoIsActivelyPlaying = false;
+    let portalReadyToReveal = false;
+
+    const isPosterVisuallyReady = () => {
+        if (!introPoster || introPoster.dataset.errorOnly === '1') return false;
+        return introPoster.complete && introPoster.naturalWidth > 0;
+    };
+
+    const revealPortalSmoothly = () => {
+        if (introIsFinished || introIsLeaving || window.nucomuIntroIsDone) return;
+        if (document.documentElement.classList.contains('nucomu-intro-portal-open')) return;
+        document.documentElement.classList.add('nucomu-intro-portal-open');
+        // Let visitors actually enjoy the mist reveal & moving video before swipe-scroll can dismiss it
+        introInteractiveAt = performance.now() + (isMobileViewport ? 700 : 620);
+        attachOpeningExitListeners();
+        setTimeout(() => {
+            if (!introIsFinished) warmUpAboutVideo();
+        }, isMobileViewport ? 450 : 250);
+    };
+
+    const markVideoActivelyPlaying = () => {
+        if (videoIsActivelyPlaying) return;
+        if (introVideo && !introVideo.paused && introVideo.readyState >= 2) {
+            videoIsActivelyPlaying = true;
+            if (portalReadyToReveal) {
+                requestAnimationFrame(revealPortalSmoothly);
+            }
+        }
+    };
+
+    if (introVideo) {
+        introVideo.muted = true;
+        introVideo.loop = true;
+        introVideo.playsInline = true;
+
+        const isErrorOnlyPoster = introPoster && introPoster.dataset.errorOnly === '1';
+        const hideIntroPoster = () => {
+            if (introPoster) {
+                introPoster.classList.add('opacity-0');
+            }
+        };
+        const fallbackIntroPosterOnly = () => {
+            introVideo.classList.add('opacity-0');
+            if (introPoster) {
+                introPoster.classList.remove('opacity-0');
+            }
+            videoIsActivelyPlaying = true;
+            if (portalReadyToReveal) {
+                revealPortalSmoothly();
+            }
+            try { introVideo.pause(); } catch (e) {}
+        };
+
+        if (!isErrorOnlyPoster) {
+            introVideo.addEventListener('playing', hideIntroPoster, { once: true });
+            introVideo.addEventListener('timeupdate', hideIntroPoster, { once: true });
+            if (introVideo.readyState >= 3 && !introVideo.paused) {
+                hideIntroPoster();
+            }
+        }
+        introVideo.addEventListener('playing', markVideoActivelyPlaying);
+        introVideo.addEventListener('timeupdate', markVideoActivelyPlaying);
+        introVideo.addEventListener('canplay', markVideoActivelyPlaying);
+        introVideo.addEventListener('error', fallbackIntroPosterOnly);
+        const introSource = introVideo.querySelector('source');
+        if (introSource) {
+            introSource.addEventListener('error', fallbackIntroPosterOnly);
+        }
+
+        // Defensive loop guard so opening video always completes and restarts cleanly
+        introVideo.addEventListener('ended', () => {
+            if (introIsFinished || introIsLeaving || prefersReducedMotion) return;
+            try {
+                introVideo.currentTime = 0;
+                const rp = introVideo.play();
+                if (rp && typeof rp.catch === 'function') rp.catch(() => {});
+            } catch (e) {}
+        });
+
+        if (!prefersReducedMotion) {
+            const ensureIntroPlay = () => {
+                if (introIsFinished || introIsLeaving || document.hidden) return;
+                const p = introVideo.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => {});
+                }
+            };
+            introVideo.addEventListener('canplay', ensureIntroPlay, { once: true });
+            window.addEventListener('touchstart', ensureIntroPlay, { once: true, passive: true });
+            ensureIntroPlay();
+            markVideoActivelyPlaying();
+        } else {
+            introVideo.pause();
+        }
+    } else {
+        videoIsActivelyPlaying = true;
+    }
+
     if (prefersReducedMotion) {
-        // Show static logo + text with brief fade (<=0.6s) then close
-        introTimerOutro = setTimeout(() => {
-            overlay.classList.add('is-fading');
-            introTimerFinish = setTimeout(() => {
-                finishNucomuIntro();
-            }, 340);
-        }, 500);
+        document.documentElement.classList.add('nucomu-intro-portal-open');
+        introInteractiveAt = performance.now();
+        attachOpeningExitListeners();
         return;
     }
 
-    // Preload Montserrat for .intro-text before starting CSS timeline (capped at 220ms)
-    const fontWait = ('fonts' in document)
-        ? Promise.race([
-            document.fonts.load('700 14px "Montserrat"').catch(() => {}),
-            new Promise((resolve) => setTimeout(resolve, 220))
-        ])
-        : Promise.resolve();
+    // Warm DM Sans non-blocking in background so logo & video transitions never stall waiting for fonts
+    if ('fonts' in document) {
+        document.fonts.load('600 14px "DM Sans"').catch(() => {});
+    }
 
-    // Wait for initial DOM/Tailwind layout settle + two animation frames so frame 0 plays at steady 60fps
-    fontWait.then(() => {
+    // Keep touch/scroll guards active immediately during Opening so premature swipes never leak into About
+    introInteractiveAt = Infinity;
+    attachOpeningExitListeners();
+
+    // Respect inline Frame-0 nucomu-intro-play start time so external scripts never add a second startup wait
+    const logoPlayMs = isMobileViewport ? 780 : 960;
+    const maxFallbackMs = isMobileViewport ? 480 : 600;
+    const alreadyElapsed = Math.max(0, performance.now() - (window.__nucomuIntroStartTime || performance.now()));
+    const remainingLogoMs = document.documentElement.classList.contains('nucomu-intro-play')
+        ? Math.max(120, logoPlayMs - alreadyElapsed)
+        : logoPlayMs;
+
+    introRafId = requestAnimationFrame(() => {
+        introRafId = null;
         if (introIsFinished || window.nucomuIntroIsDone) return;
-        introRafId = requestAnimationFrame(() => {
+
+        document.documentElement.classList.add('nucomu-intro-play');
+
+        introTimerPortal = setTimeout(() => {
             if (introIsFinished || window.nucomuIntroIsDone) return;
-            introRafId = requestAnimationFrame(() => {
-                introRafId = null;
-                if (introIsFinished || window.nucomuIntroIsDone) return;
+            portalReadyToReveal = true;
+            markVideoActivelyPlaying();
 
-                // Start synchronized CSS timeline:
-                // 0.00s - 1.15s: Ring draws
-                // 0.45s - 1.85s: Mark draws
-                // 1.70s - 2.45s: Dot drops
-                // 2.05s - 2.65s: Text "NUCOMU CAFE" fades & glides up
-                // 2.95s - 3.70s: Curtain lifts smoothly via pure GPU translate3d
-                document.documentElement.classList.add('nucomu-intro-play');
-
-                introTimerOutro = setTimeout(() => {
-                    if (introIsFinished || window.nucomuIntroIsDone) return;
-                    requestAnimationFrame(() => {
-                        if (introIsFinished || window.nucomuIntroIsDone) return;
-
-                        let done = false;
-                        const completeOutro = () => {
-                            if (done) return;
-                            done = true;
-                            overlay.removeEventListener('transitionend', onOutroEnd);
-                            finishNucomuIntro();
-                        };
-                        const onOutroEnd = (e) => {
-                            if (e.target === overlay && e.propertyName === 'transform') {
-                                completeOutro();
-                            }
-                        };
-
-                        overlay.addEventListener('transitionend', onOutroEnd);
-                        overlay.classList.add('is-leaving');
-                        introTimerFinish = setTimeout(completeOutro, 880);
-                    });
-                }, 2950);
-            });
-        });
+            if (videoIsActivelyPlaying || isPosterVisuallyReady()) {
+                requestAnimationFrame(revealPortalSmoothly);
+            } else {
+                introTimerVideoFallback = setTimeout(revealPortalSmoothly, maxFallbackMs);
+            }
+        }, remainingLogoMs);
     });
 }
 
@@ -1129,6 +1432,7 @@ function initNavbarScroll() {
                 return {
                     theme: heroTheme === 'gold' ? 'gold' : (heroTheme === 'dark' ? 'dark' : 'light'),
                     flushHero: true,
+                    overAbout: false,
                     bgColor: null
                 };
             }
@@ -1140,11 +1444,13 @@ function initNavbarScroll() {
             return {
                 theme: isDarkDoc ? 'dark' : 'light',
                 flushHero: false,
+                overAbout: false,
                 bgColor: null
             };
         }
 
         const resolvedBg = resolveSectionBackground(matchedSection);
+        const overAbout = matchedSection.id === 'about';
         let theme = isDarkDoc ? 'dark' : 'light';
         if (matchedSection.hasAttribute('data-navbar-theme')) {
             const attrTheme = matchedSection.getAttribute('data-navbar-theme');
@@ -1154,7 +1460,7 @@ function initNavbarScroll() {
         }
 
         let bgColor = null;
-        if (resolvedBg) {
+        if (!overAbout && resolvedBg) {
             const bgIsDark = isDarkRgb(resolvedBg.rgb);
             if ((theme === 'dark' && bgIsDark) || (theme === 'light' && !bgIsDark)) {
                 bgColor = resolvedBg.css;
@@ -1164,6 +1470,7 @@ function initNavbarScroll() {
         return {
             theme,
             flushHero: false,
+            overAbout,
             bgColor
         };
     }
@@ -1172,9 +1479,10 @@ function initNavbarScroll() {
      * Terapkan tema navbar secara eksklusif (hanya satu kondisi aktif pada satu waktu)
      */
     function applyNavbarTheme() {
-        const { theme, flushHero, bgColor } = getNavbarStateAtScroll();
+        const { theme, flushHero, overAbout, bgColor } = getNavbarStateAtScroll();
 
         navbar.classList.toggle('navbar--flush-hero', flushHero);
+        navbar.classList.toggle('navbar--over-about', Boolean(overAbout));
 
         if (!flushHero && bgColor) {
             navbar.style.setProperty('--navbar-section-bg', bgColor);
@@ -1249,72 +1557,319 @@ function initNavbarScroll() {
 }
 
 /* ==========================================================================
-   2. SCROLL SPY (Active Nav Link Indicator)
+   2. SCROLL SPY & URL IDENTITY SYNC (Active Nav Link & Visible Path Indicator)
    ========================================================================== */
-function initScrollSpy() {
+const HOME_SECTION_PATHS = {
+    home: '/home',
+    facilities: '/fasilitas',
+    menu: '/menu',
+    gallery: '/gallery',
+    reviews: '/gallery',
+    layanan: '/layanan',
+    contact: '/contact',
+};
+
+const MOBILE_PAGE_DEFAULT_SECTION = {
+    'home-about': 'home',
+    'menu': 'menu',
+    'gallery-reviews': 'gallery',
+    'layanan-contact': 'layanan',
+};
+
+let homeManualScrollLockUntil = 0;
+
+function isMainHomeLandingPage() {
+    return Boolean(
+        document.getElementById('home') &&
+        document.getElementById('facilities') &&
+        document.getElementById('menu')
+    );
+}
+
+function syncVisibleSectionIdentity(sectionId) {
+    if (!isMainHomeLandingPage()) return;
+    const targetPath = HOME_SECTION_PATHS[sectionId];
+    if (!targetPath || !window.history || typeof window.history.replaceState !== 'function') return;
+    if (window.location.pathname !== targetPath || window.location.hash) {
+        try {
+            window.history.replaceState(null, '', targetPath);
+        } catch (e) {}
+    }
+}
+
+function setActiveNavSection(activeId) {
     const navLinks = document.querySelectorAll('.desktop-nav-link');
     const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
-    const sections = ['home', 'about', 'menu', 'gallery', 'contact', 'layanan'];
+    const navHighlightId = activeId === 'reviews' ? 'gallery' : activeId;
+
+    navLinks.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === `#${navHighlightId}` || (href && href.endsWith(`#${navHighlightId}`))) {
+            link.classList.add('active', 'is-active');
+        } else {
+            link.classList.remove('active', 'is-active');
+        }
+    });
+
+    mobileNavLinks.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === `#${navHighlightId}` || (href && href.endsWith(`#${navHighlightId}`))) {
+            link.classList.add('active', 'is-active');
+        } else if (href && href.includes('#')) {
+            link.classList.remove('active', 'is-active');
+        }
+    });
+}
+
+function initScrollSpy() {
+    const sections = ['home', 'facilities', 'menu', 'gallery', 'reviews', 'layanan', 'contact'];
 
     const sectionElements = sections.map(id => document.getElementById(id)).filter(Boolean);
+    if (!sectionElements.length) return;
+
+    const initialHash = nucomuInitialHomeHash || (window.location.hash || '').replace(/^#/, '').trim();
+
+    function syncActiveSectionFromPosition() {
+        const visibleSections = sectionElements.filter((el) => {
+            if (el.offsetParent === null) return false;
+            const rect = el.getBoundingClientRect();
+            return rect.height > 0 && rect.width > 0;
+        });
+        if (!visibleSections.length) return;
+
+        const probeY = window.innerHeight * 0.35;
+        let currentId = visibleSections[0].id;
+        for (let i = 0; i < visibleSections.length; i++) {
+            const rect = visibleSections[i].getBoundingClientRect();
+            if (rect.top <= probeY) {
+                currentId = visibleSections[i].id;
+            }
+        }
+        if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24)) {
+            currentId = visibleSections[visibleSections.length - 1].id;
+        }
+
+        setActiveNavSection(currentId);
+        if (performance.now() >= homeManualScrollLockUntil) {
+            syncVisibleSectionIdentity(currentId);
+        }
+    }
+
+    if (isMainHomeLandingPage() && initialHash && HOME_SECTION_PATHS[initialHash]) {
+        homeManualScrollLockUntil = performance.now() + 750;
+        setActiveNavSection(initialHash);
+        syncVisibleSectionIdentity(initialHash);
+        if (window.innerWidth >= 768) {
+            const initialTarget = document.getElementById(initialHash);
+            if (initialTarget) {
+                requestAnimationFrame(() => {
+                    initialTarget.scrollIntoView({ behavior: 'auto', block: 'start' });
+                    setActiveNavSection(initialHash);
+                    syncVisibleSectionIdentity(initialHash);
+                });
+            }
+        }
+    }
 
     const observerOptions = {
         root: null,
-        rootMargin: '-20% 0px -70% 0px',
+        rootMargin: '-20% 0px -65% 0px',
         threshold: 0
     };
 
     const spyObserver = new IntersectionObserver((entries) => {
+        if (performance.now() < homeManualScrollLockUntil) return;
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                const activeId = entry.target.id;
-                navLinks.forEach(link => {
-                    const href = link.getAttribute('href');
-                    if (href === `#${activeId}` || (href && href.endsWith(`#${activeId}`))) {
-                        link.classList.add('active');
-                    } else {
-                        link.classList.remove('active');
-                    }
-                });
-                mobileNavLinks.forEach(link => {
-                    const href = link.getAttribute('href');
-                    if (href === `#${activeId}` || (href && href.endsWith(`#${activeId}`))) {
-                        link.classList.add('bg-[var(--badge-bg)]', 'font-bold', 'text-[var(--text)]');
-                        link.classList.remove('text-[var(--text-muted)]', 'font-semibold');
-                    } else if (href && href.includes('#')) {
-                        link.classList.remove('bg-[var(--badge-bg)]', 'font-bold', 'text-[var(--text)]');
-                        link.classList.add('text-[var(--text-muted)]', 'font-semibold');
-                    }
-                });
+                syncActiveSectionFromPosition();
             }
         });
     }, observerOptions);
 
     sectionElements.forEach(section => spyObserver.observe(section));
+
+    let spyScrollRaf = null;
+    window.addEventListener('scroll', () => {
+        if (spyScrollRaf) return;
+        spyScrollRaf = requestAnimationFrame(() => {
+            spyScrollRaf = null;
+            if (performance.now() >= homeManualScrollLockUntil) {
+                syncActiveSectionFromPosition();
+            }
+        });
+    }, { passive: true });
+
+    if (performance.now() >= homeManualScrollLockUntil) {
+        syncActiveSectionFromPosition();
+    }
+
+    window.addEventListener('hashchange', () => {
+        const hashId = (window.location.hash || '').replace(/^#/, '').trim();
+        if (sections.includes(hashId)) {
+            setActiveNavSection(hashId);
+            syncVisibleSectionIdentity(hashId);
+        }
+    });
+
+    // Keep anchor & brand home links within /home smooth on Desktop & Mobile even after replaceState changes pathname
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || !isMainHomeLandingPage()) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+        const link = e.target.closest('a[href]');
+        if (!link) return;
+
+        const rawHref = link.getAttribute('href') || '';
+        if (!rawHref || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('javascript:')) return;
+
+        let parsedUrl = null;
+        try {
+            parsedUrl = new URL(rawHref, window.location.origin);
+        } catch (err) {
+            return;
+        }
+        if (parsedUrl.origin !== window.location.origin) return;
+
+        const linkPath = (parsedUrl.pathname || '/').replace(/\/+$/, '') || '/';
+        const currentPath = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+        const targetId = (parsedUrl.hash || '').replace(/^#/, '').trim();
+
+        const isHomeBrandReset = !targetId && (linkPath === '/home' || linkPath === '/beranda');
+        const effectiveTarget = isHomeBrandReset ? 'home' : targetId;
+
+        if (!HOME_SECTION_PATHS[effectiveTarget]) return;
+
+        const isInHomeRoutes = linkPath === '/home' || linkPath === '/beranda' || linkPath === currentPath;
+        if (!isInHomeRoutes) return;
+
+        e.preventDefault();
+
+        if (link.closest('#mobile-drawer') && typeof window.toggleMobileDrawer === 'function') {
+            window.toggleMobileDrawer(false);
+        }
+
+        if (window.innerWidth < 768 && MOBILE_SECTION_TO_PAGE[effectiveTarget] && typeof window.switchMobileHomePage === 'function') {
+            window.switchMobileHomePage(MOBILE_SECTION_TO_PAGE[effectiveTarget], effectiveTarget, true);
+            return;
+        }
+
+        const targetEl = document.getElementById(effectiveTarget);
+        if (targetEl) {
+            homeManualScrollLockUntil = performance.now() + 750;
+            setActiveNavSection(effectiveTarget);
+            syncVisibleSectionIdentity(effectiveTarget);
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => {
+                if (typeof window.updateNavbarTheme === 'function') {
+                    window.updateNavbarTheme();
+                }
+            }, 140);
+        }
+    });
 }
 
 /* ==========================================================================
-   3. MOBILE DRAWER NAVIGATION
+   3. SLIDE-OUT TRANSLUCENT DRAWER NAVIGATION (NOC COFFEE INSPIRED)
    ========================================================================== */
-window.toggleMobileDrawer = function() {
+window.toggleMobileDrawer = function(forceOpen = null) {
     const drawer = document.getElementById('mobile-drawer');
     const panel = document.getElementById('mobile-drawer-panel');
+    const trigger = document.getElementById('noc-drawer-trigger');
     if (!drawer || !panel) return;
 
-    const isOpen = !drawer.classList.contains('pointer-events-none');
+    const currentlyOpen = !drawer.classList.contains('pointer-events-none');
+    const shouldOpen = forceOpen === null ? !currentlyOpen : Boolean(forceOpen);
 
-    if (isOpen) {
-        // Close
+    if (!shouldOpen) {
         drawer.classList.add('opacity-0', 'pointer-events-none');
         drawer.classList.remove('opacity-100');
+        drawer.setAttribute('aria-hidden', 'true');
         panel.classList.add('translate-x-full');
         document.body.classList.remove('overflow-hidden');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
     } else {
-        // Open
         drawer.classList.remove('opacity-0', 'pointer-events-none');
         drawer.classList.add('opacity-100');
+        drawer.setAttribute('aria-hidden', 'false');
         panel.classList.remove('translate-x-full');
         document.body.classList.add('overflow-hidden');
+        if (trigger) trigger.setAttribute('aria-expanded', 'true');
+    }
+};
+
+window.handleNocDrawerNav = function(event, mobilePage, targetSectionId) {
+    if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)) {
+        return;
+    }
+
+    const link = event ? event.currentTarget : null;
+    window.toggleMobileDrawer(false);
+
+    if (!link) return;
+
+    const rawHref = link.getAttribute('href') || '';
+    if (!rawHref) return;
+
+    let parsedUrl = null;
+    try {
+        parsedUrl = new URL(rawHref, window.location.origin);
+    } catch (e) {
+        return;
+    }
+    if (parsedUrl.origin !== window.location.origin) {
+        return;
+    }
+
+    const normalizePath = (p) => (p.replace(/\/+$/, '') || '/');
+    const linkPath = normalizePath(parsedUrl.pathname);
+    const currentPath = normalizePath(window.location.pathname);
+
+    const onHomeLanding = isMainHomeLandingPage();
+    const onAboutStage = Boolean(document.getElementById('about') && !onHomeLanding);
+    const isHomeLandingTarget = linkPath === '/home' || linkPath === '/beranda';
+    const isAboutTarget = linkPath === '/' || linkPath === '/about';
+    const isCatalogMenuTarget = linkPath === '/menu' || linkPath === '/daftar-menu';
+
+    let samePage = false;
+    if (onHomeLanding) {
+        samePage = isHomeLandingTarget && Boolean(targetSectionId);
+    } else if (onAboutStage) {
+        samePage = isAboutTarget;
+    } else {
+        samePage = linkPath === currentPath || (isCatalogMenuTarget && Boolean(document.getElementById('catalog-menu-page')));
+    }
+
+    if (!samePage) {
+        return;
+    }
+
+    if (!targetSectionId) {
+        event.preventDefault();
+        if (onAboutStage) {
+            syncAboutIdentityUrl();
+        }
+        return;
+    }
+
+    const targetEl = document.getElementById(targetSectionId);
+    if (!targetEl && !(window.innerWidth < 768 && mobilePage && typeof window.switchMobileHomePage === 'function')) {
+        return;
+    }
+
+    event.preventDefault();
+
+    if (window.innerWidth < 768 && mobilePage && typeof window.switchMobileHomePage === 'function') {
+        window.switchMobileHomePage(mobilePage, targetSectionId, true);
+    } else if (targetEl) {
+        homeManualScrollLockUntil = performance.now() + 750;
+        setActiveNavSection(targetSectionId);
+        syncVisibleSectionIdentity(targetSectionId);
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+            if (typeof window.updateNavbarTheme === 'function') {
+                window.updateNavbarTheme();
+            }
+        }, 120);
     }
 };
 
@@ -1345,10 +1900,16 @@ window.switchMobileHomePage = function(pageKey, targetSectionId = null, shouldSc
     const validPages = ['home-about', 'menu', 'gallery-reviews', 'layanan-contact'];
     const resolvedPage = validPages.includes(pageKey) ? pageKey : 'home-about';
 
+    if (resolvedPage !== 'home-about' || (targetSectionId && targetSectionId !== 'about' && targetSectionId !== 'our-story-section')) {
+        if (typeof window.unlockAboutStage === 'function') {
+            window.unlockAboutStage();
+        }
+    }
+
     document.body.setAttribute('data-mobile-home-page', resolvedPage);
 
     const isMobileViewport = window.innerWidth < 768;
-    const isExplicitSectionJump = Boolean(targetSectionId && targetSectionId !== 'home');
+    const isExplicitSectionJump = Boolean(targetSectionId && targetSectionId !== 'about');
 
     pages.forEach(pageEl => {
         const isMatch = pageEl.getAttribute('data-mobile-page') === resolvedPage;
@@ -1365,7 +1926,7 @@ window.switchMobileHomePage = function(pageKey, targetSectionId = null, shouldSc
             if (storySec && (!targetSectionId || targetSectionId === 'about' || targetSectionId === 'our-story-section')) {
                 storySec.classList.add('story-in-view');
             }
-            const facSec = pageEl.querySelector('#facilities-gallery-section');
+            const facSec = pageEl.querySelector('[data-facilities-gallery], #facilities');
             if (facSec && (!targetSectionId || targetSectionId === 'facilities')) {
                 facSec.classList.add('facility-in-view');
             }
@@ -1418,25 +1979,39 @@ window.switchMobileHomePage = function(pageKey, targetSectionId = null, shouldSc
         navbar.classList.add('navbar-visible');
     }
 
+    const activeUrlSection = (targetSectionId && HOME_SECTION_PATHS[targetSectionId])
+        ? targetSectionId
+        : (MOBILE_PAGE_DEFAULT_SECTION[resolvedPage] || 'home');
+
     if (shouldScroll && window.innerWidth < 768) {
-        if (targetSectionId && targetSectionId !== 'home' && targetSectionId !== 'menu' && targetSectionId !== 'gallery' && targetSectionId !== 'layanan') {
+        homeManualScrollLockUntil = performance.now() + 450;
+        setActiveNavSection(activeUrlSection);
+        syncVisibleSectionIdentity(activeUrlSection);
+
+        if (targetSectionId && !['about', 'home', 'menu', 'gallery', 'layanan'].includes(targetSectionId)) {
             setTimeout(() => {
                 const targetEl = document.getElementById(targetSectionId);
                 if (targetEl) {
                     targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 } else {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    window.scrollTo({ top: 0, behavior: 'auto' });
                 }
                 if (typeof window.updateNavbarTheme === 'function') window.updateNavbarTheme();
             }, 40);
         } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'auto' });
             setTimeout(() => {
                 if (typeof window.updateNavbarTheme === 'function') window.updateNavbarTheme();
             }, 60);
         }
-    } else if (typeof window.updateNavbarTheme === 'function') {
-        setTimeout(() => window.updateNavbarTheme(), 40);
+    } else {
+        if (window.innerWidth < 768) {
+            setActiveNavSection(activeUrlSection);
+            syncVisibleSectionIdentity(activeUrlSection);
+        }
+        if (typeof window.updateNavbarTheme === 'function') {
+            setTimeout(() => window.updateNavbarTheme(), 40);
+        }
     }
 };
 
@@ -1447,25 +2022,10 @@ function initMobileHomePages() {
     // Set halaman awal berdasarkan URL hash jika ada
     const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
     const initialPage = MOBILE_SECTION_TO_PAGE[rawHash] || 'home-about';
+    if (window.innerWidth < 768 && rawHash && HOME_SECTION_PATHS[rawHash]) {
+        homeManualScrollLockUntil = performance.now() + 500;
+    }
     window.switchMobileHomePage(initialPage, rawHash || null, Boolean(rawHash));
-
-    // Tangkap klik link anchor (#home, #about, #menu, #gallery, #layanan, #contact) di layar mobile
-    document.addEventListener('click', (e) => {
-        if (window.innerWidth >= 768) return;
-        const link = e.target.closest('a[href*="#"]');
-        if (!link) return;
-
-        const href = link.getAttribute('href') || '';
-        const hashIdx = href.indexOf('#');
-        if (hashIdx === -1) return;
-
-        const targetId = href.slice(hashIdx + 1).trim();
-        const mappedPage = MOBILE_SECTION_TO_PAGE[targetId];
-        if (!mappedPage) return;
-
-        e.preventDefault();
-        window.switchMobileHomePage(mappedPage, targetId, true);
-    });
 
     // Saat ukuran layar berubah dari mobile ke desktop (atau sebaliknya), segarkan tata letak
     let wasMobileViewport = window.innerWidth < 768;
@@ -1581,15 +2141,23 @@ function initOurStory() {
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 1. Entrance animation for Our Story section (Trigger only when user scrolls/navigates into view)
-    observeSectionEntrance(storySection, {
-        activeClass: 'story-in-view',
-        rootMargin: '0px 0px -15% 0px',
-        minRatio: 0.14,
-        minVisibleHeight: 90,
-        topViewportRatio: 0.65,
-        hashes: ['#about', '#our-story-section']
-    });
+    // 1. Entrance animation for Our Story section (Trigger immediately when visible after intro, or when scrolled into view)
+    const aboutRect = storySection.getBoundingClientRect();
+    if (prefersReducedMotion || (aboutRect.top < window.innerHeight * 0.9 && aboutRect.bottom > 40)) {
+        storySection.classList.add('story-in-view');
+    } else {
+        observeSectionEntrance(storySection, {
+            activeClass: 'story-in-view',
+            rootMargin: '0px 0px -15% 0px',
+            minRatio: 0.14,
+            minVisibleHeight: 90,
+            topViewportRatio: 0.65,
+            hashes: ['#about', '#our-story-section']
+        });
+    }
+
+    // 1B. Cinematic Background Video & Scroll-Story Controller (initialized in DOMContentLoaded too)
+    initAboutStageExperience();
 
     // 2. Automatic Image Carousel with Smooth Crossfade & Manual Controls
     initStoryCarousel(prefersReducedMotion);
@@ -1855,6 +2423,342 @@ function initStoryCarousel(prefersReducedMotion) {
     startAutoplay();
 }
 
+/**
+ * Full-Viewport Optical Mist Scroll Story & Video Loop Engine for Standalone About Page (/)
+ * Runs immediately on DOMContentLoaded so copy, wheel-to-scroll story, optical blur focus, and loop video are ready right away.
+ */
+let aboutStageExperienceInitialized = false;
+function initAboutStageExperience() {
+    if (aboutStageExperienceInitialized) return;
+    aboutStageExperienceInitialized = true;
+
+    window.addEventListener('pageshow', () => {
+        document.body.style.opacity = '';
+        document.body.style.transition = '';
+    });
+
+    const aboutSection = document.getElementById('about');
+    if (!aboutSection) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    initAboutCinematicVideo(aboutSection, prefersReducedMotion);
+
+    const scroller = document.getElementById('about-story-scroller');
+    const enterHomeBtn = document.getElementById('about-enter-home-btn');
+
+    // Smooth dark dissolve transition into Halaman Utama (/beranda) when clicking Jelajahi Beranda Nucomu
+    if (enterHomeBtn) {
+        enterHomeBtn.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            const href = enterHomeBtn.getAttribute('href');
+            if (!href || href.startsWith('#')) return;
+            if (!prefersReducedMotion) {
+                e.preventDefault();
+                document.body.style.transition = 'opacity 180ms ease';
+                document.body.style.opacity = '0';
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 175);
+            }
+        });
+    }
+
+    if (!scroller) return;
+
+    // Split beats into lightweight span tokens for continuous NOC-style optical blur/focus gradient on scroll
+    const beats = Array.from(scroller.querySelectorAll('.about-story-beat[data-story-beat]'));
+    const ctaWrap = scroller.querySelector('[data-story-cta]');
+    const wordTokens = [];
+
+    if (!prefersReducedMotion) {
+        beats.forEach((beat) => {
+            const targetHost = beat.querySelector('#about-headline') || beat;
+            const rawText = (targetHost.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!rawText) return;
+            targetHost.textContent = '';
+            const parts = rawText.split(' ');
+            parts.forEach((word, idx) => {
+                const span = document.createElement('span');
+                span.className = 'about-word';
+                span.textContent = word;
+                targetHost.appendChild(span);
+                wordTokens.push(span);
+                if (idx < parts.length - 1) {
+                    targetHost.appendChild(document.createTextNode(' '));
+                }
+            });
+            beat.classList.add('is-js-ready');
+        });
+    }
+
+    let opticalRaf = null;
+    function scheduleOpticalUpdate() {
+        if (opticalRaf) return;
+        opticalRaf = requestAnimationFrame(() => {
+            opticalRaf = null;
+            updateStoryScrollState();
+        });
+    }
+
+    function updateStoryScrollState() {
+        const scrollTop = Math.max(0, scroller.scrollTop);
+        const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        const isScrolled = scrollTop > 6;
+        const isAtEnd = maxScroll <= 2 || scrollTop >= maxScroll - 8;
+
+        scroller.classList.toggle('is-scrolled', isScrolled);
+        scroller.classList.toggle('is-at-end', isAtEnd);
+
+        if (prefersReducedMotion || wordTokens.length === 0) {
+            if (ctaWrap) {
+                ctaWrap.style.setProperty('--cta-opacity', '1');
+                ctaWrap.style.setProperty('--cta-blur', '0px');
+                ctaWrap.style.setProperty('--cta-y', '0px');
+                ctaWrap.style.pointerEvents = 'auto';
+            }
+            return;
+        }
+
+        // Batch DOM geometry reads first, then apply CSS variables cleanly (zero layout thrashing)
+        const sRect = scroller.getBoundingClientRect();
+        const sHeight = Math.max(1, sRect.height);
+        const sWidth = Math.max(1, sRect.width);
+        const wordRects = wordTokens.map((w) => w.getBoundingClientRect());
+        const ctaRect = ctaWrap ? ctaWrap.getBoundingClientRect() : null;
+
+        for (let i = 0; i < wordTokens.length; i++) {
+            const wRect = wordRects[i];
+            const centerRelY = (wRect.top + wRect.height * 0.5 - sRect.top) / sHeight;
+            const relX = Math.max(0, Math.min(1, (wRect.left - sRect.left) / sWidth));
+
+            let opacity = 1;
+            let blurPx = 0;
+
+            if (isScrolled && centerRelY < 0.20) {
+                // Upper mist zone as lines exit upward
+                const ratio = Math.max(0, Math.min(1, centerRelY / 0.20));
+                opacity = ratio;
+                blurPx = (1 - ratio) * 4.2;
+            } else if (!isAtEnd) {
+                // Lower mist & horizontal soft tail feather matching NOC optical reading zone
+                const effectiveY = centerRelY + Math.max(0, centerRelY - 0.34) * 0.24 * relX;
+                if (effectiveY > 0.52) {
+                    const tail = Math.max(0, Math.min(1, (effectiveY - 0.52) / 0.36));
+                    opacity = 1 - tail * 0.80;
+                    blurPx = tail * 5.0;
+                }
+            }
+
+            const clampedOpacity = Math.max(0.05, Math.min(1, opacity));
+            const effectiveBlur = blurPx < 0.35 ? 0 : blurPx;
+            wordTokens[i].style.setProperty('--word-opacity', clampedOpacity.toFixed(3));
+            wordTokens[i].style.setProperty('--word-blur', effectiveBlur === 0 ? '0px' : `${effectiveBlur.toFixed(2)}px`);
+        }
+
+        // Reveal "Jelajahi Beranda Nucomu ->" progressively as the user scrolls down to it
+        if (ctaWrap && ctaRect) {
+            if (maxScroll <= 16 || isAtEnd) {
+                ctaWrap.style.setProperty('--cta-opacity', '1');
+                ctaWrap.style.setProperty('--cta-blur', '0px');
+                ctaWrap.style.setProperty('--cta-y', '0px');
+                ctaWrap.style.pointerEvents = 'auto';
+            } else if (!isScrolled || ctaRect.top >= sRect.bottom) {
+                ctaWrap.style.setProperty('--cta-opacity', '0');
+                ctaWrap.style.setProperty('--cta-blur', '4.50px');
+                ctaWrap.style.setProperty('--cta-y', '12px');
+                ctaWrap.style.pointerEvents = 'none';
+            } else {
+                const ctaCenterRelY = (ctaRect.top + ctaRect.height * 0.5 - sRect.top) / sHeight;
+                const progress = Math.max(0, Math.min(1, (0.94 - ctaCenterRelY) / 0.24));
+                const ctaBlur = (1 - progress) * 4.5;
+                const ctaY = (1 - progress) * 12;
+                ctaWrap.style.setProperty('--cta-opacity', progress.toFixed(3));
+                ctaWrap.style.setProperty('--cta-blur', `${ctaBlur.toFixed(2)}px`);
+                ctaWrap.style.setProperty('--cta-y', `${ctaY.toFixed(1)}px`);
+                ctaWrap.style.pointerEvents = progress >= 0.45 ? 'auto' : 'none';
+            }
+        }
+    }
+
+    if (enterHomeBtn) {
+        enterHomeBtn.addEventListener('focus', () => {
+            scroller.scrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+            scheduleOpticalUpdate();
+        });
+    }
+
+    scroller.addEventListener('scroll', scheduleOpticalUpdate, { passive: true });
+    window.addEventListener('resize', scheduleOpticalUpdate, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleOpticalUpdate).catch(() => {});
+    }
+
+    // Route wheel & swipe gestures anywhere on standalone locked About page smoothly into #about-story-scroller
+    function isOverlayModalOpen() {
+        if (document.documentElement.classList.contains('nucomu-intro-active')) return true;
+        const drawer = document.getElementById('mobile-drawer');
+        if (drawer && !drawer.classList.contains('pointer-events-none')) return true;
+        const cartDrawer = document.getElementById('cart-drawer');
+        if (cartDrawer && !cartDrawer.classList.contains('pointer-events-none')) return true;
+        const resModal = document.getElementById('reservation-modal');
+        if (resModal && !resModal.classList.contains('hidden')) return true;
+        return false;
+    }
+
+    function onLockedWheel(e) {
+        if (!document.documentElement.classList.contains('about-stage-locked')) return;
+        if (isOverlayModalOpen()) return;
+        if (window.__nucomuIntroUnlockedAt && performance.now() - window.__nucomuIntroUnlockedAt < 550) {
+            e.preventDefault();
+            return;
+        }
+
+        e.preventDefault();
+        const pixelDelta = e.deltaMode === 1 ? e.deltaY * 32 : (e.deltaMode === 2 ? e.deltaY * scroller.clientHeight : e.deltaY);
+        const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        scroller.scrollTop = Math.max(0, Math.min(maxScroll, scroller.scrollTop + pixelDelta));
+        scheduleOpticalUpdate();
+    }
+
+    let touchStartY = 0;
+    let touchTracking = false;
+
+    function onLockedTouchStart(e) {
+        if (!document.documentElement.classList.contains('about-stage-locked') || isOverlayModalOpen()) return;
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target.closest('a, button, #about-story-scroller, #main-navbar')) return;
+        touchTracking = true;
+        touchStartY = e.touches[0].clientY;
+    }
+
+    function onLockedTouchMove(e) {
+        if (!touchTracking || !document.documentElement.classList.contains('about-stage-locked')) return;
+        if (!e.touches || e.touches.length !== 1) return;
+        if (window.__nucomuIntroUnlockedAt && performance.now() - window.__nucomuIntroUnlockedAt < 550) {
+            e.preventDefault();
+            return;
+        }
+        const currentY = e.touches[0].clientY;
+        const dy = touchStartY - currentY;
+        touchStartY = currentY;
+        if (Math.abs(dy) > 0) {
+            e.preventDefault();
+            const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+            scroller.scrollTop = Math.max(0, Math.min(maxScroll, scroller.scrollTop + dy));
+            scheduleOpticalUpdate();
+        }
+    }
+
+    function onLockedTouchEnd() {
+        touchTracking = false;
+    }
+
+    if (document.documentElement.classList.contains('about-stage-locked')) {
+        window.addEventListener('wheel', onLockedWheel, { passive: false });
+        document.addEventListener('touchstart', onLockedTouchStart, { passive: true });
+        document.addEventListener('touchmove', onLockedTouchMove, { passive: false });
+        document.addEventListener('touchend', onLockedTouchEnd, { passive: true });
+    }
+
+    window.addEventListener('nucomu:intro-done', scheduleOpticalUpdate, { once: true });
+    scheduleOpticalUpdate();
+}
+
+/**
+ * Cinematic Background Video Controller for About Section
+ * Handles continuous infinite looping, viewport playback, reduced-motion, and clean poster fallback on error.
+ */
+function initAboutCinematicVideo(sectionEl, prefersReducedMotion) {
+    const video = document.getElementById('about-cinematic-video');
+    if (!video) return;
+    const fallbackImg = document.getElementById('about-video-fallback');
+
+    video.loop = true;
+    video.muted = true;
+    video.playsInline = true;
+
+    const hideFallbackLayer = () => {
+        if (fallbackImg) {
+            fallbackImg.classList.add('opacity-0');
+        }
+        video.classList.remove('opacity-0', 'pointer-events-none');
+    };
+
+    const showFallbackOnly = () => {
+        video.classList.add('opacity-0', 'pointer-events-none');
+        if (fallbackImg) {
+            fallbackImg.classList.remove('opacity-0');
+        }
+        video.pause();
+    };
+
+    video.addEventListener('loadeddata', hideFallbackLayer, { once: true });
+    video.addEventListener('playing', hideFallbackLayer, { once: true });
+    if (video.readyState >= 2) {
+        hideFallbackLayer();
+    }
+
+    video.addEventListener('error', showFallbackOnly);
+    const sourceEl = video.querySelector('source');
+    if (sourceEl) {
+        sourceEl.addEventListener('error', showFallbackOnly);
+    }
+
+    if (prefersReducedMotion) {
+        if (video.readyState >= 2) {
+            video.pause();
+        } else {
+            video.addEventListener('loadeddata', () => video.pause(), { once: true });
+        }
+        video.removeAttribute('autoplay');
+        return;
+    }
+
+    const playVideoSafely = () => {
+        if (document.hidden) return;
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(() => {});
+        }
+    };
+
+    // Defensive replay if any browser fires ended despite loop=true
+    video.addEventListener('ended', () => {
+        video.currentTime = 0;
+        playVideoSafely();
+    });
+
+    if ('IntersectionObserver' in window && sectionEl) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    playVideoSafely();
+                } else if (!video.paused && !document.documentElement.classList.contains('about-stage-locked')) {
+                    video.pause();
+                }
+            });
+        }, { threshold: 0.05 });
+        observer.observe(sectionEl);
+    } else {
+        playVideoSafely();
+    }
+
+    playVideoSafely();
+    video.addEventListener('canplay', playVideoSafely, { once: true });
+    window.addEventListener('touchstart', playVideoSafely, { once: true, passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (!video.paused) video.pause();
+        } else {
+            const rect = sectionEl ? sectionEl.getBoundingClientRect() : null;
+            if (!rect || (rect.bottom > 0 && rect.top < window.innerHeight)) {
+                playVideoSafely();
+            }
+        }
+    });
+}
+
 /* ==========================================================================
    4C. INTERACTIVE FLOATING GALLERY (INDOOR / OUTDOOR — 2-SLOT ASYMMETRIC)
    ========================================================================== */
@@ -2036,9 +2940,9 @@ function initFacilitiesGallery() {
             const isTarget = btn.getAttribute('data-facility-category-trigger') === targetCategory;
             btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
             if (isTarget) {
-                btn.className = 'facility-category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)]';
+                btn.className = 'facility-category-tab px-3.5 sm:px-5 py-2 rounded-full text-[11px] sm:text-xs font-semibold tracking-wider uppercase transition-all duration-300 cursor-pointer bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)]';
             } else {
-                btn.className = 'facility-category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 bg-transparent text-[var(--text-muted)] hover:text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)]';
+                btn.className = 'facility-category-tab px-3.5 sm:px-5 py-2 rounded-full text-[11px] sm:text-xs font-semibold tracking-wider uppercase transition-all duration-300 cursor-pointer bg-transparent text-[var(--text-muted)] hover:text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)]';
             }
         });
 
@@ -2055,17 +2959,17 @@ function initFacilitiesGallery() {
 
                 if (infoFeatures) {
                     infoFeatures.innerHTML = '';
-                    catData.features.forEach(feat => {
+                    (catData.features || []).forEach(feat => {
                         const li = document.createElement('li');
                         li.className = 'flex items-center gap-3';
-                        li.innerHTML = `
-                            <span class="w-5 h-5 rounded-full bg-[var(--badge-bg)] border border-[var(--border)] flex items-center justify-center text-[var(--text)] shrink-0" aria-hidden="true">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
-                                </svg>
-                            </span>
-                            <span>${feat}</span>
-                        `;
+                        const iconWrap = document.createElement('span');
+                        iconWrap.className = 'w-5 h-5 rounded-full bg-[var(--surface-strong)] border border-[var(--border)] flex items-center justify-center text-[var(--text)] shrink-0';
+                        iconWrap.setAttribute('aria-hidden', 'true');
+                        iconWrap.innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>';
+                        const textSpan = document.createElement('span');
+                        textSpan.textContent = feat;
+                        li.appendChild(iconWrap);
+                        li.appendChild(textSpan);
                         infoFeatures.appendChild(li);
                     });
                 }
@@ -2252,8 +3156,8 @@ function initFacilitiesGallery() {
         }
     });
 
-    // 9. Inisialisasi awal kategori Indoor
-    updatePhotoSlots('indoor', 0);
+    // 9. Inisialisasi awal kategori pertama
+    updatePhotoSlots(currentCategory, 0);
     startAutoplay();
 
     // 10. Expose API

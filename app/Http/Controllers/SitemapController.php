@@ -52,6 +52,8 @@ class SitemapController extends Controller
     {
         $staticRoutes = [
             ['path' => '/', 'changefreq' => 'weekly', 'priority' => '1.0'],
+            ['path' => '/about', 'changefreq' => 'weekly', 'priority' => '1.0'],
+            ['path' => '/home', 'changefreq' => 'weekly', 'priority' => '1.0'],
             ['path' => '/daftar-menu', 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['path' => '/reservasi', 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['path' => '/nucomu', 'changefreq' => 'monthly', 'priority' => '0.8'],

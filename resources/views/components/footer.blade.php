@@ -53,7 +53,7 @@
             <div class="lg:col-span-4 flex flex-col justify-between pb-6 border-b border-white/10 md:pb-0 md:border-b-0">
                 <div class="flex flex-col items-center text-center md:block md:text-left">
                     <!-- Logo & Brand Header -->
-                    <a href="{{ route('home') }}#home" class="inline-flex items-center gap-3 md:gap-3.5 lg:gap-[14px] group">
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-3 md:gap-3.5 lg:gap-[14px] group">
                         <img src="{{ $footerLogoUrl }}" 
                              alt="{{ $footerBrandName }} Logo" 
                              class="w-11 h-11 md:w-12 md:h-12 lg:w-[48px] lg:h-[48px] rounded-full object-contain shrink-0 group-hover:scale-105 transition-transform duration-300 shadow-sm ring-1 ring-white/15 md:ring-0">
@@ -118,7 +118,8 @@
                     @php
                         $footerNavLinks = [
                             ['label' => 'Home', 'url' => route('home').'#home'],
-                            ['label' => 'About', 'url' => route('home').'#about'],
+                            ['label' => 'About', 'url' => route('about.page')],
+                            ['label' => 'Fasilitas', 'url' => route('home').'#facilities'],
                             ['label' => 'Menu', 'url' => route('home').'#menu'],
                             ['label' => 'Gallery', 'url' => route('home').'#gallery'],
                             ['label' => 'Layanan', 'url' => route('home').'#layanan'],

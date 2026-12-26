@@ -78,7 +78,7 @@
         } else if (inputEl.getAttribute('data-max-size-mb')) {
             appMaxBytes = parseFloat(inputEl.getAttribute('data-max-size-mb')) * 1024 * 1024;
         } else if (currentMediaType === 'video') {
-            appMaxBytes = 20 * 1024 * 1024; // 20 MB
+            appMaxBytes = 200 * 1024 * 1024; // 200 MB
             allowedExts = ['mp4', 'webm', 'mov'];
         }
 

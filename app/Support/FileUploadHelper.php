@@ -104,7 +104,7 @@ class FileUploadHelper
         $serverFormatted = self::formatBytes($serverBytes);
 
         if ($isLimitedByServer) {
-            $guideText = "Maksimal {$effectiveFormatted} (dibatasi oleh server PHP; perkecil file atau naikkan batas upload_max_filesize di php.ini ke 32 MB agar mendukung hingga {$appFormatted}).";
+            $guideText = "Maksimal {$effectiveFormatted} (dibatasi oleh server PHP; perkecil file atau naikkan batas upload_max_filesize dan post_max_size di php.ini ke {$appFormatted} agar mendukung hingga {$appFormatted}).";
         } else {
             $guideText = "Maksimal {$effectiveFormatted} (disarankan di bawah 2 MB agar halaman web cepat dibuka).";
         }

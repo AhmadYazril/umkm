@@ -31,36 +31,39 @@ class AboutAdminTest extends TestCase
         $response->assertSee('? Petunjuk');
         $response->assertSee('Panduan Mengelola Halaman Tentang Cafe');
 
-        // 2 main numbered steps and collapsible extra settings
-        $response->assertSee('1. Foto atau video');
+        // 2 main numbered steps and collapsible extra settings (modern fullscreen About only)
+        $response->assertSee('1. Video Cinematic');
         $response->assertSee('2. Cerita cafe');
-        $response->assertDontSee('3. Kalimat pilihan dan tombol');
+        $response->assertSee('Video Cinematic Utama (Layar Penuh)');
         $response->assertSee('Pengaturan tambahan');
         $response->assertSee('Opsional. Biasanya tidak perlu diubah.');
 
-        // Friendly field names
+        // Friendly field names for active fullscreen About design
         $response->assertSee('Judul besar');
         $response->assertSee('Cerita cafe (paragraf 1)');
         $response->assertSee('Cerita cafe (paragraf 2)');
+        $response->assertSee('Cerita cafe (paragraf 3)');
         $response->assertSee('Judul kecil di atas judul');
-        $response->assertSee('Kalimat pilihan (tampil di kotak bawah)');
-        $response->assertSee('Tulisan di tombol');
-        $response->assertSee('Tombol mengarah ke');
+        $response->assertSee('Slogan / Tagline (SEO &amp; Pembaca Layar)', false);
 
-        // Reset to default link
+        // Old 5-card design template UI & deprecated fields are completely removed
+        $response->assertDontSee('id="mediaSlotsList"', false);
+        $response->assertDontSee('id="slotEditorCard_1"', false);
+        $response->assertDontSee('Kiri Luar (Indoor Lounge)');
+        $response->assertDontSee('Tengah Utama (Room Tour 3D)');
+        $response->assertDontSee('Simulasi Kartu Nucomu Cafe');
+        $response->assertDontSee('Kalimat pilihan (tampil di kotak bawah)');
+        $response->assertDontSee('Tulisan di tombol');
+        $response->assertDontSee('Tombol mengarah ke');
+
+        // Reset to default links
         $response->assertSee('Kembalikan ke teks bawaan');
-
-        // Dropdown options
-        $response->assertSee('Daftar menu');
-        $response->assertSee('Reservasi meja');
-        $response->assertSee('Fasilitas kafe');
-        $response->assertSee('Ulasan pelanggan');
-        $response->assertSee('Kontak &amp; lokasi', false);
-        $response->assertSee('Alamat web lain');
+        $response->assertSee('Kembalikan ke bawaan');
 
         // Friendly preview header
         $response->assertSee('Contoh tampilan di website');
         $response->assertSee('Berubah saat Anda mengetik');
+        $response->assertSee('Layar Penuh About');
 
         // Form actions (non-sticky)
         $response->assertSee('Simpan perubahan');
@@ -155,10 +158,10 @@ class AboutAdminTest extends TestCase
     {
         $admin = $this->getAdminUser();
 
-        // Simpan nilai non-default untuk tombol
+        // Simpan nilai non-default untuk label About
         Setting::create([
-            'key' => 'about_button_text',
-            'value' => 'Pesan Meja Sekarang',
+            'key' => 'about_label',
+            'value' => 'CERITA SPESIAL NUCOMU',
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.about.index'));
@@ -207,9 +210,7 @@ class AboutAdminTest extends TestCase
 
         $homeResponse = $this->get('/');
         $homeResponse->assertStatus(200);
-        $homeResponse->assertSee('id="about-room-tour-image"', false);
-        $homeResponse->assertSee('Foto Cafe');
-        $homeResponse->assertDontSee('id="about-room-tour-video"', false);
-        $homeResponse->assertDontSee('id="about-video-play-btn"', false);
+        $homeResponse->assertSee('id="about-cinematic-video"', false);
+        $homeResponse->assertSee('id="about-video-fallback"', false);
     }
 }

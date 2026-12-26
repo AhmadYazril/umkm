@@ -17,6 +17,12 @@ class AboutMedia extends Model
 
     public const MAX_UPLOAD_SIZE_LABEL = '2 MB';
 
+    public const MAX_VIDEO_UPLOAD_SIZE_BYTES = 209715200; // 200 MB (200 * 1024 * 1024)
+
+    public const MAX_VIDEO_UPLOAD_SIZE_KB = 204800;
+
+    public const MAX_VIDEO_UPLOAD_SIZE_LABEL = '200 MB';
+
     public const CACHE_KEY = 'about_media_slots';
 
     protected $table = 'about_media';

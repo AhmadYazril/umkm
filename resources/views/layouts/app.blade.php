@@ -41,25 +41,38 @@
     <link rel="icon" href="{{ !empty($layoutBrand['favicon_url']) ? $layoutBrand['favicon_url'] : asset('favicon.ico') }}">
     @stack('seo_schema')
 
-    <!-- Anti-flicker Early State Resolver for Nucomu Opening Intro (Main Page Only) -->
-    @if(request()->routeIs('home') || request()->is('/'))
+    <!-- Anti-flicker Early State Resolver for Nucomu Opening Intro & Standalone About Gate -->
+    @php
+        $isIntroAboutRoute = request()->routeIs('about', 'about.page') || request()->is('/');
+        $isHomeMainRoute = request()->routeIs('home');
+    @endphp
+    @if($isIntroAboutRoute)
     <script>
         (function() {
+            var root = document.documentElement;
             try {
                 if (sessionStorage.getItem('nucomu_intro_seen') === '1') {
-                    document.documentElement.classList.add('nucomu-intro-seen');
+                    root.classList.add('nucomu-intro-seen');
                 } else {
-                    document.documentElement.classList.add('nucomu-intro-active');
+                    root.classList.add('nucomu-intro-active');
                 }
             } catch (e) {
-                document.documentElement.classList.add('nucomu-intro-seen');
+                root.classList.add('nucomu-intro-seen');
             }
+            root.classList.add('about-stage-locked');
         })();
     </script>
     <style>
         html.nucomu-intro-seen #nucomu-intro-overlay { display: none !important; }
-        html.nucomu-intro-active { overflow: hidden !important; }
-        html.nucomu-intro-active body { overflow: hidden !important; }
+        html.nucomu-intro-active,
+        html.nucomu-intro-active body,
+        html.about-stage-locked,
+        html.about-stage-locked body {
+            overflow: hidden !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            overscroll-behavior: none;
+        }
         html.nucomu-intro-active #nucomu-intro-overlay {
             position: fixed;
             inset: 0;
@@ -78,8 +91,17 @@
         </style>
     </noscript>
 
-    <!-- LCP Preload for First Hero Coffee Variant -->
-    <link rel="preload" as="image" href="{{ asset('images/hero/drink.webp') }}" type="image/webp" fetchpriority="high">
+    <!-- Preload Opening Poster & About Poster when available so custom videos never flash old frames -->
+    @if(!empty($layoutBrand['opening_poster_url']) && (!($layoutBrand['opening_is_custom'] ?? false) || !empty($layoutBrand['opening_has_custom_poster']) || str_contains((string) $layoutBrand['opening_poster_url'], '_poster.jpg')))
+        <link rel="preload" as="image" href="{{ $layoutBrand['opening_poster_url'] }}" fetchpriority="high">
+    @elseif(!($layoutBrand['opening_is_custom'] ?? false) || !empty($layoutBrand['opening_has_custom_poster']))
+        <link rel="preload" as="image" href="{{ asset('images/nucomu/nucomu_opening_poster.jpg') }}" fetchpriority="high">
+    @endif
+    @if(!empty($layoutBrand['about_cinematic_poster_url']))
+        <link rel="preload" as="image" href="{{ $layoutBrand['about_cinematic_poster_url'] }}">
+    @endif
+    @elseif($isHomeMainRoute)
+    <link rel="preload" as="image" href="{{ asset('images/hero/drink.webp') }}" type="image/webp">
     @endif
 
     <!-- Google Fonts: Unified Landing Page Typography (Cormorant Garamond + DM Sans + Manrope fallback) -->
@@ -88,15 +110,19 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300..900;1,9..40,400..700&family=Manrope:wght@400..700&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300..900;1,9..40,400..700&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
 
-    <!-- Font Awesome (6.5.1 for full brand icon support including X/Twitter) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Font Awesome & Material Symbols (Non-render-blocking load on slow mobile networks) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+    </noscript>
 
-    <!-- Material Symbols Outlined -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-
-    <!-- Leaflet Map CSS & JS -->
+    @unless($isIntroAboutRoute)
+    <!-- Leaflet Map CSS & JS (Skipped on Intro/About stage to keep initial mobile load fast) -->
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}" />
     <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
+    @endunless
 
     <!-- Tailwind CSS CDN with Nucomu Palette Configuration -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -147,8 +173,8 @@
 </head>
 <body class="bg-[var(--bg-page)] text-[var(--text)] font-body antialiased selection:bg-[var(--accent-solid)] selection:text-[var(--accent-solid-text)]">
 
-    <!-- Opening Intro / Preloader (Main Page Only) -->
-    @if(request()->routeIs('home') || request()->is('/'))
+    <!-- Opening Intro / Preloader (Standalone Intro & About Page Only) -->
+    @if(request()->routeIs('about', 'about.page') || request()->is('/'))
         @include('home.partials.intro')
     @endif
 
@@ -160,8 +186,10 @@
         @yield('content')
     </main>
 
-    <!-- Global Footer -->
-    @include('components.footer')
+    @unless(View::hasSection('hide_footer'))
+        <!-- Global Footer -->
+        @include('components.footer')
+    @endunless
 
     <!-- Global Interactive Modals & Cart Drawer -->
     @include('home.modals.lightbox-modal')

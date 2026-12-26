@@ -96,7 +96,18 @@ if (empty($facilityCategories)) {
                 'Mukena & Sajadah',
                 'Sejuk & Tenang',
             ],
-            'photos' => [
+            'photos' => array_values(array_filter([
+                file_exists(public_path('uploads/facilities/facility_slide_1796089247_0_862923.jpg')) ? [
+                    'src' => asset('uploads/facilities/facility_slide_1796089247_0_862923.jpg'),
+                    'alt' => 'Musala Nucomu Cafe — Ruang Ibadah Minimalis, Bersih & Tenang',
+                    'caption' => 'Area Ibadah Bersih & Tenang',
+                ] : null,
+                file_exists(public_path('uploads/facilities/facility_slide_1796668745_1_66244a.jpg')) ? [
+                    'src' => asset('uploads/facilities/facility_slide_1796668745_1_66244a.jpg'),
+                    'alt' => 'Musala Nucomu Cafe — Karpet Nyaman & Pencahayaan Hangat',
+                    'caption' => 'Musala Bersih & Terpisah',
+                ] : null,
+            ])) ?: [
                 [
                     'src' => asset('images/nucomu/nucomu_story_1.png'),
                     'alt' => 'Mushola Nucomu Cafe — Bersih & Tenang',
@@ -112,14 +123,14 @@ $firstCat = $facilityCategories[$firstKey];
 @endphp
 
 <!-- SECTION 2: INTERACTIVE FLOATING GALLERY (CAROUSEL DINAMIS PER KONTEN) -->
-<div id="facilities-interactive-gallery" class="mt-8 sm:mt-12 lg:mt-14 mb-16 sm:mb-20 pb-4 sm:pb-6" data-facilities-gallery>
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-14 items-center">
+<div id="facilities-interactive-gallery" class="mt-8 sm:mt-12 lg:mt-14 mb-6 sm:mb-8 pb-4 sm:pb-6" data-facilities-gallery>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 xl:gap-14 items-center">
         
         <!-- SISI KIRI (40-45%): INFORMASI KATEGORI, TABS DINAMIS & NAVIGASI KATEGORI -->
         <div class="lg:col-span-5 flex flex-col justify-center text-left space-y-6">
             
             <!-- Category Navigation: Tabs Otomatis dari Admin & Arrow Switcher -->
-            <div class="facility-anim-left facility-delay-1 flex flex-wrap items-center gap-3">
+            <div class="facility-anim-left facility-delay-1 flex flex-wrap items-center gap-2.5 sm:gap-3">
                 
                 <!-- Category Tabs (Otomatis Sesuai Data Admin) -->
                 <div class="inline-flex flex-wrap items-center p-1 bg-[var(--surface)] border border-[var(--border)] rounded-full shadow-2xs gap-1" role="tablist" aria-label="Pilih Kategori Area Nucomu">
@@ -130,7 +141,7 @@ $firstCat = $facilityCategories[$firstKey];
                                 aria-selected="{{ $catKey === $firstKey ? 'true' : 'false' }}"
                                 aria-controls="facility-photo-stack"
                                 data-facility-category-trigger="{{ $catKey }}"
-                                class="facility-category-tab px-4 sm:px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 {{ $catKey === $firstKey ? 'bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs' : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text)]' }} focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)]">
+                                class="facility-category-tab px-3.5 sm:px-5 py-2 rounded-full text-[11px] sm:text-xs font-semibold tracking-wider uppercase transition-all duration-300 cursor-pointer {{ $catKey === $firstKey ? 'bg-[var(--accent-solid)] text-[var(--accent-solid-text)] shadow-xs' : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text)]' }} focus:outline-none focus:ring-2 focus:ring-[var(--field-focus)] focus:ring-offset-2 focus:ring-offset-[var(--bg-page)]">
                             {{ $catData['tab_name'] ?? strtoupper($catKey) }}
                         </button>
                     @endforeach

@@ -14,9 +14,33 @@
 @endpush
 
 @section('content')
+@php
+    $cinematicVideoUrl = $aboutData['cinematic_video_url'] ?? asset('videos/nucomu_cafe_about_bg.mp4');
+    $cinematicVideoName = $aboutData['cinematic_video_name'] ?? 'nucomu_cafe_about_bg.mp4';
+    $cinematicIsCustom = (bool) ($aboutData['cinematic_is_custom'] ?? false);
+    $cinematicPosterUrl = $aboutData['cinematic_poster_url'] ?? asset('images/nucomu/nucomu_about_poster.jpg');
+    $cinematicPosterName = $aboutData['cinematic_poster_name'] ?? null;
+    $cinematicHasCustomPoster = (bool) ($aboutData['cinematic_has_custom_poster'] ?? false);
+    $cinematicLimitBytes = $cinematicVideoLimits['bytes'] ?? 209715200;
+    $cinematicLimitLabel = $cinematicVideoLimits['formatted'] ?? '200 MB';
+    $cinematicPosterLimitBytes = $cinematicPosterLimits['bytes'] ?? 209715200;
+    $cinematicPosterLimitLabel = $cinematicPosterLimits['formatted'] ?? '200 MB';
+
+    $defaultAboutLabel = 'OUR STORY / TENTANG KAMI';
+    $defaultAboutTagline = 'Find your favorite taste.';
+    $currentAboutLabel = old('about_label', $aboutData['about_label'] ?? $defaultAboutLabel);
+    $currentAboutTagline = old('about_tagline', $aboutData['about_tagline'] ?? $defaultAboutTagline);
+
+    $isLabelModified = trim((string) $currentAboutLabel) !== $defaultAboutLabel;
+    $isTaglineModified = trim((string) $currentAboutTagline) !== $defaultAboutTagline;
+    $hasExtraModified = $isLabelModified || $isTaglineModified;
+    $hasExtraErrors = $errors->has('about_label') || $errors->has('about_tagline');
+    $accordionOpen = $hasExtraErrors || $hasExtraModified;
+@endphp
+
 <div class="space-y-6 max-w-7xl mx-auto">
-    
-    {{-- 1. Header Halaman Standar (x-page-header dengan Judul Tenang & Tombol ? Petunjuk) --}}
+
+    {{-- 1. Header Halaman Standar --}}
     <x-page-header title="Tentang Cafe">
         <x-slot name="actions">
             <button type="button"
@@ -31,28 +55,26 @@
             </button>
         </x-slot>
 
-        {{-- Panel Petunjuk Penggunaan (x-help-panel) --}}
+        {{-- Panel Petunjuk Penggunaan --}}
         <x-slot name="help">
             <x-help-panel id="about-help-panel" :trigger="false">
                 <div class="space-y-4">
-                    {{-- Judul Panel Petunjuk --}}
                     <div>
                         <h3 class="text-[15px] font-bold tracking-tight" style="color: var(--admin-text-main, #1B1F1D); font-family: var(--font-heading);">
                             Panduan Mengelola Halaman Tentang Cafe
                         </h3>
                         <p class="text-[12.5px] mt-0.5" style="color: var(--admin-text-sub, #555D58);">
-                            Halaman ini mengatur 5 media visual berurutan dan cerita pengantar di bagian "Tentang Kami" pada website depan kafe.
+                            Halaman ini mengatur video cinematic layar penuh dan cerita pembuka Nucomu Cafe pada halaman depan (<code>/</code> &amp; <code>/about</code>).
                         </p>
                     </div>
 
-                    {{-- 4 Langkah Singkat --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
                         <div class="p-3 rounded-xl border bg-white space-y-1.5" style="border-color: var(--admin-border-card, #E6E8E4);">
                             <span class="w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center"
                                   style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">1</span>
-                            <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">5 Slot Media Fleksibel</div>
+                            <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">Video Cinematic 16:9</div>
                             <p class="text-[12px] leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                                Atur 5 kartu media (slot 1&ndash;5). Setiap slot bebas diisi Foto/Gambar maupun Video Pendek sesuai keinginan Anda.
+                                Unggah video suasana kafe berasio landscape 16:9 sebagai latar belakang layar penuh beserta poster cadangan opsional.
                             </p>
                         </div>
                         <div class="p-3 rounded-xl border bg-white space-y-1.5" style="border-color: var(--admin-border-card, #E6E8E4);">
@@ -60,7 +82,7 @@
                                   style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">2</span>
                             <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">Cerita Kafe</div>
                             <p class="text-[12px] leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                                Cukup isi judul besar dan cerita kafe. Bagian utama ini sudah memenuhi kebutuhan website Anda.
+                                Isi kalimat pembuka dan paragraf cerita kafe. Di website, pengunjung dapat menggulir paragraf cerita secara bertahap.
                             </p>
                         </div>
                         <div class="p-3 rounded-xl border bg-white space-y-1.5" style="border-color: var(--admin-border-card, #E6E8E4);">
@@ -68,7 +90,7 @@
                                   style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">+</span>
                             <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">Pengaturan Tambahan</div>
                             <p class="text-[12px] leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                                Bersifat opsional. Buka bagian lipat ini hanya jika Anda ingin mengubah judul kecil, kutipan, atau tujuan tombol.
+                                Bersifat opsional. Buka bagian lipat ini jika ingin mengubah teks label di atas judul besar atau tagline SEO.
                             </p>
                         </div>
                         <div class="p-3 rounded-xl border bg-white space-y-1.5" style="border-color: var(--admin-border-card, #E6E8E4);">
@@ -76,12 +98,11 @@
                                   style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">3</span>
                             <div class="font-bold text-[13px]" style="color: var(--admin-text-main, #1B1F1D);">Simpan Perubahan</div>
                             <p class="text-[12px] leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                                Klik tombol hijau "Simpan perubahan" di bawah formulir untuk menerapkan konten baru ke website.
+                                Klik tombol hijau "Simpan perubahan" di bawah formulir untuk langsung menerapkan video dan teks baru ke website.
                             </p>
                         </div>
                     </div>
 
-                    {{-- Spesifikasi & Batas Media Berdasarkan Batas Aktual Server --}}
                     <div class="p-3.5 rounded-xl border text-[12.5px] leading-relaxed space-y-2"
                          style="background-color: var(--admin-bg-sidebar-hover, #F0F4F1); border-color: var(--admin-border-card, #E6E8E4);">
                         <div class="font-semibold flex items-center gap-2" style="color: var(--admin-text-main, #1B1F1D);">
@@ -90,24 +111,23 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                             <div>
-                                <span class="font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Slot 1&ndash;5 (Jika Foto / Gambar):</span>
-                                <span style="color: var(--admin-text-sub, #555D58);">Rasio disarankan 1:1 (persegi) &bull; Format: JPG, PNG, WebP &bull; Maksimal <strong>{{ $effectiveLimitFormatted }}</strong>.</span>
+                                <span class="font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Video Cinematic Utama:</span>
+                                <span style="color: var(--admin-text-sub, #555D58);">Rasio disarankan 16:9 (landscape) &bull; Format: MP4, WebM, atau MOV &bull; Maksimal <strong>{{ $cinematicLimitLabel }}</strong> (berulang otomatis tanpa suara).</span>
                             </div>
                             <div>
-                                <span class="font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Slot 1&ndash;5 (Jika Video Pendek):</span>
-                                <span style="color: var(--admin-text-sub, #555D58);">Format: MP4 atau WebM &bull; Durasi: 10&ndash;30 detik &bull; Maksimal <strong>{{ $effectiveLimitFormatted }}</strong> (otomatis berulang tanpa suara).</span>
+                                <span class="font-semibold block" style="color: var(--admin-text-main, #1B1F1D);">Poster Cadangan (Opsional):</span>
+                                <span style="color: var(--admin-text-sub, #555D58);">Format: JPG, PNG, atau WebP &bull; Rasio 16:9 &bull; Maksimal <strong>{{ $cinematicPosterLimitLabel }}</strong>.</span>
                             </div>
                         </div>
                     </div>
 
-                    {{-- Tips Menulis & Keterangan Bawaan --}}
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px] pt-1"
                          style="color: var(--admin-text-sub, #555D58);">
                         <p class="m-0">
-                            <strong>Tips Praktis:</strong> Mengubah media atau teks cerita kafe langsung tersinkronisasi ke website publik. Jika ingin mengembalikan ke media awal kafe, gunakan tombol "Kembalikan ke bawaan" per slot.
+                            <strong>Tips Praktis:</strong> Gunakan tombol "Kembalikan ke bawaan" jika ingin mengembalikan video cinematic ke berkas awal Nucomu Cafe.
                         </p>
                         <p class="m-0 sm:text-right shrink-0">
-                            <em>Jika tidak diubah, media &amp; teks bawaan Nucomu Cafe tetap tampil di website.</em>
+                            <em>Jika tidak diubah, video &amp; teks bawaan Nucomu Cafe tetap tampil di website.</em>
                         </p>
                     </div>
                 </div>
@@ -126,7 +146,7 @@
                     <span class="opacity-90 ml-1">{{ session('success') }}</span>
                 </div>
             </div>
-            <a href="{{ route('home') }}#about" target="_blank" rel="noopener noreferrer"
+            <a href="{{ route('about') }}" target="_blank" rel="noopener noreferrer"
                class="font-bold underline hover:opacity-80 transition shrink-0 flex items-center gap-1.5 self-end sm:self-auto text-emerald-900">
                 <span>Lihat hasilnya di website</span>
                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
@@ -157,16 +177,16 @@
     {{-- Tab Switcher Khusus Layar HP / Mobile (< lg) --}}
     <div class="lg:hidden flex items-center p-1 rounded-xl border bg-white gap-1 select-none"
          style="border-color: var(--admin-border-card, #E6E8E4); background-color: var(--admin-bg-card, #FFFFFF);">
-        <button type="button" 
-                onclick="switchMobileViewTab('form')" 
+        <button type="button"
+                onclick="switchMobileViewTab('form')"
                 id="mobileTabBtnForm"
                 class="flex-1 py-2 px-3 rounded-lg text-[13px] font-semibold text-center transition flex items-center justify-center gap-2"
                 style="background-color: var(--admin-btn-primary-bg, #2F6B4F); color: #FFFFFF;">
             <i class="fa-solid fa-pen-to-square text-xs" aria-hidden="true"></i>
             <span>Isi Formulir</span>
         </button>
-        <button type="button" 
-                onclick="switchMobileViewTab('preview')" 
+        <button type="button"
+                onclick="switchMobileViewTab('preview')"
                 id="mobileTabBtnPreview"
                 class="flex-1 py-2 px-3 rounded-lg text-[13px] font-medium text-center transition flex items-center justify-center gap-2"
                 style="color: var(--admin-text-sub, #555D58);">
@@ -180,254 +200,184 @@
 
         {{-- KOLOM FORMULIR (7 Kolom pada Desktop) --}}
         <div class="lg:col-span-7 space-y-6" id="aboutFormCol">
-            <form action="{{ route('admin.about.update') }}" 
-                  method="POST" 
-                  enctype="multipart/form-data" 
-                  id="aboutForm" 
+            <form action="{{ route('admin.about.update') }}"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  id="aboutForm"
                   class="space-y-6">
                 @csrf
 
-                {{-- KARTU LANGKAH 1: Foto atau video --}}
-                <x-form-section step="1" 
-                                title="Foto atau video" 
-                                description="Kelola 5 kartu media visual berurutan pada bagian Tentang Kami di website. Setiap slot bebas menggunakan Foto/Gambar maupun Video Pendek.">
-                    
-                    {{-- Panduan Format & Batas Ukuran Dinamis --}}
-                    <div class="p-3.5 sm:p-4 rounded-xl border text-[13px] space-y-2 transition-all mb-4"
-                         style="background-color: var(--admin-bg-sidebar-hover, #F0F4F1); border-color: var(--admin-border-card, #E6E8E4);">
-                        <div class="font-semibold flex items-center gap-2" style="color: var(--admin-text-main, #1B1F1D);">
-                            <i class="fa-solid fa-circle-info" style="color: var(--admin-btn-primary-bg, #2F6B4F);" aria-hidden="true"></i>
-                            <span>Panduan Format &amp; Ukuran Media (Batas Server: {{ $effectiveLimitFormatted }})</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] leading-relaxed pt-1">
-                            <div>
-                                <span class="font-semibold block text-[12.5px]" style="color: var(--admin-text-main, #1B1F1D);">Jika memilih Foto / Gambar (Slot 1&ndash;5):</span>
-                                <span style="color: var(--admin-text-sub, #555D58);">
-                                    Format: JPG, PNG, WebP &bull; Rasio disarankan 1:1 (persegi) &bull; Maksimal <strong class="text-emerald-800">{{ $effectiveLimitFormatted }}</strong> per file.
-                                </span>
-                            </div>
-                            <div>
-                                <span class="font-semibold block text-[12.5px]" style="color: var(--admin-text-main, #1B1F1D);">Jika memilih Video Pendek (Slot 1&ndash;5):</span>
-                                <span style="color: var(--admin-text-sub, #555D58);">
-                                    Format: MP4 atau WebM &bull; Durasi disarankan 10&ndash;30 detik &bull; Maksimal <strong class="text-emerald-800">{{ $effectiveLimitFormatted }}</strong> (otomatis berulang tanpa suara).
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+                {{-- KARTU LANGKAH 1: Video Cinematic Halaman About --}}
+                <x-form-section step="1"
+                                title="Video Cinematic"
+                                description="Atur video cinematic latar belakang layar penuh untuk halaman About (/ &amp; /about).">
 
-                    {{-- 5 Slot Media Editor --}}
-                    <div class="space-y-4" id="mediaSlotsList">
-                        @foreach($mediaSlots as $item)
-                            @php
-                                $s = $item->slot;
-                                $isCenter = ($s === 3);
-                                $isVideoSlot = ($item->type === 'video');
-                                $slotPositionLabel = match($s) {
-                                    1 => 'Kiri Luar (Indoor Lounge)',
-                                    2 => 'Kiri Tengah (Kopi Pilihan)',
-                                    3 => 'Tengah Utama (Room Tour 3D)',
-                                    4 => 'Kanan Tengah (Bar Espresso)',
-                                    5 => 'Kanan Luar (Dessert Artisanal)',
-                                    default => 'Kartu ' . $s,
-                                };
-                                $slotTitle = 'Slot ' . $s . ' &bull; ' . $slotPositionLabel;
-                            @endphp
-
-                            <div class="p-4 rounded-xl border bg-white space-y-3.5 transition shadow-xs hover:border-emerald-300"
-                                 id="slotEditorCard_{{ $s }}"
-                                 style="border-color: var(--admin-border-card, #E6E8E4); background-color: var(--admin-bg-card, #FFFFFF);">
-                                
-                                {{-- Baris Header Slot --}}
-                                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b"
-                                     style="border-color: var(--admin-border-card, #E6E8E4);">
+                    {{-- Video Cinematic Utama Halaman About --}}
+                    <div class="p-4 sm:p-5 rounded-2xl border space-y-4 shadow-xs"
+                         id="cinematicVideoEditorCard"
+                         style="background: linear-gradient(180deg, #F6FAF7 0%, #FFFFFF 100%); border-color: #C3DCD0;">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b"
+                             style="border-color: #DCE8E1;">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-white"
+                                      style="background-color: var(--admin-btn-primary-bg, #2F6B4F);">
+                                    <i class="fa-solid fa-film text-xs" aria-hidden="true"></i>
+                                </span>
+                                <div>
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="w-6 h-6 rounded-md font-bold text-xs flex items-center justify-center shrink-0"
-                                              style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">
-                                            {{ $s }}
-                                        </span>
-                                        <span class="font-bold text-[13.5px]" style="color: var(--admin-text-main, #1B1F1D);">
-                                            {!! $slotTitle !!}
+                                        <span class="font-bold text-[14px]" style="color: var(--admin-text-main, #1B1F1D);">
+                                            Video Cinematic Utama (Layar Penuh)
                                         </span>
                                         <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">
-                                            Sedang dipakai
+                                            Sedang tampil di halaman About
                                         </span>
-                                        <span id="slotStatusBadge_{{ $s }}" 
-                                              class="px-2 py-0.5 rounded text-[11px] font-medium {{ $item->is_custom ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-zinc-100 text-zinc-700' }}">
-                                            {{ $item->is_custom ? 'Kustom' : 'Bawaan' }}
+                                        <span id="cinematicStatusBadge"
+                                              class="px-2 py-0.5 rounded text-[11px] font-medium {{ $cinematicIsCustom ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-zinc-100 text-zinc-700' }}">
+                                            {{ $cinematicIsCustom ? 'Kustom' : 'Bawaan' }}
                                         </span>
                                     </div>
+                                    <p class="text-[12px] m-0 mt-0.5" style="color: var(--admin-text-sub, #555D58);">
+                                        Video latar layar penuh 16:9 pada halaman About (<code>/</code> &amp; <code>/about</code>). Berulang otomatis tanpa suara.
+                                    </p>
+                                </div>
+                            </div>
 
-                                    {{-- Tombol Kembalikan ke Bawaan Per Slot --}}
+                            <button type="button"
+                                    id="btnResetCinematicVideo"
+                                    class="text-[12px] font-medium text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1.5 transition cursor-pointer py-1 px-2 rounded hover:bg-emerald-50 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                                    title="Kembalikan video cinematic About ke video bawaan kafe">
+                                <i class="fa-solid fa-arrow-rotate-left text-[11px]" aria-hidden="true"></i>
+                                <span>Kembalikan ke bawaan</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                            {{-- Preview Video 16:9 --}}
+                            <div class="md:col-span-6 space-y-2">
+                                <div class="w-full aspect-video rounded-xl overflow-hidden border bg-[#141210] relative shadow-inner">
+                                    <video id="cinematicVideoPreview"
+                                           src="{{ $cinematicVideoUrl }}"
+                                           @if(!$cinematicIsCustom || $cinematicHasCustomPoster) poster="{{ $cinematicPosterUrl }}" @endif
+                                           autoplay muted loop playsinline preload="metadata"
+                                           class="w-full h-full object-cover"></video>
+                                    <div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-xs text-[10px] font-semibold text-white tracking-wide pointer-events-none">
+                                        16:9 &bull; Loop Otomatis
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 text-[11.5px]">
+                                    <span id="cinematicVideoFileName" class="font-mono text-zinc-600 truncate" title="{{ $cinematicVideoName }}">
+                                        {{ $cinematicVideoName }}
+                                    </span>
+                                    <span class="shrink-0 text-zinc-500">Maks {{ $cinematicLimitLabel }}</span>
+                                </div>
+                            </div>
+
+                            {{-- Upload Video & Poster Cadangan --}}
+                            <div class="md:col-span-6 space-y-3">
+                                <div class="space-y-1.5">
+                                    <label for="cinematicVideoFile" class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
+                                        Ganti Video Cinematic
+                                    </label>
+                                    <input type="file"
+                                           id="cinematicVideoFile"
+                                           name="cinematic_video_file"
+                                           class="hidden"
+                                           data-skip-global-validator="true"
+                                           accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov">
                                     <button type="button"
-                                            data-slot="{{ $s }}"
-                                            onclick="resetSlotToDefault(Number(this.dataset.slot))"
-                                            id="btnResetSlot_{{ $s }}"
-                                            class="text-[12px] font-medium text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1.5 transition cursor-pointer py-1 px-2 rounded hover:bg-emerald-50 focus:outline-none focus:ring-1 focus:ring-emerald-600"
-                                            title="Kembalikan slot {{ $s }} ke media bawaan kafe">
-                                        <i class="fa-solid fa-arrow-rotate-left text-[11px]" aria-hidden="true"></i>
-                                        <span>Kembalikan ke bawaan</span>
+                                            onclick="document.getElementById('cinematicVideoFile')?.click()"
+                                            class="w-full min-h-[38px] px-3.5 py-2 rounded-xl border text-[12.5px] font-semibold transition flex items-center justify-center gap-2 hover:bg-emerald-50 cursor-pointer"
+                                            style="background-color: #FFFFFF; border-color: #2F6B4F; color: #164E33;">
+                                        <i class="fa-solid fa-cloud-arrow-up text-xs" aria-hidden="true"></i>
+                                        <span>Pilih Video Baru (MP4 / WebM / MOV)</span>
                                     </button>
+                                    <p class="text-[11px] text-zinc-500 m-0 leading-relaxed">
+                                        Rasio ideal <strong>landscape 16:9</strong> (1920&times;1080 atau 1280&times;720). Durasi 10&ndash;30 detik &bull; Maksimal <strong>{{ $cinematicLimitLabel }}</strong>.
+                                    </p>
+                                    @error('cinematic_video_file')
+                                        <p class="text-[11.5px] font-medium text-rose-600 m-0 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-circle-exclamation text-xs" aria-hidden="true"></i>
+                                            <span>{{ $message }}</span>
+                                        </p>
+                                    @enderror
                                 </div>
 
-                                {{-- Baris Konten Slot: Kiri Thumbnail & Aksi, Kanan Formulir --}}
-                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
-                                    
-                                    {{-- Thumbnail & Tombol Ganti File (4 Kolom) --}}
-                                    <div class="sm:col-span-4 min-w-0 flex flex-col items-center sm:items-start gap-2">
-                                        <div class="w-full aspect-square max-w-[130px] rounded-xl overflow-hidden border bg-neutral-950 relative shadow-inner flex items-center justify-center"
-                                             style="border-color: var(--admin-border-card, #E6E8E4);">
-                                            <video id="slotThumbVideo_{{ $s }}"
-                                                   src="{{ $isVideoSlot ? $item->media_url : '' }}"
-                                                   autoplay muted loop playsinline
-                                                   class="w-full h-full object-cover {{ $isVideoSlot ? '' : 'hidden' }}"></video>
-                                            <img id="slotThumbImg_{{ $s }}"
-                                                 src="{{ $isVideoSlot ? $item->poster_url : $item->media_url }}"
-                                                 alt="Slot {{ $s }}"
-                                                 class="w-full h-full object-cover {{ $isVideoSlot ? 'hidden' : '' }}">
-
-                                            <div class="absolute bottom-1 left-1 right-1 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-[9px] text-white text-center font-medium truncate pointer-events-none">
-                                                <span id="slotThumbTypeText_{{ $s }}">{{ $isVideoSlot ? 'Video Pendek' : 'Foto' }}</span>
-                                            </div>
+                                <div class="pt-3 border-t space-y-1.5" style="border-color: #E6E8E4;">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label for="cinematicPosterFile" class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
+                                            Poster Cadangan (Opsional)
+                                        </label>
+                                        <span id="cinematicPosterStatus" class="text-[10.5px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">
+                                            {{ $cinematicHasCustomPoster ? 'Kustom' : ($cinematicIsCustom ? 'Otomatis' : 'Bawaan') }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-16 h-9 rounded-lg overflow-hidden border bg-neutral-900 shrink-0 flex items-center justify-center">
+                                            <img id="cinematicPosterPreview"
+                                                 src="{{ $cinematicPosterUrl }}"
+                                                 alt="Poster Video About"
+                                                 class="w-full h-full object-cover {{ (!$cinematicIsCustom || $cinematicHasCustomPoster) && !empty($cinematicPosterUrl) ? '' : 'hidden' }}">
+                                            <i id="cinematicPosterEmptyIcon"
+                                               class="fa-solid fa-film text-[11px] text-zinc-400 {{ (!$cinematicIsCustom || $cinematicHasCustomPoster) && !empty($cinematicPosterUrl) ? 'hidden' : '' }}"
+                                               aria-hidden="true"></i>
                                         </div>
-
-                                        {{-- Nama File & Tombol Ganti File --}}
-                                        <div class="w-full space-y-1.5">
-                                            <span id="slotFileName_{{ $s }}"
-                                                  class="text-[11px] font-mono text-zinc-600 block truncate text-center sm:text-left"
-                                                  title="{{ $item->file_path }}">
-                                                {{ $item->file_path ? basename($item->file_path) : 'Berkas Bawaan' }}
-                                            </span>
-
+                                        <div class="flex-1 min-w-0">
                                             <input type="file"
-                                                   id="slotFile_{{ $s }}"
-                                                   name="slot_{{ $s }}_file"
+                                                   id="cinematicPosterFile"
+                                                   name="cinematic_poster_file"
                                                    class="hidden"
                                                    data-skip-global-validator="true"
-                                                   data-slot="{{ $s }}"
-                                                   accept="{{ $isVideoSlot ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp' }}"
-                                                   onchange="handleSlotFileSelection(Number(this.dataset.slot), this)">
-
+                                                   accept="image/jpeg,image/png,image/webp">
                                             <button type="button"
-                                                    data-slot="{{ $s }}"
-                                                    onclick="triggerSlotFileInput(Number(this.dataset.slot))"
-                                                    class="w-full min-h-[34px] px-3 py-1.5 rounded-lg border text-[12.5px] font-semibold transition flex items-center justify-center gap-1.5 hover:bg-neutral-50 active:scale-98 cursor-pointer"
-                                                    style="background-color: var(--admin-btn-secondary-bg, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
-                                                <i class="fa-solid fa-cloud-arrow-up text-xs" aria-hidden="true"></i>
-                                                <span>Ganti File</span>
+                                                    onclick="document.getElementById('cinematicPosterFile')?.click()"
+                                                    class="w-full min-h-[34px] px-3 py-1.5 rounded-lg border text-[12px] font-semibold transition flex items-center justify-center gap-1.5 hover:bg-neutral-50 cursor-pointer"
+                                                    style="background-color: #FFFFFF; border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
+                                                <i class="fa-regular fa-image text-xs" aria-hidden="true"></i>
+                                                <span>Ganti Poster</span>
                                             </button>
                                         </div>
                                     </div>
-
-                                    {{-- Kolom Input Teks Alt & Badge (8 Kolom) --}}
-                                    <div class="sm:col-span-8 min-w-0 space-y-3 w-full">
-                                        {{-- Jenis Media Slot (Video / Foto) --}}
-                                        <div class="space-y-1.5">
-                                            <label class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
-                                                Jenis Media Slot {{ $s }}{{ $isCenter ? ' (Tengah)' : '' }}
-                                            </label>
-                                            <div class="inline-flex p-0.5 rounded-lg border bg-white gap-1 select-none"
-                                                 style="border-color: var(--admin-border-card, #E6E8E4);">
-                                                <label class="cursor-pointer">
-                                                    <input type="radio"
-                                                           name="slot_{{ $s }}_type"
-                                                           value="video"
-                                                           id="slot{{ $s }}TypeVideo"
-                                                           {{ $isVideoSlot ? 'checked' : '' }}
-                                                           data-slot="{{ $s }}"
-                                                           onchange="handleSlotTypeChange(Number(this.dataset.slot), 'video')"
-                                                           class="sr-only peer">
-                                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[12px] font-medium transition cursor-pointer peer-checked:bg-[var(--admin-btn-primary-bg,#2F6B4F)] peer-checked:text-white">
-                                                            <i class="fa-solid fa-video text-[10px]"></i>
-                                                            <span>Video Pendek</span>
-                                                        </span>
-                                                    </label>
-                                                <label class="cursor-pointer">
-                                                    <input type="radio"
-                                                           name="slot_{{ $s }}_type"
-                                                           value="image"
-                                                           id="slot{{ $s }}TypeImage"
-                                                           {{ ! $isVideoSlot ? 'checked' : '' }}
-                                                           data-slot="{{ $s }}"
-                                                           onchange="handleSlotTypeChange(Number(this.dataset.slot), 'image')"
-                                                           class="sr-only peer">
-                                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[12px] font-medium transition cursor-pointer peer-checked:bg-[var(--admin-btn-primary-bg,#2F6B4F)] peer-checked:text-white">
-                                                        <i class="fa-regular fa-image text-[10px]"></i>
-                                                        <span>Foto / Gambar</span>
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            @if($isCenter)
-                                                <input type="hidden" name="media_type" id="hidden_legacy_media_type" value="{{ $item->type }}">
-                                            @endif
-                                        </div>
-
-                                        {{-- Teks Badge / Label Kartu --}}
-                                        <div class="space-y-1 {{ ($isVideoSlot || $isCenter) ? '' : 'hidden' }}" id="slotBadgeGroup_{{ $s }}">
-                                            <label for="slot_{{ $s }}_label" class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
-                                                Teks Badge / Label Kartu
-                                            </label>
-                                            <input type="text"
-                                                   id="slot_{{ $s }}_label"
-                                                   name="slot_{{ $s }}_label"
-                                                   value="{{ old('slot_'.$s.'_label', $item->label ?? ($isCenter ? 'ROOM TOUR 3D' : '')) }}"
-                                                   maxlength="100"
-                                                   placeholder="Contoh: ROOM TOUR 3D"
-                                                   data-slot="{{ $s }}"
-                                                   oninput="handleSlotBadgeLive(Number(this.dataset.slot), this.value)"
-                                                   class="w-full px-3 py-1.5 rounded-lg border text-[13px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)]"
-                                                   style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
-                                            <p class="text-[11px] text-zinc-500 m-0">Teks label di pojok kiri bawah kartu saat menampilkan video atau kartu tengah.</p>
-                                        </div>
-
-                                        {{-- Input Alt Text Foto / Media --}}
-                                        <div class="space-y-1">
-                                            <label for="slot_{{ $s }}_alt" class="block text-[12.5px] font-semibold" style="color: var(--admin-text-main, #1B1F1D);">
-                                                Alt Text / Deskripsi Media
-                                            </label>
-                                            <input type="text"
-                                                   id="slot_{{ $s }}_alt"
-                                                   name="slot_{{ $s }}_alt"
-                                                   value="{{ old('slot_'.$s.'_alt', $item->alt_text) }}"
-                                                   maxlength="255"
-                                                   placeholder="Contoh: {{ $item->alt_text ?? 'Deskripsi foto atau video' }}"
-                                                   data-slot="{{ $s }}"
-                                                   oninput="handleSlotAltLive(Number(this.dataset.slot), this.value)"
-                                                   class="w-full px-3 py-1.5 rounded-lg border text-[13px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)]"
-                                                   style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
-                                            <p class="text-[11px] text-zinc-500 m-0">Membantu aksesibilitas (pembaca layar) dan optimasi SEO pencarian gambar.</p>
-                                        </div>
-
-                                    </div>
+                                    <span id="cinematicPosterFileName" class="text-[11px] font-mono text-zinc-500 block truncate">
+                                        {{ $cinematicPosterName ?: ($cinematicIsCustom ? 'Mengikuti frame video kustom (opsional)' : 'nucomu_about_poster.jpg') }}
+                                    </span>
+                                    <p class="text-[11px] text-zinc-500 m-0">
+                                        Tampil saat video masih dimuat atau gagal diputar. JPG/PNG/WebP &bull; Maks {{ $cinematicPosterLimitLabel }}.
+                                    </p>
+                                    @error('cinematic_poster_file')
+                                        <p class="text-[11.5px] font-medium text-rose-600 m-0 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-circle-exclamation text-xs" aria-hidden="true"></i>
+                                            <span>{{ $message }}</span>
+                                        </p>
+                                    @enderror
                                 </div>
-
                             </div>
-                        @endforeach
+                        </div>
                     </div>
 
                 </x-form-section>
 
                 {{-- KARTU LANGKAH 2: Cerita cafe --}}
-                <x-form-section step="2" 
-                                title="Cerita cafe" 
-                                description="Tuliskan judul utama dan 2 paragraf cerita mengenai suasana dan racikan kafe Anda">
-                    
-                    {{-- 2a. Judul besar --}}
+                <x-form-section step="2"
+                                title="Cerita cafe"
+                                description="Tuliskan kalimat pembuka dan paragraf cerita mengenai suasana serta racikan Nucomu Cafe.">
+
+                    {{-- 2a. Judul besar / kalimat pembuka --}}
                     <x-field for="cafe_story_headline"
                              label="Judul besar"
                              :required="true"
-                             hint="Tampil paling menonjol sebagai pembuka cerita kafe. Contoh: Berawal dari Rasa, Kembali karena Rindu."
+                             hint="Tampil tajam di baris pertama sisi kanan halaman About sebagai pembuka cerita kafe."
                              recommendation="Saran: 30–60 huruf"
                              :defaultValue="'Berawal dari Rasa, Kembali karena Rindu.'"
                              :counter="true"
                              :max="255">
-                        <input type="text" 
-                               name="cafe_story_headline" 
-                               id="cafe_story_headline" 
-                               value="{{ old('cafe_story_headline', $aboutData['cafe_story_headline']) }}" 
+                        <input type="text"
+                               name="cafe_story_headline"
+                               id="cafe_story_headline"
+                               value="{{ old('cafe_story_headline', $aboutData['cafe_story_headline']) }}"
                                required
                                maxlength="255"
                                placeholder="Contoh: Berawal dari Rasa, Kembali karena Rindu."
-                               oninput="liveSyncText('previewHeadline', this.value)"
+                               oninput="liveSyncText('simCinematicHeadline', this.value)"
                                class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] font-bold transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)]"
                                style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                     </x-field>
@@ -436,18 +386,18 @@
                     <x-field for="cafe_story_p1"
                              label="Cerita cafe (paragraf 1)"
                              :required="true"
-                             hint="Paragraf pengantar filosofi rasa dan sajian kafe. Tampil tepat di bawah judul besar."
+                             hint="Paragraf pengantar filosofi ruang dan sajian kafe. Muncul bertahap saat pengunjung menggulir cerita."
                              recommendation="Saran: 2–3 kalimat (100–250 huruf)"
-                             :defaultValue="'Nucomu Cafe adalah tempat nongkrong yang nyaman di Tulungagung, Jawa Timur. Suasananya santai dan cocok untuk bersantai sendirian, ngobrol bareng teman, mengerjakan tugas, atau berkumpul bersama keluarga.'"
+                             :defaultValue="'Nucomu Cafe menghadirkan ruang yang tenang dan nyaman di Tulungagung untuk menikmati kopi, dessert, makanan, serta waktu bersama orang-orang terdekat.'"
                              :counter="true"
                              :max="1500">
-                        <textarea name="cafe_story_p1" 
-                                  id="cafe_story_p1" 
-                                  rows="3" 
+                        <textarea name="cafe_story_p1"
+                                  id="cafe_story_p1"
+                                  rows="3"
                                   required
                                   maxlength="1500"
                                   placeholder="Tuliskan cerita pembuka kafe Anda..."
-                                  oninput="liveSyncText('previewP1', this.value)"
+                                  oninput="liveSyncText('simCinematicP1', this.value)"
                                   class="w-full px-3.5 py-2.5 rounded-xl border text-[13.5px] leading-relaxed transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] resize-none"
                                   style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">{{ old('cafe_story_p1', $aboutData['cafe_story_p1']) }}</textarea>
                     </x-field>
@@ -456,17 +406,17 @@
                     <x-field for="cafe_story_p2"
                              label="Cerita cafe (paragraf 2)"
                              :required="false"
-                             hint="Paragraf sajian menu dan fasilitas kafe."
+                             hint="Paragraf lanjutan mengenai estetika dan ketenangan suasana kafe."
                              recommendation="Saran: 2–3 kalimat (100–250 huruf) • Opsional"
-                             :defaultValue="'Kafe ini menyajikan kopi, minuman non-kopi, makanan ringan, dan makanan berat dengan harga yang bersahabat. Tersedia area indoor/outdoor, Wi-Fi, colokan listrik, area parkir untuk menunjang kenyamanan pengunjung.'"
+                             :defaultValue="'Dengan paduan estetika monokrom hangat dan material alami, setiap sudut dirancang agar Anda dapat beristirahat sejenak dari kesibukan harian dan menikmati obrolan yang mengalir perlahan.'"
                              :counter="true"
                              :max="1500">
-                        <textarea name="cafe_story_p2" 
-                                  id="cafe_story_p2" 
-                                  rows="3" 
+                        <textarea name="cafe_story_p2"
+                                  id="cafe_story_p2"
+                                  rows="3"
                                   maxlength="1500"
-                                  placeholder="Tuliskan paragraf kedua mengenai menu dan fasilitas (opsional)..."
-                                  oninput="liveSyncText('previewP2', this.value)"
+                                  placeholder="Tuliskan paragraf kedua cerita kafe (opsional)..."
+                                  oninput="liveSyncText('simCinematicP2', this.value)"
                                   class="w-full px-3.5 py-2.5 rounded-xl border text-[13.5px] leading-relaxed transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] resize-none"
                                   style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">{{ old('cafe_story_p2', $aboutData['cafe_story_p2']) }}</textarea>
                     </x-field>
@@ -475,77 +425,34 @@
                     <x-field for="cafe_story_p3"
                              label="Cerita cafe (paragraf 3)"
                              :required="false"
-                             hint="Paragraf penutup mengenai kehangatan suasana dan keramahan pelayanan kafe."
+                             hint="Paragraf penutup opsional jika ingin menambahkan lanjutan cerita untuk digulir pengunjung."
                              recommendation="Saran: 1–2 kalimat (80–200 huruf) • Opsional"
-                             :defaultValue="'Dengan suasana yang hangat dan pelayanan yang ramah, Nucomu Cafe menjadi pilihan menarik untuk menghabiskan waktu, baik di siang hari maupun malam hari.'"
+                             :defaultValue="''"
                              :counter="true"
                              :max="1500">
-                        <textarea name="cafe_story_p3" 
-                                  id="cafe_story_p3" 
-                                  rows="2" 
+                        <textarea name="cafe_story_p3"
+                                  id="cafe_story_p3"
+                                  rows="2"
                                   maxlength="1500"
                                   placeholder="Tuliskan paragraf penutup kafe Anda (opsional)..."
-                                  oninput="liveSyncText('previewP3', this.value)"
+                                  oninput="liveSyncText('simCinematicP3', this.value)"
                                   class="w-full px-3.5 py-2.5 rounded-xl border text-[13.5px] leading-relaxed transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] resize-none"
                                   style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">{{ old('cafe_story_p3', $aboutData['cafe_story_p3'] ?? '') }}</textarea>
-                    </x-field>
-
-                    {{-- 2e. Slogan / Tagline bawah --}}
-                    <x-field for="about_tagline"
-                             label="Slogan / Tagline (tampil miring di bawah)"
-                             :required="false"
-                             hint="Kalimat penutup miring berukuran besar di bawah cerita kafe. Contoh: Find your favorite taste."
-                             recommendation="Saran: 3–6 kata (15–40 huruf) • Opsional"
-                             :defaultValue="'Find your favorite taste.'"
-                             :counter="true"
-                             :max="200">
-                        <input type="text" 
-                               name="about_tagline" 
-                               id="about_tagline" 
-                               value="{{ old('about_tagline', $aboutData['about_tagline'] ?? 'Find your favorite taste.') }}" 
-                               maxlength="200"
-                               placeholder="Contoh: Find your favorite taste."
-                               oninput="liveSyncText('previewTagline', this.value)"
-                               class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] italic font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)]"
-                               style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                     </x-field>
                 </x-form-section>
 
                 {{-- BAGIAN LIPAT (ACCORDION): Pengaturan tambahan --}}
-                @php
-                    $defaultAboutLabel = 'OUR STORY / TENTANG KAMI';
-                    $defaultAboutQuote = 'Ruang ramah di Tulungagung di mana aroma kopi yang baru diseduh menyapa hangat, dan setiap cangkir disajikan dengan ketulusan tangan.';
-                    $defaultAboutButtonText = 'Jelajahi Pilihan Menu';
-                    $defaultAboutButtonLink = '#menu';
-
-                    $currentAboutLabel = old('about_label', $aboutData['about_label'] ?? $defaultAboutLabel);
-                    $currentAboutQuote = old('about_quote', $aboutData['about_quote'] ?? $defaultAboutQuote);
-                    $currentAboutButtonText = old('about_button_text', $aboutData['about_button_text'] ?? $defaultAboutButtonText);
-                    $currentAboutButtonLink = old('about_button_link', $aboutData['about_button_link'] ?? $defaultAboutButtonLink);
-
-                    $isLabelModified = trim((string)$currentAboutLabel) !== $defaultAboutLabel;
-                    $isQuoteModified = trim((string)$currentAboutQuote) !== $defaultAboutQuote;
-                    $isButtonTextModified = trim((string)$currentAboutButtonText) !== $defaultAboutButtonText;
-                    $isButtonLinkModified = trim((string)$currentAboutButtonLink) !== $defaultAboutButtonLink;
-
-                    $hasExtraModified = $isLabelModified || $isQuoteModified || $isButtonTextModified || $isButtonLinkModified;
-                    $hasExtraErrors = $errors->has('about_label') || $errors->has('about_quote') || $errors->has('about_button_text') || $errors->has('about_button_link');
-
-                    $accordionOpen = $hasExtraErrors || $hasExtraModified;
-                @endphp
-
-                <div id="extraAccordionCard" 
+                <div id="extraAccordionCard"
                      class="admin-card overflow-hidden border rounded-2xl transition-all shadow-xs {{ $hasExtraErrors ? 'about-card-error' : '' }}"
                      style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4);">
-                    
-                    {{-- Tombol Pemicu Accordion --}}
+
                     <button type="button"
                             id="extraAccordionTrigger"
                             onclick="toggleExtraAccordion()"
                             aria-expanded="{{ $accordionOpen ? 'true' : 'false' }}"
                             aria-controls="accordionExtraContent"
                             class="w-full min-h-[48px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition hover:bg-[#FAFBF9] cursor-pointer select-none">
-                        
+
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border"
                                  style="background-color: var(--admin-bg-sidebar-hover, #F0F4F1); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-btn-primary-bg, #2F6B4F);">
@@ -556,7 +463,7 @@
                                     <span class="font-bold text-[14px]" style="color: var(--admin-text-main, #1B1F1D);">
                                         Pengaturan tambahan
                                     </span>
-                                    <span id="extraModifiedBadge" 
+                                    <span id="extraModifiedBadge"
                                           class="{{ $hasExtraModified ? 'inline-flex' : 'hidden' }} items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200">
                                         <i class="fa-solid fa-circle-info text-[9.5px] text-amber-600"></i>
                                         <span>Sudah diubah</span>
@@ -585,161 +492,77 @@
                         </div>
                     </button>
 
-                    {{-- Konten Bagian Lipat --}}
-                    <div id="accordionExtraContent" 
+                    <div id="accordionExtraContent"
                          class="{{ $accordionOpen ? '' : 'hidden' }} px-4 sm:px-5 pb-5 pt-3 border-t space-y-5"
                          style="border-color: var(--admin-border-card, #E6E8E4);">
-                        
+
                         {{-- 1. Judul kecil di atas judul --}}
                         <x-field for="about_label"
                                  label="Judul kecil di atas judul"
                                  :required="true"
-                                 hint="Tampil kecil dengan garis pemisah tipis di atas judul besar. Contoh: OUR STORY / TENTANG KAMI"
+                                 hint="Tampil kecil di atas judul 'Selamat Datang di Cerita Kami'. Contoh: OUR STORY / TENTANG KAMI"
                                  recommendation="Saran: 15–30 huruf"
                                  :defaultValue="'OUR STORY / TENTANG KAMI'"
                                  :counter="true"
                                  :max="100">
-                            <input type="text" 
-                                   name="about_label" 
-                                   id="about_label" 
-                                   value="{{ old('about_label', $aboutData['about_label']) }}" 
+                            <input type="text"
+                                   name="about_label"
+                                   id="about_label"
+                                   value="{{ old('about_label', $aboutData['about_label']) }}"
                                    required
                                    maxlength="100"
                                    placeholder="Contoh: OUR STORY / TENTANG KAMI"
-                                   oninput="liveSyncText('previewLabel', this.value); checkExtraModifiedStatus();"
+                                   oninput="liveSyncText('simCinematicLabel', this.value); checkExtraModifiedStatus();"
                                    class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] uppercase tracking-wider {{ $errors->has('about_label') ? 'border-rose-400 bg-rose-50/20 about-input-error' : '' }}"
                                    style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
                         </x-field>
 
-                        {{-- 2. Kalimat pilihan --}}
+                        {{-- 2. Tagline SEO / Meta About --}}
                         <div class="pt-4 border-t" style="border-color: var(--admin-border-card, #E6E8E4);">
-                            <x-field for="about_quote"
-                                     label="Kalimat pilihan (tampil di kotak bawah)"
+                            <x-field for="about_tagline"
+                                     label="Slogan / Tagline (SEO & Pembaca Layar)"
                                      :required="false"
-                                     hint="Bagian kartu kutipan ini tidak lagi ditampilkan di halaman publik."
-                                     recommendation="Saran: 1–2 kalimat bermakna (80–180 huruf) • Opsional"
-                                     :defaultValue="'Ruang ramah di Tulungagung di mana aroma kopi yang baru diseduh menyapa hangat, dan setiap cangkir disajikan dengan ketulusan tangan.'"
+                                     hint="Disematkan secara halus untuk deskripsi mesin pencari dan aksesibilitas."
+                                     recommendation="Saran: 3–6 kata • Opsional"
+                                     :defaultValue="'Find your favorite taste.'"
                                      :counter="true"
-                                     :max="500">
-                                <textarea name="about_quote" 
-                                          id="about_quote" 
-                                          rows="2" 
-                                          maxlength="500"
-                                          placeholder="Tuliskan kutipan atau kalimat pilihan berkesan..."
-                                          oninput="liveSyncText('previewQuote', this.value); checkExtraModifiedStatus();"
-                                          class="w-full px-3.5 py-2.5 rounded-xl border text-[13.5px] italic leading-relaxed transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] resize-none {{ $errors->has('about_quote') ? 'border-rose-400 bg-rose-50/20 about-input-error' : '' }}"
-                                          style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">{{ old('about_quote', $aboutData['about_quote']) }}</textarea>
-                            </x-field>
-                        </div>
-
-                        {{-- 3. Tulisan di tombol --}}
-                        <div class="pt-4 border-t" style="border-color: var(--admin-border-card, #E6E8E4);">
-                            <x-field for="about_button_text"
-                                     label="Tulisan di tombol"
-                                     :required="false"
-                                     hint="Tombol ini tidak lagi ditampilkan di halaman publik."
-                                     recommendation="Saran: 15–30 huruf"
-                                     :defaultValue="'Jelajahi Pilihan Menu'"
-                                     :counter="true"
-                                     :max="100">
-                                <input type="text" 
-                                       name="about_button_text" 
-                                       id="about_button_text" 
-                                       value="{{ old('about_button_text', $aboutData['about_button_text']) }}" 
-                                       maxlength="100"
-                                       placeholder="Contoh: Jelajahi Pilihan Menu"
-                                       oninput="liveSyncText('previewBtnText', this.value); checkExtraModifiedStatus();"
-                                       class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] {{ $errors->has('about_button_text') ? 'border-rose-400 bg-rose-50/20 about-input-error' : '' }}"
-                                       style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
-                            </x-field>
-                        </div>
-
-                        {{-- 4. Tombol mengarah ke --}}
-                        @php
-                            $knownSections = [
-                                '#menu' => 'menu',
-                                '/menu' => 'menu',
-                                '#all-menu' => 'menu',
-                                '#reservasi' => 'reservasi',
-                                '/reservasi' => 'reservasi',
-                                '#reservation' => 'reservasi',
-                                '#facilities' => 'facilities',
-                                '#fasilitas' => 'facilities',
-                                '#reviews' => 'reviews',
-                                '#ulasan' => 'reviews',
-                                '#contact' => 'contact',
-                                '#kontak' => 'contact',
-                            ];
-                            $currentLinkVal = old('about_button_link', $aboutData['about_button_link'] ?? '#menu');
-                            $matchedKey = $knownSections[$currentLinkVal] ?? 'custom';
-                        @endphp
-
-                        <div class="pt-4 border-t space-y-1.5 field-wrapper" style="border-color: var(--admin-border-card, #E6E8E4);">
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <label for="aboutLinkSelector" class="block text-[13.5px] font-semibold select-none truncate" style="color: var(--admin-text-main, #1B1F1D);">
-                                    Tombol mengarah ke
-                                </label>
-                                <button type="button"
-                                        class="text-[12px] font-medium hover:underline transition shrink-0 whitespace-nowrap cursor-pointer flex items-center gap-1.5 py-0.5 px-1 rounded focus:outline-none focus:ring-1 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] ml-auto"
-                                        style="color: var(--admin-btn-primary-bg, #2F6B4F);"
-                                        onclick="resetAboutLinkToDefault()"
-                                        title="Pilih kembali tujuan bawaan (Daftar menu)">
-                                    <i class="fa-solid fa-arrow-rotate-left text-[10px]" aria-hidden="true"></i>
-                                    <span>Kembalikan ke pilihan bawaan</span>
-                                </button>
-                            </div>
-                            <p class="text-[12.5px] leading-relaxed m-0" style="color: var(--admin-text-sub, #555D58);">
-                                Pilih bagian halaman depan website yang dituju saat tombol diklik.
-                            </p>
-
-                            <select id="aboutLinkSelector"
-                                    onchange="handleLinkSelectorChange(this.value)"
-                                    class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] cursor-pointer {{ $errors->has('about_button_link') ? 'about-input-error' : '' }}"
-                                    style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
-                                <option value="#menu" {{ $matchedKey === 'menu' ? 'selected' : '' }}>Daftar menu</option>
-                                <option value="#reservasi" {{ $matchedKey === 'reservasi' ? 'selected' : '' }}>Reservasi meja</option>
-                                <option value="#facilities" {{ $matchedKey === 'facilities' ? 'selected' : '' }}>Fasilitas kafe</option>
-                                <option value="#reviews" {{ $matchedKey === 'reviews' ? 'selected' : '' }}>Ulasan pelanggan</option>
-                                <option value="#contact" {{ $matchedKey === 'contact' ? 'selected' : '' }}>Kontak &amp; lokasi</option>
-                                <option value="custom" {{ $matchedKey === 'custom' ? 'selected' : '' }}>Alamat web lain</option>
-                            </select>
-
-                            {{-- Kolom Input URL Kustom --}}
-                            <div id="customLinkContainer" class="{{ $matchedKey === 'custom' ? '' : 'hidden' }} pt-2">
-                                <label for="custom_url_input" class="block text-[12px] font-medium mb-1" style="color: var(--admin-text-sub, #555D58);">
-                                    Ketikkan alamat web tujuan:
-                                </label>
+                                     :max="200">
                                 <input type="text"
-                                       id="custom_url_input"
-                                       value="{{ $matchedKey === 'custom' ? $currentLinkVal : '' }}"
-                                       placeholder="https://... atau #bagian"
-                                       oninput="handleCustomUrlInput(this.value)"
-                                       class="w-full px-3.5 py-1.5 rounded-xl border text-[13px] transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)]"
+                                       name="about_tagline"
+                                       id="about_tagline"
+                                       value="{{ old('about_tagline', $aboutData['about_tagline'] ?? 'Find your favorite taste.') }}"
+                                       maxlength="200"
+                                       placeholder="Contoh: Find your favorite taste."
+                                       oninput="checkExtraModifiedStatus()"
+                                       class="w-full px-3.5 py-2 rounded-xl border text-[13.5px] italic font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--admin-btn-primary-bg,#2F6B4F)] {{ $errors->has('about_tagline') ? 'border-rose-400 bg-rose-50/20 about-input-error' : '' }}"
                                        style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); color: var(--admin-text-main, #1B1F1D);">
-                                <p class="text-[11.5px] mt-1 m-0" style="color: var(--admin-text-muted, #7A847E);">
-                                    Contoh: https://instagram.com/nucomucafe
-                                </p>
-                            </div>
-
-                            <input type="hidden" 
-                                   name="about_button_link" 
-                                   id="about_button_link" 
-                                   value="{{ $currentLinkVal }}">
-                            @error('about_button_link')
-                                <p class="text-[12px] font-medium text-rose-600 mt-1 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-exclamation text-xs" aria-hidden="true"></i>
-                                    <span>{{ $message }}</span>
-                                </p>
-                            @enderror
+                            </x-field>
                         </div>
 
                     </div>
                 </div>
 
+                {{-- INDKATOR PROGRES UNGGAH VIDEO REAL-TIME --}}
+                <div id="aboutUploadProgressWrap"
+                     class="hidden p-3.5 sm:p-4 rounded-xl border bg-emerald-50/70 border-emerald-200 text-emerald-950 space-y-2 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 text-[12.5px] font-semibold">
+                        <span id="aboutUploadProgressLabel" class="flex items-center gap-2 min-w-0 truncate">
+                            <i class="fa-solid fa-cloud-arrow-up text-emerald-700" aria-hidden="true"></i>
+                            <span>Menyiapkan unggahan...</span>
+                        </span>
+                        <span id="aboutUploadProgressPct" class="font-mono text-emerald-800 shrink-0">0%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-emerald-200/75 overflow-hidden">
+                        <div id="aboutUploadProgressBar"
+                             class="h-full rounded-full transition-all duration-150"
+                             style="width: 0%; background-color: var(--admin-btn-primary-bg, #2F6B4F);"></div>
+                    </div>
+                </div>
+
                 {{-- BARIS TOMBOL AKSI FORMULIR --}}
-                <x-form-actions formId="aboutForm" 
-                                saveText="Simpan perubahan" 
-                                cancelText="Batalkan" 
+                <x-form-actions formId="aboutForm"
+                                saveText="Simpan perubahan"
+                                cancelText="Batalkan"
                                 unsavedMessage="Ada perubahan yang belum disimpan" />
 
             </form>
@@ -749,14 +572,14 @@
         <div class="lg:col-span-5 sticky top-20 space-y-4" id="aboutPreviewCol">
             <div class="admin-card p-5 sm:p-6 shadow-card space-y-4"
                  style="background-color: var(--admin-bg-card, #FFFFFF); border-color: var(--admin-border-card, #E6E8E4); border-radius: var(--admin-radius-card, 12px);">
-                
+
                 {{-- Header Kartu Pratinjau --}}
                 <div class="flex items-center justify-between pb-3.5 border-b"
                      style="border-color: var(--admin-border-card, #E6E8E4);">
                     <div class="space-y-0.5">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <h3 class="text-[14.5px] font-bold tracking-tight m-0" 
+                            <h3 class="text-[14.5px] font-bold tracking-tight m-0"
                                 style="color: var(--admin-text-main, #1B1F1D); font-family: var(--font-heading);">
                                 Contoh tampilan di website
                             </h3>
@@ -767,81 +590,66 @@
                     </div>
                     <span class="text-[11.5px] font-semibold px-2 py-0.5 rounded-full"
                           style="background-color: var(--admin-bg-sidebar-active, #E6F0EA); color: var(--admin-btn-primary-bg, #2F6B4F);">
-                        Sesuai Halaman Depan
+                        Layar Penuh About
                     </span>
                 </div>
 
-                {{-- Simulasi Kartu Nucomu Cafe (Selamat Datang + Kipas 5 Foto Dinamis di Atas Kalimat) --}}
-                <div class="rounded-2xl border p-5 sm:p-6 space-y-5 select-none overflow-hidden text-center"
-                     style="background: linear-gradient(180deg, #FAFAFA 0%, #FFFFFF 50%, #F8F8F8 100%); border-color: var(--admin-border-card, #E6E8E4);">
+                {{-- Simulasi Layar Penuh Video Cinematic About --}}
+                <div class="rounded-2xl overflow-hidden border relative select-none shadow-sm"
+                     style="background-color: #141210; color: #FAF7F2; border-color: var(--admin-border-card, #E6E8E4);">
+                    <div class="relative aspect-[16/10] w-full overflow-hidden">
+                        <video id="simCinematicVideo"
+                               src="{{ $cinematicVideoUrl }}"
+                               @if(!$cinematicIsCustom || $cinematicHasCustomPoster) poster="{{ $cinematicPosterUrl }}" @endif
+                               autoplay muted loop playsinline preload="metadata"
+                               class="w-full h-full object-cover object-center"></video>
 
-                    {{-- 1. Header Atas --}}
-                    <div class="space-y-1.5">
-                        <span id="previewLabel" class="block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#666666]" style="font-family: 'DM Sans', 'Manrope', sans-serif;">
-                            {{ $aboutData['about_label'] }}
-                        </span>
-                        <div class="text-[19px] font-semibold tracking-tight text-[#191919] leading-tight" style="font-family: 'Cormorant Garamond', Georgia, serif;">
-                            Selamat Datang di Cerita Kami
+                        {{-- Mini Simulasi Navbar Transparan dengan Blur Background (NOC Centered Logo + Hamburger) --}}
+                        <div class="absolute inset-x-0 top-0 px-3.5 py-2 grid grid-cols-3 items-center border-b border-white/15 backdrop-blur-md"
+                             style="background-color: transparent; color: rgba(255,255,255,0.96);">
+                            <span></span>
+                            <span class="text-center text-[8px] font-bold tracking-widest uppercase">NUCOMU CAFE</span>
+                            <span class="flex justify-end">
+                                <span class="inline-flex flex-col gap-[2px] w-3">
+                                    <span class="h-[1px] w-full block bg-white/95"></span>
+                                    <span class="h-[1px] w-full block bg-white/95"></span>
+                                    <span class="h-[1px] w-full block bg-white/95"></span>
+                                </span>
+                            </span>
                         </div>
-                    </div>
 
-                    {{-- 2. Mini 5-Card Overlapping Fan Dinamis --}}
-                    @php
-                        $previewCardClasses = [
-                            1 => 'z-10 w-12 h-12 border-2 shadow-md bg-neutral-900 -rotate-3 translate-y-0.5',
-                            2 => 'z-20 -ml-3 w-12 h-12 border-2 shadow-md bg-neutral-900 rotate-2 translate-y-2',
-                            3 => 'z-30 -ml-3 w-16 h-16 border-[2.5px] shadow-lg bg-neutral-950 -rotate-1 -translate-y-1',
-                            4 => 'z-20 -ml-3 w-12 h-12 border-2 shadow-md bg-neutral-900 rotate-3 translate-y-1',
-                            5 => 'z-10 -ml-3 w-12 h-12 border-2 shadow-md bg-neutral-900 -rotate-2 translate-y-2',
-                        ];
-                    @endphp
-
-                    <div class="flex items-center justify-center pt-2 pb-4">
-                        @foreach($mediaSlots as $slotItem)
-                            @php
-                                $ps = $slotItem->slot;
-                                $isPreviewVideo = ($slotItem->type === 'video');
-                                $cardCls = $previewCardClasses[$ps] ?? 'z-10 -ml-3 w-12 h-12 border-2 shadow-md bg-neutral-900';
-                            @endphp
-                            <div class="relative rounded-xl overflow-hidden border-white transform shrink-0 transition-all duration-300 hover:scale-110 {{ $cardCls }}">
-                                <div class="w-full h-full relative">
-                                    <video id="simVideo{{ $ps }}"
-                                           src="{{ $isPreviewVideo ? $slotItem->media_url : '' }}"
-                                           autoplay muted loop playsinline
-                                           class="w-full h-full object-cover {{ $isPreviewVideo ? '' : 'hidden' }}"></video>
-                                    <img id="simImg{{ $ps }}"
-                                         src="{{ $isPreviewVideo ? $slotItem->poster_url : $slotItem->media_url }}"
-                                         alt="{{ $slotItem->alt_text ?? 'Slot '.$ps }}"
-                                         class="w-full h-full object-cover {{ $isPreviewVideo ? 'hidden' : '' }}">
-                                    <div id="simBadge{{ $ps }}"
-                                         class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full bg-black/60 text-[7px] text-white font-semibold uppercase tracking-wider scale-75 origin-bottom-left truncate max-w-[80px] {{ ($isPreviewVideo || $ps === 3) ? '' : 'hidden' }}">
-                                        {{ $slotItem->label ?: ($ps === 3 ? 'ROOM TOUR 3D' : 'VIDEO') }}
-                                    </div>
+                        <div class="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between gap-3">
+                            <div class="w-[44%] text-left min-w-0">
+                                <span id="simCinematicLabel" class="block text-[7px] font-semibold uppercase tracking-[0.2em] truncate text-[#FAF7F2]/90">
+                                    {{ $aboutData['about_label'] }}
+                                </span>
+                                <div class="text-[15px] font-medium leading-[1.06] mt-0.5 text-[#FAF7F2]" style="font-family: 'Cormorant Garamond', Georgia, serif;">
+                                    Selamat Datang<br>di Cerita Kami
                                 </div>
                             </div>
-                        @endforeach
+                            <div class="w-[52%] text-left min-w-0">
+                                <div id="simCinematicHeadline" class="text-[11px] font-medium leading-tight line-clamp-2 text-[#FAF7F2]" style="font-family: 'Cormorant Garamond', Georgia, serif;">
+                                    {{ $aboutData['cafe_story_headline'] }}
+                                </div>
+                                <p id="simCinematicP1" class="text-[8.5px] leading-snug line-clamp-2 mt-1 m-0 text-[#F5EFE8]/95" style="font-family: 'DM Sans', 'Manrope', sans-serif;">
+                                    {{ $aboutData['cafe_story_p1'] }}
+                                </p>
+                                <p id="simCinematicP2" class="text-[8px] leading-snug line-clamp-1 mt-1 m-0 text-[#F0EAE2]/75 {{ empty($aboutData['cafe_story_p2']) ? 'hidden' : '' }}" style="font-family: 'DM Sans', 'Manrope', sans-serif;">
+                                    {{ $aboutData['cafe_story_p2'] }}
+                                </p>
+                                <p id="simCinematicP3" class="text-[8px] leading-snug line-clamp-1 mt-0.5 m-0 text-[#E2DBD2]/60 {{ empty($aboutData['cafe_story_p3'] ?? '') ? 'hidden' : '' }}" style="font-family: 'DM Sans', 'Manrope', sans-serif;">
+                                    {{ $aboutData['cafe_story_p3'] ?? '' }}
+                                </p>
+                                <div class="text-[8.5px] mt-2 opacity-90 text-[#FAF7F2]">
+                                    Jelajahi Beranda Nucomu &rarr;
+                                </div>
+                            </div>
+                        </div>
                     </div>
-
-                    {{-- 3. Kalimat Manifesto Rata Tengah --}}
-                    <div class="space-y-2.5">
-                        <h4 class="text-[15.5px] font-medium text-[#191919] leading-snug tracking-tight m-0" style="font-family: 'Cormorant Garamond', Georgia, serif;">
-                            <span id="previewHeadline">{{ $aboutData['cafe_story_headline'] }}</span>
-                            <span id="previewP1" class="block mt-1 text-[14px] leading-relaxed">{{ $aboutData['cafe_story_p1'] }}</span>
-                        </h4>
-
-                        <p id="previewP2" class="text-[11px] text-[#525252] leading-relaxed line-clamp-3 max-w-xs mx-auto m-0 {{ empty($aboutData['cafe_story_p2']) ? 'hidden' : '' }}" style="font-family: 'DM Sans', 'Manrope', sans-serif;">
-                            {{ $aboutData['cafe_story_p2'] }}
-                        </p>
-
-                        <p id="previewP3" class="text-[11px] text-[#666666] leading-relaxed line-clamp-2 max-w-xs mx-auto m-0 {{ empty($aboutData['cafe_story_p3'] ?? '') ? 'hidden' : '' }}" style="font-family: 'DM Sans', 'Manrope', sans-serif;">
-                            {{ $aboutData['cafe_story_p3'] ?? '' }}
-                        </p>
-                    </div>
-
                 </div>
 
                 <p class="text-[12px] m-0 text-center" style="color: var(--admin-text-sub, #555D58);">
-                    Tampilan di atas mensimulasikan tata letak 5 kartu media dan cerita di bagian Tentang Kami website depan.
+                    Tampilan di atas mensimulasikan halaman About layar penuh (<code>/</code>) dengan video latar dan cerita di sisi kanan.
                 </p>
             </div>
         </div>
@@ -852,355 +660,55 @@
 
 <div id="aboutPageConfig"
      class="hidden"
-     data-max-upload-bytes="{{ $effectiveLimitBytes ?? 2097152 }}"
-     data-max-upload-label="{{ $effectiveLimitFormatted ?? '2 MB' }}"></div>
+     data-max-video-bytes="{{ $cinematicLimitBytes }}"
+     data-max-video-label="{{ $cinematicLimitLabel }}"
+     data-max-poster-bytes="{{ $cinematicPosterLimitBytes }}"
+     data-max-poster-label="{{ $cinematicPosterLimitLabel }}"
+     data-cinematic-max-bytes="{{ $cinematicLimitBytes }}"
+     data-cinematic-max-label="{{ $cinematicLimitLabel }}"
+     data-cinematic-poster-max-bytes="{{ $cinematicPosterLimitBytes }}"
+     data-cinematic-poster-max-label="{{ $cinematicPosterLimitLabel }}"
+     data-reset-url="{{ route('admin.about.cinematic.reset') }}"
+     data-cinematic-reset-url="{{ route('admin.about.cinematic.reset') }}"
+     data-chunk-upload-url="{{ route('admin.about.media.chunk') }}"
+     data-initial-video-url="{{ $cinematicVideoUrl }}"
+     data-initial-video-name="{{ $cinematicVideoName }}"
+     data-initial-is-custom="{{ $cinematicIsCustom ? 'true' : 'false' }}"
+     data-initial-poster-url="{{ $cinematicPosterUrl }}"
+     data-initial-poster-name="{{ $cinematicPosterName ?? '' }}"
+     data-initial-has-custom-poster="{{ $cinematicHasCustomPoster ? 'true' : 'false' }}"></div>
 
 @push('scripts')
+<script src="{{ asset('js/admin-stage-media.js') }}?v={{ filemtime(public_path('js/admin-stage-media.js')) }}"></script>
 <script>
-    // Batas Ukuran File Tunggal (2 MB)
-    const aboutPageConfigEl = document.getElementById('aboutPageConfig');
-    const MAX_UPLOAD_BYTES = Number(aboutPageConfigEl?.dataset.maxUploadBytes || 2097152);
-    const MAX_UPLOAD_LABEL = aboutPageConfigEl?.dataset.maxUploadLabel || '2 MB';
-
-    // Live Synchronizer untuk Teks Pratinjau
     function liveSyncText(targetId, value) {
         const el = document.getElementById(targetId);
         if (!el) return;
         el.textContent = value;
 
-        // Khusus paragraf 2, paragraf 3: sembunyikan jika kosong
-        if (targetId === 'previewP2' || targetId === 'previewP3') {
-            if (value && value.trim()) {
-                el.classList.remove('hidden');
-            } else {
-                el.classList.add('hidden');
-            }
+        if (targetId === 'simCinematicP2' || targetId === 'simCinematicP3') {
+            el.classList.toggle('hidden', !(value && value.trim()));
         }
     }
 
-    // Trigger Klik Input File Per Slot
-    function triggerSlotFileInput(slot) {
-        const input = document.getElementById('slotFile_' + slot);
-        if (input) input.click();
-    }
-
-    // Tangani Pemilihan File Media Per Slot dengan Validasi Klien
-    function handleSlotFileSelection(slot, input) {
-        if (!input.files || !input.files[0]) return;
-        const file = input.files[0];
-
-        // 1. Validasi Ukuran File (<= 2 MB)
-        if (file.size > MAX_UPLOAD_BYTES) {
-            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-            if (typeof showAdminToast === 'function') {
-                showAdminToast(
-                    'Ukuran file slot ' + slot + ' (' + sizeMb + ' MB) melebihi batas maksimal server (' + MAX_UPLOAD_LABEL + '). Harap pilih file yang lebih kecil.',
-                    'error',
-                    'File Terlalu Besar'
-                );
-            } else {
-                alert('Ukuran file slot ' + slot + ' melebihi batas maksimal ' + MAX_UPLOAD_LABEL + '.');
-            }
-            input.value = '';
-            return;
-        }
-
-        // 2. Validasi Tipe/Format File Berdasarkan Radio Jenis Media Slot
-        const slotIsVideo = Boolean(document.getElementById('slot' + slot + 'TypeVideo')?.checked);
-        const fileType = file.type.toLowerCase();
-        const fileName = file.name.toLowerCase();
-
-        if (slotIsVideo) {
-            const validVideo = fileType.includes('mp4') || fileType.includes('webm') || fileName.endsWith('.mp4') || fileName.endsWith('.webm');
-            if (!validVideo) {
-                if (typeof showAdminToast === 'function') {
-                    showAdminToast('Format video slot ' + slot + ' tidak didukung. Harap gunakan format MP4 atau WebM.', 'error', 'Format Tidak Sesuai');
-                } else {
-                    alert('Format video slot ' + slot + ' tidak didukung. Harap gunakan format MP4 atau WebM.');
-                }
-                input.value = '';
-                return;
-            }
-        } else {
-            const validImg = fileType.includes('jpeg') || fileType.includes('jpg') || fileType.includes('png') || fileType.includes('webp')
-                          || fileName.endsWith('.jpg') || fileName.endsWith('.jpeg') || fileName.endsWith('.png') || fileName.endsWith('.webp');
-            if (!validImg) {
-                if (typeof showAdminToast === 'function') {
-                    showAdminToast('Format gambar slot ' + slot + ' tidak didukung. Harap gunakan format JPG, PNG, atau WebP.', 'error', 'Format Tidak Sesuai');
-                } else {
-                    alert('Format gambar slot ' + slot + ' tidak didukung. Harap gunakan format JPG, PNG, atau WebP.');
-                }
-                input.value = '';
-                return;
-            }
-        }
-
-        // 3. Update Thumbnail Editor & Pratinjau Langsung (Live Preview)
-        const objectUrl = URL.createObjectURL(file);
-        const thumbVid = document.getElementById('slotThumbVideo_' + slot);
-        const thumbImg = document.getElementById('slotThumbImg_' + slot);
-        const simVid = document.getElementById('simVideo' + slot);
-        const simImg = document.getElementById('simImg' + slot);
-
-        if (slotIsVideo) {
-            if (thumbVid) {
-                thumbVid.src = objectUrl;
-                thumbVid.classList.remove('hidden');
-                thumbVid.play().catch(() => {});
-            }
-            if (thumbImg) thumbImg.classList.add('hidden');
-
-            if (simVid) {
-                simVid.src = objectUrl;
-                simVid.classList.remove('hidden');
-                simVid.play().catch(() => {});
-            }
-            if (simImg) simImg.classList.add('hidden');
-        } else {
-            if (thumbImg) {
-                thumbImg.src = objectUrl;
-                thumbImg.classList.remove('hidden');
-            }
-            if (thumbVid) thumbVid.classList.add('hidden');
-
-            if (simImg) {
-                simImg.src = objectUrl;
-                simImg.classList.remove('hidden');
-            }
-            if (simVid) simVid.classList.add('hidden');
-        }
-
-        // 4. Update Label Nama File & Badge Status
-        const nameEl = document.getElementById('slotFileName_' + slot);
-        if (nameEl) {
-            const sizeKb = Math.round(file.size / 1024);
-            nameEl.textContent = file.name + ' (' + sizeKb + ' KB - siap simpan)';
-            nameEl.classList.add('text-emerald-700', 'font-semibold');
-        }
-
-        const badge = document.getElementById('slotStatusBadge_' + slot);
-        if (badge) {
-            badge.textContent = 'Kustom (Belum disimpan)';
-            badge.className = 'px-2 py-0.5 rounded text-[11px] font-medium bg-amber-100 text-amber-900 border border-amber-200';
-        }
-
-        if (typeof showAdminToast === 'function') {
-            showAdminToast('File slot ' + slot + ' siap diunggah. Klik "Simpan perubahan" untuk menerapkan.', 'info', 'File Terpilih', 3000);
-        }
-    }
-
-    // Toggle Jenis Media Per Slot (Video Pendek / Foto)
-    function handleSlotTypeChange(slot, type) {
-        const isVideo = (type === 'video');
-        const thumbVid = document.getElementById('slotThumbVideo_' + slot);
-        const thumbImg = document.getElementById('slotThumbImg_' + slot);
-        const simVid = document.getElementById('simVideo' + slot);
-        const simImg = document.getElementById('simImg' + slot);
-        const typeText = document.getElementById('slotThumbTypeText_' + slot);
-        const badgeGroup = document.getElementById('slotBadgeGroup_' + slot);
-        const simBadge = document.getElementById('simBadge' + slot);
-
-        if (slot === 3) {
-            const hiddenType = document.getElementById('hidden_legacy_media_type');
-            if (hiddenType) hiddenType.value = type;
-        }
-
-        if (typeText) typeText.textContent = isVideo ? 'Video Pendek' : 'Foto';
-
-        if (badgeGroup) {
-            badgeGroup.classList.toggle('hidden', !isVideo && slot !== 3);
-        }
-        if (simBadge) {
-            simBadge.classList.toggle('hidden', !isVideo && slot !== 3);
-        }
-
-        if (isVideo) {
-            if (thumbVid) thumbVid.classList.remove('hidden');
-            if (thumbImg) thumbImg.classList.add('hidden');
-            if (simVid) simVid.classList.remove('hidden');
-            if (simImg) simImg.classList.add('hidden');
-        } else {
-            if (thumbImg) thumbImg.classList.remove('hidden');
-            if (thumbVid) thumbVid.classList.add('hidden');
-            if (simImg) simImg.classList.remove('hidden');
-            if (simVid) simVid.classList.add('hidden');
-        }
-
-        // Sesuaikan accept pada input file slot
-        const fileInput = document.getElementById('slotFile_' + slot);
-        if (fileInput) {
-            fileInput.accept = isVideo
-                ? 'video/mp4,video/webm'
-                : 'image/jpeg,image/png,image/webp';
-        }
-    }
-
-    // Live Synchronizer Badge Teks Per Slot
-    function handleSlotBadgeLive(slot, val) {
-        const badgeEl = document.getElementById('simBadge' + slot);
-        if (badgeEl) {
-            badgeEl.textContent = val && val.trim() ? val : (slot === 3 ? 'ROOM TOUR 3D' : 'VIDEO');
-        }
-    }
-
-    // Live Synchronizer Alt Text Slot
-    function handleSlotAltLive(slot, val) {
-        const simImg = document.getElementById('simImg' + slot);
-        if (simImg) simImg.alt = val;
-    }
-
-    // Kembalikan Slot ke Bawaan Melalui Endpoint Reset
-    function resetSlotToDefault(slot) {
-        if (!confirm('Kembalikan media slot ' + slot + ' ke berkas bawaan kafe?')) return;
-
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
-                       || document.querySelector('input[name="_token"]')?.value;
-
-        const btn = document.getElementById('btnResetSlot_' + slot);
-        if (btn) btn.disabled = true;
-
-        fetch('{{ url("admin/about/media") }}/' + slot + '/reset', {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': csrfToken,
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            }
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (btn) btn.disabled = false;
-
-            if (data.success && data.media) {
-                const media = data.media;
-                const isVideo = (media.type === 'video');
-
-                const radVid = document.getElementById('slot' + slot + 'TypeVideo');
-                const radImg = document.getElementById('slot' + slot + 'TypeImage');
-                if (isVideo && radVid) radVid.checked = true;
-                if (!isVideo && radImg) radImg.checked = true;
-
-                handleSlotTypeChange(slot, media.type);
-
-                const thumbVid = document.getElementById('slotThumbVideo_' + slot);
-                const thumbImg = document.getElementById('slotThumbImg_' + slot);
-                const simVid = document.getElementById('simVideo' + slot);
-                const simImg = document.getElementById('simImg' + slot);
-
-                if (thumbVid) thumbVid.src = isVideo ? media.media_url : '';
-                if (thumbImg) thumbImg.src = isVideo ? (media.poster_url || media.media_url) : media.media_url;
-                if (simVid) simVid.src = isVideo ? media.media_url : '';
-                if (simImg) simImg.src = isVideo ? (media.poster_url || media.media_url) : media.media_url;
-
-                const labelInput = document.getElementById('slot_' + slot + '_label');
-                if (labelInput) labelInput.value = media.label || (slot === 3 ? 'ROOM TOUR 3D' : '');
-                handleSlotBadgeLive(slot, media.label);
-
-                // Reset Alt Text
-                const altInput = document.getElementById('slot_' + slot + '_alt');
-                if (altInput) altInput.value = media.alt_text || '';
-
-                // Reset Nama File & Status Badge
-                const nameEl = document.getElementById('slotFileName_' + slot);
-                if (nameEl) {
-                    nameEl.textContent = media.file_path ? media.file_path.split('/').pop() : 'Berkas Bawaan';
-                    nameEl.classList.remove('text-emerald-700', 'font-semibold');
-                }
-
-                const badge = document.getElementById('slotStatusBadge_' + slot);
-                if (badge) {
-                    badge.textContent = 'Bawaan';
-                    badge.className = 'px-2 py-0.5 rounded text-[11px] font-medium bg-zinc-100 text-zinc-700';
-                }
-
-                // Kosongkan File Input
-                const fileInput = document.getElementById('slotFile_' + slot);
-                if (fileInput) fileInput.value = '';
-
-                if (typeof showAdminToast === 'function') {
-                    showAdminToast(data.message || 'Slot ' + slot + ' dikembalikan ke bawaan.', 'success', 'Kembali ke Bawaan');
-                }
-            } else {
-                if (typeof showAdminToast === 'function') {
-                    showAdminToast(data.message || 'Gagal mengembalikan slot ke bawaan.', 'error');
-                }
-            }
-        })
-        .catch(err => {
-            if (btn) btn.disabled = false;
-            if (typeof showAdminToast === 'function') {
-                showAdminToast('Gagal menghubungi server untuk mereset slot ' + slot + '.', 'error');
-            }
-        });
-    }
-
-    // Handler Dropdown "Tombol mengarah ke"
-    function handleLinkSelectorChange(val) {
-        const customContainer = document.getElementById('customLinkContainer');
-        const customInput = document.getElementById('custom_url_input');
-        const hiddenLink = document.getElementById('about_button_link');
-
-        if (val === 'custom') {
-            customContainer.classList.remove('hidden');
-            if (hiddenLink) hiddenLink.value = customInput.value || '';
-        } else {
-            customContainer.classList.add('hidden');
-            if (hiddenLink) hiddenLink.value = val;
-        }
-
-        if (hiddenLink) hiddenLink.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
-    function handleCustomUrlInput(val) {
-        const hiddenLink = document.getElementById('about_button_link');
-        if (hiddenLink) {
-            hiddenLink.value = val;
-            hiddenLink.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-    }
-
-    function resetAboutLinkToDefault() {
-        const sel = document.getElementById('aboutLinkSelector');
-        if (sel) {
-            sel.value = '#menu';
-            handleLinkSelectorChange('#menu');
-            checkExtraModifiedStatus();
-            if (typeof showAdminToast === 'function') {
-                showAdminToast('Tujuan tombol dikembalikan ke Daftar menu.', 'info', 'Pilihan Bawaan', 2000);
-            }
-        }
-    }
-
-    // Nilai Bawaan untuk Deteksi Status "Sudah diubah"
     const defaultExtraValues = {
         about_label: 'OUR STORY / TENTANG KAMI',
-        about_quote: 'Ruang ramah di Tulungagung di mana aroma kopi yang baru diseduh menyapa hangat, dan setiap cangkir disajikan dengan ketulusan tangan.',
-        about_button_text: 'Jelajahi Pilihan Menu',
-        about_button_link: '#menu'
+        about_tagline: 'Find your favorite taste.'
     };
 
     function checkExtraModifiedStatus() {
         const labelVal = (document.getElementById('about_label')?.value || '').trim();
-        const quoteVal = (document.getElementById('about_quote')?.value || '').trim();
-        const btnTextVal = (document.getElementById('about_button_text')?.value || '').trim();
-        const linkVal = (document.getElementById('about_button_link')?.value || '').trim();
+        const taglineVal = (document.getElementById('about_tagline')?.value || '').trim();
 
         const isModified = (
             labelVal !== defaultExtraValues.about_label ||
-            quoteVal !== defaultExtraValues.about_quote ||
-            btnTextVal !== defaultExtraValues.about_button_text ||
-            linkVal !== defaultExtraValues.about_button_link
+            taglineVal !== defaultExtraValues.about_tagline
         );
 
         const badge = document.getElementById('extraModifiedBadge');
         if (badge) {
-            if (isModified) {
-                badge.classList.remove('hidden');
-                badge.classList.add('inline-flex');
-            } else {
-                badge.classList.add('hidden');
-                badge.classList.remove('inline-flex');
-            }
+            badge.classList.toggle('hidden', !isModified);
+            badge.classList.toggle('inline-flex', isModified);
         }
 
         return isModified;
@@ -1214,74 +722,79 @@
         if (!content) return;
 
         const isClosed = content.classList.contains('hidden');
-        if (isClosed) {
-            content.classList.remove('hidden');
-            if (chevron) chevron.classList.add('rotate-180');
-            if (trigger) trigger.setAttribute('aria-expanded', 'true');
-            if (statusText) statusText.textContent = 'Tutup';
-        } else {
-            content.classList.add('hidden');
-            if (chevron) chevron.classList.remove('rotate-180');
-            if (trigger) trigger.setAttribute('aria-expanded', 'false');
-            if (statusText) statusText.textContent = 'Buka';
+        content.classList.toggle('hidden', !isClosed);
+        if (chevron) chevron.classList.toggle('rotate-180', isClosed);
+        if (trigger) trigger.setAttribute('aria-expanded', isClosed ? 'true' : 'false');
+        if (statusText) statusText.textContent = isClosed ? 'Tutup' : 'Buka';
+    }
+
+    function switchMobileViewTab(tab) {
+        if (window.NucomuStageMediaAdmin) {
+            window.NucomuStageMediaAdmin.switchMobileTab('aboutFormCol', 'aboutPreviewCol', tab);
         }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+        const stageAdmin = window.NucomuStageMediaAdmin
+            ? window.NucomuStageMediaAdmin.init({
+                configElementId: 'aboutPageConfig',
+                formId: 'aboutForm',
+                mediaLabel: 'video cinematic',
+                videoFieldName: 'cinematic_video_file',
+                uploadIdFieldName: 'cinematic_video_upload_id',
+                uploadStageLabel: 'Mengunggah video About',
+                editorVideoId: 'cinematicVideoPreview',
+                simVideoId: 'simCinematicVideo',
+                fileNameId: 'cinematicVideoFileName',
+                statusBadgeId: 'cinematicStatusBadge',
+                posterPreviewId: 'cinematicPosterPreview',
+                emptyIconId: 'cinematicPosterEmptyIcon',
+                posterNameId: 'cinematicPosterFileName',
+                posterStatusId: 'cinematicPosterStatus',
+                videoInputId: 'cinematicVideoFile',
+                posterInputId: 'cinematicPosterFile',
+                resetBtnId: 'btnResetCinematicVideo',
+                progressWrapId: 'aboutUploadProgressWrap',
+                progressLabelId: 'aboutUploadProgressLabel',
+                progressPctId: 'aboutUploadProgressPct',
+                progressBarId: 'aboutUploadProgressBar',
+                defaultVideoName: 'nucomu_cafe_about_bg.mp4',
+                defaultPosterName: 'nucomu_about_poster.jpg',
+                readyMessage: 'Video cinematic siap diunggah. Klik "Simpan perubahan" untuk menerapkan ke website.',
+                confirmText: 'Kembalikan video cinematic halaman About ke video bawaan Nucomu Cafe?',
+                errorMessage: 'Gagal mengembalikan video cinematic.',
+                successMessage: 'Video cinematic dikembalikan ke bawaan.',
+                savedFallbackMessage: 'Konten About berhasil diperbarui.',
+            })
+            : null;
+
+        window.syncAllPreviews = function () {
+            liveSyncText('simCinematicLabel', document.getElementById('about_label')?.value || '');
+            liveSyncText('simCinematicHeadline', document.getElementById('cafe_story_headline')?.value || '');
+            liveSyncText('simCinematicP1', document.getElementById('cafe_story_p1')?.value || '');
+            liveSyncText('simCinematicP2', document.getElementById('cafe_story_p2')?.value || '');
+            liveSyncText('simCinematicP3', document.getElementById('cafe_story_p3')?.value || '');
+            checkExtraModifiedStatus();
+            if (stageAdmin) {
+                stageAdmin.restoreMediaFromSavedState();
+            }
+        };
+
         const form = document.getElementById('aboutForm');
         if (form) {
             form.addEventListener('input', checkExtraModifiedStatus);
             form.addEventListener('change', checkExtraModifiedStatus);
 
-            // Buka accordion otomatis jika terjadi invalid event pada HTML5 validation di kolom dalam accordion
             form.addEventListener('invalid', function(e) {
                 const content = document.getElementById('accordionExtraContent');
                 if (content && content.contains(e.target) && content.classList.contains('hidden')) {
                     toggleExtraAccordion();
                 }
             }, true);
-
-            // Loading state saat formulir disubmit
-            form.addEventListener('submit', function() {
-                const submitBtns = form.querySelectorAll('button[type="submit"]');
-                submitBtns.forEach(btn => {
-                    btn.disabled = true;
-                    btn.dataset.originalHtml = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>Menyimpan...';
-                });
-            });
         }
 
         checkExtraModifiedStatus();
     });
-
-    // Mobile View Toggle Tab (< lg)
-    function switchMobileViewTab(tab) {
-        const formCol = document.getElementById('aboutFormCol');
-        const previewCol = document.getElementById('aboutPreviewCol');
-        const btnForm = document.getElementById('mobileTabBtnForm');
-        const btnPreview = document.getElementById('mobileTabBtnPreview');
-
-        if (tab === 'form') {
-            formCol.classList.remove('hidden');
-            previewCol.classList.add('hidden');
-            btnForm.style.backgroundColor = 'var(--admin-btn-primary-bg, #2F6B4F)';
-            btnForm.style.color = '#FFFFFF';
-            btnForm.classList.add('font-semibold');
-            btnPreview.style.backgroundColor = 'transparent';
-            btnPreview.style.color = 'var(--admin-text-sub, #555D58)';
-            btnPreview.classList.remove('font-semibold');
-        } else {
-            previewCol.classList.remove('hidden');
-            formCol.classList.add('hidden');
-            btnPreview.style.backgroundColor = 'var(--admin-btn-primary-bg, #2F6B4F)';
-            btnPreview.style.color = '#FFFFFF';
-            btnPreview.classList.add('font-semibold');
-            btnForm.style.backgroundColor = 'transparent';
-            btnForm.style.color = 'var(--admin-text-sub, #555D58)';
-            btnForm.classList.remove('font-semibold');
-        }
-    }
 </script>
 @endpush
 @endsection

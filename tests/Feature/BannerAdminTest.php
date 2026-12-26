@@ -350,7 +350,7 @@ class BannerAdminTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->get('/');
+        $response = $this->get(route('home'));
         $response->assertStatus(200);
 
         // Desktop wrapper contains banner and data-desktop-src
@@ -380,7 +380,7 @@ class BannerAdminTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->get('/');
+        $response = $this->get(route('home'));
         $response->assertStatus(200);
         $response->assertSee('id="hero-navbar-offset"', false);
         $response->assertSee('navbar--over-hero navbar--flush-hero', false);
@@ -467,7 +467,7 @@ class BannerAdminTest extends TestCase
         ]);
 
         // By default combine is ON: home renders BOTH the scheduled banner and built-in slides on desktop
-        $homeCombined = $this->get('/');
+        $homeCombined = $this->get(route('home'));
         $homeCombined->assertStatus(200);
         $homeCombined->assertSee('Promo Akhir Pekan Gabungan');
         $homeCombined->assertSee('id="hero-coffee-showcase"', false);
@@ -477,7 +477,7 @@ class BannerAdminTest extends TestCase
         $this->actingAs($admin)->post(route('admin.banners.toggleBuiltIn', 'pistachio'))
             ->assertRedirect();
 
-        $homeWithoutPistachio = $this->get('/');
+        $homeWithoutPistachio = $this->get(route('home'));
         $homeWithoutPistachio->assertStatus(200);
         $homeWithoutPistachio->assertSee('NASI GORENG');
         $homeWithoutPistachio->assertDontSee('PISTACHIO');
@@ -486,7 +486,7 @@ class BannerAdminTest extends TestCase
         $this->actingAs($admin)->post(route('admin.banners.toggleCombine'))
             ->assertRedirect();
 
-        $homePromoOnly = $this->get('/');
+        $homePromoOnly = $this->get(route('home'));
         $homePromoOnly->assertStatus(200);
         $homePromoOnly->assertSee('Promo Akhir Pekan Gabungan');
         $homePromoOnly->assertDontSee('NASI GORENG');

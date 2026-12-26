@@ -203,7 +203,7 @@ class CategoryPhotoTest extends TestCase
             'is_active' => false,
         ]);
 
-        $response = $this->get('/');
+        $response = $this->get(route('home'));
 
         $response->assertOk();
         $response->assertSee('Explore Our Menu');

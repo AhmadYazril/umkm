@@ -473,7 +473,7 @@
 
             <div class="nucomu-gallery-header-right">
                 <div class="nucomu-gallery-header-actions font-body">
-                    @if(request()->routeIs('gallery'))
+                    @if(request()->routeIs('gallery', 'gallery.alias'))
                         <a href="{{ route('home') }}#gallery"
                            onclick="if (window.history.length > 1 && document.referrer && document.referrer.includes(window.location.host)) { event.preventDefault(); window.history.back(); }"
                            class="nucomu-gallery-btn-secondary group"

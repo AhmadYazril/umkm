@@ -41,6 +41,7 @@
     $routePageMap = [
         'admin.dashboard' => 'Dashboard',
         'admin.banners.*' => 'Banner Halaman Depan',
+        'admin.opening.*' => 'Animasi Pembukaan',
         'admin.about.*' => 'Tentang Kafe',
         'admin.facilities.*' => 'Fasilitas Kafe',
         'admin.categories.*' => 'Kategori Menu',
@@ -513,6 +514,20 @@
                             {{ $sidebarExpiringBannerCount > 9 ? '9+' : $sidebarExpiringBannerCount }}
                         </span>
                     @endif
+                </a>
+
+                {{-- Pembukaan (Opening Animation) --}}
+                @php $isActive = request()->routeIs('admin.opening.*'); @endphp
+                <a href="{{ route('admin.opening.index') }}"
+                   class="admin-sidebar-nav-item {{ $isActive ? 'is-active' : '' }}"
+                   title="Kelola video animasi pembukaan saat website pertama kali dibuka">
+                    <div class="flex items-center gap-[10px] min-w-0">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-colors">
+                            <rect width="18" height="18" x="3" y="3" rx="2"/>
+                            <polygon points="10 8 16 12 10 16 10 8"/>
+                        </svg>
+                        <span class="truncate">Pembukaan</span>
+                    </div>
                 </a>
 
                 {{-- Tentang Cafe --}}
@@ -1289,6 +1304,7 @@
         }
 
         function pollNotificationBadges() {
+            if (window.__ADMIN_SAVING_IN_PROGRESS__) return;
             fetch("{{ route('admin.notifications.poll') }}", {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
@@ -1525,6 +1541,7 @@
            ========================================================================= */
         const shownBannerAlerts = new Set();
         function checkExpiringBanners() {
+            if (window.__ADMIN_SAVING_IN_PROGRESS__) return;
             fetch("{{ route('admin.banners.checkExpiring') }}", {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\NucomuController;
 use App\Models\AboutMedia;
 use App\Models\Setting;
 use App\Support\FileUploadHelper;
+use App\Support\StageMediaHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +15,18 @@ use Illuminate\View\View;
 
 class AboutController extends Controller
 {
+    public const CINEMATIC_MAX_UPLOAD_BYTES = StageMediaHelper::MAX_VIDEO_BYTES;
+
+    public const CINEMATIC_MAX_UPLOAD_KB = StageMediaHelper::MAX_VIDEO_KB;
+
+    public const CINEMATIC_MAX_UPLOAD_LABEL = StageMediaHelper::MAX_VIDEO_LABEL;
+
+    public const CINEMATIC_POSTER_MAX_UPLOAD_BYTES = StageMediaHelper::MAX_POSTER_BYTES;
+
+    public const CINEMATIC_POSTER_MAX_UPLOAD_KB = StageMediaHelper::MAX_POSTER_KB;
+
+    public const CINEMATIC_POSTER_MAX_UPLOAD_LABEL = StageMediaHelper::MAX_POSTER_LABEL;
+
     /**
      * Display the About section management form.
      */
@@ -24,6 +38,8 @@ class AboutController extends Controller
         } catch (\Throwable $e) {
             // Fallback gracefully
         }
+
+        $brandResolved = NucomuController::resolveBrandSettings();
 
         // Retrieve the 5 media slots
         $mediaSlots = AboutMedia::orderedSlots();
@@ -42,6 +58,15 @@ class AboutController extends Controller
             'about_button_link' => $settings['about_button_link'] ?? '#menu',
             'about_media_type' => $slot3 ? $slot3->type : ($settings['about_media_type'] ?? 'video'),
             'about_media_path' => $slot3 ? $slot3->file_path : ($settings['about_media_path'] ?? 'videos/nucomu_3d_map.mp4'),
+            'cinematic_video_url' => $brandResolved['about_cinematic_video_url'],
+            'cinematic_video_mime' => $brandResolved['about_cinematic_video_mime'],
+            'cinematic_video_name' => $brandResolved['about_cinematic_video_name'],
+            'cinematic_is_custom' => (bool) ($brandResolved['about_cinematic_is_custom'] ?? false),
+            'cinematic_poster_url' => ($brandResolved['about_cinematic_poster_url'] ?? '') !== ''
+                ? $brandResolved['about_cinematic_poster_url']
+                : ($brandResolved['about_cinematic_fallback_url'] ?? ''),
+            'cinematic_poster_name' => $brandResolved['about_cinematic_poster_name'] ?? null,
+            'cinematic_has_custom_poster' => (bool) ($brandResolved['about_cinematic_has_custom_poster'] ?? false),
         ];
 
         // Resolve absolute URL for media preview
@@ -55,12 +80,16 @@ class AboutController extends Controller
         $effectiveLimitBytes = min(AboutMedia::MAX_UPLOAD_SIZE_BYTES, $serverLimits['effective_max_bytes']);
         $effectiveLimitFormatted = FileUploadHelper::formatBytes($effectiveLimitBytes);
 
+        $cinematicVideoLimits = FileUploadHelper::getEffectiveLimit(self::CINEMATIC_MAX_UPLOAD_BYTES, 'video cinematic About');
+        $cinematicPosterLimits = FileUploadHelper::getEffectiveLimit(self::CINEMATIC_POSTER_MAX_UPLOAD_BYTES, 'poster cinematic About');
         $imageLimits = FileUploadHelper::getEffectiveLimit(AboutMedia::MAX_UPLOAD_SIZE_BYTES, 'foto Tentang Cafe');
-        $videoLimits = FileUploadHelper::getEffectiveLimit(AboutMedia::MAX_UPLOAD_SIZE_BYTES, 'video Tentang Cafe');
+        $videoLimits = FileUploadHelper::getEffectiveLimit(AboutMedia::MAX_VIDEO_UPLOAD_SIZE_BYTES, 'video Tentang Cafe');
 
         return view('admin.about.index', compact(
             'aboutData',
             'mediaSlots',
+            'cinematicVideoLimits',
+            'cinematicPosterLimits',
             'imageLimits',
             'videoLimits',
             'effectiveLimitBytes',
@@ -126,24 +155,26 @@ class AboutController extends Controller
             $rules['type'] = ['required', 'in:video,image'];
         }
 
+        $isSlotVideo = ($targetType === 'video');
         if ($request->hasFile('media_file')) {
-            $isSlotVideo = ($targetType === 'video');
             $mimes = $isSlotVideo ? 'mp4,webm' : 'jpeg,png,jpg,webp';
+            $maxKb = $isSlotVideo ? AboutMedia::MAX_VIDEO_UPLOAD_SIZE_KB : AboutMedia::MAX_UPLOAD_SIZE_KB;
             $rules['media_file'] = [
                 'required',
                 'file',
                 'mimes:'.$mimes,
-                'max:'.AboutMedia::MAX_UPLOAD_SIZE_KB,
+                'max:'.$maxKb,
             ];
         }
 
+        $maxLabel = $isSlotVideo ? AboutMedia::MAX_VIDEO_UPLOAD_SIZE_LABEL : AboutMedia::MAX_UPLOAD_SIZE_LABEL;
         $messages = [
             'type.in' => 'Pilihan jenis media hanya foto atau video.',
             'media_file.uploaded' => 'File media slot '.$slot.' gagal diunggah ke server.',
-            'media_file.mimes' => ($targetType === 'video')
+            'media_file.mimes' => $isSlotVideo
                 ? 'Format video slot '.$slot.' tidak didukung. Harap gunakan format MP4 atau WebM.'
                 : 'Format gambar slot '.$slot.' tidak didukung. Harap gunakan format JPG, PNG, atau WebP.',
-            'media_file.max' => 'Ukuran file slot '.$slot.' melebihi batas maksimal '.AboutMedia::MAX_UPLOAD_SIZE_LABEL.'.',
+            'media_file.max' => 'Ukuran file slot '.$slot.' melebihi batas maksimal '.$maxLabel.'.',
         ];
 
         $validated = $request->validate($rules, $messages);
@@ -273,7 +304,15 @@ class AboutController extends Controller
     }
 
     /**
-     * Update the About section content and all media slots.
+     * Receive and assemble chunked video uploads for the About cinematic stage.
+     */
+    public function uploadChunk(Request $request): JsonResponse
+    {
+        return StageMediaHelper::handleChunkUpload($request, ['cinematic_video_file']);
+    }
+
+    /**
+     * Update the About section content and media.
      */
     public function update(Request $request): JsonResponse|RedirectResponse
     {
@@ -291,41 +330,67 @@ class AboutController extends Controller
             'about_button_text' => ['nullable', 'string', 'max:100'],
             'about_button_link' => ['nullable', 'string', 'max:255'],
             'media_type' => ['nullable', 'in:image,video'],
+            'cinematic_video_upload_id' => ['nullable', 'string', 'regex:/^[a-zA-Z0-9_-]{8,64}$/'],
+            'cinematic_video_file' => [
+                'nullable',
+                'file',
+                'mimes:mp4,webm,mov',
+                'max:'.self::CINEMATIC_MAX_UPLOAD_KB,
+            ],
+            'cinematic_poster_file' => [
+                'nullable',
+                'file',
+                'mimes:jpeg,png,jpg,webp',
+                'max:'.self::CINEMATIC_POSTER_MAX_UPLOAD_KB,
+            ],
         ];
 
         // Legacy media_file rule (slot 3 fallback)
         if ($request->hasFile('media_file')) {
             $mediaRule = $mediaType === 'video'
-                ? 'file|mimes:mp4,webm,mov|max:'.AboutMedia::MAX_UPLOAD_SIZE_KB
+                ? 'file|mimes:mp4,webm,mov|max:'.AboutMedia::MAX_VIDEO_UPLOAD_SIZE_KB
                 : 'file|mimes:jpeg,png,jpg,webp,gif|max:'.AboutMedia::MAX_UPLOAD_SIZE_KB;
             $rules['media_file'] = ['nullable', $mediaRule];
         }
 
-        // Add rules for each of the 5 slots if submitted
-        $existingSlots = AboutMedia::orderedSlots(false)->keyBy('slot');
+        $hasAnyLegacySlotPayload = $request->hasFile('media_file') || $request->has('media_type');
+        for ($i = 1; $i <= 5; $i++) {
+            if ($request->hasAny(['slot_'.$i.'_alt', 'slot_'.$i.'_label', 'slot_'.$i.'_type']) || $request->hasFile('slot_'.$i.'_file')) {
+                $hasAnyLegacySlotPayload = true;
+                break;
+            }
+        }
+
+        // Only inspect legacy 5 media slots if slot inputs were submitted
+        $existingSlots = $hasAnyLegacySlotPayload
+            ? AboutMedia::orderedSlots(false)->keyBy('slot')
+            : collect();
         $slotTargetTypes = [];
 
-        for ($i = 1; $i <= 5; $i++) {
-            $rules['slot_'.$i.'_alt'] = ['nullable', 'string', 'max:255'];
-            $rules['slot_'.$i.'_label'] = ['nullable', 'string', 'max:100'];
-            $rules['slot_'.$i.'_type'] = ['nullable', 'in:image,video'];
+        if ($hasAnyLegacySlotPayload) {
+            for ($i = 1; $i <= 5; $i++) {
+                $rules['slot_'.$i.'_alt'] = ['nullable', 'string', 'max:255'];
+                $rules['slot_'.$i.'_label'] = ['nullable', 'string', 'max:100'];
+                $rules['slot_'.$i.'_type'] = ['nullable', 'in:image,video'];
 
-            $defaultSlotType = $existingSlots->get($i)?->type ?? ($i === 3 ? 'video' : 'image');
-            $slotTargetType = $request->input('slot_'.$i.'_type');
-            if (! in_array($slotTargetType, ['image', 'video'], true)) {
-                $slotTargetType = ($i === 3 && $request->has('media_type')) ? $mediaType : $defaultSlotType;
-            }
-            $slotTargetTypes[$i] = $slotTargetType;
+                $defaultSlotType = $existingSlots->get($i)?->type ?? ($i === 3 ? 'video' : 'image');
+                $slotTargetType = $request->input('slot_'.$i.'_type');
+                if (! in_array($slotTargetType, ['image', 'video'], true)) {
+                    $slotTargetType = ($i === 3 && $request->has('media_type')) ? $mediaType : $defaultSlotType;
+                }
+                $slotTargetTypes[$i] = $slotTargetType;
 
-            if ($request->hasFile('slot_'.$i.'_file')) {
-                $isSlotVideo = ($slotTargetType === 'video');
-                $mimes = $isSlotVideo ? 'mp4,webm' : 'jpeg,png,jpg,webp';
-                $rules['slot_'.$i.'_file'] = [
-                    'nullable',
-                    'file',
-                    'mimes:'.$mimes,
-                    'max:'.AboutMedia::MAX_UPLOAD_SIZE_KB,
-                ];
+                if ($request->hasFile('slot_'.$i.'_file')) {
+                    $isSlotVideo = ($slotTargetType === 'video');
+                    $mimes = $isSlotVideo ? 'mp4,webm' : 'jpeg,png,jpg,webp';
+                    $slotMaxKb = $isSlotVideo ? AboutMedia::MAX_VIDEO_UPLOAD_SIZE_KB : AboutMedia::MAX_UPLOAD_SIZE_KB;
+                    $rules['slot_'.$i.'_file'] = [
+                        'nullable',
+                        'file',
+                        'mimes:'.$mimes,
+                        'max:'.$slotMaxKb,
+                    ];
+                }
             }
         }
 
@@ -338,16 +403,25 @@ class AboutController extends Controller
             'media_file.mimes' => $mediaType === 'video'
                 ? 'Format file video tidak didukung. Harap gunakan format MP4 atau WebM.'
                 : 'Format file gambar tidak didukung. Harap gunakan format JPG, PNG, atau WebP.',
-            'media_file.max' => 'Ukuran file melebihi batas. Maksimal ukuran file adalah '.AboutMedia::MAX_UPLOAD_SIZE_LABEL.'.',
+            'media_file.max' => 'Ukuran file melebihi batas. Maksimal ukuran file adalah '.($mediaType === 'video' ? AboutMedia::MAX_VIDEO_UPLOAD_SIZE_LABEL : AboutMedia::MAX_UPLOAD_SIZE_LABEL).'.',
+            'cinematic_video_file.uploaded' => 'File video cinematic About gagal diunggah ke server.',
+            'cinematic_video_file.mimes' => 'Format video cinematic tidak didukung. Harap gunakan format MP4, WebM, atau MOV.',
+            'cinematic_video_file.max' => 'Ukuran video cinematic melebihi batas maksimal '.self::CINEMATIC_MAX_UPLOAD_LABEL.'.',
+            'cinematic_poster_file.uploaded' => 'File poster cadangan gagal diunggah ke server.',
+            'cinematic_poster_file.mimes' => 'Format poster cadangan tidak didukung. Harap gunakan JPG, PNG, atau WebP.',
+            'cinematic_poster_file.max' => 'Ukuran poster cadangan melebihi batas maksimal '.self::CINEMATIC_POSTER_MAX_UPLOAD_LABEL.'.',
         ];
 
         for ($i = 1; $i <= 5; $i++) {
+            if (! isset($slotTargetTypes[$i])) {
+                continue;
+            }
             $messages['slot_'.$i.'_type.in'] = 'Pilihan jenis media slot '.$i.' hanya foto atau video.';
             $messages['slot_'.$i.'_file.uploaded'] = 'File media slot '.$i.' gagal diunggah ke server.';
             $messages['slot_'.$i.'_file.mimes'] = ($slotTargetTypes[$i] === 'video')
                 ? 'Format video slot '.$i.' tidak didukung. Harap gunakan format MP4 atau WebM.'
                 : 'Format gambar slot '.$i.' tidak didukung. Harap gunakan format JPG, PNG, atau WebP.';
-            $messages['slot_'.$i.'_file.max'] = 'Ukuran file slot '.$i.' melebihi batas maksimal '.AboutMedia::MAX_UPLOAD_SIZE_LABEL.'.';
+            $messages['slot_'.$i.'_file.max'] = 'Ukuran file slot '.$i.' melebihi batas maksimal '.($slotTargetTypes[$i] === 'video' ? AboutMedia::MAX_VIDEO_UPLOAD_SIZE_LABEL : AboutMedia::MAX_UPLOAD_SIZE_LABEL).'.';
         }
 
         $validated = $request->validate($rules, $messages);
@@ -364,113 +438,209 @@ class AboutController extends Controller
                 'cafe_story_p2' => $validated['cafe_story_p2'] ?? '',
                 'cafe_story_p3' => $validated['cafe_story_p3'] ?? '',
                 'about_tagline' => $validated['about_tagline'] ?? 'Find your favorite taste.',
-                'about_quote' => $validated['about_quote'] ?? '',
-                'about_button_text' => ! empty($validated['about_button_text']) ? $validated['about_button_text'] : 'Jelajahi Pilihan Menu',
-                'about_button_link' => ! empty($validated['about_button_link']) ? $validated['about_button_link'] : '#menu',
             ];
+
+            if ($request->has('about_quote')) {
+                $settingsToSave['about_quote'] = $validated['about_quote'] ?? '';
+            }
+            if ($request->has('about_button_text')) {
+                $settingsToSave['about_button_text'] = ! empty($validated['about_button_text']) ? $validated['about_button_text'] : 'Jelajahi Pilihan Menu';
+            }
+            if ($request->has('about_button_link')) {
+                $settingsToSave['about_button_link'] = ! empty($validated['about_button_link']) ? $validated['about_button_link'] : '#menu';
+            }
 
             if ($request->has('media_type')) {
                 $settingsToSave['about_media_type'] = $validated['media_type'];
             }
 
-            // Ensure all 5 slots exist
-            $mediaSlots = $existingSlots;
+            // Process legacy 5 media slots only when slot payload was actually submitted
+            if ($hasAnyLegacySlotPayload) {
+                $mediaSlots = $existingSlots;
 
-            // Process slots updates if provided
-            for ($i = 1; $i <= 5; $i++) {
-                $slotItem = $mediaSlots->get($i);
-                if (! $slotItem) {
-                    continue;
+                for ($i = 1; $i <= 5; $i++) {
+                    $slotItem = $mediaSlots->get($i);
+                    if (! $slotItem) {
+                        continue;
+                    }
+
+                    $slotChanged = false;
+
+                    if ($request->has('slot_'.$i.'_alt')) {
+                        $slotItem->alt_text = trim((string) $validated['slot_'.$i.'_alt']);
+                        $slotChanged = true;
+                    }
+
+                    if ($request->has('slot_'.$i.'_label')) {
+                        $slotItem->label = trim((string) $validated['slot_'.$i.'_label']);
+                        $slotChanged = true;
+                    }
+
+                    if ($request->has('slot_'.$i.'_type')) {
+                        $slotItem->type = in_array($request->input('slot_'.$i.'_type'), ['image', 'video'], true)
+                            ? $request->input('slot_'.$i.'_type')
+                            : $slotItem->type;
+                        $slotChanged = true;
+                    } elseif ($i === 3 && $request->has('media_type')) {
+                        $slotItem->type = $validated['media_type'];
+                        $slotChanged = true;
+                    }
+
+                    if ($request->hasFile('slot_'.$i.'_file')) {
+                        $slotItem->deleteUploadedFile();
+
+                        $file = $request->file('slot_'.$i.'_file');
+                        $ext = strtolower($file->getClientOriginalExtension());
+                        $fileName = 'about_slot'.$i.'_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
+                        $file->move($uploadDir, $fileName);
+
+                        $slotItem->file_path = $fileName;
+                        $slotItem->is_custom = true;
+                        $slotChanged = true;
+                    }
+
+                    if ($slotChanged) {
+                        $slotItem->save();
+                    }
                 }
 
-                if ($request->has('slot_'.$i.'_alt')) {
-                    $slotItem->alt_text = trim((string) $validated['slot_'.$i.'_alt']);
+                // Legacy fallback: single media_file applies to slot 3
+                if ($request->hasFile('media_file')) {
+                    $slot3Item = $mediaSlots->get(3);
+                    if ($slot3Item) {
+                        $slot3Item->deleteUploadedFile();
+
+                        $file = $request->file('media_file');
+                        $extension = strtolower($file->getClientOriginalExtension());
+                        $fileName = 'about_slot3_'.time().'_'.bin2hex(random_bytes(4)).'.'.$extension;
+                        $file->move($uploadDir, $fileName);
+
+                        $slot3Item->file_path = $fileName;
+                        $slot3Item->type = $validated['media_type'] ?? 'video';
+                        $slot3Item->is_custom = true;
+                        $slot3Item->save();
+
+                        $settingsToSave['about_media_path'] = $fileName;
+                        $settingsToSave['about_media_type'] = $slot3Item->type;
+                    }
+                } else {
+                    $slot3Item = $mediaSlots->get(3);
+                    if ($slot3Item) {
+                        $settingsToSave['about_media_path'] = $slot3Item->file_path;
+                        $settingsToSave['about_media_type'] = $slot3Item->type;
+                    }
                 }
 
-                if ($request->has('slot_'.$i.'_label')) {
-                    $slotItem->label = trim((string) $validated['slot_'.$i.'_label']);
-                }
-
-                if ($request->has('slot_'.$i.'_type')) {
-                    $slotItem->type = in_array($request->input('slot_'.$i.'_type'), ['image', 'video'], true)
-                        ? $request->input('slot_'.$i.'_type')
-                        : $slotItem->type;
-                } elseif ($i === 3 && $request->has('media_type')) {
-                    $slotItem->type = $validated['media_type'];
-                }
-
-                if ($request->hasFile('slot_'.$i.'_file')) {
-                    $slotItem->deleteUploadedFile();
-
-                    $file = $request->file('slot_'.$i.'_file');
-                    $ext = strtolower($file->getClientOriginalExtension());
-                    $fileName = 'about_slot'.$i.'_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
-                    $file->move($uploadDir, $fileName);
-
-                    $slotItem->file_path = $fileName;
-                    $slotItem->is_custom = true;
-                }
-
-                $slotItem->save();
+                AboutMedia::clearCache();
             }
 
-            // Legacy fallback: single media_file applies to slot 3
-            if ($request->hasFile('media_file')) {
-                $slot3Item = $mediaSlots->get(3);
-                if ($slot3Item) {
-                    $slot3Item->deleteUploadedFile();
+            if ($request->hasFile('cinematic_video_file')) {
+                $oldCinematic = Setting::where('key', 'about_cinematic_video_path')->value('value');
+                StageMediaHelper::deleteAboutUploadIfExists($oldCinematic);
 
-                    $file = $request->file('media_file');
-                    $extension = strtolower($file->getClientOriginalExtension());
-                    $fileName = 'about_slot3_'.time().'_'.bin2hex(random_bytes(4)).'.'.$extension;
-                    $file->move($uploadDir, $fileName);
-
-                    $slot3Item->file_path = $fileName;
-                    $slot3Item->type = $validated['media_type'] ?? 'video';
-                    $slot3Item->is_custom = true;
-                    $slot3Item->save();
-
-                    $settingsToSave['about_media_path'] = $fileName;
-                    $settingsToSave['about_media_type'] = $slot3Item->type;
+                $storedCinematic = StageMediaHelper::storeUploadedFile(
+                    $request->file('cinematic_video_file'),
+                    'about_cinematic_',
+                    $uploadDir,
+                    'mp4'
+                );
+                $settingsToSave['about_cinematic_video_path'] = $storedCinematic;
+                StageMediaHelper::dispatchVideoOptimizationAsync($storedCinematic);
+            } elseif (! empty($validated['cinematic_video_upload_id'])) {
+                $movedCinematicName = StageMediaHelper::consumeStagedChunkUpload(
+                    $validated['cinematic_video_upload_id'],
+                    'about_cinematic_',
+                    $uploadDir
+                );
+                if ($movedCinematicName === null) {
+                    return StageMediaHelper::respondError(
+                        $request,
+                        'Sesi potongan video cinematic About tidak ditemukan atau sudah kedaluwarsa. Silakan pilih ulang video dan simpan kembali.'
+                    );
                 }
-            } else {
-                $slot3Item = $mediaSlots->get(3);
-                if ($slot3Item) {
-                    $settingsToSave['about_media_path'] = $slot3Item->file_path;
-                    $settingsToSave['about_media_type'] = $slot3Item->type;
-                }
+                $oldCinematic = Setting::where('key', 'about_cinematic_video_path')->value('value');
+                StageMediaHelper::deleteAboutUploadIfExists($oldCinematic);
+                $settingsToSave['about_cinematic_video_path'] = $movedCinematicName;
+                StageMediaHelper::dispatchVideoOptimizationAsync($movedCinematicName);
             }
 
-            // Save into settings table
-            foreach ($settingsToSave as $key => $value) {
-                Setting::updateOrCreate(
-                    ['key' => $key],
-                    ['value' => $value]
+            if ($request->hasFile('cinematic_poster_file')) {
+                $oldPoster = Setting::where('key', 'about_cinematic_poster_path')->value('value');
+                StageMediaHelper::deleteAboutUploadIfExists($oldPoster);
+
+                $settingsToSave['about_cinematic_poster_path'] = StageMediaHelper::storeUploadedFile(
+                    $request->file('cinematic_poster_file'),
+                    'about_cinematic_poster_',
+                    $uploadDir,
+                    'jpg'
                 );
             }
 
-            AboutMedia::clearCache();
+            StageMediaHelper::saveChangedSettings($settingsToSave);
 
             if ($request->wantsJson() || $request->ajax()) {
+                $resolved = NucomuController::resolveBrandSettings();
+
                 return response()->json([
                     'success' => true,
                     'message' => 'Konten About / Tentang Cafe berhasil diperbarui dan disinkronkan ke website!',
-                    'slots' => AboutMedia::orderedSlots(false),
+                    'video_url' => $resolved['about_cinematic_video_url'] ?? '',
+                    'video_name' => $resolved['about_cinematic_video_name'] ?? 'nucomu_cafe_about_bg.mp4',
+                    'is_custom' => (bool) ($resolved['about_cinematic_is_custom'] ?? false),
+                    'poster_url' => $resolved['about_cinematic_poster_url'] ?? '',
+                    'poster_name' => $resolved['about_cinematic_poster_name'] ?? null,
+                    'has_custom_poster' => (bool) ($resolved['about_cinematic_has_custom_poster'] ?? false),
+                    'cinematic_video_url' => $resolved['about_cinematic_video_url'] ?? '',
+                    'cinematic_video_name' => $resolved['about_cinematic_video_name'] ?? 'nucomu_cafe_about_bg.mp4',
+                    'cinematic_is_custom' => (bool) ($resolved['about_cinematic_is_custom'] ?? false),
+                    'cinematic_poster_url' => $resolved['about_cinematic_poster_url'] ?? '',
+                    'cinematic_poster_name' => $resolved['about_cinematic_poster_name'] ?? null,
+                    'cinematic_has_custom_poster' => (bool) ($resolved['about_cinematic_has_custom_poster'] ?? false),
                 ]);
             }
 
             return redirect()->route('admin.about.index')
                 ->with('success', 'Konten About / Tentang Cafe berhasil diperbarui dan disinkronkan ke website!');
         } catch (\Throwable $e) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Gagal menyimpan perubahan: '.$e->getMessage(),
-                ], 500);
-            }
-
-            return back()->withInput()->with('error', 'Gagal menyimpan perubahan: '.$e->getMessage());
+            return StageMediaHelper::respondError($request, 'Gagal menyimpan perubahan: '.$e->getMessage(), 500);
         }
+    }
+
+    /**
+     * Reset the primary fullscreen About cinematic video & optional poster back to default.
+     */
+    public function resetCinematicVideo(Request $request): JsonResponse|RedirectResponse
+    {
+        $oldVideo = Setting::where('key', 'about_cinematic_video_path')->value('value');
+        $oldPoster = Setting::where('key', 'about_cinematic_poster_path')->value('value');
+
+        StageMediaHelper::deleteAboutUploadIfExists($oldVideo);
+        StageMediaHelper::deleteAboutUploadIfExists($oldPoster);
+
+        Setting::whereIn('key', ['about_cinematic_video_path', 'about_cinematic_poster_path'])->delete();
+
+        $defaultVideoRel = 'videos/nucomu_cafe_about_bg.mp4';
+        $defaultPosterRel = 'images/nucomu/nucomu_about_poster.jpg';
+        $defaultVideoUrl = file_exists(public_path($defaultVideoRel))
+            ? asset($defaultVideoRel).'?v='.filemtime(public_path($defaultVideoRel))
+            : asset($defaultVideoRel);
+        $defaultPosterUrl = file_exists(public_path($defaultPosterRel))
+            ? asset($defaultPosterRel).'?v='.filemtime(public_path($defaultPosterRel))
+            : asset('images/nucomu/nucomu_story_1.png');
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Video cinematic About berhasil dikembalikan ke bawaan.',
+                'video_url' => $defaultVideoUrl,
+                'poster_url' => $defaultPosterUrl,
+                'file_name' => basename($defaultVideoRel),
+                'poster_name' => basename($defaultPosterRel),
+            ]);
+        }
+
+        return redirect()->route('admin.about.index')
+            ->with('success', 'Video cinematic About berhasil dikembalikan ke bawaan.');
     }
 
     /**

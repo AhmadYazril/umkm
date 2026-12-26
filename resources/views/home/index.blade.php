@@ -4,97 +4,23 @@
 @section('meta_description', 'Nucomu (Nucomu Cafe) Tulungagung — Website resmi ruang santai monokrom hangat untuk menikmati seduhan kopi single origin, dessert artisanal, daftar menu, dan reservasi meja di Plosokandang, Tulungagung.')
 
 @push('seo_schema')
-@php
-    $schemaBrandName = $brand['name'] ?? config('nucomu.brand.name', 'Nucomu Cafe');
-    $schemaAddress = $contact['address'] ?? config('nucomu.contact.address', '');
-    $schemaPhone = $contact['whatsapp_clean'] ?? config('nucomu.contact.whatsapp_number', '');
-    $schemaSameAs = array_values(array_filter([
-        $contact['instagram_url'] ?? null,
-        $contact['tiktok_url'] ?? null,
-        $contact['google_maps_url'] ?? null,
-    ]));
-    $schemaDayNames = [
-        0 => 'Sunday',
-        1 => 'Monday',
-        2 => 'Tuesday',
-        3 => 'Wednesday',
-        4 => 'Thursday',
-        5 => 'Friday',
-        6 => 'Saturday',
-    ];
-    $openingHoursSpec = [];
-    foreach (($operatingHours['days'] ?? []) as $dow => $dayEntry) {
-        if (! empty($dayEntry['is_closed'])) {
-            continue;
-        }
-        $dayName = $schemaDayNames[(int) $dow] ?? null;
-        if ($dayName === null) {
-            continue;
-        }
-        $openingHoursSpec[] = [
-            '@type' => 'OpeningHoursSpecification',
-            'dayOfWeek' => $dayName,
-            'opens' => $dayEntry['open_time'] ?? '11:00',
-            'closes' => $dayEntry['close_time'] ?? '21:00',
-        ];
-    }
-    $cafeSchema = [
-        '@context' => 'https://schema.org',
-        '@graph' => [
-            [
-                '@type' => 'WebSite',
-                'name' => $schemaBrandName,
-                'alternateName' => ['Nucomu', 'Nucomu Cafe Tulungagung'],
-                'url' => url('/'),
-            ],
-            [
-                '@type' => 'CafeOrCoffeeShop',
-                'name' => $schemaBrandName,
-                'alternateName' => ['Nucomu', 'Nucomu Coffee', 'Nucomu Cafe Tulungagung'],
-                'description' => 'Nucomu (Nucomu Cafe) adalah kafe bernuansa monokrom hangat di Plosokandang, Tulungagung untuk menikmati seduhan kopi single origin, dessert artisanal, dan obrolan bermakna.',
-                'url' => url('/'),
-                'hasMenu' => url('/daftar-menu'),
-                'hasMap' => $contact['google_maps_url'] ?? null,
-                'image' => asset('images/nucomu/hero_flatlay_bg.jpg'),
-                'telephone' => $schemaPhone !== '' ? '+'.ltrim((string) $schemaPhone, '+') : null,
-                'servesCuisine' => ['Coffee', 'Dessert', 'Indonesian'],
-                'priceRange' => '$',
-                'currenciesAccepted' => 'IDR',
-                'openingHoursSpecification' => $openingHoursSpec,
-                'address' => [
-                    '@type' => 'PostalAddress',
-                    'streetAddress' => $schemaAddress,
-                    'addressLocality' => 'Tulungagung',
-                    'addressRegion' => 'Jawa Timur',
-                    'postalCode' => '66221',
-                    'addressCountry' => 'ID',
-                ],
-                'geo' => [
-                    '@type' => 'GeoCoordinates',
-                    'latitude' => (float) config('nucomu.contact.cafe_lat', -8.0765099),
-                    'longitude' => (float) config('nucomu.contact.cafe_lng', 111.918712),
-                ],
-                'sameAs' => $schemaSameAs,
-            ],
-        ],
-    ];
-@endphp
-<script type="application/ld+json">{!! json_encode($cafeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @include('home.partials.seo-schema')
 @endpush
 
 @section('content')
     {{-- =====================================================================
-         HALAMAN MOBILE 1: HOME & ABOUT (2 Section: Hero + About & Fasilitas)
-         Di Desktop (md:): tampil berurutan normal seperti biasa
+         HALAMAN MOBILE 1: HOME & FASILITAS
+         Urutan Halaman Utama (/beranda): Home (Hero) -> Fasilitas -> Menu -> Galeri -> Ulasan -> Layanan -> Contact
+         Di Desktop (md:): tampil berurutan vertikal normal
          ===================================================================== --}}
     <div id="mobile-page-home-about"
          class="mobile-home-page is-active-mobile-page"
          data-mobile-page="home-about">
-        <!-- 1. Section Home / Hero (Flat-lay Overhead Composition) -->
+        <!-- 01. Section Home / Hero (Existing Hero & Banner Slider) -->
         @include('home.sections.hero')
 
-        <!-- 2. Section About (Cerita, Konsep & Fasilitas: Indoor, Outdoor, Musala, Toilet) -->
-        @include('home.sections.about')
+        <!-- 02. Section Fasilitas (Indoor, Outdoor, Musholla) -->
+        @include('home.sections.facilities')
     </div>
 
     {{-- =====================================================================
@@ -152,12 +78,12 @@
          aria-label="Navigasi Halaman Mobile">
         <div class="mobile-glass-layup-dock grid grid-cols-4 gap-1 p-1.5 rounded-[22px]">
             <button type="button"
-                    onclick="switchMobileHomePage('home-about')"
+                    onclick="switchMobileHomePage('home-about', 'home')"
                     data-mobile-page-btn="home-about"
                     aria-current="page"
                     class="mobile-glass-layup-btn is-active flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-[16px] transition-all cursor-pointer">
                 <span class="material-symbols-outlined text-[20px] leading-none">home</span>
-                <span class="text-[10px] font-bold tracking-tight leading-tight truncate max-w-full">Home &amp; About</span>
+                <span class="text-[10px] font-bold tracking-tight leading-tight truncate max-w-full">Home &amp; Fasilitas</span>
             </button>
 
             <button type="button"

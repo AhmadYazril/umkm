@@ -35,7 +35,103 @@ use Illuminate\Support\Str;
 class NucomuController extends Controller
 {
     /**
-     * Display the main landing page with all 5 sections.
+     * Resolve an uploaded About media asset URL safely with cache busting.
+     *
+     * @return array{url: string, mobile_url: string, poster_url: ?string, name: string, mime: string}|null
+     */
+    protected static function resolveUploadedAboutAsset(string $path): ?array
+    {
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            $name = basename((string) parse_url($path, PHP_URL_PATH)) ?: $path;
+
+            return [
+                'url' => $path,
+                'mobile_url' => $path,
+                'poster_url' => null,
+                'name' => $name,
+                'mime' => str_ends_with(strtolower($name), '.webm') ? 'video/webm' : 'video/mp4',
+            ];
+        }
+
+        if (str_contains($path, '..') || str_contains($path, '\\')) {
+            return null;
+        }
+
+        $uploadFullPath = public_path('uploads/about/'.$path);
+        if (file_exists($uploadFullPath)) {
+            $cleanName = basename($path);
+            $stem = pathinfo($cleanName, PATHINFO_FILENAME);
+
+            $webRel = 'uploads/about/'.$stem.'_web.mp4';
+            $mobileRel = 'uploads/about/'.$stem.'_mobile.mp4';
+            $posterRel = 'uploads/about/'.$stem.'_poster.jpg';
+
+            $defaultUrl = asset('uploads/about/'.$path).'?v='.filemtime($uploadFullPath);
+            $webUrl = file_exists(public_path($webRel))
+                ? asset($webRel).'?v='.filemtime(public_path($webRel))
+                : $defaultUrl;
+            $mobileUrl = file_exists(public_path($mobileRel))
+                ? asset($mobileRel).'?v='.filemtime(public_path($mobileRel))
+                : $webUrl;
+            $posterUrl = file_exists(public_path($posterRel))
+                ? asset($posterRel).'?v='.filemtime(public_path($posterRel))
+                : null;
+            $mime = file_exists(public_path($webRel)) || ! str_ends_with(strtolower($cleanName), '.webm')
+                ? 'video/mp4'
+                : 'video/webm';
+
+            return [
+                'url' => $webUrl,
+                'mobile_url' => $mobileUrl,
+                'poster_url' => $posterUrl,
+                'name' => $cleanName,
+                'mime' => $mime,
+            ];
+        }
+
+        $publicFullPath = public_path($path);
+        if (file_exists($publicFullPath)) {
+            $cleanName = basename($path);
+            $url = asset($path).'?v='.filemtime($publicFullPath);
+
+            return [
+                'url' => $url,
+                'mobile_url' => $url,
+                'poster_url' => null,
+                'name' => $cleanName,
+                'mime' => str_ends_with(strtolower($cleanName), '.webm') ? 'video/webm' : 'video/mp4',
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * Display the dedicated Intro + Cinematic About storytelling page.
+     */
+    public function aboutPage()
+    {
+        $brand = self::resolveBrandSettings();
+        $contact = array_merge(config('nucomu.contact'), self::getContactSettings());
+        $operatingHours = self::getOperatingHoursSchedule();
+        $txSettings = $this->getTransactionSettings();
+        $siteTheme = Setting::getSiteTheme();
+
+        return response()
+            ->view('about', compact(
+                'brand',
+                'contact',
+                'operatingHours',
+                'txSettings',
+                'siteTheme'
+            ))
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
+    }
+
+    /**
+     * Display the main landing page (/beranda) with Home, Facilities, Menu, Gallery, Reviews, Services, and Contact.
      */
     public function index()
     {
@@ -505,6 +601,43 @@ class NucomuController extends Controller
         $brand = config('nucomu.brand', []);
         $brand['about_media_type'] = 'video';
         $brand['about_media_url'] = asset('videos/preview_v2.mp4');
+        $defaultOpeningRel = 'videos/nucomu_opening_motion.mp4';
+        $defaultOpeningMobileRel = 'videos/nucomu_opening_motion_mobile.mp4';
+        $defaultOpeningPosterRel = 'images/nucomu/nucomu_opening_poster.jpg';
+        $defaultCinematicRel = 'videos/nucomu_cafe_about_bg.mp4';
+        $defaultCinematicMobileRel = 'videos/nucomu_cafe_about_bg_mobile.mp4';
+        $defaultPosterRel = 'images/nucomu/nucomu_about_poster.jpg';
+        $fallbackStoryRel = 'images/nucomu/nucomu_story_1.png';
+        $brand['opening_video_url'] = file_exists(public_path($defaultOpeningRel))
+            ? asset($defaultOpeningRel).'?v='.filemtime(public_path($defaultOpeningRel))
+            : asset($defaultOpeningRel);
+        $brand['opening_mobile_video_url'] = file_exists(public_path($defaultOpeningMobileRel))
+            ? asset($defaultOpeningMobileRel).'?v='.filemtime(public_path($defaultOpeningMobileRel))
+            : $brand['opening_video_url'];
+        $brand['opening_video_mime'] = 'video/mp4';
+        $brand['opening_video_name'] = basename($defaultOpeningRel);
+        $brand['opening_is_custom'] = false;
+        $brand['opening_poster_url'] = file_exists(public_path($defaultOpeningPosterRel))
+            ? asset($defaultOpeningPosterRel).'?v='.filemtime(public_path($defaultOpeningPosterRel))
+            : asset($defaultPosterRel);
+        $brand['opening_poster_name'] = file_exists(public_path($defaultOpeningPosterRel)) ? basename($defaultOpeningPosterRel) : null;
+        $brand['opening_has_custom_poster'] = false;
+        $brand['opening_fallback_url'] = $brand['opening_poster_url'];
+        $brand['about_cinematic_video_url'] = file_exists(public_path($defaultCinematicRel))
+            ? asset($defaultCinematicRel).'?v='.filemtime(public_path($defaultCinematicRel))
+            : asset($defaultCinematicRel);
+        $brand['about_cinematic_mobile_video_url'] = file_exists(public_path($defaultCinematicMobileRel))
+            ? asset($defaultCinematicMobileRel).'?v='.filemtime(public_path($defaultCinematicMobileRel))
+            : $brand['about_cinematic_video_url'];
+        $brand['about_cinematic_video_mime'] = 'video/mp4';
+        $brand['about_cinematic_video_name'] = basename($defaultCinematicRel);
+        $brand['about_cinematic_is_custom'] = false;
+        $brand['about_cinematic_poster_url'] = file_exists(public_path($defaultPosterRel))
+            ? asset($defaultPosterRel).'?v='.filemtime(public_path($defaultPosterRel))
+            : asset($fallbackStoryRel);
+        $brand['about_cinematic_poster_name'] = file_exists(public_path($defaultPosterRel)) ? basename($defaultPosterRel) : null;
+        $brand['about_cinematic_has_custom_poster'] = false;
+        $brand['about_cinematic_fallback_url'] = $brand['about_cinematic_poster_url'];
         $brand['logo_url'] = asset('images/nucomu/nucomu_logo_brand.png');
         $brand['has_custom_logo'] = false;
         $brand['favicon_url'] = null;
@@ -634,6 +767,58 @@ class NucomuController extends Controller
             } catch (\Throwable $e) {
                 $applyLegacyAboutMedia();
                 $brand['about_media_override_slot3'] = true;
+            }
+
+            $customOpeningPath = trim((string) ($dbSettings['opening_video_path'] ?? ''));
+            if ($customOpeningPath !== '' && ! str_starts_with($customOpeningPath, '[ISI:')) {
+                $resolvedOpening = self::resolveUploadedAboutAsset($customOpeningPath);
+                if ($resolvedOpening !== null) {
+                    $brand['opening_video_url'] = $resolvedOpening['url'];
+                    $brand['opening_mobile_video_url'] = $resolvedOpening['mobile_url'];
+                    $brand['opening_video_mime'] = $resolvedOpening['mime'];
+                    $brand['opening_video_name'] = $resolvedOpening['name'];
+                    $brand['opening_is_custom'] = true;
+                    $brand['opening_poster_url'] = $resolvedOpening['poster_url'] ?? '';
+                    $brand['opening_fallback_url'] = $resolvedOpening['poster_url'] ?? '';
+                    $brand['opening_poster_name'] = null;
+                }
+            }
+
+            $customOpeningPosterPath = trim((string) ($dbSettings['opening_poster_path'] ?? ''));
+            if ($customOpeningPosterPath !== '' && ! str_starts_with($customOpeningPosterPath, '[ISI:')) {
+                $resolvedOpeningPoster = self::resolveUploadedAboutAsset($customOpeningPosterPath);
+                if ($resolvedOpeningPoster !== null) {
+                    $brand['opening_poster_url'] = $resolvedOpeningPoster['url'];
+                    $brand['opening_fallback_url'] = $resolvedOpeningPoster['url'];
+                    $brand['opening_poster_name'] = $resolvedOpeningPoster['name'];
+                    $brand['opening_has_custom_poster'] = true;
+                }
+            }
+
+            $customCinematicPath = trim((string) ($dbSettings['about_cinematic_video_path'] ?? ''));
+            if ($customCinematicPath !== '' && ! str_starts_with($customCinematicPath, '[ISI:')) {
+                $resolvedVideo = self::resolveUploadedAboutAsset($customCinematicPath);
+                if ($resolvedVideo !== null) {
+                    $brand['about_cinematic_video_url'] = $resolvedVideo['url'];
+                    $brand['about_cinematic_mobile_video_url'] = $resolvedVideo['mobile_url'];
+                    $brand['about_cinematic_video_mime'] = $resolvedVideo['mime'];
+                    $brand['about_cinematic_video_name'] = $resolvedVideo['name'];
+                    $brand['about_cinematic_is_custom'] = true;
+                    $brand['about_cinematic_poster_url'] = $resolvedVideo['poster_url'] ?? '';
+                    $brand['about_cinematic_fallback_url'] = $resolvedVideo['poster_url'] ?? '';
+                    $brand['about_cinematic_poster_name'] = null;
+                }
+            }
+
+            $customPosterPath = trim((string) ($dbSettings['about_cinematic_poster_path'] ?? ''));
+            if ($customPosterPath !== '' && ! str_starts_with($customPosterPath, '[ISI:')) {
+                $resolvedPoster = self::resolveUploadedAboutAsset($customPosterPath);
+                if ($resolvedPoster !== null) {
+                    $brand['about_cinematic_poster_url'] = $resolvedPoster['url'];
+                    $brand['about_cinematic_fallback_url'] = $resolvedPoster['url'];
+                    $brand['about_cinematic_poster_name'] = $resolvedPoster['name'];
+                    $brand['about_cinematic_has_custom_poster'] = true;
+                }
             }
 
             $logoPath = trim((string) ($dbSettings['cafe_logo'] ?? ''));

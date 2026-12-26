@@ -138,6 +138,7 @@ class SiteThemeTest extends TestCase
             ->assertExactJson(['theme' => Setting::THEME_DARK]);
 
         foreach ([
+            route('about'),
             route('home'),
             route('menu.all'),
             route('gallery'),
@@ -151,6 +152,12 @@ class SiteThemeTest extends TestCase
             $page->assertSee('data-theme="dark"', false);
             $page->assertSee('dark', false);
         }
+
+        $darkAbout = $this->get(route('about'));
+        $darkAbout->assertOk();
+        $darkAbout->assertSee('id="about"', false);
+        $darkAbout->assertSee('data-navbar-theme="dark"', false);
+        $darkAbout->assertSee('navbar--noc navbar--over-hero navbar--over-about', false);
 
         // 3. Switch back to light via standard form POST (non-JS fallback)
         $webResponse = $this->actingAs($admin)
@@ -166,6 +173,12 @@ class SiteThemeTest extends TestCase
             'key' => Setting::THEME_KEY,
             'value' => Setting::THEME_LIGHT,
         ]);
+
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('data-theme="light"', false)
+            ->assertSee('data-navbar-theme="light"', false)
+            ->assertSee('navbar--noc navbar--scrolled navbar--over-about', false);
 
         $this->get(route('home'))
             ->assertOk()

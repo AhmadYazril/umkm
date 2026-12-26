@@ -47,12 +47,17 @@ class NucomuFeatureTest extends TestCase
 
     public function test_nucomu_home_page_loads_successfully(): void
     {
-        $response = $this->get('/');
+        $aboutResponse = $this->get('/');
+        $aboutResponse->assertStatus(200);
+        $aboutResponse->assertSee('Nucomu Cafe');
+        $aboutResponse->assertSee('OUR STORY / TENTANG KAMI');
+        $aboutResponse->assertSee('Berawal dari Rasa,');
+        $aboutResponse->assertSee(route('home'), false);
+
+        $response = $this->get(route('home'));
 
         $response->assertStatus(200);
         $response->assertSee('Nucomu Cafe');
-        $response->assertSee('OUR STORY / TENTANG KAMI');
-        $response->assertSee('Berawal dari Rasa,');
         $response->assertSee('BEST MENU');
         $response->assertSee('Explore Our Menu');
         $response->assertSee('Cara Pemesanan');
@@ -147,7 +152,7 @@ class NucomuFeatureTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->get('/');
+        $response = $this->get(route('home'));
         $response->assertStatus(200);
         // Website review appears
         $response->assertSee('Rara Pelanggan Web');
@@ -168,7 +173,7 @@ class NucomuFeatureTest extends TestCase
 
     public function test_reservation_form_displays_bridal_and_birthday_decoration_packages(): void
     {
-        $response = $this->get('/');
+        $response = $this->get(route('home'));
         $response->assertStatus(200);
         $response->assertSee('Paket Acara Bridal');
         $response->assertSee('Paket Acara Birthday');

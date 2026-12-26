@@ -76,6 +76,17 @@ class UploadFormsAccessTest extends TestCase
         $response->assertSee('Edit Banner');
     }
 
+    public function test_admin_can_access_opening_page(): void
+    {
+        $admin = $this->getAdminUser();
+
+        $response = $this->actingAs($admin)->get(route('admin.opening.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Animasi Pembukaan');
+        $response->assertSee('Pembukaan');
+    }
+
     public function test_admin_can_access_about_page(): void
     {
         $admin = $this->getAdminUser();
