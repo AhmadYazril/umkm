@@ -265,14 +265,40 @@ class StageMediaHelper
     }
 
     /**
+     * Check whether a PHP function is available and not disabled via php.ini.
+     */
+    private static function isFunctionEnabled(string $function): bool
+    {
+        if (! function_exists($function)) {
+            return false;
+        }
+
+        $disabled = (string) ini_get('disable_functions');
+        if ($disabled === '') {
+            return true;
+        }
+
+        $list = array_map('trim', explode(',', strtolower($disabled)));
+
+        return ! in_array(strtolower($function), $list, true);
+    }
+
+    /**
      * Locate an executable ffmpeg binary on the host machine when available.
      */
     public static function resolveFfmpegBinary(): ?string
     {
+        $shellDetected = '';
+        if (self::isFunctionEnabled('shell_exec')) {
+            $shellDetected = trim((string) @shell_exec(DIRECTORY_SEPARATOR === '\\' ? 'where.exe ffmpeg 2>NUL' : 'which ffmpeg 2>/dev/null'));
+        }
+
         $candidates = array_filter([
             config('nucomu.ffmpeg_binary'),
             'C:\Users\ASUS\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin\ffmpeg.exe',
-            trim((string) @shell_exec(DIRECTORY_SEPARATOR === '\\' ? 'where.exe ffmpeg 2>NUL' : 'which ffmpeg 2>/dev/null')),
+            '/usr/bin/ffmpeg',
+            '/usr/local/bin/ffmpeg',
+            $shellDetected,
         ]);
 
         foreach ($candidates as $candidate) {
@@ -307,6 +333,10 @@ class StageMediaHelper
      */
     public static function optimizeStageVideoSync(string $fileName): bool
     {
+        if (! self::isFunctionEnabled('exec')) {
+            return false;
+        }
+
         $ffmpeg = self::resolveFfmpegBinary();
         $clean = basename(trim($fileName));
         $sourcePath = public_path('uploads/about/'.$clean);
@@ -391,6 +421,9 @@ class StageMediaHelper
 
         $artisanPath = base_path('artisan');
         if (DIRECTORY_SEPARATOR === '\\') {
+            if (! self::isFunctionEnabled('popen') || ! self::isFunctionEnabled('pclose')) {
+                return;
+            }
             $cmd = sprintf(
                 'start /B "" %s %s nucomu:optimize-video %s >NUL 2>NUL',
                 escapeshellarg($phpCli),
@@ -402,6 +435,9 @@ class StageMediaHelper
                 @pclose($proc);
             }
         } else {
+            if (! self::isFunctionEnabled('exec')) {
+                return;
+            }
             $cmd = sprintf(
                 'nohup %s %s nucomu:optimize-video %s >/dev/null 2>&1 &',
                 escapeshellarg($phpCli),
