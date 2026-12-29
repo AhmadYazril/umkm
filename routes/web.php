@@ -30,9 +30,9 @@ use Illuminate\Support\Facades\Route;
 // ─────────────────────────────────────────────
 //  PUBLIC ROUTES — NUCOMU CAFE (MATCHING NYOBA)
 // ─────────────────────────────────────────────
-Route::get('/', [NucomuController::class, 'aboutPage'])->name('about');
+Route::get('/', [NucomuController::class, 'index'])->name('home');
 Route::get('/about', [NucomuController::class, 'aboutPage'])->name('about.page');
-Route::get('/home', [NucomuController::class, 'index'])->name('home');
+Route::get('/home', [NucomuController::class, 'index'])->name('home.alias');
 Route::get('/beranda', fn () => redirect()->route('home', status: 301))->name('home.legacy');
 Route::get('/api/about-media', [AboutController::class, 'getPublicMedia'])->name('api.about-media');
 Route::get('/api/site-settings/theme', [SiteThemeController::class, 'show'])->name('api.site-settings.theme');

@@ -6,8 +6,8 @@
     $navTxSettings = $txSettings ?? (class_exists(\App\Http\Controllers\NucomuController::class) ? (new \App\Http\Controllers\NucomuController())->getTransactionSettings() : []);
     $isAnyOrderModeActive = (bool) ($navTxSettings['is_any_mode_active'] ?? true);
     $isDarkTheme = ($siteTheme ?? \App\Models\Setting::getSiteTheme()) === 'dark';
-    $isAboutLandingPage = request()->routeIs('about', 'about.page') || request()->is('/');
-    $isHomeWithHero = request()->routeIs('home');
+    $isAboutLandingPage = request()->routeIs('about', 'about.page');
+    $isHomeWithHero = request()->routeIs('home', 'home.alias');
     $isAllMenuPage = request()->routeIs('menu', 'menu.all', 'menu.show');
     $hasHeroBanners = isset($activeBanners) && $activeBanners->count() > 0;
     $firstHeroBannerMode = $hasHeroBanners ? ($activeBanners->first()->layout_mode ?: 'poster') : null;

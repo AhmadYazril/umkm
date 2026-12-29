@@ -43,8 +43,8 @@
 
     <!-- Anti-flicker Early State Resolver for Nucomu Opening Intro & Standalone About Gate -->
     @php
-        $isIntroAboutRoute = request()->routeIs('about', 'about.page') || request()->is('/');
-        $isHomeMainRoute = request()->routeIs('home');
+        $isIntroAboutRoute = request()->routeIs('about', 'about.page');
+        $isHomeMainRoute = request()->routeIs('home', 'home.alias');
     @endphp
     @if($isIntroAboutRoute)
     <script>
@@ -174,7 +174,7 @@
 <body class="bg-[var(--bg-page)] text-[var(--text)] font-body antialiased selection:bg-[var(--accent-solid)] selection:text-[var(--accent-solid-text)]">
 
     <!-- Opening Intro / Preloader (Standalone Intro & About Page Only) -->
-    @if(request()->routeIs('about', 'about.page') || request()->is('/'))
+    @if(request()->routeIs('about', 'about.page'))
         @include('home.partials.intro')
     @endif
 
