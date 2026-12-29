@@ -38,8 +38,8 @@ Route::get('/api/about-media', [AboutController::class, 'getPublicMedia'])->name
 Route::get('/api/site-settings/theme', [SiteThemeController::class, 'show'])->name('api.site-settings.theme');
 Route::get('/menu', [NucomuController::class, 'allMenu'])->name('menu.all');
 Route::get('/daftar-menu', [NucomuController::class, 'allMenu'])->name('menu');
-Route::post('/reservasi', [NucomuController::class, 'submitReservation'])->name('reservation.submit');
-Route::post('/reservasi/store', [NucomuController::class, 'submitReservation'])->name('reservation.store');
+Route::post('/reservasi', [NucomuController::class, 'submitReservation'])->middleware('throttle:15,1')->name('reservation.submit');
+Route::post('/reservasi/store', [NucomuController::class, 'submitReservation'])->middleware('throttle:15,1')->name('reservation.store');
 
 // Menu item detail
 Route::get('/menu/{menu:slug}', [MenuController::class, 'show'])->name('menu.show');
@@ -52,9 +52,9 @@ Route::post('/keranjang/kosongkan', [CartController::class, 'clear'])->name('car
 
 // Checkout & Pesanan
 Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
-Route::post('/checkout', [OrderController::class, 'store'])->name('order.store');
-Route::get('/pesanan/konfirmasi/{code}', [OrderController::class, 'confirmation'])->name('order.confirmation');
-Route::get('/lacak-pesanan', [OrderController::class, 'track'])->name('order.track');
+Route::post('/checkout', [OrderController::class, 'store'])->middleware('throttle:20,1')->name('order.store');
+Route::get('/pesanan/konfirmasi/{code}', [OrderController::class, 'confirmation'])->middleware('throttle:60,1')->name('order.confirmation');
+Route::get('/lacak-pesanan', [OrderController::class, 'track'])->middleware('throttle:30,1')->name('order.track');
 
 // Halaman Statis
 Route::get('/galeri', [PageController::class, 'gallery'])->name('gallery');
@@ -71,24 +71,24 @@ Route::get('/layanan', [PageController::class, 'services'])->name('services');
 //  NUCOMU STORY & ORDER ROUTES
 // ─────────────────────────────────────────────
 Route::get('/nucomu', [NucomuController::class, 'nucomuPage'])->name('nucomu.index');
-Route::post('/nucomu/ulasan', [NucomuController::class, 'storeReview'])->name('nucomu.review.store');
+Route::post('/nucomu/ulasan', [NucomuController::class, 'storeReview'])->middleware('throttle:10,1')->name('nucomu.review.store');
 
 // Nucomu Order (kasir-less ordering)
 Route::get('/pesan', [NucomuController::class, 'orderPage'])->name('nucomu.order');
-Route::post('/pesan', [NucomuController::class, 'storeOrder'])->name('nucomu.order.store');
-Route::post('/api/transactions/process', [NucomuController::class, 'storeOrder'])->name('api.transactions.process');
-Route::post('/transactions/process', [NucomuController::class, 'storeOrder'])->name('transactions.process');
-Route::get('/pesan/slip/{code}', [NucomuController::class, 'orderSlip'])->name('nucomu.order.slip');
+Route::post('/pesan', [NucomuController::class, 'storeOrder'])->middleware('throttle:20,1')->name('nucomu.order.store');
+Route::post('/api/transactions/process', [NucomuController::class, 'storeOrder'])->middleware('throttle:20,1')->name('api.transactions.process');
+Route::post('/transactions/process', [NucomuController::class, 'storeOrder'])->middleware('throttle:20,1')->name('transactions.process');
+Route::get('/pesan/slip/{code}', [NucomuController::class, 'orderSlip'])->middleware('throttle:60,1')->name('nucomu.order.slip');
 
 // QR Detail (publicly accessible — scanned by kasir via phone)
-Route::get('/qr/pesanan/{code}', [AdminOrderController::class, 'qrDetail'])->name('admin.orders.qr');
+Route::get('/qr/pesanan/{code}', [AdminOrderController::class, 'qrDetail'])->middleware('throttle:60,1')->name('admin.orders.qr');
 
 // ─────────────────────────────────────────────
 //  KASIR WORKSPACE ROUTES (/kasir)
 // ─────────────────────────────────────────────
 Route::prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/login', [KasirController::class, 'showLogin'])->name('login');
-    Route::post('/login', [KasirController::class, 'login'])->name('login.post');
+    Route::post('/login', [KasirController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
     Route::middleware('kasir')->group(function () {
         Route::post('/logout', [KasirController::class, 'logout'])->name('logout');
 
@@ -111,7 +111,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Auth
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.post');
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
     // Protected admin routes

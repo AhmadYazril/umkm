@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
 {
@@ -16,7 +17,11 @@ class AuthController extends Controller
 
     public static function generateAdminCookieToken(User $user): string
     {
-        return hash_hmac('sha256', 'nucomu_admin|'.$user->id.'|'.$user->email, (string) config('app.key'));
+        return hash_hmac(
+            'sha256',
+            'nucomu_admin|'.$user->id.'|'.$user->email.'|'.$user->password.'|'.(int) ($user->admin_auth_token_version ?? 0),
+            (string) config('app.key')
+        );
     }
 
     public static function queueAdminAuthCookie(User $user): string
@@ -30,7 +35,7 @@ class AuthController extends Controller
                 self::ADMIN_COOKIE_MINUTES,
                 '/',
                 null,
-                false,
+                (bool) (config('session.secure') ?? request()->isSecure()),
                 true,
                 false,
                 'lax'
@@ -126,6 +131,17 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $user = Auth::user();
+        if ($user instanceof User && $user->isAdmin()) {
+            try {
+                if (Schema::hasColumn('users', 'admin_auth_token_version')) {
+                    $user->increment('admin_auth_token_version');
+                }
+            } catch (\Throwable) {
+                // Gracefully proceed if migration has not run yet
+            }
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

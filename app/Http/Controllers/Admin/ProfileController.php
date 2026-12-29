@@ -63,7 +63,8 @@ class ProfileController extends Controller
                     @unlink(public_path('uploads/avatars/' . $user->avatar));
                 }
 
-                $filename = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+                $extension = FileUploadHelper::safeExtension($file, ['jpg', 'jpeg', 'png', 'webp'], 'jpg');
+                $filename = 'avatar_'.$user->id.'_'.time().'_'.bin2hex(random_bytes(3)).'.'.$extension;
                 $file->move($uploadDir, $filename);
                 $user->avatar = $filename;
             }

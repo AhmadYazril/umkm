@@ -104,7 +104,7 @@ class FacilityController extends Controller
                         return back()->withInput()->withErrors(['photo_files.'.$i => $errMsg]);
                     }
 
-                    $extension = $file->getClientOriginalExtension();
+                    $extension = FileUploadHelper::safeExtension($file, ['jpg', 'jpeg', 'png', 'webp'], 'jpg');
                     $fileName = 'facility_slide_'.time().'_'.$i.'_'.bin2hex(random_bytes(3)).'.'.$extension;
                     $file->move($uploadDir, $fileName);
 
@@ -254,7 +254,7 @@ class FacilityController extends Controller
                         }
                     }
 
-                    $extension = $file->getClientOriginalExtension();
+                    $extension = FileUploadHelper::safeExtension($file, ['jpg', 'jpeg', 'png', 'webp'], 'jpg');
                     $fileName = 'facility_slide_'.time().'_'.$i.'_'.bin2hex(random_bytes(3)).'.'.$extension;
                     $file->move($uploadDir, $fileName);
 

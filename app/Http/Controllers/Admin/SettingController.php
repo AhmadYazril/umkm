@@ -54,8 +54,8 @@ class SettingController extends Controller
         $request->validate([
             'cafe_name' => 'nullable|string|max:100',
             'cafe_tagline' => 'nullable|string|max:200',
-            'cafe_logo' => 'nullable|image|mimes:png,jpg,jpeg,webp,svg|max:2048',
-            'cafe_favicon' => 'nullable|mimes:ico,png,webp,jpg,jpeg,svg|max:1024',
+            'cafe_logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'cafe_favicon' => 'nullable|mimes:ico,png,webp,jpg,jpeg|max:1024',
             'transaction_mode' => 'nullable|in:kasir,zendo,both',
             'order_mode_zendo' => 'nullable|in:0,1',
             'hide_dashboard_chart' => 'nullable|in:0,1',
@@ -94,7 +94,8 @@ class SettingController extends Controller
             // Upload logo if provided
             if ($request->hasFile('cafe_logo')) {
                 $logoFile = $request->file('cafe_logo');
-                $logoName = 'logo_'.time().'.'.$logoFile->getClientOriginalExtension();
+                $logoExt = FileUploadHelper::safeExtension($logoFile, ['png', 'jpg', 'jpeg', 'webp'], 'png');
+                $logoName = 'logo_'.time().'_'.bin2hex(random_bytes(3)).'.'.$logoExt;
                 $logoFile->move($brandingDir, $logoName);
                 Setting::set('cafe_logo', $logoName);
             }
@@ -102,7 +103,8 @@ class SettingController extends Controller
             // Upload favicon if provided
             if ($request->hasFile('cafe_favicon')) {
                 $favFile = $request->file('cafe_favicon');
-                $favName = 'favicon_'.time().'.'.$favFile->getClientOriginalExtension();
+                $favExt = FileUploadHelper::safeExtension($favFile, ['ico', 'png', 'webp', 'jpg', 'jpeg'], 'png');
+                $favName = 'favicon_'.time().'_'.bin2hex(random_bytes(3)).'.'.$favExt;
                 $favFile->move($brandingDir, $favName);
                 Setting::set('cafe_favicon', $favName);
             }
@@ -276,6 +278,29 @@ class SettingController extends Controller
         $apiUrl = trim((string) $request->input('api_url', Setting::get('zendo_wa_api_url', 'https://api.fonnte.com/send')));
         $apiToken = trim((string) $request->input('api_token', Setting::get('zendo_wa_api_token', '')));
 
+        $resolvedUrl = $apiUrl !== '' ? $apiUrl : 'https://api.fonnte.com/send';
+        $parsedUrl = parse_url($resolvedUrl);
+        $urlScheme = strtolower((string) ($parsedUrl['scheme'] ?? ''));
+        $urlHost = strtolower((string) ($parsedUrl['host'] ?? ''));
+
+        if (! filter_var($resolvedUrl, FILTER_VALIDATE_URL) || $urlScheme !== 'https' || $urlHost === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'URL API WhatsApp Gateway tidak valid. Wajib menggunakan alamat HTTPS yang valid.',
+            ], 422);
+        }
+
+        $resolvedIp = gethostbyname($urlHost);
+        if (
+            in_array($urlHost, ['localhost', '127.0.0.1', '::1'], true)
+            || ($resolvedIp !== $urlHost && filter_var($resolvedIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false)
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'URL API WhatsApp Gateway tidak boleh mengarah ke jaringan lokal atau privat.',
+            ], 422);
+        }
+
         if ($phone === '') {
             $phone = (string) Setting::get('zendo_whatsapp', config('nucomu.contact.zendo_whatsapp', '6281234567890'));
         }
@@ -297,7 +322,7 @@ class SettingController extends Controller
                     'Authorization' => $apiToken,
                 ])
                 ->asForm()
-                ->post($apiUrl ?: 'https://api.fonnte.com/send', [
+                ->post($resolvedUrl, [
                     'target' => $cleanPhone,
                     'phone' => $cleanPhone,
                     'message' => $testMessage,
@@ -527,7 +552,12 @@ class SettingController extends Controller
 
     public function storeEvent(Request $request)
     {
-        $request->validate(['title' => 'required', 'description' => 'required', 'date' => 'nullable|date']);
+        $request->validate([
+            'title' => 'required|string|max:200',
+            'description' => 'required|string|max:2000',
+            'date' => 'nullable|date',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ]);
         $data = $request->only(['title', 'description', 'date']);
         $data['is_active'] = true;
         if ($request->hasFile('image')) {

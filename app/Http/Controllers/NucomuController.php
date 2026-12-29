@@ -2193,8 +2193,39 @@ class NucomuController extends Controller
 
         try {
             $order = DB::transaction(function () use ($request, $processMethod, $orderChannel, $barcodeType, $paymentMethod, $dineType, $customerPhone, $storedNotes, $subtotal, $grandTotal, $deliveryAddress, $deliveryFee, $distanceKm, $tableNo, $customerLat, $customerLng, $courierIndex, $zendoWaClean) {
+                $qtyByMenuId = [];
+                foreach ($request->items as $item) {
+                    $menuIdVal = $item['menu_id'] ?? null;
+                    if (is_numeric($menuIdVal)) {
+                        $mid = (int) $menuIdVal;
+                        $qtyByMenuId[$mid] = ($qtyByMenuId[$mid] ?? 0) + max(1, (int) ($item['qty'] ?? 1));
+                    }
+                }
+
+                if (! empty($qtyByMenuId)) {
+                    $lockedMenus = Menu::whereIn('id', array_keys($qtyByMenuId))->lockForUpdate()->get()->keyBy('id');
+                    foreach ($qtyByMenuId as $mid => $requestedQty) {
+                        $lockedMenu = $lockedMenus->get($mid);
+                        if (! $lockedMenu) {
+                            continue;
+                        }
+                        if (! $lockedMenu->is_available) {
+                            throw new \DomainException("OUT_OF_STOCK|{$lockedMenu->id}|0|Menu '{$lockedMenu->name}' sedang tidak tersedia saat ini.");
+                        }
+                        if ($lockedMenu->stock !== null) {
+                            $currentStock = max(0, (int) $lockedMenu->stock);
+                            if ($currentStock <= 0) {
+                                throw new \DomainException("OUT_OF_STOCK|{$lockedMenu->id}|0|Stok '{$lockedMenu->name}' sedang habis saat ini.");
+                            }
+                            if ($requestedQty > $currentStock) {
+                                throw new \DomainException("INSUFFICIENT_STOCK|{$lockedMenu->id}|{$currentStock}|Stok '{$lockedMenu->name}' tinggal {$currentStock} lagi. Jumlah pesanan Anda melebihi stok yang tersedia.");
+                            }
+                        }
+                    }
+                }
+
                 $date = Carbon::now()->format('Ymd');
-                $count = Order::whereDate('created_at', today())->count() + 1;
+                $count = Order::whereBetween('created_at', [today()->startOfDay(), today()->endOfDay()])->count() + 1;
                 $code = 'NCM-'.$date.'-'.str_pad((string) $count, 3, '0', STR_PAD_LEFT);
 
                 while (Order::where('code', $code)->exists()) {
@@ -2260,7 +2291,7 @@ class NucomuController extends Controller
             try {
                 KasirController::deductStockForOrderItems((array) $request->items);
             } catch (\Throwable $stockEx) {
-                // Continue gracefully
+                Log::warning('Nucomu stock deduction warning: '.$stockEx->getMessage());
             }
 
             if ($processMethod === 'zendo') {
@@ -2317,6 +2348,22 @@ class NucomuController extends Controller
                 ]) : null,
                 'whatsapp_url' => $whatsappUrl,
             ]);
+        } catch (\DomainException $e) {
+            $parts = explode('|', $e->getMessage(), 4);
+            if (count($parts) === 4) {
+                return response()->json([
+                    'success' => false,
+                    'code' => $parts[0],
+                    'menu_id' => (int) $parts[1],
+                    'available_stock' => (int) $parts[2],
+                    'message' => $parts[3],
+                ], 422);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
         } catch (\Exception $e) {
             Log::error('Nucomu order store error: '.$e->getMessage(), [
                 'process_method' => $processMethod,
@@ -2541,7 +2588,8 @@ class NucomuController extends Controller
                 $destination = public_path('uploads/reviews');
                 FileUploadHelper::ensureDirectoryWritable($destination, 'folder upload Ulasan');
 
-                $filename = 'review_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+                $extension = FileUploadHelper::safeExtension($file, ['jpg', 'jpeg', 'png', 'webp'], 'jpg');
+                $filename = 'review_'.time().'_'.bin2hex(random_bytes(4)).'.'.$extension;
                 $file->move($destination, $filename);
                 $uploadedImagePath = 'uploads/reviews/'.$filename;
             }
@@ -2638,18 +2686,23 @@ class NucomuController extends Controller
                         $errCode = $uploadedFile->getError();
                         $errors[] = FileUploadHelper::getErrorMessageForCode($errCode, 'Foto '.$label);
                     } else {
-                        $extension = strtolower($uploadedFile->getClientOriginalExtension());
                         $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-                        $fileSize = $uploadedFile->getSize(); // in bytes
+                        $fileValidator = Validator::make(
+                            ['photo' => $uploadedFile],
+                            ['photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']]
+                        );
+                        $realPath = $uploadedFile->getRealPath();
+                        $imageInfo = ($realPath && is_file($realPath)) ? @getimagesize($realPath) : false;
 
-                        if (! in_array($extension, $allowedExtensions, true) || $fileSize > 2048 * 1024) {
-                            $errors[] = "Foto {$label} harus berformat JPG, PNG, atau WebP dengan ukuran maksimal 2 MB.";
+                        if ($fileValidator->fails() || $imageInfo === false) {
+                            $errors[] = "Foto {$label} harus berformat JPG, PNG, atau WebP yang valid dengan ukuran maksimal 2 MB.";
                         } else {
                             try {
                                 $uploadDir = public_path('uploads/reservations');
                                 FileUploadHelper::ensureDirectoryWritable($uploadDir, 'folder upload Reservasi');
 
-                                $safeName = 'res_'.Str::slug($key, '_').'_'.time().'_'.Str::random(6).'.'.$extension;
+                                $safeExtension = FileUploadHelper::safeExtension($uploadedFile, $allowedExtensions, 'jpg');
+                                $safeName = 'res_'.Str::slug($key, '_').'_'.time().'_'.Str::random(6).'.'.$safeExtension;
                                 $uploadedFile->move($uploadDir, $safeName);
                                 $relativePath = 'uploads/reservations/'.$safeName;
                                 $fullUrl = url($relativePath);

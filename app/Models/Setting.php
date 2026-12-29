@@ -30,14 +30,38 @@ class Setting extends Model
 
     public static function get(string $key, ?string $default = null): ?string
     {
-        $setting = static::where('key', $key)->first();
+        $request = app()->bound('request') ? request() : null;
+        if ($request) {
+            /** @var array<string, ?string> $memo */
+            $memo = (array) $request->attributes->get('_settings_memo', []);
+            if (array_key_exists($key, $memo)) {
+                return $memo[$key] ?? $default;
+            }
+        }
 
-        return $setting ? $setting->value : $default;
+        $setting = static::where('key', $key)->first();
+        $value = $setting ? $setting->value : null;
+
+        if ($request) {
+            /** @var array<string, ?string> $memo */
+            $memo = (array) $request->attributes->get('_settings_memo', []);
+            $memo[$key] = $value;
+            $request->attributes->set('_settings_memo', $memo);
+        }
+
+        return $value ?? $default;
     }
 
     public static function set(string $key, ?string $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => $value]);
+
+        if (app()->bound('request')) {
+            /** @var array<string, ?string> $memo */
+            $memo = (array) request()->attributes->get('_settings_memo', []);
+            $memo[$key] = $value;
+            request()->attributes->set('_settings_memo', $memo);
+        }
 
         if ($key === self::THEME_KEY) {
             self::resetThemeCache();
@@ -48,8 +72,22 @@ class Setting extends Model
     {
         static::where('key', $key)->delete();
 
+        if (app()->bound('request')) {
+            /** @var array<string, ?string> $memo */
+            $memo = (array) request()->attributes->get('_settings_memo', []);
+            unset($memo[$key]);
+            request()->attributes->set('_settings_memo', $memo);
+        }
+
         if ($key === self::THEME_KEY) {
             self::resetThemeCache();
+        }
+    }
+
+    public static function resetMemoCache(): void
+    {
+        if (app()->bound('request')) {
+            request()->attributes->remove('_settings_memo');
         }
     }
 

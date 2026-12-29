@@ -44,11 +44,11 @@ class CartController extends Controller
         $key = $menu->id.'_'.md5(json_encode($request->options ?? []));
         $price = $menu->price;
 
-        // Tambah harga dari options (addon)
+        // Tambah harga dari options (addon) — hanya opsi milik menu ini
         $optionsData = [];
         if ($request->options) {
             foreach ($request->options as $optionId) {
-                $opt = MenuOption::find($optionId);
+                $opt = $menu->options()->find($optionId);
                 if ($opt) {
                     $price += $opt->price;
                     $optionsData[] = [

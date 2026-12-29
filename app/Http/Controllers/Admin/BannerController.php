@@ -149,7 +149,7 @@ class BannerController extends Controller
             FileUploadHelper::ensureDirectoryWritable($uploadDir, 'Folder upload banner');
 
             $file = $request->file('media_file');
-            $extension = $file->getClientOriginalExtension();
+            $extension = FileUploadHelper::safeExtension($file, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'mp4', 'webm', 'mov'], 'jpg');
             $fileName = 'banner_'.time().'_'.bin2hex(random_bytes(4)).'.'.$extension;
             $file->move($uploadDir, $fileName);
         } catch (\Throwable $e) {
@@ -265,7 +265,7 @@ class BannerController extends Controller
                 }
 
                 $file = $request->file('media_file');
-                $extension = $file->getClientOriginalExtension();
+                $extension = FileUploadHelper::safeExtension($file, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'mp4', 'webm', 'mov'], 'jpg');
                 $fileName = 'banner_'.time().'_'.bin2hex(random_bytes(4)).'.'.$extension;
                 $file->move($uploadDir, $fileName);
             } catch (\Throwable $e) {

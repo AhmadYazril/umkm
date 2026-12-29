@@ -1392,7 +1392,7 @@ p {
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 4px 28px rgba(255, 255, 255, 0.22)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
     animation: heroHeadlineFloat 8.5s ease-in-out infinite alternate, heroHeadlineShimmer 6.5s ease-in-out infinite;
-    will-change: transform, background-position;
+    will-change: transform;
 }
 
 @keyframes heroHeadlineFloat {
@@ -1993,7 +1993,7 @@ p {
     pointer-events: none;
     user-select: none;
     transform-style: preserve-3d;
-    will-change: transform, margin;
+    will-change: transform;
 }
 
 /* Vortex Bean Image (Drop Shadow & Filter) */

@@ -2,7 +2,7 @@
 ---
 deployment:
   tasks:
-    - /bin/tar -cf - --exclude='.git' --exclude='.env' --exclude='vendor' --exclude='storage' --exclude='public/uploads' . | /bin/tar -xf - -C /home/midversemyida35d/nucomu.midverse.my.id/umkm/
+    - /bin/tar -cf - --exclude='.git' --exclude='.env' --exclude='vendor' --exclude='storage' --exclude='public/uploads' --exclude='umkm*.sql' --exclude='mark_migrations.php' --exclude='db_schema.json' --exclude='./index.php' --exclude='./index.html' --exclude='./script.js' --exclude='./style.css' --exclude='*.bak' --exclude='*.docx' --exclude='*.pdf' --exclude='*.drawio' --exclude='video' --exclude='output' --exclude='video-tutorial' --exclude='laporan_data' --exclude='logo_midnight_team' --exclude='poster_*' --exclude='DFD_*' --exclude='ERD_*' --exclude='Sitemap_*' --exclude='status}*' . | /bin/tar -xf - -C /home/midversemyida35d/nucomu.midverse.my.id/umkm/
     - /bin/chmod 755 /home/midversemyida35d/nucomu.midverse.my.id/umkm
     - /bin/chmod -R u+rwX,go+rX,go-w /home/midversemyida35d/nucomu.midverse.my.id/umkm/public
     - /bin/rm -f /home/midversemyida35d/nucomu.midverse.my.id/umkm/public/sitemap.xml /home/midversemyida35d/nucomu.midverse.my.id/umkm/public/sitemap-nucomu.xml

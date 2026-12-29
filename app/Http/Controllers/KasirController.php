@@ -9,6 +9,7 @@ use App\Models\OrderItem;
 use App\Models\Setting;
 use App\Models\Table;
 use App\Models\User;
+use App\Support\FileUploadHelper;
 use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\JsonResponse;
@@ -758,18 +759,20 @@ class KasirController extends Controller
                 ->get();
             $recentOrdersPayload = $recentOrders->map(fn (Order $o): array => $this->formatOrderForKasir($o))->values()->all();
             $tables = Table::orderBy('number')->get();
+            $todayStart = today()->startOfDay();
+            $todayEnd = today()->endOfDay();
             $todayOrdersCount = Order::query()->forChannels($kasirChannels)
-                ->whereDate('created_at', today())
+                ->whereBetween('created_at', [$todayStart, $todayEnd])
                 ->where('status', '!=', 'cancelled')
                 ->count();
             $todayRevenue = (int) Order::query()->forChannels($kasirChannels)
-                ->whereDate('created_at', today())
+                ->whereBetween('created_at', [$todayStart, $todayEnd])
                 ->where('status', '!=', 'cancelled')
                 ->sum('total');
             $pendingOrdersCount = $this->countUnpaidOrders($kasirChannels);
             $newOrdersCount = Order::query()->forChannels($kasirChannels)
                 ->where('status', 'pending')
-                ->whereDate('created_at', today())
+                ->whereBetween('created_at', [$todayStart, $todayEnd])
                 ->count();
         } catch (\Throwable $e) {
             // Fallback gracefully if tables are empty
@@ -2096,13 +2099,13 @@ class KasirController extends Controller
 
                 fputcsv($out, [
                     $idx + 1,
-                    $order->code,
+                    FileUploadHelper::sanitizeCsvCell($order->code),
                     $order->created_at ? $order->created_at->format('Y-m-d H:i:s') : '-',
-                    $formatted['customer_name'],
-                    $serviceText,
-                    $itemsSummary !== '' ? $itemsSummary : '-',
-                    $formatted['kasir_status_label'],
-                    strtoupper((string) ($formatted['payment_method'] ?? 'cash')),
+                    FileUploadHelper::sanitizeCsvCell($formatted['customer_name']),
+                    FileUploadHelper::sanitizeCsvCell($serviceText),
+                    FileUploadHelper::sanitizeCsvCell($itemsSummary !== '' ? $itemsSummary : '-'),
+                    FileUploadHelper::sanitizeCsvCell($formatted['kasir_status_label']),
+                    FileUploadHelper::sanitizeCsvCell(strtoupper((string) ($formatted['payment_method'] ?? 'cash'))),
                     ($formatted['payment_status'] ?? 'unpaid') === 'paid' ? 'Lunas' : 'Belum Bayar',
                     (int) $order->total,
                 ]);

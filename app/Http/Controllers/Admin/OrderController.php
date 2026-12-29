@@ -7,6 +7,7 @@ use App\Http\Controllers\KasirController;
 use App\Http\Controllers\NucomuController;
 use App\Models\Order;
 use App\Models\Setting;
+use App\Support\FileUploadHelper;
 use App\Support\TransactionReportPdfGenerator;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -380,7 +381,7 @@ class OrderController extends Controller
             Setting::set('qris_image', null);
         } elseif ($request->hasFile('qris_image')) {
             $file = $request->file('qris_image');
-            $extension = $file->getClientOriginalExtension();
+            $extension = FileUploadHelper::safeExtension($file, ['jpg', 'jpeg', 'png', 'webp'], 'png');
             $fileName = 'qris_'.time().'_'.Str::random(6).'.'.$extension;
             $uploadDir = public_path('uploads/qris');
             if (app()->runningUnitTests()) {
@@ -715,8 +716,8 @@ class OrderController extends Controller
                 $out = fopen('php://output', 'w');
                 // UTF-8 BOM for Excel compatibility
                 fwrite($out, "\xEF\xBB\xBF");
-                fputcsv($out, [$meta['cafe_name'].' - LAPORAN REKAP TRANSAKSI']);
-                fputcsv($out, ['Periode', $meta['period_label'], 'Rentang', $meta['date_range_label']]);
+                fputcsv($out, [FileUploadHelper::sanitizeCsvCell($meta['cafe_name'].' - LAPORAN REKAP TRANSAKSI')]);
+                fputcsv($out, ['Periode', FileUploadHelper::sanitizeCsvCell($meta['period_label']), 'Rentang', FileUploadHelper::sanitizeCsvCell($meta['date_range_label'])]);
                 fputcsv($out, ['Total Pesanan', $summary['total_orders'], 'Uang Masuk (Rp)', $summary['paid_revenue']]);
                 fputcsv($out, []);
                 fputcsv($out, ['No', 'Kode Pesanan', 'Tanggal & Waktu', 'Nama Pelanggan', 'No. WhatsApp', 'Jenis Layanan', 'Metode Bayar', 'Status Pesanan', 'Subtotal Menu (Rp)', 'Ongkir (Rp)', 'Total Akhir (Rp)']);
@@ -724,13 +725,13 @@ class OrderController extends Controller
                 foreach ($orders->values() as $idx => $order) {
                     fputcsv($out, [
                         $idx + 1,
-                        $order->code,
+                        FileUploadHelper::sanitizeCsvCell($order->code),
                         $order->created_at ? $order->created_at->format('Y-m-d H:i:s') : '-',
-                        $order->customer_name,
-                        $order->customer_phone ?: '-',
-                        $order->kind_label,
-                        $order->payment_method_label,
-                        $order->status_label,
+                        FileUploadHelper::sanitizeCsvCell($order->customer_name),
+                        FileUploadHelper::sanitizeCsvCell($order->customer_phone ?: '-'),
+                        FileUploadHelper::sanitizeCsvCell($order->kind_label),
+                        FileUploadHelper::sanitizeCsvCell($order->payment_method_label),
+                        FileUploadHelper::sanitizeCsvCell($order->status_label),
                         $order->subtotal,
                         $order->delivery_fee,
                         $order->total,

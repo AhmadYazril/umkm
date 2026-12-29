@@ -187,4 +187,50 @@ class FileUploadHelper
             throw new \RuntimeException("{$label} ('{$dirPath}') tidak memiliki izin tulis (write permission). Berikan hak akses tulis ke folder ini.");
         }
     }
+
+    /**
+     * Derive a safe lowercase file extension from MIME inspection, constrained to an allowlist.
+     *
+     * @param  array<int, string>  $allowedExtensions
+     */
+    public static function safeExtension(object $file, array $allowedExtensions, string $fallback = 'jpg'): string
+    {
+        $normalizedAllowed = array_map('strtolower', $allowedExtensions);
+        $guessed = method_exists($file, 'guessExtension') ? strtolower((string) $file->guessExtension()) : '';
+
+        if ($guessed === 'jpeg' && in_array('jpg', $normalizedAllowed, true) && ! in_array('jpeg', $normalizedAllowed, true)) {
+            return 'jpg';
+        }
+
+        if ($guessed !== '' && in_array($guessed, $normalizedAllowed, true)) {
+            return $guessed;
+        }
+
+        $clientExt = method_exists($file, 'getClientOriginalExtension')
+            ? strtolower((string) $file->getClientOriginalExtension())
+            : '';
+
+        if ($clientExt !== '' && in_array($clientExt, $normalizedAllowed, true)) {
+            return $clientExt;
+        }
+
+        return strtolower($fallback);
+    }
+
+    /**
+     * Neutralize spreadsheet formula injection characters when exporting CSV cells.
+     */
+    public static function sanitizeCsvCell(mixed $value): string|int|float
+    {
+        if (is_int($value) || is_float($value)) {
+            return $value;
+        }
+
+        $text = (string) ($value ?? '');
+        if ($text !== '' && preg_match('/^[=+\-@\t\r]/', $text) === 1) {
+            return "'".$text;
+        }
+
+        return $text;
+    }
 }

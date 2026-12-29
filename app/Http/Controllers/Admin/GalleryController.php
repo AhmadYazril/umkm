@@ -98,7 +98,8 @@ class GalleryController extends Controller
             FileUploadHelper::ensureDirectoryWritable($destinationPath, 'folder upload Galeri');
 
             $file = $request->file('image');
-            $fileName = 'gallery_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+            $extension = FileUploadHelper::safeExtension($file, ['jpg', 'jpeg', 'png', 'webp'], 'jpg');
+            $fileName = 'gallery_'.time().'_'.bin2hex(random_bytes(4)).'.'.$extension;
             $file->move($destinationPath, $fileName);
 
             $sortOrder = $request->filled('sort_order')
@@ -183,7 +184,8 @@ class GalleryController extends Controller
                 $galleryItem->deleteImageFile();
 
                 $file = $request->file('image');
-                $fileName = 'gallery_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+                $extension = FileUploadHelper::safeExtension($file, ['jpg', 'jpeg', 'png', 'webp'], 'jpg');
+                $fileName = 'gallery_'.time().'_'.bin2hex(random_bytes(4)).'.'.$extension;
                 $file->move($destinationPath, $fileName);
                 $galleryItem->image = $fileName;
             }

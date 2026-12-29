@@ -4527,7 +4527,8 @@ window.handleReservationSubmit = function(e) {
 
     if (errors.length > 0) {
         if (errorContainer) {
-            errorContainer.innerHTML = errors.map(err => `<div>• ${err}</div>`).join('');
+            const escErr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            errorContainer.innerHTML = errors.map(err => `<div>• ${escErr(err)}</div>`).join('');
             errorContainer.classList.remove('hidden');
         } else {
             alert(errors.join("\n"));
@@ -4580,7 +4581,8 @@ window.handleReservationSubmit = function(e) {
                 }
             }
             if (errorContainer) {
-                errorContainer.innerHTML = serverErrors.map(err => `<div>• ${err}</div>`).join('');
+                const escErr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                errorContainer.innerHTML = serverErrors.map(err => `<div>• ${escErr(err)}</div>`).join('');
                 errorContainer.classList.remove('hidden');
                 errorContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } else {
