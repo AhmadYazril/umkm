@@ -1542,6 +1542,7 @@
     // ============================================
     window.getMenuBreakpointColumns = function() {
         if (window.innerWidth >= 1280) return 5;
+        if (window.innerWidth >= 1024) return 4;
         if (window.innerWidth >= 768) return 3;
         return 2;
     };

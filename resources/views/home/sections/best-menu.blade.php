@@ -7,7 +7,7 @@
     <div class="hidden md:block relative z-10 max-w-7xl xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-14 lg:mb-16">
         
         <!-- Section Title & Subtitle (Editorial Cormorant Garamond + DM Sans) -->
-        <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 reveal-on-scroll flex flex-col items-center">
+        <div class="text-center max-w-3xl mx-auto mb-3 sm:mb-5 reveal-on-scroll flex flex-col items-center">
             <h2 class="nucomu-best-title text-[var(--menu-ink)] uppercase mx-auto">
                 BEST MENU
             </h2>
@@ -16,140 +16,10 @@
             </p>
         </div>
 
-        <!-- The Showcase Card (Crisp Elevated Surface — Adapts to Light & Dark Theme) -->
-        <div class="relative bg-[var(--menu-white)] rounded-[1.75rem] sm:rounded-[2.25rem] shadow-[var(--menu-showcase-shadow)] border border-[var(--menu-border)] p-6 sm:p-10 lg:p-14 overflow-hidden">
-            
-            <!-- Subtle Editorial Watermark in Background -->
-            <div class="nucomu-serif-display absolute -left-4 top-1/2 -translate-y-1/2 select-none pointer-events-none opacity-[0.035] font-semibold text-[6.875rem] sm:text-[10.625rem] lg:text-[13.125rem] leading-none text-[var(--menu-ink)] z-0 tracking-tight">
-                FOOD<br>ZONE
-            </div>
-
-            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                @php
-                    $firstBestMenu = $bestMenu[0] ?? [
-                        'name' => 'Nucomu Signature',
-                        'display_title' => 'Nucomu<br>Signature',
-                        'category_label' => 'Menu Pilihan',
-                        'description' => 'Racikan pilihan terbaik dari dapur Nucomu Cafe.',
-                        'image' => asset('images/nucomu-latte-hero.jpg'),
-                        'price_formatted' => 'Rp 0',
-                    ];
-                @endphp
-                
-                <!-- 1. LEFT COLUMN: Editorial Display Typography & Menu Story (~4 cols) -->
-                <div class="lg:col-span-4 flex flex-col justify-center text-left">
-                    <span class="nucomu-sans text-[0.65625rem] uppercase tracking-[0.22em] font-semibold text-[var(--menu-muted)] block mb-2.5">
-                        FOOD ZONE
-                    </span>
-                    <div class="flex items-center space-x-2 mb-2.5">
-                        <span class="nucomu-sans text-[0.6875rem] uppercase tracking-[0.18em] font-semibold text-[var(--menu-ink)]">FEATURED</span>
-                        <span class="material-symbols-outlined text-sm text-[var(--menu-muted)] font-light">restaurant</span>
-                    </div>
-                    <h3 id="best-hero-title" class="nucomu-serif-display text-4xl sm:text-5xl lg:text-[3.375rem] font-semibold text-[var(--menu-ink)] leading-[1.05] tracking-[-0.02em] transition-all duration-300">
-                        {!! $firstBestMenu['display_title'] ?? e($firstBestMenu['name'] ?? '') !!}
-                    </h3>
-
-                    <div class="flex items-center space-x-3 my-4">
-                        <span class="w-7 h-px bg-[var(--menu-ink)]"></span>
-                        <span id="best-hero-category" class="nucomu-sans text-xs font-medium tracking-wide text-[var(--menu-charcoal)]">
-                            {{ $firstBestMenu['category_label'] ?? 'Menu Pilihan' }}
-                        </span>
-                    </div>
-
-                    <p id="best-hero-desc" class="nucomu-sans text-[0.8125rem] sm:text-sm text-[var(--menu-muted)] leading-relaxed max-w-sm transition-all duration-300 min-h-[3rem]">
-                        {{ $firstBestMenu['description'] ?? '' }}
-                    </p>
-
-                    <div class="mt-8 flex items-center space-x-2 select-none opacity-60">
-                        <span class="material-symbols-outlined text-sm text-[var(--menu-charcoal)]">verified</span>
-                        <span class="nucomu-sans text-[0.59375rem] font-semibold tracking-[0.26em] uppercase text-[var(--menu-charcoal)]">NUCOMU</span>
-                    </div>
-                </div>
-
-                <!-- 2. CENTER COLUMN: Prominent Circular Dish Plate, CTA Pill, and Slide Dots (~5 cols) -->
-                <div class="lg:col-span-5 flex flex-col items-center justify-center my-4 lg:my-0">
-                    <!-- Big Round Plate with Adaptive Editorial Frame -->
-                    <div id="best-hero-dish-wrapper" class="relative w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full p-2.5 bg-[var(--menu-white)] shadow-[var(--menu-plate-shadow)] transition-all duration-500 ease-out border border-[var(--menu-border)] flex items-center justify-center">
-                        <button type="button"
-                                onclick="openCurrentBestMenuPhoto()"
-                                aria-label="Lihat foto {{ $firstBestMenu['name'] }}"
-                                title="Klik untuk melihat foto"
-                                class="group relative w-full h-full rounded-full overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--field-focus)]">
-                            <img id="best-hero-img" 
-                                 src="{{ $firstBestMenu['image'] }}" 
-                                 alt="{{ $firstBestMenu['name'] }}" 
-                                 class="w-full h-full object-cover rounded-full shadow-inner transition-transform duration-500 ease-out group-hover:scale-[1.06]">
-                        </button>
-                    </div>
-
-                    <!-- Primary Pill Order Button Underneath -->
-                    <div class="mt-6 sm:-mt-5 relative z-20">
-                        <button id="best-hero-order-btn" 
-                                type="button" 
-                                onclick="orderCurrentBestMenuItem()" 
-                                aria-label="Pesan {{ $firstBestMenu['name'] }} ke Keranjang"
-                                class="nucomu-sans group px-7 sm:px-8 py-2.5 rounded-full bg-[var(--menu-ink)] hover:bg-[var(--menu-charcoal)] text-[var(--menu-btn-text)] font-semibold text-xs sm:text-[13px] uppercase tracking-[0.12em] flex items-center space-x-2 shadow-[var(--menu-cta-shadow)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer">
-                            <span id="best-hero-order-default" class="inline-flex items-center space-x-2">
-                                <span id="best-hero-price" class="font-bold tabular-nums">{{ $firstBestMenu['price_formatted'] }}</span>
-                                <span class="font-semibold tracking-[0.14em]">ORDER</span>
-                                <span class="material-symbols-outlined text-sm transition-transform duration-200 group-hover:translate-x-0.5">chevron_right</span>
-                            </span>
-                            <span id="best-hero-order-added" class="hidden inline-flex items-center space-x-1.5">
-                                <span class="material-symbols-outlined text-sm">check</span>
-                                <span class="font-semibold tracking-[0.1em]">Masuk Keranjang!</span>
-                            </span>
-                        </button>
-                    </div>
-
-                    <!-- Slide Dots Indicator -->
-                    <div class="flex items-center space-x-2 mt-4 sm:mt-6" id="best-dots-container">
-                        @foreach($bestMenu as $idx => $m)
-                            <button type="button" 
-                                    onclick="switchBestMenuItem({{ $idx }})" 
-                                    class="min-h-[36px] min-w-[24px] inline-flex items-center justify-center px-0.5 cursor-pointer" 
-                                    aria-label="Menu {{ $idx + 1 }}">
-                                <span class="best-menu-dot {{ $idx === 0 ? 'w-5 h-1.5 bg-[var(--menu-ink)]' : 'w-1.5 h-1.5 bg-[var(--menu-dot-idle)] hover:opacity-80' }} rounded-full transition-all duration-300"></span>
-                            </button>
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- 3. RIGHT COLUMN: Interactive Vertical Stack of Pills on Desktop, Compact 2x2 Grid on Mobile -->
-                <div class="lg:col-span-3 grid grid-cols-2 gap-2.5 lg:flex lg:flex-col lg:gap-0 lg:space-y-2.5 lg:-mr-14">
-                    @foreach($bestMenu as $idx => $m)
-                        <div onclick="switchBestMenuItem({{ $idx }})" 
-                             class="best-menu-pill {{ $idx === 0 ? 'active bg-[var(--menu-ink)] text-[var(--menu-btn-text)] shadow-md' : 'bg-[var(--menu-white)] hover:bg-[var(--menu-surface-subtle)] text-[var(--menu-ink)] border border-[var(--menu-border)]' }} min-h-[52px] flex items-center justify-between p-2.5 sm:p-2.5 pl-3 sm:pl-4 rounded-2xl lg:rounded-l-full transition-all duration-300 cursor-pointer group lg:hover:-translate-x-1">
-                            
-                            <!-- Left: Thumbnail -->
-                            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden p-0.5 bg-[var(--menu-white)] border border-[var(--menu-border)] shadow-sm shrink-0">
-                                <img src="{{ $m['image'] }}" 
-                                     alt="{{ $m['name'] }}" 
-                                     class="w-full h-full object-cover rounded-full group-hover:scale-[1.06] transition-transform duration-300">
-                            </div>
-
-                            <!-- Right Info: Title & Price -->
-                            <div class="flex-1 ml-2 sm:ml-3 mr-1 sm:mr-2 text-left min-w-0">
-                                <span class="pill-title nucomu-sans text-xs font-bold uppercase tracking-wider block leading-tight truncate {{ $idx === 0 ? 'text-[var(--menu-btn-text)]' : 'text-[var(--menu-ink)]' }}">
-                                    {{ $m['name'] }}
-                                </span>
-                                <span class="pill-price nucomu-sans text-xs sm:text-[13px] font-medium block mt-0.5 tabular-nums {{ $idx === 0 ? 'text-[var(--menu-btn-price)]' : 'text-[var(--menu-muted)]' }}">
-                                    {{ $m['price_formatted'] }}
-                                </span>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-
-            </div>
-        </div>
+        {{-- Cinematic Desktop & Laptop Signature Showcase (Strictly >= 768px) --}}
+        @include('home.sections.best-menu-showcase-desktop')
 
     </div>
-
-    <!-- Data Injection for Instant Reactive Switching -->
-    <script>
-        window.nucomuBestMenuItems = @json($bestMenu);
-        window.currentBestMenuIndex = 0;
-    </script>
 
 
     <!-- =========================================================================
@@ -225,36 +95,6 @@
             line-height: 1.1;
             letter-spacing: 0.06em;
             color: var(--menu-ink);
-        }
-
-        /* Active BEST MENU Pill Contrast & Dot Override (Keeps nucomu.js switcher seamless) */
-        #menu .best-menu-pill {
-            background-color: var(--menu-white);
-            border: 1px solid var(--menu-border);
-            color: var(--menu-ink);
-        }
-        #menu .best-menu-pill:hover {
-            border-color: var(--menu-hover-border);
-        }
-        #menu .best-menu-pill.active {
-            background-color: var(--menu-ink) !important;
-            border-color: var(--menu-ink) !important;
-            color: var(--menu-btn-text) !important;
-            box-shadow: var(--menu-cta-shadow) !important;
-        }
-        #menu .best-menu-pill.active .pill-title {
-            color: var(--menu-btn-text) !important;
-        }
-        #menu .best-menu-pill.active .pill-price {
-            color: var(--menu-btn-price) !important;
-        }
-        #menu .best-menu-dot.w-5 {
-            background-color: var(--menu-ink) !important;
-        }
-        #menu #best-hero-order-btn.is-added {
-            background-color: var(--menu-ink) !important;
-            color: var(--menu-btn-text) !important;
-            box-shadow: inset 0 0 0 2px var(--menu-border);
         }
 
         /* Editorial Food Gallery Heading: EXPLORE OUR / Menu */
@@ -655,7 +495,6 @@
             #menu .menu-slide-track,
             #menu .nucomu-menu-dot,
             #menu .nucomu-menu-dot::before,
-            #menu .best-menu-pill,
             #menu #cara-pemesanan-panel,
             #menu .cara-arrow-icon {
                 transition: none !important;
@@ -688,7 +527,7 @@
     @endphp
 
     <div class="relative z-10 max-w-7xl xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- 1. Menu Navigation: Editorial Header (Desktop centered + Mobile compact left-aligned editorial) -->
+        <!-- 1. Menu Navigation: Editorial Header (Desktop centered directly above catalogue) -->
         <div class="hidden md:flex text-center max-w-2xl mx-auto reveal-on-scroll flex-col items-center">
             <h2 class="nucomu-explore-title mx-auto flex flex-col items-center" aria-label="Explore Our Menu">
                 <span class="nucomu-explore-kicker">Explore Our</span>

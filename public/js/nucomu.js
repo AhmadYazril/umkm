@@ -3658,6 +3658,25 @@ window.openMenuPhotoPreview = function(avatarBtnEl) {
 };
 
 window.openCurrentBestMenuPhoto = function() {
+    const sigPhoto = document.getElementById('nc-sig-main-photo');
+    if (sigPhoto) {
+        const src = sigPhoto.getAttribute('data-original-image') || sigPhoto.currentSrc || sigPhoto.getAttribute('src');
+        const title = document.getElementById('nc-sig-title')?.textContent?.replace(/\s+/g, ' ').trim()
+            || sigPhoto.getAttribute('alt')
+            || '';
+        const price = document.getElementById('nc-sig-price')?.textContent?.trim() || '';
+
+        if (src) {
+            const sigBtn = sigPhoto.closest('button');
+            const keyboardTriggered = Boolean(captureKeyboardReturnFocus(sigBtn));
+            window.openImageLightbox(src, title, price);
+            if (sigBtn && !keyboardTriggered) {
+                sigBtn.blur();
+            }
+            return;
+        }
+    }
+
     const items = window.nucomuBestMenuItems || [];
     const activeItem = items[window.currentBestMenuIndex || 0] || null;
     const heroImg = document.getElementById('best-hero-img');
